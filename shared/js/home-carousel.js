@@ -1,10 +1,10 @@
-import { reducedMotion } from "./layout-controller.js?v=2.94";
-import { createHomeCenter } from "./home-centers.js?v=2.94";
-import { createPersonalWidgets } from "./personal-widgets.js?v=2.94";
-import { element } from "./dom.js?v=2.94";
-import { checkedHomeCarousel } from "./carousel-data.js?v=2.94";
-import { createNewsPanel } from "./news-panel.js?v=2.94";
-import { menuPageHref } from "./menu-data.js?v=2.94";
+import { reducedMotion } from "./layout-controller.js?v=2.96";
+import { createHomeCenter } from "./home-centers.js?v=2.96";
+import { createPersonalWidgets } from "./personal-widgets.js?v=2.96";
+import { element } from "./dom.js?v=2.96";
+import { checkedHomeCarousel } from "./carousel-data.js?v=2.96";
+import { createNewsPanel } from "./news-panel.js?v=2.96";
+import { menuPageHref } from "./menu-data.js?v=2.96";
 
 /** JSON-ból felépített, bővíthető Bootstrap 5 Carousel: nem igényel
  * nyilakat vagy külön szüneteltető gombot. CDN-kiesésnél osztályváltásos tartalék.
@@ -55,7 +55,7 @@ export function createHomeCarousel(config, successesSection, makeCalendar, platf
     attributes:{type:"button",id:`${id}-tab-${index}`,role:"tab",
       "aria-controls":slides[index].getAttribute("id"),"data-panel-type":panel.type,
       "aria-selected":index === 0 ? "true" : "false",tabindex:index === 0 ? "0" : "-1"}
-  },element("span",{className:"home-tab-icon",text:panel.icon,attributes:{"aria-hidden":"true"}}),element("span",{className:"home-tab-label",attributes:{"aria-label":panel.label}},...(panel.labelParts ? panel.labelParts.flatMap((part,i)=>i?[element("wbr"),part]:[part]):[panel.label]))));
+  },element("span",{className:"home-tab-label",attributes:{"aria-label":panel.label}},...(panel.labelParts ? panel.labelParts.flatMap((part,i)=>i?[element("wbr"),part]:[part]):[panel.label]))));
   const descriptionId = `${id}-usage-hint`;
   const tabBar = element("div", {className:"home-carousel-tabs",attributes:{
     role:"tablist","aria-label":data.ariaLabel

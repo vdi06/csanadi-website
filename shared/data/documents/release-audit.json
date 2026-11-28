@@ -1,8 +1,8 @@
 {
   "schema": "local-document-audit-1",
-  "from": "2.93",
-  "to": "2.94",
-  "note": "A 2.93 és 2.94 közötti dokumentumrekordok és fájlok összevetése; változatlan dokumentumok.",
+  "from": "2.95",
+  "to": "2.96",
+  "note": "A 2.95 és 2.96 közötti dokumentumrekordok és fájlok tényleges összevetése; változatlan dokumentumok.",
   "items": [
     {
       "id": "adatkezelesi-szabalyzat",

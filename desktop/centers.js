@@ -1,5 +1,5 @@
-import { element as el } from '../shared/js/dom.js?v=2.94';
-import { checkedFeatureCenters, centerEvents, centerDateLabel, centerHref,centerEventHref,centerSportResults } from '../shared/js/feature-centers-data.js?v=2.94';
+import { element as el } from '../shared/js/dom.js?v=2.96';
+import { checkedFeatureCenters, centerEvents, centerDateLabel, centerHref,centerEventHref,centerSportResults } from '../shared/js/feature-centers-data.js?v=2.96';
 const h=(tag,text,cl)=>el(tag,{text,className:cl||''});
 const link=(name,id)=>el('a',{className:'feature-link',text:name,attributes:{href:centerHref(id)}});
 function heading(data){return el('header',{className:'desktop-feature-head'},
@@ -61,16 +61,23 @@ function sports(config,group,pageId){
   return wrap;
 }
 function events(config,group,kind){
-  let category='all';const outer=el('div',{className:'desktop-feature-events'});
+  let category='all',page=0;const pageSize=6;const outer=el('div',{className:'desktop-feature-events'});
   const filters=el('div',{className:'feature-filters',attributes:{role:'group','aria-label':'Eseménytípus szűrése'}});
   const input=el('input',{className:'feature-search',attributes:{type:'search',placeholder:'Események keresése',
     'aria-label':'Események szöveges keresése'}});
   const count=h('p','','feature-count');count.setAttribute('role','status');
+  const reset=el('button',{className:'feature-filter feature-event-reset',text:'Szűrés törlése',attributes:{type:'button'}});
+  reset.addEventListener('click',()=>{category='all';input.value='';page=0;draw();input.focus();});
   const results=el('ol',{className:'desktop-feature-event-list'});
+  const back=el('button',{className:'feature-filter',text:'Korábbi eseménycsoport',attributes:{type:'button'}}),next=el('button',{className:'feature-filter',text:'Következő eseménycsoport',attributes:{type:'button'}});
+  const pager=el('div',{className:'feature-event-pager',attributes:{role:'group','aria-label':'Eseménylista lapozása'}},back,next);
+  back.addEventListener('click',()=>{page=Math.max(0,page-1);draw();if(back.disabled)next.focus();});next.addEventListener('click',()=>{page++;draw();if(next.disabled)back.focus();});
   function draw(){
     const events=centerEvents(config,kind,{category,query:input.value});
-    count.textContent=`${events.length} esemény a kiválasztott nézetben`;
-    results.replaceChildren(...events.map(e=>el('li',{className:'desktop-feature-event'},
+    const pages=Math.max(1,Math.ceil(events.length/pageSize));page=Math.min(page,pages-1);
+    count.textContent=events.length?`${events.length} esemény · ${page*pageSize+1}–${Math.min((page+1)*pageSize,events.length)}. tétel · ${page+1}/${pages}. lap`:`0 esemény`;
+    pager.hidden=pages<=1;back.disabled=page===0;next.disabled=page>=pages-1;reset.disabled=!input.value&&category==='all';
+    results.replaceChildren(...events.slice(page*pageSize,(page+1)*pageSize).map(e=>el('li',{className:'desktop-feature-event'},
       el('div',{className:'feature-event-date'},el('time',{text:centerDateLabel(e),attributes:{datetime:e.date}}),
         h('span',e.categoryLabel,'feature-status')),
       el('div',{},h('h3',e.title),h('p',e.summary),
@@ -80,9 +87,9 @@ function events(config,group,kind){
   }
   group.filters.forEach(f=>{const b=el('button',{className:'feature-filter',text:f.label,
     attributes:{type:'button','data-category':f.id,'aria-pressed':String(category===f.id)}});
-    b.addEventListener('click',()=>{category=f.id;draw()});filters.append(b);});
-  input.addEventListener('input',draw);
-  outer.append(el('div',{className:'feature-tools'},input,filters),count,results,
+    b.addEventListener('click',()=>{category=f.id;page=0;draw()});filters.append(b);});
+  input.addEventListener('input',()=>{page=0;draw();});
+  outer.append(el('div',{className:'feature-tools'},input,reset,filters),count,results,pager,
     el('nav',{className:'feature-links',attributes:{'aria-label':'Kapcsolódó iskolai oldalak'}},
       ...group.links.map(p=>link(p.label,p.pageId))));
   if(kind==='community'){

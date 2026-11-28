@@ -1,5 +1,5 @@
-import {fetchJSON} from "./json-transport.js?v=2.94";
-import {recordDataLoad} from "../layout-health.js?v=2.94";
+import {fetchJSON} from "./json-transport.js?v=2.96";
+import {recordDataLoad} from "../layout-health.js?v=2.96";
 const cache=new WeakMap();
 const paths=Object.freeze({help:"help/topics.json",documentAudit:"documents/release-audit.json"});
 export async function optionalData(config,id){

@@ -1,5 +1,5 @@
-import { element } from "../shared/js/dom.js?v=2.94";
-import { informationView } from "../shared/js/information-data.js?v=2.94";
+import { element } from "../shared/js/dom.js?v=2.96";
+import { informationView } from "../shared/js/information-data.js?v=2.96";
 const el=element;
 const huDate=(day)=>new Intl.DateTimeFormat("hu-HU",{year:"numeric",month:"long",day:"numeric",weekday:"long",timeZone:"Europe/Budapest"}).format(new Date(`${day}T12:00:00Z`));
 function linkToEvent(e){return `#/oldal/news-calendar/esemeny/${e.id}`;}
@@ -15,7 +15,6 @@ export function createDesktopInformation(config) {
         el("time",{attributes:{datetime:date},text:huDate(date)}))),
     el("div",{className:"desktop-info-quick",attributes:{"aria-label":info.linksTitle}},
       ...quickLinks.map((link)=>el("a",{className:"desktop-info-shortcut",attributes:{href:link.href}},
-        el("span",{className:"desktop-info-shortcut-icon",text:link.icon,attributes:{"aria-hidden":"true"}}),
         el("strong",{text:link.title}),el("small",{text:link.subtitle})))),
     el("div",{className:"desktop-info-layout"},
       el("section",{className:"desktop-info-panel desktop-info-schedule",attributes:{"aria-labelledby":"desktop-info-bells"}},

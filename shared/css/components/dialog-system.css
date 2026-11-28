@@ -35,13 +35,13 @@ html[data-layout-motion="reduced"]{--component-motion-duration:0ms;}
 html[data-site-theme=light] dialog[open]{color-scheme:light}html[data-site-theme=dark] dialog[open]{color-scheme:dark}
 html body dialog[open] :is(button,select,input,textarea):focus-visible{scroll-margin-block:12px;}
 
-/* 2.94: egységes kezelőállapotok a közös felületeken. */
+/* 2.96: egységes kezelőállapotok a közös felületeken. */
 :is(.wayfinding-dialog,.page-library-panel,.segment-companion) :is(button,input,select,textarea):focus-visible{outline:2px solid var(--dialog-focus);outline-offset:3px;scroll-margin-block:12px;}
 :is(.wayfinding-dialog,.page-library-panel,.segment-companion) button:disabled{opacity:.65;cursor:not-allowed;}
 .segment-companion{overscroll-behavior:contain;}.segment-companion .segment-reading-body{min-width:0;overflow-wrap:anywhere;}
 @media (forced-colors:active){:is(.wayfinding-dialog,.page-library-panel,.segment-companion) :focus-visible{outline-color:Highlight;}}
 
-/* 2.94: közös kezelőfelületi réteg, a gyűrű és a fejléc címerének geometriája érintetlen. */
+/* 2.96: közös kezelőfelületi réteg, a gyűrű és a fejléc címerének geometriája érintetlen. */
 :root {--ui-radius:12px;--ui-gap:8px;--ui-stroke:color-mix(in srgb,var(--dialog-ink) 24%,var(--dialog-surface));--ui-soft:color-mix(in srgb,var(--dialog-surface) 94%,var(--dialog-ink));--ui-selected:color-mix(in srgb,var(--dialog-surface) 79%,var(--dialog-focus));}
 :is(.wayfinding-dialog,.page-library-panel,.segment-companion) :is(.wayfinding-modes,.utility-actions){gap:var(--ui-gap);}
 :is(.wayfinding-dialog,.page-library-panel,.segment-companion) :is(button,input:not([type=checkbox],[type=radio],[type=file]),textarea,select){border-radius:var(--ui-radius);}
@@ -60,7 +60,7 @@ html body dialog[open] :is(button,select,input,textarea):focus-visible{scroll-ma
 @media (prefers-reduced-motion:reduce){:is(.wayfinding-dialog,.page-library-panel,.segment-companion) :is(button,.adaptive-control){transition:none!important;}}
 @media (forced-colors:active){.wayfinding-dialog .wayfinding-modes button[aria-pressed=true]{outline:2px solid Highlight;}}
 
-/* 2.94 – közös felületi részletek, meglévő komponensekre korlátozva. */
+/* 2.96 – közös felületi részletek, meglévő komponensekre korlátozva. */
 :is(.desktop-search-dialog,.mobile-search-dialog,.numbers-metrics-dialog,.numbers-event-dialog) :is(button,input:not([type=checkbox],[type=radio],[type=file]),select){border-radius:var(--ui-radius,12px);}
 :is(.desktop-search-dialog,.mobile-search-dialog) :is(.desktop-search-chip,.mobile-search-chip)[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-3px;}
 :is(.numbers-metrics-dialog,.numbers-event-dialog) :is(.numbers-detail-button,.school-chart-panel){border-radius:var(--ui-radius,12px);}

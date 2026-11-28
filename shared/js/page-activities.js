@@ -1,6 +1,6 @@
-import {fetchJSON} from "./data/json-transport.js?v=2.94";
-import { element as el } from './dom.js?v=2.94';
-import { openContentDialog } from './content-expansion.js?v=2.94';
+import {fetchJSON} from "./data/json-transport.js?v=2.96";
+import { element as el } from './dom.js?v=2.96';
+import { openContentDialog } from './content-expansion.js?v=2.96';
 const kindLabels={tiles:'Felfedezőpanel',steps:'Lépésenkénti útmutató',timeline:'Idővonal',quiz:'Interaktív tudáspróba',checklist:'Saját ellenőrzőlista',calculator:'Szemléltető kalkulátor'};
 const button=(text)=>el('button',{text,className:'btn activity-button',attributes:{type:'button'}});
 const cache=new WeakMap();
@@ -25,7 +25,7 @@ function cards(data,platform){
  for(const [ix,item] of data.items.entries()){
   const index=el('span',{className:'activity-index',text:data.kind==='timeline'?item.label:String(ix+1).padStart(2,'0')});
   const tile=el('button',{className:'activity-tile card',attributes:{type:'button','aria-haspopup':'dialog'}},index,
-   data.kind==='timeline'?null:el('strong',{text:item.label}),el('span',{className:'activity-summary',text:item.detail}),el('span',{className:'activity-open',text:'Részletek ›'}));
+   data.kind==='timeline'?null:el('strong',{text:item.label}),el('span',{className:'activity-summary',text:item.detail}),el('span',{className:'activity-open',text:'Részletek'}));
   tile.addEventListener('click',()=>openContentDialog({title:item.label,trigger:tile,views:[()=>detailView(item)]}));grid.append(tile);
  }return grid;
 }

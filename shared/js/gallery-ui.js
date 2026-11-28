@@ -1,5 +1,5 @@
-import { element } from "./dom.js?v=2.94";
-import { albumDimensions, mediaGroups, responsiveImageAttributes, premiumAlbumCards } from "./media-data.js?v=2.94";
+import { element } from "./dom.js?v=2.96";
+import { albumDimensions, mediaGroups, responsiveImageAttributes, premiumAlbumCards } from "./media-data.js?v=2.96";
 const el=element;
 export function createAlbumControls(config,platform,change){
   const group=el("div",{className:`${platform}-album-controls media-album-controls`,attributes:{"aria-label":"Albumcsoportok és szűrők"}});
@@ -64,7 +64,7 @@ export function createPremiumAlbumShowcase(config,platform,onOpen){
     }));
     grid.hidden=Boolean(active);tabs.hidden=Boolean(active);opened.replaceChildren();
     if(active){
-      const back=el("button",{className:"media-premium-back",text:"← Vissza az albumokhoz",attributes:{type:"button"}});
+      const back=el("button",{className:"media-premium-back",text:"Vissza az albumokhoz",attributes:{type:"button"}});
       back.addEventListener("click",()=>{active=null;onOpen(null);render();});
       opened.append(back,el("p",{className:"media-premium-eyebrow",text:settings.openedLabel}),
         el("h3",{text:active.label}),el("p",{text:active.description}));

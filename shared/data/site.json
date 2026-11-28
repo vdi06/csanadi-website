@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.30",
-  "release": "2.94",
+  "release": "2.96",
   "site": {
     "fullName": "Csanádi Árpád Sportiskola, Általános Iskola és Gimnázium",
     "crest": "./shared/assets/media/logo/csanadi-crest-512.webp",
@@ -7578,19 +7578,19 @@
         "id": "P4",
         "family": "desktop",
         "gutter": 32,
-        "max": 1200
+        "max": 1280
       },
       {
         "id": "P5",
         "family": "desktop",
         "gutter": 40,
-        "max": 1360
+        "max": 1520
       },
       {
         "id": "P6",
         "family": "desktop",
         "gutter": 48,
-        "max": 1600
+        "max": 1760
       }
     ],
     "containerBreakpoints": [

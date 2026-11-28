@@ -1,4 +1,4 @@
-import { element } from "./dom.js?v=2.94";
+import { element } from "./dom.js?v=2.96";
 
 /** Vészhelyzeti, JSON-tól független nézet. Csak a minimális tartalékfeliratok
  * élnek itt: a normál iskolai tartalom továbbra is kizárólag JSON-alapú. */
@@ -21,7 +21,7 @@ export function mountOffline(root, retry) {
         width: "96", height: "96"
       } }),
       element("span", { text: "CSANÁDI SPORTISKOLA" })),
-    element("div", { className: "offline-signal", text: "◈  KAPCSOLAT-ELLENŐRZÉS" }),
+    element("div", { className: "offline-signal", text: "KAPCSOLAT-ELLENŐRZÉS" }),
     heading,
     element("p", { className: "offline-description",
       text: "A friss tartalom most nem tölthető be. Ez a tartalékoldal addig látható, amíg a webhely újra elérhető nem lesz." }),

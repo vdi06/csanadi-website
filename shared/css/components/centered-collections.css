@@ -1,4 +1,4 @@
-/* 2.94 – kártyarácsok, személyes oldalak, kompakt lábléc. */
+/* 2.96 – kártyarácsok, személyes oldalak, kompakt lábléc. */
 [data-centered-item]{translate:var(--collection-center-x,0px) 0;}
 :is(.personal-widget-grid,.center-grid,.school-news-page-grid,.home-news-grid,.mobile-page-cards,.desktop-page-cards,.mobile-page-gallery-grid,.desktop-page-gallery-grid,.mobile-feature-event-list,.mobile-feature-sport-list,.mobile-admission-events,.mobile-document-list,.desktop-document-grid,.desktop-media-grid,.mobile-media-grid,.mobile-successes-grid,.desktop-successes-grid,.desktop-archive-grid,.desktop-search-results,.mobile-search-results,.mobile-search-quick-list,.mobile-compass-sub-grid,.desktop-info-quick,.mobile-info-shortcuts,.desktop-info-bell-grid,.desktop-feature-compare,.desktop-feature-pillar-grid,.desktop-feature-sport-grid,.desktop-feature-facilities,.desktop-feature-gallery,.media-premium-grid,.content-grid,.content-metrics,.activity-number-grid,.home-data-row,.wayfinding-results,.center-page-tiles,.center-links,.home-carousel-tabs,.tablet-quick-nav,.desktop-calendar-months,.admission-stats,.desktop-timetable-bells,.mobile-timetable-days,.content-related>div,.wayfinding-side .wayfinding-list,.wayfinding-siblings .wayfinding-list,.tablet-section-menu nav){justify-content:center;}
 .personal-widget-tile{justify-content:center;text-align:center;margin-inline:auto;}
@@ -35,3 +35,40 @@ html body .site-footer .footer-timeline .numbers-compact-trigger{min-height:28px
 
 /* Önállóan tördelődő gomb- és címkecsoportok: az utolsó sor is középre kerül. */
 html body :is(.mobile-search-categories,.desktop-search-categories,.desktop-search-quick,.desktop-search-quick-list,.mobile-search-quick-list,.choice-chips,.news-detail-actions,.school-news-story-labels,.document-card-bottom,.media-premium-tabs,.wayfinding-resume-group,.wayfinding-context-actions,.wayfinding-trail ol,.wayfinding-end>div,.wayfinding-filter,.wayfinding-modes,.utility-actions,.school-chart-filter-actions,.search-suggestions-279,.desktop-media-filters){justify-content:center;}
+
+/* 2.96 – kompakt, kártyás főoldali navigáció; közös vezérlőnyelv. */
+html body .home-feature-carousel .home-carousel-controls{padding:10px 12px;background:transparent;border-block:0;}
+html body .home-feature-carousel .home-carousel-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:980px;width:100%;margin-inline:auto;padding:0;}
+html body .home-feature-carousel .home-carousel-tab{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;min-width:0;width:100%;min-height:84px;height:auto;padding:10px 7px;border-radius:16px;border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);background:var(--surface);color:var(--text);font-size:clamp(.75rem,1.3vw,.93rem);font-weight:750;line-height:1.3;white-space:normal;box-shadow:0 2px 6px #0000000e;}
+html body .home-feature-carousel .home-carousel-tab::before{content:none!important;display:none!important;}
+html body .home-feature-carousel .home-tab-icon{display:block;font-size:1.5rem;line-height:1;color:inherit;}
+html body .home-feature-carousel .home-tab-label{display:block;text-align:center;overflow-wrap:anywhere;}
+html body .home-feature-carousel .home-carousel-tab.is-active{background:color-mix(in srgb,var(--accent) 19%,var(--surface));border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent);color:var(--text);}
+html body .home-feature-carousel .home-carousel-tab:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,var(--surface));}
+@media(max-width:600px){html body .home-feature-carousel .home-carousel-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}html body .home-feature-carousel .home-carousel-tab{min-height:62px;padding:8px 5px;gap:4px;}html body .home-feature-carousel .home-tab-icon{font-size:1.25rem;}}
+/* A házikó önálló kattintási cél, csak a piktogram vonala változik. */
+html body .header-crest-stack{gap:0;}
+html body .header-home-shortcut{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0;color:var(--text);padding:0;min-height:44px;margin:-8px auto 0;}
+html body .header-home-shortcut svg{width:23px;height:23px;overflow:visible;}
+html body .header-home-shortcut:hover{background:transparent!important;color:var(--accent);}
+html body .header-home-shortcut:hover path,html body .header-home-shortcut:focus-visible path{stroke-width:2.6;}
+html body .header-home-shortcut:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+/* Események: a kereső és a szűrők egy egységben, a kártyák lapozhatók. */
+html body :is(.desktop-feature-events,.mobile-feature-events) .feature-tools{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;max-width:100%;margin:12px auto;}
+html body :is(.desktop-feature-events,.mobile-feature-events) .feature-search{width:min(100%,360px);max-width:100%;min-width:0;flex:0 1 360px;margin:0;text-align:center;box-sizing:border-box;}
+html body :is(.desktop-feature-events,.mobile-feature-events) .feature-filters{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;max-width:100%;}
+html body .mobile-feature-events .feature-tools .feature-select{margin:0;max-width:100%;}
+html body .desktop-feature-event-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:1120px;width:100%;justify-content:center;}
+html body .desktop-feature-event{display:flex;flex-direction:column;gap:8px;padding:13px;text-align:center;min-width:0;overflow-wrap:anywhere;}
+html body .desktop-feature-event .feature-event-date{align-items:center;gap:3px;}
+html body .desktop-feature-event>div:last-child{display:flex;flex-direction:column;align-items:center;flex:1;}
+html body .desktop-feature-event .feature-link{margin-top:auto;}
+html body .feature-event-pager{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px auto;}
+html body .feature-event-pager[hidden]{display:none;}
+@media(max-width:1100px){html body .desktop-feature-event-list{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:600px){html body .desktop-feature-event-list{grid-template-columns:minmax(0,1fr);}}
+/* Közös műveleti felület: nem érinti a gyűrű geometriai gombjait, naptárnapokat vagy ikonvezérlőket. */
+html body :is(.center-button,.content-action,.feature-filter,.feature-link,.activity-button,.utility-actions button,.media-editor-actions button,.media-editor-form button,.media-album-reset,.wayfinding-modes button,.wayfinding-section-controls button,.school-chart-filter-actions button,.personal-widget-action,.admission-center button,.btn):not([hidden]){border-radius:12px;box-shadow:0 2px 5px #00000012;font-weight:650;transition:background-color .15s,border-color .15s,box-shadow .15s;}
+html body :is(.center-button,.content-action,.feature-filter,.feature-link,.activity-button,.utility-actions button,.media-editor-actions button,.media-editor-form button,.media-album-reset,.wayfinding-modes button,.wayfinding-section-controls button,.school-chart-filter-actions button,.personal-widget-action,.admission-center button,.btn):not(:disabled):hover{border-color:var(--accent);box-shadow:0 3px 9px #00000020;}
+html body :is(.center-button,.content-action,.feature-filter,.feature-link,.activity-button,.utility-actions button,.media-editor-actions button,.media-editor-form button,.media-album-reset,.wayfinding-modes button,.wayfinding-section-controls button,.school-chart-filter-actions button,.personal-widget-action,.admission-center button,.btn):focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+@media(prefers-reduced-motion:reduce){html body :is(.center-button,.content-action,.feature-filter,.feature-link,.activity-button,.utility-actions button,.media-editor-actions button,.media-editor-form button,.media-album-reset,.wayfinding-modes button,.wayfinding-section-controls button,.school-chart-filter-actions button,.personal-widget-action,.admission-center button,.btn){transition:none;}}

@@ -23,7 +23,7 @@ html[data-layout-family] .numbers-full-content .home-data-row{grid-template-colu
 .home-data-strip.numbers-compact{padding:8px clamp(8px,2vw,24px);margin:clamp(8px,1.3vw,16px) 0 0;min-width:0;}
 .numbers-compact-trigger{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;width:100%;min-width:0;min-height:44px;background:transparent;color:var(--strip-text);border:0;border-radius:6px;font:inherit;padding:4px 5px;text-align:left;cursor:pointer;}
 .numbers-compact-trigger:hover{background:var(--strip-hover)}.numbers-compact-trigger:focus-visible{outline:3px solid var(--strip-gold);outline-offset:2px}
-.numbers-compact-title{display:flex;justify-content:space-between;align-items:center;font-size:clamp(.94rem,1.5vw,1.15rem);font-weight:750;line-height:1.15}.numbers-compact-arrow{color:var(--strip-gold);font-size:1.2em}
+.numbers-compact-title{display:flex;justify-content:center;align-items:center;font-size:clamp(.94rem,1.5vw,1.15rem);font-weight:750;line-height:1.15}
 .numbers-compact-line{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:start;gap:0;min-width:0;position:relative;}
 .numbers-compact-line:before{content:'';position:absolute;left:0;right:0;top:calc(1.05rem + 7px);height:2px;background:var(--strip-gold);opacity:.65}
 .numbers-compact-point{display:grid;justify-items:center;gap:3px;min-width:0;text-align:center;padding:0 2px;font-size:clamp(.63rem,1vw,.83rem);line-height:1.05;position:relative;}
@@ -75,7 +75,7 @@ html[data-layout-motion="reduced"] .footer-timeline .numbers-compact-dot{transit
 @container footer-timeline (max-width:760px){.site-footer .footer-timeline .numbers-compact-result{display:none;}}
 @media(max-width:780px){.site-footer .footer-timeline .numbers-compact-result{display:none;}}
 
-/* 2.94 – önálló esemény- és adatablak, közös témapalettával. */
+/* 2.96 – önálló esemény- és adatablak, közös témapalettával. */
 .school-data-dialog.numbers-event-dialog{width:min(640px,calc(100% - 24px));padding:clamp(12px,3vw,24px);}
 .numbers-event-heading{padding:0 4px 12px;border-bottom:1px solid var(--strip-border);}
 .numbers-event-heading h2{color:var(--strip-text);font-size:clamp(1.35rem,3vw,1.9rem);line-height:1.2;margin:.35rem 0;}

@@ -1,6 +1,6 @@
-import {fetchJSON,fetchText} from "./data/json-transport.js?v=2.94";
-import {recordDataLoad} from "./layout-health.js?v=2.94";
-import { element } from "./dom.js?v=2.94";
+import {fetchJSON,fetchText} from "./data/json-transport.js?v=2.96";
+import {recordDataLoad} from "./layout-health.js?v=2.96";
+import { element } from "./dom.js?v=2.96";
 /** A dokumentumot NEM új lapon, hanem saját vezérlésű <dialog> olvasóban nyitja. */
 const el=element;
 const pdfModuleUrl="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs";
@@ -18,8 +18,8 @@ export function createDocumentReader(scope,platform){
   const title=el("h2",{className:"document-reader-title",attributes:{id:`${uid}-title`}});
   const summary=el("p",{className:"document-reader-summary",attributes:{id:`${uid}-summary`}});
   const closeButton=el("button",{className:"document-reader-action document-reader-close",text:"Bezárás ×",attributes:{type:"button","aria-label":"Dokumentumnézegető bezárása"}});
-  const prev=el("button",{className:"document-reader-action",text:"‹ Előző",attributes:{type:"button","aria-label":"Előző dokumentumoldal"}});
-  const next=el("button",{className:"document-reader-action",text:"Következő ›",attributes:{type:"button","aria-label":"Következő dokumentumoldal"}});
+  const prev=el("button",{className:"document-reader-action",text:"Előző",attributes:{type:"button","aria-label":"Előző dokumentumoldal"}});
+  const next=el("button",{className:"document-reader-action",text:"Következő",attributes:{type:"button","aria-label":"Következő dokumentumoldal"}});
   const pageLabel=el("output",{className:"document-reader-page",attributes:{"aria-live":"polite"}});
   const minus=el("button",{className:"document-reader-action",text:"−",attributes:{type:"button","aria-label":"Kicsinyítés"}});
   const plus=el("button",{className:"document-reader-action",text:"+",attributes:{type:"button","aria-label":"Nagyítás"}});

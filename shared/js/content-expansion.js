@@ -1,7 +1,7 @@
-import { element as el } from './dom.js?v=2.94';
+import { element as el } from './dom.js?v=2.96';
 const norm = x => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu-HU');
 const btn = (text,cl='content-action')=>el('button',{text,className:cl,attributes:{type:'button'}});
-import { validateRecommendations, recommendPages, recommendationPreview, recommendationRoutes } from './recommendations.js?v=2.94';
+import { validateRecommendations, recommendPages, recommendationPreview, recommendationRoutes } from './recommendations.js?v=2.96';
 export function validateExpansion(config){
  const e=config.contentExpansion;if(!e||e.schema!=='1.0')throw new Error('Hiányzó tartalombővítési adatok.');
  const ids=new Set(config.menu.items.flatMap(g=>g.children.map(p=>p.id)));
@@ -27,15 +27,15 @@ export function validateExpansion(config){
 let current=null, counter=0;
 export function closeContentDialog(){ current?.finish(false); }
 /** One native modal; history entry uses same URL so closing does not re-render the SPA. */
-export function openContentDialog({title,views,trigger,restore,large=false,initialFocus=null}){
+export function openContentDialog({title,views,trigger,restore,large=false,initialFocus=null,initialIndex=0}){
  if(current||document.querySelector('dialog[open]'))return false;
  const id=`content-dialog-${++counter}`, historyId=id;
  const home=trigger?.closest('.mobile-home,.desktop-home')||document.querySelector('.mobile-home,.desktop-home');
  const dialog=el('dialog',{className:`content-dialog${large?' content-dialog-large':''}`,attributes:{'aria-labelledby':id,'aria-modal':'true','data-theme':home?.dataset.theme||'dark'}});
  if(home)for(const k of ['background','surface','text','muted','accent'])dialog.style.setProperty('--'+k,getComputedStyle(home).getPropertyValue('--'+k));
  const heading=el('h2',{text:title,attributes:{id,tabindex:'-1'}}),close=btn('Bezárás ×','content-dialog-close');
- const body=el('div',{className:'content-dialog-body'}),prev=btn('‹ Előző'),next=btn('Következő ›'),status=el('span',{attributes:{role:'status','aria-live':'polite'}});
- let ix=0,finished=false;
+ const body=el('div',{className:'content-dialog-body'}),prev=btn('Előző'),next=btn('Következő'),status=el('span',{attributes:{role:'status','aria-live':'polite'}});
+ let ix=Number.isInteger(initialIndex)?Math.max(0,Math.min(initialIndex,views.length-1)):0,finished=false;
  function display(){body.replaceChildren(views[ix]());prev.disabled=ix===0;next.disabled=ix===views.length-1;status.textContent=`${ix+1} / ${views.length}`;body.scrollTop=0;}
  const nav=el('nav',{className:'content-dialog-nav',attributes:{'aria-label':'Részletek lapozása'}},prev,status,next);nav.hidden=views.length===1;
  dialog.append(el('header',{className:'content-dialog-head'},heading,close),body,nav);
@@ -86,7 +86,7 @@ export function collectionView(config,collectionId,platform){
   if(sort.value!=='relevance')matches.sort((a,b)=>(sort.value==='reverse'?-1:1)*a.title.localeCompare(b.title,'hu'));else if(words.length)matches.sort((a,b)=>words.filter(w=>norm(b.title).includes(w)).length-words.filter(w=>norm(a.title).includes(w)).length);
   count.textContent=`${matches.length} találat · ${Math.min(matches.length,limit)} megjelenítve`;
   const focusedId=document.activeElement?.dataset?.itemId;
-  const cards=matches.slice(0,limit).map(item=>{const b=el('button',{className:'content-tile',attributes:{type:'button','data-item-id':item.id,'aria-haspopup':'dialog'}},el('span',{className:'content-kicker',text:item.category}),el('strong',{text:item.title}),el('span',{className:'content-tile-summary',text:data.kind==='quiz'?'Tudáspróba':item.summary}),el('span',{className:'content-tile-arrow',text:'Megnyitás ›'}));b.addEventListener('click',()=>openContentDialog({title:item.title,trigger:b,views:[()=>itemView(config,item,data.kind)]}));return b;});
+  const cards=matches.slice(0,limit).map(item=>{const b=el('button',{className:'content-tile',attributes:{type:'button','data-item-id':item.id,'aria-haspopup':'dialog'}},el('span',{className:'content-kicker',text:item.category}),el('strong',{text:item.title}),el('span',{className:'content-tile-summary',text:data.kind==='quiz'?'Tudáspróba':item.summary}),el('span',{className:'content-tile-arrow',text:'Megnyitás'}));b.addEventListener('click',()=>openContentDialog({title:item.title,trigger:b,views:[()=>itemView(config,item,data.kind)]}));return b;});
   grid.replaceChildren(...cards);if(!matches.length)grid.append(el('p',{className:'content-empty',text:'Nincs találat. Próbálj másik kifejezést vagy kategóriát.'}));more.hidden=matches.length<=limit;
   if(focusedId)grid.querySelector(`[data-item-id="${focusedId}"]`)?.focus({preventScroll:true});
  }
@@ -109,7 +109,6 @@ export function relatedView(config,id){
   for(const r of groups[kind]){
    const page=recommendationPreview(config,r);
    const card=el('button',{className:'content-recommendation card',attributes:{type:'button','aria-haspopup':'dialog','data-recommended-page':r,'data-recommendation-kind':kind}},
-    el('span',{className:'recommendation-icon',attributes:{'aria-hidden':'true'},text:kind==='priority'?'★':'↗'}),
     el('strong',{text:page.title}),el('span',{className:'recommendation-preview-label',text:labels.preview}));
    card.addEventListener('click',()=>openContentDialog({title:page.title,trigger:card,views:[()=>el('div',{className:'recommendation-detail'},
     el('p',{className:'content-kicker',text:labels[kind]}),el('p',{className:'recommendation-intro',text:page.intro}),

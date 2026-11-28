@@ -1,9 +1,9 @@
-import { element } from "../dom.js?v=2.94";
-import { trapTab } from "../focus.js?v=2.94";
-import { isolateModal } from "../modal.js?v=2.94";
+import { element } from "../dom.js?v=2.96";
+import { trapTab } from "../focus.js?v=2.96";
+import { isolateModal } from "../modal.js?v=2.96";
 import { checkedSportSuccesses, featuredSportSuccesses, orderedSportSuccesses,
-  successImageRoot, successDateText } from "../successes-data.js?v=2.94";
-import { archiveView, readArchiveState, saveArchiveState } from "../archive-data.js?v=2.94";
+  successImageRoot, successDateText } from "../successes-data.js?v=2.96";
+import { archiveView, readArchiveState, saveArchiveState } from "../archive-data.js?v=2.96";
 
 /** Közös sportsiker- és archívummotor. A platform csak a CSS-osztályokat, a mobil szűrőt és a lapozó nézetét határozza meg. */
 export function createSuccesses(config, { archive = false } = {}, platform="desktop") {
@@ -28,8 +28,7 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
   } });
   const photoFallbackSport = element("strong", { className: `${platform}-successes-fallback-sport` });
   const photoFallback = element("div", { className: `${platform}-successes-detail-fallback` },
-    element("span", { className: `${platform}-successes-fallback-mark`, text: "✦", attributes: { "aria-hidden": "true" } }),
-    photoFallbackSport);
+        photoFallbackSport);
   photoFallback.hidden = true;
   photo.addEventListener("error", () => { photo.hidden = true; photoFallback.hidden = false; });
   const link = element("a", { className: `${platform}-successes-detail-link`, text: data.linkLabel });
@@ -67,8 +66,7 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
       loading: "lazy", decoding: "async", width: mobile ? 480 : 960, height: mobile ? 360 : 640
     } }) : null;
     const fallback = element("div", { className: `${platform}-successes-card-fallback` },
-      element("span", { className: `${platform}-successes-fallback-mark`, text: "✦", attributes: { "aria-hidden": "true" } }),
-      element("strong", { className: `${platform}-successes-fallback-sport`, text: item.sport }));
+            element("strong", { className: `${platform}-successes-fallback-sport`, text: item.sport }));
     fallback.hidden = Boolean(image);
     image?.addEventListener("error", () => { image.hidden = true; fallback.hidden = false; });
     const featuredBadge = element("span", { className:`${platform}-archive-featured`, text:ui.featuredLabel });

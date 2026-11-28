@@ -1,5 +1,5 @@
-import { element } from "../shared/js/dom.js?v=2.94";
-import { informationView } from "../shared/js/information-data.js?v=2.94";
+import { element } from "../shared/js/dom.js?v=2.96";
+import { informationView } from "../shared/js/information-data.js?v=2.96";
 const el=element;
 const shortDate=(s)=>new Intl.DateTimeFormat("hu-HU",{month:"short",day:"numeric",timeZone:"Europe/Budapest"}).format(new Date(`${s}T12:00:00Z`));
 export function createMobileInformation(config) {
@@ -10,7 +10,6 @@ export function createMobileInformation(config) {
       el("time",{attributes:{datetime:date},text:new Intl.DateTimeFormat("hu-HU",{dateStyle:"full",timeZone:"Europe/Budapest"}).format(new Date(`${date}T12:00:00Z`))})),
     el("nav",{className:"mobile-info-shortcuts",attributes:{"aria-label":info.linksTitle}},
       ...quickLinks.map((link)=>el("a",{attributes:{href:link.href}},
-        el("span",{text:link.icon,attributes:{"aria-hidden":"true"}}),
         el("strong",{text:link.title}),el("small",{text:link.subtitle})))),
     el("section",{className:"mobile-info-panel"},
       el("h2",{text:info.eventsTitle}),

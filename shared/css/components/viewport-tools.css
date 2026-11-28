@@ -30,3 +30,22 @@ html:has(dialog[open]) .segment-companion,html:has(.mobile-search-overlay:not([h
 html:has(.desktop-home[data-theme="light"],.mobile-home[data-theme="light"]) .segment-companion{--companion-bg:#f4f7fa;--companion-fg:#173451;--companion-accent:#795313;--companion-border:#8093a7;color-scheme:light}
 .segment-companion button{background:var(--companion-bg);color:var(--companion-fg);border:1px solid var(--companion-border);border-radius:6px;min-height:44px;padding:6px 9px}.segment-companion button:focus-visible{outline:3px solid var(--companion-accent);outline-offset:2px}.segment-companion button:disabled{opacity:.6}
 
+
+/* 2.96: aloldali felső névsor és görgetett tipográfia, a kézi betűméret megtartásával. */
+html[data-route="page"]{--header-type-scale:1;}
+html[data-route="page"][data-layout-font-scale="large"]{--header-type-scale:1.125;}
+html[data-route="page"][data-layout-font-scale="larger"]{--header-type-scale:1.25;}
+html[data-route="page"] .desktop-brand{--header-title:clamp(20px,2.05vw,30px);--header-subtitle:clamp(12px,1.16vw,17px);--header-compact-ratio:.75;}
+html[data-route="page"] .mobile-brand{--header-title:clamp(12px,3.45vw,18px);--header-subtitle:clamp(11px,2.38vw,12px);--header-compact-ratio:.83;}
+html[data-route="page"][data-layout-family="desktop"] .mobile-brand{--header-title:clamp(23px,2vw,30px);--header-subtitle:15px;--header-compact-ratio:.75;}
+html[data-route="page"][data-layout-family="tablet"] :is(.mobile-brand,.desktop-brand){--header-title:clamp(18px,2.4vw,25px);--header-compact-ratio:.75;}
+html[data-route="page"] :is(.desktop-header,.mobile-header) :is(.desktop-brand,.mobile-brand) strong{font-size:calc(var(--header-title) * var(--header-type-scale));}
+html[data-route="page"] :is(.desktop-header,.mobile-header) :is(.desktop-brand,.mobile-brand) small{font-size:calc(var(--header-subtitle) * var(--header-type-scale));}
+/* A tableten az aloldali fejléc görgetéskor is elérhető. */
+html[data-route="page"][data-layout-family="tablet"] :is(.mobile-header,.desktop-header){position:sticky;top:0;inset-inline:auto;z-index:40;background:var(--background);}
+html[data-route="page"][data-compact-header="true"] :is(.desktop-header,.mobile-header) :is(.desktop-brand,.mobile-brand){line-height:1.08;}
+html[data-route="page"][data-compact-header="true"] :is(.desktop-header,.mobile-header) :is(.desktop-brand,.mobile-brand) strong{font-size:calc(max(11px,var(--header-title) * var(--header-compact-ratio)) * var(--header-type-scale));line-height:1.08;letter-spacing:.035em;}
+html[data-route="page"][data-compact-header="true"] :is(.desktop-header,.mobile-header) :is(.desktop-brand,.mobile-brand) small{font-size:calc(max(11px,var(--header-subtitle) * .8) * var(--header-type-scale));line-height:1.08;}
+html[data-route="page"][data-compact-header="true"] :is(.mobile-motto,.desktop-motto){font-size:.7rem;line-height:1.1;}
+html[data-route="page"][data-compact-header="true"] .desktop-headline{margin-block-end:6px;}
+html[data-route="page"][data-compact-header="true"] .mobile-brand{margin-block-end:3px;}
