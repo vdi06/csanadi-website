@@ -1,9 +1,9 @@
-import {fetchJSON} from "./json-transport.js?v=2.84";
-import {checkedCalendar} from "../calendar-data.js?v=2.84";
-import {checkedDocumentCenter} from "../document-data.js?v=2.84";
-import {checkedMediaCenter} from "../media-data.js?v=2.84";
-import {recordDataLoad} from "../layout-health.js?v=2.84";
-import {expandMediaCatalog} from "./media-catalog.js?v=2.84";
+import {fetchJSON} from "./json-transport.js?v=2.92";
+import {checkedCalendar} from "../calendar-data.js?v=2.92";
+import {checkedDocumentCenter} from "../document-data.js?v=2.92";
+import {checkedMediaCenter} from "../media-data.js?v=2.92";
+import {recordDataLoad} from "../layout-health.js?v=2.92";
+import {expandMediaCatalog} from "./media-catalog.js?v=2.92";
 export const DOMAIN_FILES=Object.freeze({news:"news/public.json",calendar:"calendar/school-year.json",documents:"documents/catalog.json",media:"media/catalog.json"});
 const base=new URL("../../data/",import.meta.url), pending=new WeakMap(), recordsCache=new WeakMap();
 export function assembleDomains(config, records){

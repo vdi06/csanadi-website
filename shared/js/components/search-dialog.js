@@ -1,9 +1,11 @@
-import {highlightText} from "./search-text.js?v=2.84";
-import { element } from "../dom.js?v=2.84";
-import { trapTab } from "../focus.js?v=2.84";
-import { isolateModal } from "../modal.js?v=2.84";
-import { searchSiteResults, prepareSearchIndex, searchIndexReady } from "../search-index.js?v=2.84";
-import { filterSearchItems, navLink, searchItems } from "../shell.js?v=2.84";
+import {ensureDocuments} from "../data/domain-loader.js?v=2.92";
+import {currentMenuLocation} from './wayfinding.js?v=2.92';
+import {highlightText} from "./search-text.js?v=2.92";
+import { element } from "../dom.js?v=2.92";
+import { trapTab } from "../focus.js?v=2.92";
+import { isolateModal } from "../modal.js?v=2.92";
+import { searchSiteResults, prepareSearchIndex, searchIndexReady } from "../search-index.js?v=2.92";
+import { filterSearchItems, navLink, searchItems } from "../shell.js?v=2.92";
 
 /** One shared Spotlight implementation; platform-specific CSS and IDs are selected at mount. */
 export function createSearchDialog(platform, config, trigger, beforeOpen = () => {}) {
@@ -80,7 +82,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
   let previousOverflow;
   let releaseIsolation = () => {};
 
-  let indexPending=false;
+  let indexPending=false,documentsPending=false,documentsFailed=false;
   function render() {
     const query = String(searchInput.value || "").trim();
     const searching = Boolean(query);
@@ -92,6 +94,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
       searchResults.replaceChildren(element("p",{text:"A teljes keresőindex betöltése…",attributes:{role:"status"}}));
       if(!indexPending){indexPending=true;prepareSearchIndex(config).then(()=>{indexPending=false;if(!overlay.hidden)render();}).catch(()=>{indexPending=false;searchCount.textContent="A keresőindex nem tölthető be.";const retry=element("button",{text:"Újrapróbálás",attributes:{type:"button"}});retry.addEventListener("click",render);searchResults.replaceChildren(retry);});}return;
     }
+    if(searching&&!config.documentCenter&&!documentsPending&&!documentsFailed){documentsPending=true;ensureDocuments(config).then(()=>{documentsPending=false;if(!overlay.hidden)render();}).catch(()=>{documentsPending=false;documentsFailed=true;if(!overlay.hidden)render();});}
     // Kategóriaváltáskor a szűrők minden találatot, nem csak az első 12-t számolják.
     const overall = searching ? searchSiteResults(config,query) : null;
     if (!overall?.facets.some(item => item.id === activeCategory)) activeCategory = "all";
@@ -101,6 +104,8 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     searchCount.textContent = searching && activeCategory !== "all"
       ? `${total} ${data.searchResultCountLabel} · összesen ${result.allTotal}`
       : `${total} ${data.searchResultCountLabel}`;
+    if(searching&&documentsPending)searchCount.textContent+=' · Dokumentumok betöltése…';
+    if(searching&&documentsFailed&&!config.documentCenter){suggestions.hidden=false;const retry=element('button',{text:'Dokumentumkeresés újrapróbálása',attributes:{type:'button'}});retry.addEventListener('click',()=>{documentsFailed=false;render();searchInput.focus();});suggestions.append(retry);}
     categoryFilters.hidden = !searching || overall.facets.length < 3;
     categoryFilters.replaceChildren(...(searching ? overall.facets.map(facet => {
       const button = element("button", { className:`${platform}-search-category`, text:`${facet.label} (${facet.count})`,
@@ -126,6 +131,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
         element("span", { className:`${platform}-search-result-glyph`,text:data.searchResultGlyph,attributes:{"aria-hidden":"true"} }));
       highlightText(link.querySelector(`.${platform}-search-result-title`),item.label,query);highlightText(link.querySelector(`.${platform}-search-result-summary`),item.summary,query);
       if(searching&&item.preview&&item.preview!==item.summary){const excerpt=element('span',{className:'search-result-excerpt'});highlightText(excerpt,item.preview,query);link.querySelector(`.${platform}-search-result-copy`).append(excerpt);}
+      const here=currentMenuLocation(config,item.href||'');if(here)link.querySelector(`.${platform}-search-result-copy`).append(element('span',{className:'search-result-excerpt',text:'Kezdőlap › '+here.group.title+' › '+here.page.title+(here.current.id!==here.page.id?' › '+here.current.title:'')}));
       return link;
     }) : [element("div", {className:`${platform}-search-empty`,attributes:{role:"status"}},
       element("strong",{text:searching ? "Nincs találat ebben a kategóriában" : "Nincs gyorselérhetőség"}),
@@ -170,7 +176,9 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
   clearButton.addEventListener("click", () => {
     searchInput.value = ""; activeCategory="all"; visibleLimit=12; render(); searchInput.focus({ preventScroll: true });
   });
-  loadMore.addEventListener("click", () => {visibleLimit+=12;render();loadMore.focus({preventScroll:true});});
+  loadMore.addEventListener("click", () => {const oldLimit=visibleLimit;visibleLimit+=12;render();
+    const firstNew=searchResults.querySelectorAll('a[href]')[oldLimit];
+    (firstNew||(!loadMore.hidden?loadMore:searchInput)).focus();});
   const shortcut=event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"&&![...document.querySelectorAll("dialog[open],[role=dialog][aria-modal=true]")].some(node=>node.getClientRects().length&&!node.closest("[hidden]"))){event.preventDefault();open();}};document.addEventListener("keydown",shortcut);
   trigger.addEventListener("click", () => overlay.hidden ? open() : close());
   closeButton.addEventListener("click", () => close());
@@ -180,11 +188,15 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     trapTab(event, [closeButton, searchInput,
       ...(!clearButton.hidden ? [clearButton] : []),
       ...quickButtons,
+      ...Array.from(suggestions.querySelectorAll("button")),
       ...Array.from(categoryFilters.querySelectorAll("button")),
       ...Array.from(searchResults.querySelectorAll("a[href],button")),loadMore]);
   });
   overlay.addEventListener("click", (event) => {
-    if (event.target.closest?.("a[href]")) close(false);
+    const link=event.target.closest?.("a[href]");if(!link)return;
+    const target=link.getAttribute('href');
+    if(target?.startsWith('#/')&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();close(false);location.hash=target;}
+    else close(false);
   });
   overlay.dataset.adaptiveState='search';overlay.adaptiveSnapshot=()=>({query:searchInput.value,category:activeCategory,limit:visibleLimit,open:!overlay.hidden,start:searchInput.selectionStart,end:searchInput.selectionEnd});overlay.adaptiveRestore=(state)=>{searchInput.value=state.query;activeCategory=state.category;visibleLimit=state.limit;if(state.open){open();try{searchInput.setSelectionRange(state.start,state.end);}catch{}}};return { overlay, close, destroy: () => {document.removeEventListener("keydown",shortcut);close(false);} };
 }

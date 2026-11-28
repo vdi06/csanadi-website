@@ -216,8 +216,8 @@ img { max-width: 100%; }
   box-shadow: 0 0 0 2px rgba(137, 150, 214, .22), inset 0 1px 0 rgba(255,255,255,.15);
 }
 .shell-theme-toggle:hover { filter: brightness(1.09); }
-.shell-crest-toggle { border-radius: 50%; border-width: 2px; }
-.shell-crest { display:block; width: 86%; height:86%; object-fit:contain; background:transparent; }
+.shell-crest-toggle { border-radius: 50%; border:1px solid color-mix(in srgb, var(--accent) 25%, transparent); box-shadow:none; }
+.shell-crest { display:block; width: 96%; height:96%; object-fit:contain; background:transparent; }
 /* A honlap látványos, határozott, de keret nélküli lezárása. */
 .site-footer {
   position:relative; isolation:isolate; overflow:hidden;
@@ -321,3 +321,5 @@ img { max-width: 100%; }
   .footer-notice-icon { transition:none; }
   .footer-notice-icon:hover { transform:none; }
 }
+
+.shell-crest-toggle:hover{border-color:color-mix(in srgb,var(--accent) 45%,transparent);box-shadow:none;}

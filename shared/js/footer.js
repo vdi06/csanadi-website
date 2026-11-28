@@ -1,6 +1,7 @@
-import { element } from "./dom.js?v=2.84";
-import { trapTab } from "./focus.js?v=2.84";
-import { isolateModal } from "./modal.js?v=2.84";
+import {fetchJSON} from "./data/json-transport.js?v=2.92";
+import { element } from "./dom.js?v=2.92";
+import { trapTab } from "./focus.js?v=2.92";
+import { isolateModal } from "./modal.js?v=2.92";
 
 /** Közös JSON-adatfolyam: a platformok csak a lábléc elrendezését stílusozzák.
  * Az adatok csak ellenőrzött, teljes válasz esetén cserélődnek le. */
@@ -163,11 +164,10 @@ export function makeFooter(config, platform) {
     const timeout = setTimeout(() => controller.abort(), 8000);
     try {
       const statusFile=config.contentExpansion?.footerManifest||"site.json";
-      let response = await fetch(`./shared/data/${statusFile}?footer=${Date.now()}`,
-        { cache: "no-store", signal: requestController.signal });
-      if (!response.ok && statusFile!=="site.json") response=await fetch(`./shared/data/site.json?footer=${Date.now()}`,{cache:"no-store",signal:requestController.signal});
-      if (!response.ok) throw new Error("A JSON nem érhető el.");
-      const next = await response.json();
+      if(!['site.json','release-status.json'].includes(statusFile))throw Error('Ismeretlen láblécadat.');
+      const readStatus=path=>fetchJSON(`./shared/data/${path}?footer=${Date.now()}`,{cache:'no-store',signal:controller.signal});
+      let next;
+      try{({data:next}=await readStatus(statusFile));}catch(e){if(statusFile==='site.json'||!/^HTTP \d+$/.test(e.message))throw e;({data:next}=await readStatus('site.json'));}
       const nextFooter = next?.home?.footer;
       if (!active || !validFooter(nextFooter, next?.release)) throw new Error("Érvénytelen frissítés.");
       const nextSignature = JSON.stringify(nextFooter);

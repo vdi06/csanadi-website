@@ -1,7 +1,8 @@
-import { element } from "../shared/js/dom.js?v=2.84";
-import { trapTab } from "../shared/js/focus.js?v=2.84";
-import { isolateModal } from "../shared/js/modal.js?v=2.84";
-import { menuPageHref } from "../shared/js/menu-data.js?v=2.84";
+import {currentMenuLocation} from '../shared/js/components/wayfinding.js?v=2.92';
+import { element } from "../shared/js/dom.js?v=2.92";
+import { trapTab } from "../shared/js/focus.js?v=2.92";
+import { isolateModal } from "../shared/js/modal.js?v=2.92";
+import { menuPageHref } from "../shared/js/menu-data.js?v=2.92";
 
 /** Asztali kétgyűrűs menü: az almenük valós, JSON-vázlatos belső oldalakra visznek. */
 export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
@@ -66,6 +67,7 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
     outerRing.replaceChildren(...(selected.children || []).map((item, i, items) => {
       const node = itemNode(item, "desktop-wheel-sub-node");
       secondControls.push(node);
+      const here=currentMenuLocation(config,location.hash);if(here?.page.id===item.id){node.setAttribute('aria-current',here.current.id===item.id?'page':'location');node.classList.add('is-current-route');}
       // Minden külső gyűrűn pontosan 360/n szögköz: nincs aszimmetrikus ív.
       const angle = -90 + i * 360 / items.length;
       const radians = angle * Math.PI / 180;
@@ -114,6 +116,8 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
     trigger.setAttribute("aria-expanded", "true");
     trigger.setAttribute("aria-label", config.home.header.menuCloseLabel);
     if (openOrigin !== trigger) openOrigin.setAttribute("aria-expanded", "true");
+    const here=currentMenuLocation(config,location.hash);const active=data.items.findIndex(g=>g.id===here?.group.id);
+    if(active>=0)selectRoot(active);
     rootButtons[Math.max(0, rootIndex)].focus({ preventScroll: true });
   }
   trigger.addEventListener("click", () => overlay.hidden ? open() : close());

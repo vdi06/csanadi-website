@@ -1,5 +1,6 @@
-import { element as el } from './dom.js?v=2.84';
-import { openContentDialog } from './content-expansion.js?v=2.84';
+import {fetchJSON} from "./data/json-transport.js?v=2.92";
+import { element as el } from './dom.js?v=2.92';
+import { openContentDialog } from './content-expansion.js?v=2.92';
 const kindLabels={tiles:'Felfedezőpanel',steps:'Lépésenkénti útmutató',timeline:'Idővonal',quiz:'Interaktív tudáspróba',checklist:'Saját ellenőrzőlista',calculator:'Szemléltető kalkulátor'};
 const button=(text)=>el('button',{text,className:'btn activity-button',attributes:{type:'button'}});
 const cache=new WeakMap();
@@ -14,7 +15,7 @@ function validActivity(d,id,meta,config){
 }
 export async function loadActivity(config,id,settingsUrl){
  const meta=config.contentExpansion?.activities?.[id];if(!meta)return null;const m=mapFor(config);if(m.has(id))return m.get(id);
- const task=(async()=>{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),5000);try{if(meta.path!==`activities/${id}.json`)throw Error('Érvénytelen útvonal');const url=new URL(meta.path,settingsUrl);url.searchParams.set('v',config.release);const r=await fetch(url,{signal:controller.signal});if(!r.ok)throw Error('Hiányzó modul');return validActivity(await r.json(),id,meta,config);}catch{return null;}finally{clearTimeout(timer);}})();
+ const task=(async()=>{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),5000);try{if(meta.path!==`activities/${id}.json`)throw Error('Érvénytelen útvonal');const url=new URL(meta.path,settingsUrl);url.searchParams.set('v',config.release);const {data}=await fetchJSON(url,{signal:controller.signal,maxBytes:100000});return validActivity(data,id,meta,config);}catch{return null;}finally{clearTimeout(timer);}})();
  m.set(id,task);const value=await task;if(value)m.set(id,value);else if(m.get(id)===task)m.delete(id);return value;
 }
 const titleFor=(id)=>id;

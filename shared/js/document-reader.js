@@ -1,12 +1,13 @@
-import {recordDataLoad} from "./layout-health.js?v=2.84";
-import { element } from "./dom.js?v=2.84";
+import {fetchJSON,fetchText} from "./data/json-transport.js?v=2.92";
+import {recordDataLoad} from "./layout-health.js?v=2.92";
+import { element } from "./dom.js?v=2.92";
 /** A dokumentumot NEM új lapon, hanem saját vezérlésű <dialog> olvasóban nyitja. */
 const el=element;
 const pdfModuleUrl="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs";
 const workerUrl="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs";
 let pdfModulePromise=null;
 const textCache=new Map();
-async function documentText(item){if(Array.isArray(item.pageTexts))return item.pageTexts;if(item.pageTextSource!==true||!/^[a-z0-9-]+$/.test(item.id))throw Error('Nincs szöveges előnézet.');if(textCache.has(item.id))return textCache.get(item.id);const job=(async()=>{const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),8000),start=performance.now();try{const u=new URL('../data/documents/text/'+item.id+'.json',import.meta.url);const release=new URL(import.meta.url).searchParams.get('v')||'2.75';u.searchParams.set('v',release);const response=await fetch(u,{signal:ctl.signal});if(!response.ok)throw Error('Szöveges előnézet nem elérhető.');const text=await response.text(),data=JSON.parse(text);if(data.schema!=='document-text-1'||data.release!==release||data.id!==item.id||!Array.isArray(data.pageTexts)||data.pageTexts.length!==item.pageCount||data.pageTexts.some(t=>typeof t!=='string'||!t.trim()||t.length>30000))throw Error('Hibás szöveges előnézet.');recordDataLoad('domain','document-text',new TextEncoder().encode(text).length,performance.now()-start);return data.pageTexts;}catch(e){recordDataLoad('domain','document-text',0,0,false);throw e;}finally{clearTimeout(timer);}})();textCache.set(item.id,job);try{return await job;}catch(e){textCache.delete(item.id);throw e;}}
+async function documentText(item){if(Array.isArray(item.pageTexts))return item.pageTexts;if(item.pageTextSource!==true||!/^[a-z0-9-]+$/.test(item.id))throw Error('Nincs szöveges előnézet.');if(textCache.has(item.id))return textCache.get(item.id);const job=(async()=>{const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),8000),start=performance.now();try{const u=new URL('../data/documents/text/'+item.id+'.json',import.meta.url);const release=new URL(import.meta.url).searchParams.get('v')||'2.75';u.searchParams.set('v',release);const {data,bytes}=await fetchJSON(u,{signal:ctl.signal,maxBytes:4000000});if(data.schema!=='document-text-1'||data.release!==release||data.id!==item.id||!Array.isArray(data.pageTexts)||data.pageTexts.length!==item.pageCount||data.pageTexts.some(t=>typeof t!=='string'||!t.trim()||t.length>30000))throw Error('Hibás szöveges előnézet.');recordDataLoad('domain','document-text',bytes,performance.now()-start);return data.pageTexts;}catch(e){recordDataLoad('domain','document-text',0,0,false);throw e;}finally{clearTimeout(timer);}})();textCache.set(item.id,job);try{return await job;}catch(e){textCache.delete(item.id);throw e;}}
 
 const getPdfModule=()=> pdfModulePromise??=import(pdfModuleUrl).catch((err)=>{pdfModulePromise=null;throw err;});
 export function createDocumentReader(scope,platform){
@@ -46,12 +47,11 @@ export function createDocumentReader(scope,platform){
   }
   async function render(){
     if(!current||!dialog.open)return;
-    const turn=++seq;stage.replaceChildren(); updateButtons();
+    const turn=++seq;task?.cancel?.();task=null;stage.replaceChildren(); updateButtons();
     if(current.kind==="txt") {
       showStatus("Szöveges dokumentum betöltése…");
       try{
-        const response=await fetch(current.file,{cache:"force-cache"}); if(!response.ok)throw new Error(`HTTP ${response.status}`);
-        const contents=await response.text(); if(turn!==seq||!dialog.open)return;
+        const {text:contents}=await fetchText(current.file,{cache:"force-cache",maxBytes:1200000}); if(turn!==seq||!dialog.open)return;
         if(contents.length>300000)throw new Error("A fájl túlságosan nagy az előnézethez.");
         stage.append(el("pre",{className:"document-reader-text",text:contents}));showStatus("");
       }catch(err){if(turn===seq)showStatus("A dokumentum nem tölthető be. Ellenőrizd a fájlt, vagy használd a letöltést.");}
@@ -79,6 +79,7 @@ export function createDocumentReader(scope,platform){
       showStatus("PDF-oldal megjelenítése…");
       try {
         const p=await doc.getPage(page);
+        if(turn!==seq||!dialog.open)return;
         const natural=p.getViewport({scale:1});
         const ideal=Math.min(1.5,Math.max(.45,Math.min(850/natural.width,900/natural.height))) * zoom;
         const ratio=Math.min(2,window.devicePixelRatio||1);
@@ -120,7 +121,7 @@ export function createDocumentReader(scope,platform){
   function open(item,trigger,state=null){
     if(!item||item.status!=="available")return;
     openSeq++;seq++;task?.cancel?.();task=null;doc?.destroy?.();doc=null;current=item;page=1;count=item.pageCount||item.pages?.length||1;zoom=1;plain=false;
-    if(state){page=Math.max(1,Math.min(count,state.page||1));zoom=Math.min(2.2,Math.max(.65,state.zoom||1));plain=!!state.plain;}
+    if(state){page=Math.max(1,Math.min(count,state.page||1));zoom=Math.min(2.1,Math.max(.65,state.zoom||1));plain=!!state.plain;}
     returnFocus=trigger||document.activeElement;
     title.textContent=item.title;summary.textContent=item.summary;
     download.setAttribute("href",item.file);download.setAttribute("download",item.file.split("/").at(-1));
@@ -134,7 +135,7 @@ export function createDocumentReader(scope,platform){
   const move=(n)=>{if(page+n<1||page+n>count)return;page+=n;render();};
   prev.addEventListener("click",()=>move(-1)); next.addEventListener("click",()=>move(1));
   minus.addEventListener("click",()=>{zoom=Math.max(.65,Number((zoom-.2).toFixed(2)));render();});
-  plus.addEventListener("click",()=>{zoom=Math.min(2.2,Number((zoom+.2).toFixed(2)));render();});
+  plus.addEventListener("click",()=>{zoom=Math.min(2.1,Number((zoom+.2).toFixed(2)));render();});
   textToggle.addEventListener("click",()=>{plain=!plain;render();});
   closeButton.addEventListener("click",close);
   dialog.addEventListener("close",onClosed);

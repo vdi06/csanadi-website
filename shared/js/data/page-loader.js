@@ -1,6 +1,6 @@
-import {fetchJSON} from "./json-transport.js?v=2.84";
-import {validatePageContent} from "../menu-data.js?v=2.84";
-import {recordDataLoad} from "../layout-health.js?v=2.84";
+import {fetchJSON} from "./json-transport.js?v=2.92";
+import {validatePageContent} from "../menu-data.js?v=2.92";
+import {recordDataLoad} from "../layout-health.js?v=2.92";
 const pending=new WeakMap();
 const base=new URL("../../data/",import.meta.url);
 export async function ensurePage(config,routeId){

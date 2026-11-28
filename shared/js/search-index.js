@@ -1,10 +1,11 @@
-import {fold} from "./components/search-text.js?v=2.84";
-import { checkedFeatureCenters } from "./feature-centers-data.js?v=2.84";
-import { getMenuPage, menuPageHref, pagePreviewSearchText } from "./menu-data.js?v=2.84";
-import { orderedSportSuccesses } from "./successes-data.js?v=2.84";
-import { calendarEntries } from "./calendar-data.js?v=2.84";
-import { newsStoryHref } from "./news-panel.js?v=2.84";
-import { checkedAdmissions } from "./admission-data.js?v=2.84";
+import {fetchJSON} from "./data/json-transport.js?v=2.92";
+import {fold} from "./components/search-text.js?v=2.92";
+import { checkedFeatureCenters } from "./feature-centers-data.js?v=2.92";
+import { getMenuPage, menuPageHref, pagePreviewSearchText } from "./menu-data.js?v=2.92";
+import { orderedSportSuccesses } from "./successes-data.js?v=2.92";
+import { calendarEntries } from "./calendar-data.js?v=2.92";
+import { newsStoryHref } from "./news-panel.js?v=2.92";
+import { checkedAdmissions } from "./admission-data.js?v=2.92";
 
 /** A kereső az aktuálisan betöltött, ellenőrzött site.json-ból épít indexet.
  * A két külön kereső ugyanazt a találati sorrendet használja. */
@@ -21,7 +22,7 @@ export function searchIndexReady(config){return config.pagePreview?.schema!=="sp
 export async function prepareSearchIndex(config){
  if(searchIndexReady(config))return;
  if(pendingSearch.has(config))return pendingSearch.get(config);
- const task=(async()=>{const ctl=new AbortController();const timeout=setTimeout(()=>ctl.abort(),8000);try{const u=new URL("../data/search/page-terms.json",import.meta.url);u.searchParams.set("v",config.release);const res=await fetch(u,{signal:ctl.signal});if(!res.ok)throw Error("Keresőindex nem elérhető.");const data=await res.json();const ids=[...Object.keys(config.pagePreview.catalog),...config.pagePreview.localPages.map(p=>p.id)];if(data.release!==config.release||Object.keys(data.terms||{}).length!==ids.length||ids.some(id=>typeof data.terms[id]!=="string"||data.terms[id].length>100000))throw Error("Hibás keresőindex.");searchTerms.set(config,data.terms);indexCache.delete(config);resultCache.delete(config);}finally{clearTimeout(timeout);}})();pendingSearch.set(config,task);try{return await task;}finally{if(pendingSearch.get(config)===task)pendingSearch.delete(config);}
+ const task=(async()=>{const ctl=new AbortController();const timeout=setTimeout(()=>ctl.abort(),8000);try{const u=new URL("../data/search/page-terms.json",import.meta.url);u.searchParams.set("v",config.release);const {data}=await fetchJSON(u,{signal:ctl.signal,maxBytes:4000000});const ids=[...Object.keys(config.pagePreview.catalog),...config.pagePreview.localPages.map(p=>p.id)];if(data.release!==config.release||Object.keys(data.terms||{}).length!==ids.length||ids.some(id=>typeof data.terms[id]!=="string"||data.terms[id].length>100000))throw Error("Hibás keresőindex.");searchTerms.set(config,data.terms);indexCache.delete(config);resultCache.delete(config);}finally{clearTimeout(timeout);}})();pendingSearch.set(config,task);try{return await task;}finally{if(pendingSearch.get(config)===task)pendingSearch.delete(config);}
 }
 
 /** Elütéstűrő, sávosan korlátozott Damerau–Levenshtein (OSA).
@@ -59,7 +60,7 @@ function editDistanceAtMost(a, b, limit) {
   return previous[m] <= limit;
 }
 
-function tokenScore(queryToken, candidate) {
+export function tokenScore(queryToken, candidate) {
   if (queryToken === candidate) return 100;
   if (candidate.startsWith(queryToken) && queryToken.length >= 2) return 76;
   if (queryToken.length >= 3 && candidate.includes(queryToken)) return 58;
@@ -77,9 +78,9 @@ function createIndex(config) {
   // A HTTPS-ről betöltött, validált kiadás a következő oldalfrissítésig változatlan.
   // Ennél minden billentyűleütésnél elhagyható a nagy JSON újraszerializálása.
   // Szerkesztési/teszt-konfigurációnál a lenyomat továbbra is észleli az adatváltozást.
-  if (cached && config.__staticContent === true) return cached.entries;
+  if (cached && config.__staticContent === true && cached.documents===config.documentCenter) return cached.entries;
   const signature = JSON.stringify([config.site, config.home, config.menu,
-    config.pagePreview, config.publicNews, config.admissionCenter, config.featureCenters, config.contentExpansion]);
+    config.pagePreview, config.publicNews, config.admissionCenter, config.featureCenters, config.contentExpansion,config.documentCenter]);
   if (cached?.signature === signature) return cached.entries;
   const entries = [];
   const uniqueEntries = new Set();
@@ -189,6 +190,8 @@ function createIndex(config) {
     href:newsStoryHref(config,news),
     details:`${news.details.join(" ")} ${news.tags.join(" ")} ${news.date}`
   });
+  // Loaded, validated records only; pending documents are marked, never treated as downloadable.
+  for(const doc of config.documentCenter?.items||[]) add({label:doc.title,short:doc.title,summary:(doc.status==='available'?'Megtekinthető · ':'Feltöltésre vár · ')+doc.summary,category:'Dokumentum',href:'#/oldal/information-documents/dokumentum/'+doc.id,details:[doc.category,...doc.tags,doc.date||''].join(' ')});
   // Az események keresőtalálatai a saját napjukhoz és részleteikhez vezetnek.
   for (const event of calendarEntries(config)) add({
     label:event.title,
@@ -218,7 +221,7 @@ function createIndex(config) {
     category:categories.notice,
     href:`${config.routes.home}/tajekoztatas/${notice.id}`
   });
-  indexCache.set(config, { signature, entries });
+  indexCache.set(config, { signature, entries, documents:config.documentCenter });
   return entries;
 }
 
@@ -227,6 +230,7 @@ export const SEARCH_CATEGORIES = Object.freeze([
   { id:"all", label:"Összes" },
   { id:"pages", label:"Oldalak" },
   { id:"news", label:"Hírek és közlemények" },
+  { id:"documents", label:"Dokumentumok" },
   { id:"events", label:"Események" },
   { id:"sports", label:"Sport" },
   { id:"education", label:"Képzés és felvételi" },
@@ -236,6 +240,7 @@ export const SEARCH_CATEGORIES = Object.freeze([
 
 function categoryId(entry) {
   const type = normalizeSearchText(entry.category);
+  if (/\/dokumentum\//.test(entry.href)) return "documents";
   if (/\/hir\//.test(entry.href) || /kozlemeny|iskolai hir/.test(type)) return "news";
   if (/\/esemeny\//.test(entry.href) || type.includes("esemeny")) return "events";
   if (/sportsiker\//.test(entry.href) || /sportagi|sporthelyszin|sportsiker|sporteredmeny/.test(type)) return "sports";
@@ -292,7 +297,7 @@ function matchingEntries(config, query, sportsOnly = false) {
  * A találati lista csak megjelenítéskor rövidül; az index nem vág le eredményeket. */
 export function searchSiteResults(config, query, { category = "all" } = {}) {
   const key=normalizeSearchText(query);let matches;
-  if(config.__staticContent===true){let cache=resultCache.get(config);if(!cache){cache=new Map();resultCache.set(config,cache);}if(cache.has(key)){matches=cache.get(key);cache.delete(key);}else matches=matchingEntries(config,query);cache.set(key,matches);while(cache.size>8)cache.delete(cache.keys().next().value);}else matches=matchingEntries(config,query);
+  if(config.__staticContent===true){if(indexCache.get(config)?.documents!==config.documentCenter)resultCache.delete(config);let cache=resultCache.get(config);if(!cache){cache=new Map();resultCache.set(config,cache);}if(cache.has(key)){matches=cache.get(key);cache.delete(key);}else matches=matchingEntries(config,query);cache.set(key,matches);while(cache.size>8)cache.delete(cache.keys().next().value);}else matches=matchingEntries(config,query);
   const counts = Object.fromEntries(SEARCH_CATEGORIES.map(item => [item.id, 0]));
   counts.all = matches.length;
   for (const entry of matches) counts[entry.group]++;

@@ -74,3 +74,26 @@ html[data-layout-motion="reduced"] .footer-timeline .numbers-compact-dot{transit
 .site-footer .footer-timeline .numbers-compact-point:focus-visible .numbers-compact-dot{outline:2px solid var(--strip-gold);outline-offset:3px;}
 @container footer-timeline (max-width:760px){.site-footer .footer-timeline .numbers-compact-result{display:none;}}
 @media(max-width:780px){.site-footer .footer-timeline .numbers-compact-result{display:none;}}
+
+/* 2.92 – önálló esemény- és adatablak, közös témapalettával. */
+.school-data-dialog.numbers-event-dialog{width:min(640px,calc(100% - 24px));padding:clamp(12px,3vw,24px);}
+.numbers-event-heading{padding:0 4px 12px;border-bottom:1px solid var(--strip-border);}
+.numbers-event-heading h2{color:var(--strip-text);font-size:clamp(1.35rem,3vw,1.9rem);line-height:1.2;margin:.35rem 0;}
+.numbers-event-heading p,.numbers-event-next p{color:var(--strip-muted);margin:.35rem 0;font-size:.88rem;line-height:1.5;}
+.site-footer .numbers-event-dialog .numbers-selected-event{padding:clamp(12px,2vw,20px);border:1px solid var(--strip-border);border-radius:10px;background:var(--strip-card);margin:14px 0;}
+.numbers-event-dialog .numbers-selected-event h3{color:var(--strip-text);font-size:1.12rem;line-height:1.4;margin:0 0 .6rem;}
+.numbers-event-dialog .numbers-selected-event a{display:inline-flex;align-items:center;min-height:44px;}
+.numbers-event-next{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px 0;}
+.numbers-event-next>div{flex:1 1 240px;min-width:0;}.numbers-event-next .numbers-open-metrics{flex:0 1 auto;margin:0;align-self:center;}
+.numbers-metrics-dialog .numbers-heading{padding-bottom:14px;border-bottom:1px solid var(--strip-border);}
+@media(max-width:480px){.numbers-event-next .numbers-open-metrics{flex:1 1 100%;}.numbers-event-heading h2{padding-right:0;}}
+
+/* A lábléc általános címsor- és bekezdésstílusa nem öröklődhet a párbeszédablakra. */
+.site-footer .numbers-event-dialog .numbers-event-heading h2,.site-footer .numbers-metrics-dialog .numbers-heading h2{color:var(--strip-text);font-size:clamp(1.45rem,2.5vw,2rem);line-height:1.2;letter-spacing:-.02em;margin:.4rem 0;text-align:center;}
+.site-footer .numbers-event-dialog .numbers-event-heading{text-align:center;}
+.site-footer .numbers-event-dialog .numbers-selected-event p{color:var(--strip-text);margin:.4rem 0;}
+.site-footer .numbers-event-dialog .numbers-selected-event .numbers-event-status{color:var(--strip-gold);}
+.site-footer .numbers-event-dialog .numbers-selected-event .numbers-event-source-date{color:var(--strip-muted);}
+.site-footer .numbers-event-dialog .numbers-event-next p,.site-footer .numbers-event-dialog .numbers-event-heading p,.site-footer .numbers-metrics-dialog .numbers-heading p,.site-footer .numbers-metrics-dialog .numbers-footnote,.site-footer .numbers-metrics-dialog .numbers-extra p,.site-footer .numbers-metrics-dialog .numbers-filter-status{color:var(--strip-muted);}
+.site-footer .numbers-metrics-dialog .school-chart-status{color:var(--strip-gold);}
+html body .school-data-dialog.numbers-event-dialog[open]{height:fit-content;block-size:fit-content;min-height:0;max-height:calc(100dvh - 24px);}

@@ -34,3 +34,28 @@ html[data-layout-motion="reduced"]{--component-motion-duration:0ms;}
 /* A párbeszédablakokon belüli natív vezérlők a tényleges témát öröklik. */
 html[data-site-theme=light] dialog[open]{color-scheme:light}html[data-site-theme=dark] dialog[open]{color-scheme:dark}
 html body dialog[open] :is(button,select,input,textarea):focus-visible{scroll-margin-block:12px;}
+
+/* 2.92: egységes kezelőállapotok a közös felületeken. */
+:is(.wayfinding-dialog,.page-library-panel,.segment-companion) :is(button,input,select,textarea):focus-visible{outline:2px solid var(--dialog-focus);outline-offset:3px;scroll-margin-block:12px;}
+:is(.wayfinding-dialog,.page-library-panel,.segment-companion) button:disabled{opacity:.65;cursor:not-allowed;}
+.segment-companion{overscroll-behavior:contain;}.segment-companion .segment-reading-body{min-width:0;overflow-wrap:anywhere;}
+@media (forced-colors:active){:is(.wayfinding-dialog,.page-library-panel,.segment-companion) :focus-visible{outline-color:Highlight;}}
+
+/* 2.92: közös kezelőfelületi réteg, a gyűrű és a fejléc címerének geometriája érintetlen. */
+:root {--ui-radius:12px;--ui-gap:8px;--ui-stroke:color-mix(in srgb,var(--dialog-ink) 24%,var(--dialog-surface));--ui-soft:color-mix(in srgb,var(--dialog-surface) 94%,var(--dialog-ink));--ui-selected:color-mix(in srgb,var(--dialog-surface) 79%,var(--dialog-focus));}
+:is(.wayfinding-dialog,.page-library-panel,.segment-companion) :is(.wayfinding-modes,.utility-actions){gap:var(--ui-gap);}
+:is(.wayfinding-dialog,.page-library-panel,.segment-companion) :is(button,input:not([type=checkbox],[type=radio],[type=file]),textarea,select){border-radius:var(--ui-radius);}
+:is(.wayfinding-dialog,.page-library-panel,.segment-companion) :is(button,.adaptive-control){transition:background-color var(--component-motion-duration),border-color var(--component-motion-duration);}
+.wayfinding-dialog .wayfinding-modes button{border:1px solid var(--ui-stroke);background:var(--ui-soft);}
+.wayfinding-dialog .wayfinding-modes button[aria-pressed=true]{background:var(--ui-selected);border-color:var(--dialog-focus);outline:2px solid var(--dialog-focus);outline-offset:-2px;}
+.wayfinding-dialog .wayfinding-category{border-color:var(--ui-stroke);border-radius:var(--ui-radius);background:var(--ui-soft);}
+.wayfinding-dialog .wayfinding-category h3 button{background:var(--dialog-surface);}
+.wayfinding-dialog .wayfinding-list a[aria-current=page]{background:var(--ui-selected);}
+.wayfinding-dialog .wayfinding-dialog-head{border-bottom:1px solid var(--ui-stroke);padding-bottom:10px;margin-bottom:8px;}
+.wayfinding-dialog .wayfinding-filter input{border-color:var(--ui-stroke);}
+.wayfinding-resume-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;margin-block:4px;}
+.wayfinding-resume-group button{border:1px solid var(--ui-stroke);border-radius:var(--ui-radius);padding-inline:10px;text-decoration:none;}
+.segment-companion .segment-preview{max-block-size:clamp(180px,54dvh,580px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;min-width:0;}
+.segment-companion .segment-reading-body details{border-radius:var(--ui-radius);}
+@media (prefers-reduced-motion:reduce){:is(.wayfinding-dialog,.page-library-panel,.segment-companion) :is(button,.adaptive-control){transition:none!important;}}
+@media (forced-colors:active){.wayfinding-dialog .wayfinding-modes button[aria-pressed=true]{outline:2px solid Highlight;}}

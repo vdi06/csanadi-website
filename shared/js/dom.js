@@ -1,4 +1,4 @@
-import { responsiveMediaAttributes } from "./responsive-media.js?v=2.84";
+import { responsiveMediaAttributes } from "./responsive-media.js?v=2.92";
 /** Kis DOM-építő: feliratok és útvonalak kizárólag JSON-adatokból érkeznek. */
 export function element(tag, { className = "", text, attributes = {} } = {}, ...children) {
   const node = document.createElement(tag);
@@ -28,7 +28,7 @@ export function element(tag, { className = "", text, attributes = {} } = {}, ...
 
 export function crest(config, className = "school-crest") {
   return element("img", { className, attributes: {
-    src: config.site.crest,
+    src: className === "shell-crest" ? (config.site.headerCrest || config.site.crest) : config.site.crest,
     alt: config.site.crestAlt,
     width: 512,
     height: 512,

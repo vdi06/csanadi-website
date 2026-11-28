@@ -1,8 +1,8 @@
 {
   "schema": "local-document-audit-1",
-  "from": "2.82",
-  "to": "2.84",
-  "note": "Két helyi csomag összehasonlítása, nem hivatalos iratverzió vagy hatályossági igazolás.",
+  "from": "2.91",
+  "to": "2.92",
+  "note": "A 2.91 és 2.92 közötti dokumentumrekordok és fájlok összevetése; változatlan dokumentumok.",
   "items": [
     {
       "id": "adatkezelesi-szabalyzat",

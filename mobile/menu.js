@@ -1,7 +1,8 @@
-import { element } from "../shared/js/dom.js?v=2.84";
-import { trapTab } from "../shared/js/focus.js?v=2.84";
-import { isolateModal } from "../shared/js/modal.js?v=2.84";
-import { menuPageHref } from "../shared/js/menu-data.js?v=2.84";
+import {currentMenuLocation} from '../shared/js/components/wayfinding.js?v=2.92';
+import { element } from "../shared/js/dom.js?v=2.92";
+import { trapTab } from "../shared/js/focus.js?v=2.92";
+import { isolateModal } from "../shared/js/modal.js?v=2.92";
+import { menuPageHref } from "../shared/js/menu-data.js?v=2.92";
 
 /** Mobilos iránytű: kizárólag főpontok és egyetlen almenürács. */
 export function createMobileMenu(config, trigger, beforeOpen = () => {}) {
@@ -55,6 +56,7 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}) {
     secondControls = (selected.children || []).map((child) =>
       element("a", { className:"mobile-compass-grid-item mobile-compass-grid-target",
         text:child.label, attributes: { href:child.href || menuPageHref(child.id) } }));
+    const here=currentMenuLocation(config,location.hash);for(const node of secondControls)if(here&&node.getAttribute('href')===menuPageHref(here.page.id)){node.setAttribute('aria-current',here.current.id===here.page.id?'page':'location');node.classList.add('is-current-route');}
     subGrid.replaceChildren(...secondControls);
     subSection.hidden = secondControls.length === 0;
   }
@@ -103,6 +105,8 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}) {
     clearRoot();
     trigger.setAttribute("aria-expanded", "true");
     trigger.setAttribute("aria-label", config.home.header.menuCloseLabel);
+    const here=currentMenuLocation(config,location.hash);const active=data.items.findIndex(g=>g.id===here?.group.id);
+    if(active>=0)selectRoot(active);
     centerButton.focus({ preventScroll:true });
   }
   trigger.addEventListener("click", () => overlay.hidden ? open() : close());

@@ -1,20 +1,23 @@
-import {mountViewportAdaptation} from "./components/viewport-adaptation.js?v=2.84";
-import {mountPageLibrary} from "./components/page-library.js?v=2.84";
-import {hydrateStartupDomains,ensureDocuments} from "./data/domain-loader.js?v=2.84";
-import {ensurePage} from "./data/page-loader.js?v=2.84";
-import {installHealth,recordConfig} from "./layout-health.js?v=2.84";
+import {mountChoiceControls} from "./components/choice-controls.js?v=2.92";
+import {mountWayfinding} from "./components/wayfinding.js?v=2.92";
+import {fetchJSON} from "./data/json-transport.js?v=2.92";
+import {mountViewportAdaptation} from "./components/viewport-adaptation.js?v=2.92";
+import {mountPageLibrary} from "./components/page-library.js?v=2.92";
+import {hydrateStartupDomains,ensureDocuments} from "./data/domain-loader.js?v=2.92";
+import {ensurePage} from "./data/page-loader.js?v=2.92";
+import {installHealth,recordConfig} from "./layout-health.js?v=2.92";
 installHealth();
-import { trackLiveState, resetSwitchState, switchBlocked, captureState, restoreState, noteDeferred } from "./layout-state.js?v=2.84";
-import { configureLegacyMedia } from "./layout-controller.js?v=2.84";
-import { configureResponsiveMedia } from "./responsive-media.js?v=2.84";
-import { initLayout, layoutNow } from "./layout-controller.js?v=2.84";
-import { mountLayoutPanel } from "./layout-panel.js?v=2.84";
-import { loadActivity } from "./page-activities.js?v=2.84";
+import { trackLiveState, resetSwitchState, switchBlocked, captureState, restoreState, noteDeferred } from "./layout-state.js?v=2.92";
+import { configureLegacyMedia } from "./layout-controller.js?v=2.92";
+import { configureResponsiveMedia } from "./responsive-media.js?v=2.92";
+import { initLayout, layoutNow } from "./layout-controller.js?v=2.92";
+import { mountLayoutPanel } from "./layout-panel.js?v=2.92";
+import { loadActivity } from "./page-activities.js?v=2.92";
 /** Egyetlen HTML, közvetlen kezdőlap és valódi menüvégpont-útvonalak. */
-import { validateMenu, getMenuPage } from "./menu-data.js?v=2.84";
-import { featuredSportSuccesses, archivedSportSuccesses } from "./successes-data.js?v=2.84";
-import { eventById } from "./calendar-data.js?v=2.84";
-import { mountOffline } from "./offline.js?v=2.84";
+import { validateMenu, getMenuPage } from "./menu-data.js?v=2.92";
+import { featuredSportSuccesses, archivedSportSuccesses } from "./successes-data.js?v=2.92";
+import { eventById } from "./calendar-data.js?v=2.92";
+import { mountOffline } from "./offline.js?v=2.92";
 const root = document.getElementById("app");
 const wantedRenderer = () => layoutNow().family;
 const settingsUrl = new URL("../data/site.json", import.meta.url);
@@ -37,6 +40,7 @@ let platformRetryTimer = 0;
 let platformRetryFailures = 0;
 let switchTimer=0;
 trackLiveState(root);
+mountChoiceControls(document.body);
 function requestStructural(){clearTimeout(switchTimer);switchTimer=setTimeout(()=>{if(!initialized||lastMountedHash!==location.hash||wantedRenderer()===activePlatform)return;const why=switchBlocked(root,route());if(why){noteDeferred(why);return;}void render(true).catch(console.error);},180);}
 root.addEventListener("close",requestStructural,true);
 root.addEventListener("click",()=>{if(wantedRenderer()!==activePlatform)requestStructural();},true);
@@ -82,7 +86,8 @@ function route() {
   if (archiveMatch && archivedSportSuccesses(config).some((item) => item.id === archiveMatch[1])) {
     return "page:sports-results";
   }
-  const match = /^#\/oldal\/([a-z0-9-]+)$/.exec(location.hash);
+  if (/^#\/oldal\/information-documents\/dokumentum\/[a-z0-9-]{1,120}$/.test(location.hash)) return "page:information-documents";
+  const match = /^#\/oldal\/([a-z0-9-]+)(?:\/szakasz\/[a-z0-9-]+)?$/.exec(location.hash);
   return match && getMenuPage(config, match[1]) ? `page:${match[1]}` : "home";
 }
 
@@ -97,8 +102,8 @@ function mountView(platform, module, selectedRoute, snapshot=null) {
   document.title = menuPage ? `${menuPage.title} – ${config.site.fullName}` : config.site.fullName;
   const destroyView = module.mount(root, config, selectedRoute) || (() => {});
   const destroyPanel = mountLayoutPanel(root,config);
-  const destroyViewport=mountViewportAdaptation(root,config),destroyLibrary=mountPageLibrary(root,config,selectedRoute);
-  destroyCurrent = () => { destroyViewport(); destroyLibrary(); destroyPanel(); destroyView(); };
+  const destroyViewport=mountViewportAdaptation(root,config),destroyLibrary=mountPageLibrary(root,config,selectedRoute),destroyWayfinding=mountWayfinding(root,config,selectedRoute);
+  destroyCurrent = () => { destroyWayfinding(); destroyViewport(); destroyLibrary(); destroyPanel(); destroyView(); };
   if (routeChanged) window.scrollTo?.({ top:0, behavior:"instant" });
   if (hasRendered) {
     const searchDetailOpen = (selectedRoute.startsWith("page:news-") &&
@@ -193,9 +198,8 @@ async function ensureFullConfig(){
   if(!config?.gateOnly)return;
   if(!fullConfigPromise)fullConfigPromise=(async()=>{
     const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),8000);
-    try{const u=new URL(settingsUrl);u.searchParams.set('check',String(Date.now()));const started=performance.now();
-      const response=await fetch(u,{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('Tartalmi JSON: '+response.status);
-      const raw=await response.text(),fetched=performance.now(),parsed=JSON.parse(raw);recordConfig(new TextEncoder().encode(raw).length,fetched-started,performance.now()-fetched);const next=await hydrateStartupDomains(parsed);
+    try{const u=new URL(settingsUrl);u.searchParams.set('check',String(Date.now()));
+      const {data:parsed,bytes,fetchMs,parseMs}=await fetchJSON(u,{cache:'no-store',signal:controller.signal});recordConfig(bytes,fetchMs,parseMs);const next=await hydrateStartupDomains(parsed);
       if(next.release!==config.release||next.schemaVersion!==config.schemaVersion||next.gateOnly)throw Error('Eltérő tartalmi kiadás.');
       await ensurePage(next,"information-timetable");validateMenu(next,{deferDocuments:true});Object.defineProperty(next,'__staticContent',{value:true});config=next;configureResponsiveMedia(config.adaptiveLayout?.responsiveMedia);
     }finally{clearTimeout(timer);}
@@ -241,10 +245,8 @@ async function loadConfig() {
   try {
     const freshSettings = new URL(gateHash()?"gate-config.json":settingsUrl,settingsUrl);
     freshSettings.searchParams.set("check", String(Date.now()));
-    const started=performance.now();
-    const response = await fetch(freshSettings, { cache:"no-store", signal:controller.signal });
-    if (!response.ok) throw new Error(`Hiányzó JSON: ${response.status}`);
-    const raw=await response.text();const fetched=performance.now();const parsed=JSON.parse(raw);recordConfig(new TextEncoder().encode(raw).length,fetched-started,performance.now()-fetched);const nextConfig=await hydrateStartupDomains(parsed);
+    
+    const {data:parsed,bytes,fetchMs,parseMs}=await fetchJSON(freshSettings,{cache:"no-store",signal:controller.signal});recordConfig(bytes,fetchMs,parseMs);const nextConfig=await hydrateStartupDomains(parsed);
     if (nextConfig?.schemaVersion !== "2.30" || !nextConfig.routes?.home ||
       nextConfig.routes.gate !== "#/" || nextConfig.gate?.frames !== 30) {
       throw new Error("A honlap JSON-beállításai hibásak.");

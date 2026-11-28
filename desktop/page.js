@@ -1,13 +1,13 @@
-import {makePagePoints} from "../shared/js/components/page-points.js?v=2.84";
-import { collectionView, relatedView, openContentDialog } from "../shared/js/content-expansion.js?v=2.84";
-import { element } from "../shared/js/dom.js?v=2.84";
-import { getMenuPage } from "../shared/js/menu-data.js?v=2.84";
+import {makePagePoints} from "../shared/js/components/page-points.js?v=2.92";
+import { collectionView, relatedView, openContentDialog } from "../shared/js/content-expansion.js?v=2.92";
+import { element } from "../shared/js/dom.js?v=2.92";
+import { getMenuPage } from "../shared/js/menu-data.js?v=2.92";
 
 const cls = (part) => `desktop-page-${part}`;
 const {details:detailsList,point:classicPoint}=makePagePoints(cls);
 
 function richGroup(group, kind) {
-  const heading = element("h3", { className:cls("card-group-title"), text:group.title });
+  const heading = element("h3", { className:cls("card-group-title"), text:group.title, attributes:{"data-section-key":group.sectionId,"data-section-alias":group.sectionAlias} });
   if (kind === "accordion") {
     return element("section", { className:`${cls("card-group")} accordion` }, heading,
       ...group.points.map((point) => element("details", {
@@ -60,7 +60,7 @@ function cardElement(card, config, page) {
   return element("section", {
     className:`${cls("card")} card ${cls("kind-" + kind)}${wide ? " is-wide" : ""}${extra}`
   }, element("div", { className:`${cls("card-body")} card-body` },
-    element("h2", { className:`${cls("card-title")} card-title`, text:card.title }),
+    element("h2", { className:`${cls("card-title")} card-title`, text:card.title, attributes:{"data-section-key":card.sectionId,"data-section-alias":card.sectionAlias} }),
     element("p", { className:`${cls("card-summary")} card-text`, text:card.summary }),
     ...card.groups.map((group) => richGroup(group,kind)),
     ...(kind === "gallery" && page.galleryCategory ? [gallery(config,page.galleryCategory)] : [])));

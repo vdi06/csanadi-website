@@ -1,14 +1,16 @@
-import {optionalData} from '../data/optional-data.js?v=2.84';
-import {readLocalList,saveLocalList} from "./local-files.js?v=2.84";
-import {element as el} from "../dom.js?v=2.84";
-import {checkedDocumentCenter,documentResults} from "../document-data.js?v=2.84";
-import {createDocumentReader} from "../document-reader.js?v=2.84";
-import {registerAdaptiveState} from "../state/component-state.js?v=2.84";
+import {optionalData} from '../data/optional-data.js?v=2.92';
+import {readLocalList,saveLocalList} from "./local-files.js?v=2.92";
+import {element as el} from "../dom.js?v=2.92";
+import {checkedDocumentCenter,documentResults} from "../document-data.js?v=2.92";
+import {createDocumentReader} from "../document-reader.js?v=2.92";
+import {registerAdaptiveState} from "../state/component-state.js?v=2.92";
 /** Shared behavior; platform-specific markup remains distinct. */
 export function createDocumentCenter(config,platform){
  const desktop=platform==="desktop",settings=checkedDocumentCenter(config),pageSize=settings[platform+"PageSize"];
  const favoriteKey="csanadi.document-favorites.v1",allowed=new Set(settings.items.map(d=>d.id));let favorites=new Set(readLocalList(favoriteKey,allowed,settings.items.length)),onlyFavorites=false;
  let category="all",status="all",query="",sort=settings.defaultSort,limit=pageSize;
+ const requestedId=/^#\/oldal\/information-documents\/dokumentum\/([a-z0-9-]{1,120})$/.exec(location.hash)?.[1];
+ let selectedId=requestedId&&allowed.has(requestedId)?requestedId:null;let selectionNotice=null;
  const section=el("section",{className:`${platform}-document-center document-center`,attributes:{"aria-label":desktop?"Hivatalos dokumentumok és dokumentumnézegető":"Mobil dokumentumközpont"}});
  const reader=createDocumentReader(section,platform);
  const intro=el(desktop?"div":"header",{className:desktop?"document-center-lead":"mobile-document-lead"},el("p",{className:"document-center-eyebrow",text:settings.eyebrow}),el("h2",{text:desktop?"Dokumentumok egy helyen":"Dokumentumtár"}),el("p",{text:settings.intro}));
@@ -23,10 +25,10 @@ export function createDocumentCenter(config,platform){
  const more=el("button",{className:"document-center-more btn",text:"További dokumentumok",attributes:{type:"button"}});
  if(desktop)for(const cat of settings.categories){const button=el("button",{className:"desktop-document-category",text:cat.label,attributes:{type:"button","data-category":cat.id,"aria-pressed":String(cat.id===category)}});button.addEventListener("click",()=>{category=cat.id;reset();});catBox.append(button);}
  else catSelect.addEventListener("change",()=>{category=catSelect.value;reset();});
- function reset(){limit=pageSize;render();}
+ function reset(){selectedId=null;selectionNotice?.remove();limit=pageSize;render();}
  search.addEventListener("input",()=>{query=search.value;reset();});statusSelect.addEventListener("change",()=>{status=statusSelect.value;reset();});sortSelect.addEventListener("change",()=>{sort=sortSelect.value;reset();});more.addEventListener("click",()=>{limit+=pageSize;render();});
  function render(){
-  const found=documentResults(config,{category,status,query,sort}).filter(d=>!onlyFavorites||favorites.has(d.id));catBox?.querySelectorAll("button").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.category===category)));
+  const found=documentResults(config,{category,status,query,sort}).filter(d=>(!selectedId||d.id===selectedId)&&(!onlyFavorites||favorites.has(d.id)));catBox?.querySelectorAll("button").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.category===category)));
   count.textContent=`${Math.min(limit,found.length)} / ${found.length} dokumentum`+(desktop?` · ${found.filter(d=>d.status==="available").length} megtekinthető`:"");
   grid.replaceChildren(...found.slice(0,limit).map(doc=>{
    const ready=doc.status==="available",label=settings.categories.find(c=>c.id===doc.category)?.label||"";
@@ -40,8 +42,9 @@ export function createDocumentCenter(config,platform){
   }));
   if(!found.length)grid.append(el("p",{className:"document-center-empty",text:desktop?"Nincs megfelelő dokumentum. Módosítsd a szűrőket vagy a keresést.":"Nincs ilyen dokumentum."}));more.hidden=limit>=found.length;
  }
+ if(requestedId){const selected=settings.items.find(d=>d.id===selectedId);selectionNotice=el('div',{className:'document-deep-link'},el('p',{text:selected?'Közvetlen dokumentumhivatkozás: '+selected.title:'A hivatkozott dokumentum nem található. Az összes rekordot mutatjuk.',attributes:{role:'status'}}));const all=el('button',{text:'Összes dokumentum megjelenítése',className:'adaptive-control',attributes:{type:'button'}});all.addEventListener('click',()=>{selectedId=null;selectionNotice.remove();reset();search.focus();});selectionNotice.append(all);section.append(selectionNotice);}
  const searchLabel=el("label",{className:"visually-hidden",text:"Dokumentum keresése",attributes:{for:`${platform}-document-search`}});
  if(desktop)section.append(intro,el("div",{className:"desktop-document-layout"},catBox,el("div",{className:"desktop-document-main"},el("div",{className:"desktop-document-toolbar"},searchLabel,search,statusSelect,sortSelect,favoriteFilter),count,grid,more)));
  else section.append(intro,el("div",{className:"mobile-document-filters"},searchLabel,search,el("div",{className:"mobile-document-filter-row"},catSelect,statusSelect),sortSelect,favoriteFilter),count,grid,more);
- registerAdaptiveState(section,"documents",{snapshot:()=>({category,status,query,sort,limit,onlyFavorites,favorites:[...favorites],reader:reader.snapshot()}),restore:state=>{({category,status,query,sort,limit}=state);onlyFavorites=!!state.onlyFavorites;favorites=new Set((state.favorites||[]).filter(id=>allowed.has(id)));favoriteFilter.setAttribute("aria-pressed",String(onlyFavorites));search.value=query;if(catSelect)catSelect.value=category;statusSelect.value=status;sortSelect.value=sort;render();if(state.reader){const item=settings.items.find(d=>d.id===state.reader.id);const trigger=[...section.querySelectorAll("[data-doc-id]")].find(e=>e.dataset.docId===item?.id);if(item)reader.open(item,trigger,state.reader);}}});render();return {section,destroy(){reader.destroy();}};
+ registerAdaptiveState(section,"documents",{snapshot:()=>({category,status,query,sort,limit,selectedId,onlyFavorites,favorites:[...favorites],reader:reader.snapshot()}),restore:state=>{({category,status,query,sort,limit}=state);selectedId=allowed.has(state.selectedId)?state.selectedId:null;onlyFavorites=!!state.onlyFavorites;favorites=new Set((state.favorites||[]).filter(id=>allowed.has(id)));favoriteFilter.setAttribute("aria-pressed",String(onlyFavorites));search.value=query;if(catSelect)catSelect.value=category;statusSelect.value=status;sortSelect.value=sort;render();if(state.reader){const item=settings.items.find(d=>d.id===state.reader.id);const trigger=[...section.querySelectorAll("[data-doc-id]")].find(e=>e.dataset.docId===item?.id);if(item)reader.open(item,trigger,state.reader);}}});render();return {section,destroy(){reader.destroy();}};
 }

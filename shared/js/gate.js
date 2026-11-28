@@ -1,5 +1,5 @@
-import {dataSaving,layoutNow} from "./layout-controller.js?v=2.84";
-import { element, crest, schoolDisplayNames } from "./dom.js?v=2.84";
+import {dataSaving,layoutNow,preferences,updatePreference} from "./layout-controller.js?v=2.92";
+import { element, crest, schoolDisplayNames } from "./dom.js?v=2.92";
 
 const NS = "http://www.w3.org/2000/svg";
 const DOOR_SHAPE = "M 6 78 C 37 48 76 17 140 12 C 204 17 243 48 274 78 L 274 510 Q 274 514 269 514 L 11 514 Q 6 514 6 510 Z";
@@ -117,7 +117,11 @@ export function mountGate(root, config, platform, enter) {
   screen.style.setProperty("--opening-duration", `${duration}ms`);
   screen.style.setProperty("--finish-duration", `${settings.finishFadeMs}ms`);
   screen.style.setProperty("--finish-blur", `${settings.finishBlurPx}px`);
-  root.replaceChildren(screen);
+  const chooser=element('div',{className:'gate-layout-choice',attributes:{'aria-label':'Megjelenítés kiválasztása',role:'group'}},element('span',{className:'gate-layout-label',text:'Megjelenítés'}));
+  const modes=[['auto','Automatikus'],['desktop','Asztali'],['tablet','Tablet'],['mobile','Telefon']];
+  const drawMode=()=>{const pref=preferences();for(const b of chooser.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.mode===pref.mode));const automatic=chooser.querySelector('[data-mode=auto]');automatic.textContent='Automatikus'+(pref.mode==='auto'?' · '+({mobile:'Telefon',tablet:'Tablet',desktop:'Asztali'}[layoutNow().family]||''):'');};
+  for(const [mode,label] of modes){const b=element('button',{text:label,attributes:{type:'button','data-mode':mode,'aria-pressed':'false'}});b.addEventListener('click',()=>{updatePreference({mode});drawMode();});chooser.append(b);}
+  screen.append(chooser);drawMode();root.replaceChildren(screen);
 
   // 30 képfázis között is folyamatosan, a kijelző képfrissítéséhez igazodva
   // keverjük a két szomszédos fotót. Nincs opacity CSS-transition és képcsere.
@@ -153,7 +157,7 @@ export function mountGate(root, config, platform, enter) {
   function startOpening() {
     if (opening || destroyed) return;
     opening = true;
-    button.disabled = true;
+    button.disabled = true;for(const choice of chooser.querySelectorAll("button"))choice.disabled=true;
     const reduced = layoutNow().motion==="reduced" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) { navigate(); return; }
     Promise.all(decoded).then(() => {

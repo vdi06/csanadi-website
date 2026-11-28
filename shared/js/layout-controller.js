@@ -1,5 +1,5 @@
-import {healthDiagnostics} from "./layout-health.js?v=2.84";
-import { switchDiagnostics } from "./layout-state.js?v=2.84";
+import {healthDiagnostics} from "./layout-health.js?v=2.92";
+import { switchDiagnostics } from "./layout-state.js?v=2.92";
 /** 2.68: tisztán számolható méretprofil és külön interakciós profil. */
 export const DEFAULT_LAYOUT = Object.freeze({version:1,breakpoints:[480,768,1024,1440,1920],lowHeight:480,profiles:[{id:'P1',family:'mobile',gutter:12,max:640},{id:'P2',family:'mobile',gutter:16,max:760},{id:'P3',family:'tablet',gutter:24,max:960},{id:'P4',family:'desktop',gutter:32,max:1200},{id:'P5',family:'desktop',gutter:40,max:1360},{id:'P6',family:'desktop',gutter:48,max:1600}],containerBreakpoints:[360,720,1050],orientationPolicy:{phoneShortMax:600,tabletShortMax:1024}});
 export const DEFAULT_PREF=Object.freeze({version:1,mode:'auto',orientation:'auto',density:'normal',controls:'auto',motion:'auto',data:'auto',fontScale:'normal',contrast:'normal',remember:true});
@@ -9,7 +9,16 @@ const families=['mobile','mobile','tablet','desktop','desktop','desktop'];
 const ordered=(a,n)=>Array.isArray(a)&&a.length===n&&a.every((x,i)=>Number.isInteger(x)&&x>=240&&x<=8192&&(!i||x>a[i-1]));
 export function validateLayout(c){return !!(c&&c.version===1&&ordered(c.breakpoints,5)&&ordered(c.containerBreakpoints,3)&&Number.isInteger(c.lowHeight)&&c.lowHeight>=240&&c.lowHeight<=1000&&(!c.legacyMedia||Object.entries(c.legacyMedia).every(([k,v])=>/^(width|height)-\d+$/.test(k)&&Number.isInteger(v)&&v>=200&&v<=8192))&&(!c.componentBreakpoints||Object.entries(c.componentBreakpoints).every(([k,v])=>/^[a-z][a-z-]+$/.test(k)&&Number.isInteger(v)&&v>=240&&v<=2400))&&(!c.orientationPolicy||(Number.isInteger(c.orientationPolicy.phoneShortMax)&&Number.isInteger(c.orientationPolicy.tabletShortMax)&&c.orientationPolicy.phoneShortMax>=400&&c.orientationPolicy.phoneShortMax<c.orientationPolicy.tabletShortMax&&c.orientationPolicy.tabletShortMax<=1440))&&Array.isArray(c.profiles)&&c.profiles.length===6&&c.profiles.every((p,i)=>p&&p.id===`P${i+1}`&&p.family===families[i]&&Number.isInteger(p.gutter)&&p.gutter>=0&&p.gutter<=64&&Number.isInteger(p.max)&&p.max>=320&&p.max<=2400));}
 export function normalizePreference(v){const p={...DEFAULT_PREF};if(v?.version===1){for(const [k,values] of Object.entries(choices))if(values.includes(v[k]))p[k]=v[k];if(typeof v.remember==='boolean')p.remember=v.remember;}return p;}
-/** A fizikai készüléktípus nem állapítható meg biztosan. A rövid oldal csak érintésközpontú, fekvő nézetben módosítja az automatikus családot. */
+/** A fizikai készüléktípus csak közelíthető; az állandó eszközprofil független a viewport tájolásától. */
+export function detectDeviceFamily({ua='',platform='',mobileHint,maxTouchPoints=0,screenWidth=0,screenHeight=0,primaryCoarse=false,touch=false,fine=false,hover=false}={}){
+ const ipad=/iPad/i.test(ua)||(/Mac/i.test(platform)&&maxTouchPoints>1);
+ if(ipad||/Tablet|PlayBook|Silk/i.test(ua)||(/Android/i.test(ua)&&!/Mobile/i.test(ua)))return 'tablet';
+ if(/iPhone|iPod|Windows Phone/i.test(ua)||(/Android/i.test(ua)&&/Mobile/i.test(ua))||mobileHint===true)return 'mobile';
+ const short=Math.min(screenWidth,screenHeight);
+ if((primaryCoarse||(touch&&!(fine&&hover)))&&short>0)return short<600?'mobile':'tablet';
+ if(/Windows|Mac|Linux|CrOS/i.test(ua+' '+platform)||fine&&hover)return 'desktop';
+ return null;
+}
 export function resolveLayout(c,p,cap){
  const w=Math.max(0,Number(cap.width)||0),h=Math.max(0,Number(cap.height)||0);
  const index=Number.isInteger(cap.index)&&cap.index>=0&&cap.index<6?cap.index:c.breakpoints.filter(x=>w>=x).length;
@@ -25,7 +34,9 @@ export function resolveLayout(c,p,cap){
  }
  const allowed=index<2?['mobile']:index===2?['mobile','tablet']:['mobile','tablet','desktop'];
  // A kézi család felülbírálhatja a heurisztikát, de a helyigényt nem.
- const family=p.mode==='auto'||!allowed.includes(p.mode)?automatic:p.mode;
+ const stable=cap.deviceFamily;
+ if(['mobile','tablet','desktop'].includes(stable)){automatic=stable;decision='device-family';}
+ const family=p.mode==='auto'?automatic:stable?p.mode:(!allowed.includes(p.mode)?automatic:p.mode);
  const requestedOrientation=p.orientation||'auto';
  // Álló sűrűség széles ablakban is választható; fekvő rács csak elegendő szélességnél.
  const orientationLimited=requestedOrientation==='landscape'&&index===0;
@@ -39,7 +50,8 @@ export function configureLegacyMedia(sheet){if(!sheet)return;try{const walk=rule
 let settings=DEFAULT_LAYOUT, preference={...DEFAULT_PREF}, current=null, storage='unknown', configStatus='default', reason='initial', changes=0, callback=()=>{}, pending=0;const subscribers=new Set();
 const queries=['(any-pointer: coarse)','(any-pointer: fine)','(any-hover: hover)','(prefers-reduced-motion: reduce)','(pointer: coarse)'];
 const mq=()=>queries.map(q=>window.matchMedia(q));
-function capabilities(){const [coarse,fine,hover,reduced,primaryCoarse]=mq();return {width:window.innerWidth,height:window.innerHeight,index:settings.breakpoints.filter(x=>window.matchMedia(`(min-width: ${x}px)`).matches).length,touch:(navigator.maxTouchPoints||0)>0,coarse:coarse.matches,primaryCoarse:primaryCoarse.matches,fine:fine.matches,hover:hover.matches,reduced:reduced.matches,saveData:navigator.connection?.saveData===true,dpr:window.devicePixelRatio||1};}
+let detectedDevice;
+function capabilities(){const [coarse,fine,hover,reduced,primaryCoarse]=mq();const touch=(navigator.maxTouchPoints||0)>0;if(detectedDevice===undefined)detectedDevice=detectDeviceFamily({ua:navigator.userAgent,platform:navigator.platform,mobileHint:navigator.userAgentData?.mobile,maxTouchPoints:navigator.maxTouchPoints,screenWidth:screen.width,screenHeight:screen.height,primaryCoarse:primaryCoarse.matches,touch,fine:fine.matches,hover:hover.matches});return {deviceFamily:detectedDevice,width:window.innerWidth,height:window.innerHeight,index:settings.breakpoints.filter(x=>window.matchMedia(`(min-width: ${x}px)`).matches).length,touch:(navigator.maxTouchPoints||0)>0,coarse:coarse.matches,primaryCoarse:primaryCoarse.matches,fine:fine.matches,hover:hover.matches,reduced:reduced.matches,saveData:navigator.connection?.saveData===true,dpr:window.devicePixelRatio||1};}
 function read(){try{const once=sessionStorage.getItem('csanadi-layout-import-once');if(once){sessionStorage.removeItem('csanadi-layout-import-once');return normalizePreference(JSON.parse(once));}}catch{}try{const raw=localStorage.getItem(key);storage='available';if(raw){let parsed;try{parsed=JSON.parse(raw);}catch{storage='invalid';return {...DEFAULT_PREF};}if(parsed?.version!==1)storage='invalid';return normalizePreference(parsed);}}catch{storage='unavailable';}return {...DEFAULT_PREF};}
 export function layoutNow(){return current||resolveLayout(settings,preference,capabilities());}
 export function preferences(){return {...preference};}

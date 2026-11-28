@@ -1,12 +1,12 @@
-import {makePagePoints} from "../shared/js/components/page-points.js?v=2.84";
-import { collectionView, relatedView, openContentDialog } from "../shared/js/content-expansion.js?v=2.84";
-import { element } from "../shared/js/dom.js?v=2.84";
-import { getMenuPage } from "../shared/js/menu-data.js?v=2.84";
+import {makePagePoints} from "../shared/js/components/page-points.js?v=2.92";
+import { collectionView, relatedView, openContentDialog } from "../shared/js/content-expansion.js?v=2.92";
+import { element } from "../shared/js/dom.js?v=2.92";
+import { getMenuPage } from "../shared/js/menu-data.js?v=2.92";
 
 const css = (name) => `mobile-page-${name}`;
 const {details:pointDetails,point:item}=makePagePoints(css);
 function mobileGroup(group, kind) {
-  const title = element("h3", { className:css("card-group-title"), text:group.title });
+  const title = element("h3", { className:css("card-group-title"), text:group.title, attributes:{"data-section-key":group.sectionId,"data-section-alias":group.sectionAlias} });
   const section = element("section", { className:css("card-group") }, title);
   if (kind === "accordion") {
     section.className += " accordion";
@@ -58,7 +58,7 @@ function mobileCard(card, config, page) {
   const button=element("button",{className:"content-tile mobile-compact-panel",attributes:{type:"button","aria-haspopup":"dialog"}},element("span",{className:"content-kicker",text:kind==="timeline"?"Idővonal":kind==="steps"?"Útmutató":kind==="table"?"Adatok":"Tudnivalók"}),element("strong",{text:card.title}),element("span",{className:"content-tile-summary",text:card.summary}),element("span",{className:"content-tile-arrow",text:"Részletek ›"}));
   button.addEventListener("click",()=>openContentDialog({title:card.title,views,trigger:button}));
   // Az azonnal fontos hivatalos közlések maradjanak láthatók, ne csak a részletekben.
-  return element("section",{className:`${css("card")} mobile-compact-card ${kind==="alert"?"is-important":""}`},element("h2",{className:"visually-hidden",text:card.title}),button,kind==="alert"?element("p",{className:"content-important",text:card.groups.flatMap(g=>g.points.flatMap(p=>p.details)).join(" ")}):null);
+  return element("section",{className:`${css("card")} mobile-compact-card ${kind==="alert"?"is-important":""}`},element("h2",{className:"visually-hidden",text:card.title,attributes:{"data-section-key":card.sectionId,"data-section-alias":card.sectionAlias}}),button,kind==="alert"?element("p",{className:"content-important",text:card.groups.flatMap(g=>g.points.flatMap(p=>p.details)).join(" ")}):null);
 }
 
 /** Mobilos, külön szerkesztett és reszponzív komponensváltozat. */

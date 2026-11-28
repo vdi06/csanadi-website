@@ -1,12 +1,12 @@
-import { validatePersonalData } from "./personal-data.js?v=2.84";
-import { validateExpansion } from "./content-expansion.js?v=2.84";
-import { checkedFeatureCenters } from "./feature-centers-data.js?v=2.84";
-import { checkedDocumentCenter } from "./document-data.js?v=2.84";
-import { checkedAdmissions } from "./admission-data.js?v=2.84";
-import { checkedInformationCenter } from "./information-data.js?v=2.84";
-import { checkedMediaCenter } from "./media-data.js?v=2.84";
+import { validatePersonalData } from "./personal-data.js?v=2.92";
+import { validateExpansion } from "./content-expansion.js?v=2.92";
+import { checkedFeatureCenters } from "./feature-centers-data.js?v=2.92";
+import { checkedDocumentCenter } from "./document-data.js?v=2.92";
+import { checkedAdmissions } from "./admission-data.js?v=2.92";
+import { checkedInformationCenter } from "./information-data.js?v=2.92";
+import { checkedMediaCenter } from "./media-data.js?v=2.92";
 /** Kétszintű menü, 63 önálló oldal és közösen kezelt, JSON-alapú tartalom. */
-import { checkedCalendar } from "./calendar-data.js?v=2.84";
+import { checkedCalendar } from "./calendar-data.js?v=2.92";
 
 const validLabel = (value, max = 800) => typeof value === "string" &&
   !!value.trim() && value.length <= max;
@@ -56,6 +56,7 @@ function checkedCards(config, id) {
         point.details.some((detail) => !validDetail(detail)))))) {
     throw new Error(`Hibás tartalomkártya: ${id}`);
   }
+  const sectionKeys=new Set();for(const card of page.items)for(const item of [card,...card.groups]){if(item.sectionId!==undefined){if(!validId(item.sectionId)||item.sectionId.length>80||sectionKeys.has(item.sectionId))throw Error(`Hibás szakaszazonosító: ${id}`);sectionKeys.add(item.sectionId);}if(item.sectionAlias!==undefined&&(!validId(item.sectionAlias)||item.sectionAlias.length>80))throw Error(`Hibás szakasz álnév: ${id}`);}
   if (page.galleryCategory && (!validId(page.galleryCategory) ||
     !config.home.desktopHero.slides.some((slide) => slide.pageId === page.galleryCategory))) {
     throw new Error(`Hibás képgaléria-hivatkozás: ${id}`);
@@ -141,6 +142,7 @@ export function validateMenu(config,{deferDocuments=false}={}) {
     }
     ids.add(local.id);
   }
+  if(config.navigation!==undefined){const audiences=config.navigation?.audiences;const allowedGroups=new Set(items.map(x=>x.id));const allowedPages=new Set([...leafIds,...locals.map(x=>x.id)]);if(!Array.isArray(audiences)||audiences.length>20||audiences.some(a=>!validLabel(a?.label,80)||!Array.isArray(a.groups)||a.groups.some(g=>!allowedGroups.has(g))||(a.pages!==undefined&&(!Array.isArray(a.pages)||a.pages.some(p=>!allowedPages.has(p))))))throw new Error("Érvénytelen navigációs célcsoport.");}
   validateExpansion(config);
   validatePersonalData(config);
   checkedNews(config);
