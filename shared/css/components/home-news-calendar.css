@@ -209,7 +209,7 @@
 .home-news-heading h2 {margin:0 0 12px;font-size:clamp(1.65rem,2.7vw,2.65rem);font-weight:900;line-height:1.16;letter-spacing:-.025em;}
 .home-news-heading .home-news-intro {max-width:690px;margin:0 auto;color:var(--muted);line-height:1.65;}
 .home-news-eyebrow {color:var(--accent);margin:0 0 12px;letter-spacing:.15em;text-transform:uppercase;font-size:.78rem;font-weight:900;}
-.home-news-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,252px),1fr));
+.home-news-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,252px),1fr));
   gap:clamp(12px,1.5vw,20px);max-width:1300px;margin:0 auto;align-items:stretch;}
 .home-news-card {display:flex;flex-direction:column;gap:12px;min-width:0;
   padding:clamp(17px,2vw,25px);border-radius:20px;
@@ -299,7 +299,7 @@
   background:var(--surface);color:var(--text);font-size:.86rem;font-weight:800;text-decoration:none;line-height:1.35;}
 .school-news-navigation-link.is-current {background:var(--accent);color:var(--background);}
 .school-news-navigation-link:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:4px;}
-.school-news-page-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));
+.school-news-page-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));
   gap:clamp(15px,2.2vw,26px);justify-content:center;align-items:stretch;}
 .school-news-story {min-width:0;display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere;
   padding:clamp(20px,2.5vw,32px);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);

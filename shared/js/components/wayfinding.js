@@ -1,8 +1,8 @@
-import {normalizeSearchText,tokenScore} from '../search-index.js?v=2.92';
-import {element as el} from '../dom.js?v=2.92';
-import {ensureDocuments} from '../data/domain-loader.js?v=2.92';
-import {recommendationTopics,recommendationPreview,relatedRecords} from '../recommendations.js?v=2.92';
-import {libraryRecords} from './page-library.js?v=2.92';
+import {normalizeSearchText,tokenScore} from '../search-index.js?v=2.94';
+import {element as el} from '../dom.js?v=2.94';
+import {ensureDocuments} from '../data/domain-loader.js?v=2.94';
+import {recommendationTopics,recommendationPreview,relatedRecords} from '../recommendations.js?v=2.94';
+import {libraryRecords} from './page-library.js?v=2.94';
 const indexes=new WeakMap();
 const viewState=new WeakMap();
 const NAV_KEY='csanadi.wayfinding.session.v1';
@@ -88,6 +88,9 @@ export function mountWayfinding(root,config,route){
  const allPages=groups.flatMap(g=>g.pages.flatMap(p=>[p,...p.children]));const allowed=new Set(allPages.map(p=>p.id));
  const status=el('p',{className:'wayfinding-status',attributes:{role:'status','aria-live':'polite'}}),results=el('div',{className:'wayfinding-results'});
  let opener=null,destroyed=false,mode='map';
+ let filteredClosed=new Set(),filterSignature='';
+ const filtered=()=>!!(search.value.trim()||filter.value);
+ const collapsed=()=>filtered()?filteredClosed:ui.closed;
  const tools=el('div',{className:'wayfinding-tools'}), modes=el('div',{className:'wayfinding-modes'}), viewControls=el('div',{className:'wayfinding-modes'});
  const rememberFilter=()=>ui.filters.set(mode,{query:search.value,group:filter.value});
  const switchMode=(name)=>{if(mode!==name){rememberFilter();const saved=ui.filters.get(name);search.value=saved?.query||(['map','search'].includes(mode)&&['map','search'].includes(name)?search.value:'');filter.value=saved?.group||'';}mode=name;for(const b of modes.children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));draw();};
@@ -106,6 +109,7 @@ export function mountWayfinding(root,config,route){
  }
  function draw(){
   const words=normalizeNav(search.value).split(/\s+/).filter(Boolean);let count=0;
+  const signature=JSON.stringify([search.value.trim(),filter.value]);if(signature!==filterSignature){filteredClosed.clear();filterSignature=signature;}
   const matches=(...parts)=>words.every(w=>normalizeNav(parts.join(' ')).includes(w));
   results.replaceChildren();tools.hidden=mode!=='map';viewControls.hidden=mode!=='map';dialog.querySelector('.wayfinding-filter').hidden=!['map','search','audience','favorite','history'].includes(mode);filter.closest('label').hidden=mode!=='map';dialog.querySelector('.wayfinding-map-intro').hidden=mode!=='map';delete results.dataset.view;
   for(const b of viewControls.children)b.setAttribute('aria-pressed',String(b.dataset.view===ui.view));
@@ -118,7 +122,7 @@ export function mountWayfinding(root,config,route){
   if(mode==='audience'){const found=new Set();for(const a of config.navigation?.audiences||[]){const ids=[...new Set([...(a.pages||[]),...groups.filter(g=>a.groups?.includes(g.id)).flatMap(g=>g.pages.flatMap(p=>[p.id,...p.children.map(c=>c.id)]))])].filter(x=>{const loc=locatePage(groups,x);return loc&&matches(a.label,loc.current.title,loc.group.title);});if(!ids.length)continue;ids.forEach(x=>found.add(x));results.append(el('section',{className:'wayfinding-category'},el('h3',{text:a.label}),recordList(ids)));}status.textContent=search.value.trim()?`${found.size} különböző oldal a célcsoportokban.`:'Válassz a látogatás célja szerint.';if(!found.size)results.append(el('p',{text:'Nincs megfelelő célcsoport vagy oldal.'}));return;}
   if(mode==='favorite'){const data=libraryRecords(config);const ids=data.favorites.filter(x=>matches(locatePage(groups,x).current.title, data.personal.folders[x]||''));status.textContent=`${ids.length} kedvenc oldal`;for(const folder of new Set(ids.map(x=>data.personal.folders[x]||'Mappa nélkül')))results.append(el('section',{className:'wayfinding-category'},el('h3',{text:folder}),recordList(ids.filter(x=>(data.personal.folders[x]||'Mappa nélkül')===folder))));if(!ids.length)results.append(el('p',{text:'Nincs megfelelő kedvenc oldal.'}));results.append(btn('Kedvencek és profilok kezelése',showLibrary));return;}
   if(mode==='history'){status.textContent='Bejárt útvonal és tartós előzmények.';const entries=state.entries.filter(x=>routeHref(config,x.route)&&matches(titleOf(x.route)));const stored=libraryRecords(config);const persistent=stored.history.filter(x=>matches(locatePage(groups,x).current.title,locatePage(groups,x).group.title));const local=el('section',{className:'wayfinding-category'},el('h3',{text:'Helyben tárolt előzmények'}));for(const group of groups){const ids=persistent.filter(x=>locatePage(groups,x).group.id===group.id);if(ids.length)local.append(el('h4',{text:group.title}),recordList(ids));}if(!persistent.length)local.append(el('p',{text:'Nincs megfelelő mentett előzmény.'}));local.append(btn('Előzmények kezelése',showLibrary));results.append(el('section',{className:'wayfinding-category'},el('h3',{text:'Munkamenet'}),el('ol',{},...entries.map(x=>el('li',{},historyItem(x))))),local);return;}
-  if(mode==='help'){status.textContent=here?'Itt jársz: '+here.group.title+' › '+here.current.title:'Itt jársz: Kezdőlap';results.append(home());if(here)results.append(recordList([...new Set([...(recommendationTopics(config,id)||[]),...here.page.children.map(x=>x.id)].filter(x=>x!==id))]));results.append(btn('Bejárt útvonal',()=>switchMode('history')),btn('Teljes oldaltérkép',()=>switchMode('map')),btn('Navigációs nézetek alaphelyzetbe',()=>{ui.view='tree';ui.closed.clear();ui.sideOpen.clear();ui.positions.clear();ui.filters.clear();saveView(ui);const side=main.querySelector('.wayfinding-side');if(side)side.open=false;search.value='';filter.value='';switchMode('map');ui.filters.clear();search.value='';filter.value='';draw();modes.querySelector('[data-mode=map]')?.focus();}));return;}
+  if(mode==='help'){status.textContent=here?'Itt jársz: '+here.group.title+' › '+here.current.title:'Itt jársz: Kezdőlap';results.append(home());if(here)results.append(recordList([...new Set([...(recommendationTopics(config,id)||[]),...here.page.children.map(x=>x.id)].filter(x=>x!==id))]));results.append(btn('Bejárt útvonal',()=>switchMode('history')),btn('Teljes oldaltérkép',()=>switchMode('map')),btn('Navigációs nézetek alaphelyzetbe',()=>{ui.view='tree';ui.closed.clear();filteredClosed.clear();ui.sideOpen.clear();ui.positions.clear();ui.filters.clear();saveView(ui);const side=main.querySelector('.wayfinding-side');if(side)side.open=false;search.value='';filter.value='';switchMode('map');ui.filters.clear();search.value='';filter.value='';draw();modes.querySelector('[data-mode=map]')?.focus();}));return;}
   results.dataset.view=ui.view;if(ui.view==='diagram')results.append(el('div',{className:'wayfinding-diagram-root'},home(),el('span',{text:'A honlap témakörei',attributes:{'aria-hidden':'true'}})));
   for(const g of groups){
    if(filter.value&&filter.value!==g.id)continue;
@@ -130,42 +134,42 @@ export function mountWayfinding(root,config,route){
     if(children.length){li.append(el('ul',{className:'wayfinding-local'},...children.map(c=>el('li',{},link(c.title,href(c.id),id===c.id)))));count+=children.length;}
     list.append(li);
    }
-   if(list.childElementCount){const expanded=words.length||filter.value||!ui.closed.has(g.id);const heading=btn(g.title,()=>{if(ui.closed.has(g.id))ui.closed.delete(g.id);else ui.closed.add(g.id);saveView(ui);draw();results.querySelector('[data-nav-group="'+g.id+'"]')?.focus();},{'aria-expanded':String(!!expanded)});heading.dataset.navGroup=g.id;list.hidden=!expanded;results.append(el('section',{className:'wayfinding-category'},el('h3',{},heading),ui.view==='categories'?el('p',{text:g.pages.length+' menüoldal'}):null,list));}
+   if(list.childElementCount){const expanded=!collapsed().has(g.id);const heading=btn(g.title,()=>{const set=collapsed();if(set.has(g.id))set.delete(g.id);else set.add(g.id);saveView(ui);draw();results.querySelector('[data-nav-group="'+g.id+'"]')?.focus();},{'aria-expanded':String(!!expanded)});heading.dataset.navGroup=g.id;list.hidden=!expanded;results.append(el('section',{className:'wayfinding-category'},el('h3',{},heading),ui.view==='categories'?el('p',{text:g.pages.length+' menüoldal'}):null,list));}
   }
   status.textContent=count?`${count} elérhető oldal${here?' · Jelenlegi oldal: '+here.current.title:''}`:'Nincs találat. Próbálj más keresőkifejezést vagy válaszd a Minden témakör lehetőséget.';
  }
  const reset=btn('Szűrők törlése',()=>{search.value='';filter.value='';draw();search.focus();});
  search.addEventListener('input',()=>{if(search.value.trim())filter.value='';draw();});filter.addEventListener('change',draw);
- tools.append(el('div',{className:'wayfinding-modes'},btn('Minden ág megnyitása',()=>{ui.closed.clear();saveView(ui);draw();}),btn('Minden ág összecsukása',()=>{ui.closed=new Set(groups.map(g=>g.id));saveView(ui);draw();})),viewControls);
+ tools.append(el('div',{className:'wayfinding-modes'},btn('Minden ág megnyitása',()=>{collapsed().clear();saveView(ui);draw();}),btn('Minden ág összecsukása',()=>{const set=collapsed();groups.forEach(g=>set.add(g.id));saveView(ui);draw();})),viewControls);
  dialog.append(el('div',{className:'wayfinding-dialog-head'},el('h2',{text:'Navigációs központ',attributes:{id:'wayfinding-title'}}),close),modes,tools,el('p',{className:'wayfinding-map-intro',text:'Válassz témakört, vagy keress az oldalcímek között. A jelenlegi oldal külön jelölést kap.'}),el('div',{className:'wayfinding-filter'},el('label',{},el('span',{text:'Oldal keresése'}),search),el('label',{},el('span',{text:'Témakör'}),filter),reset),status,results);
  function open(origin,group='',target='map'){if(dialog.open)return;opener=origin;if(here)ui.closed.delete(here.group.id);switchMode(target);if(group){search.value='';filter.value=group;}else if(ui.filters.has(target)){const saved=ui.filters.get(target);search.value=saved.query;filter.value=saved.group;}draw();dialog.showModal();close.focus();}
  dialog.addEventListener('close',()=>{rememberFilter();saveView(ui);if(!destroyed&&opener?.isConnected)opener.focus({preventScroll:true});opener=null;});
  const map=btn('Oldaltérkép',()=>open(map),{'aria-haspopup':'dialog',title:'Navigációs központ – oldaltérkép és további nézetek'});
  const handheld=document.documentElement.dataset.renderer!=='desktop';
- const bar=el('nav',{className:'wayfinding-bar',attributes:{'aria-label':'Állandó navigáció'}},home(),map);
- if(prev)bar.append(link('Előző oldal',href(prev.current.id)));
- else if(previous==='home'&&route!=='home')bar.append(link('Előző oldal',config.routes.home));
- const forward=btn('Előre',()=>{if(state.entries[state.index+1]?.entry)history.forward();else if(next)location.hash=routeHref(config,next);});forward.disabled=!routeHref(config,next);bar.append(forward);
- const back=bar.querySelector('a[href]:last-of-type');if(previous&&back&&routeHref(config,previous)===back.getAttribute('href'))back.addEventListener('click',e=>{if(state.entries[state.index-1]?.entry&&e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.stopImmediatePropagation();e.preventDefault();history.back();}},{capture:true});
- const searchNow=btn('Keresés',showSearch);bar.append(searchNow);
- if(!previous)bar.append(btn('Vissza',()=>{}, {disabled:'disabled'}));
- const currentText=here?el('span',{className:'wayfinding-current-group',text:'Itt jársz: '+here.current.title,attributes:{title:here.group.title+' – '+here.current.title}}):null;
- if(handheld){bar.classList.add('wayfinding-dock');root.append(bar);root.classList.add('wayfinding-docked');if(currentText){currentText.classList.add('wayfinding-mobile-location');header.append(currentText);}}else{if(currentText)bar.append(currentText);header.append(bar);}root.append(dialog);
+ const currentButton=btn('Itt jársz',()=>open(currentButton,'','help'),{'aria-haspopup':'dialog',title:here?here.group.title+' – '+here.current.title:'Jelenlegi hely'});
+ const bar=el('nav',{className:'wayfinding-bar',attributes:{'aria-label':'Tájékozódás'}},map,currentButton);
+ let homeShortcut=null,crestWrap=null;
+ if(route!=='home'){
+  const crestToggle=header.querySelector('.shell-crest-toggle');
+  if(crestToggle){crestWrap=el('div',{className:'header-crest-stack'});crestToggle.before(crestWrap);crestWrap.append(crestToggle);homeShortcut=link(config.menu.homeGlyph||'⌂',config.routes.home);homeShortcut.className='header-home-shortcut';homeShortcut.setAttribute('aria-label',config.menu.homeLabel||'Kezdőlap');homeShortcut.title=config.menu.homeLabel||'Kezdőlap';crestWrap.append(homeShortcut);}
+  header.append(bar);
+ }
+ root.append(dialog);
+ const openFromHelp=()=>open(header.querySelector('.desktop-help-toggle,.mobile-help-toggle'));document.addEventListener('csanadi:open-wayfinding',openFromHelp);
  let crumbs=null,end=null,notice=null,tocCleanup=()=>{},layout=null,content=null;
  const positions=readingPositions.get(config)||new Map();readingPositions.set(config,positions);let lastY=window.scrollY,readingTouched=false;const markReading=()=>{readingTouched=true;};const keyReading=e=>{if(['PageUp','PageDown','Home','End','ArrowUp','ArrowDown',' '].includes(e.key)&&!e.target?.closest('input,textarea,select,button,[contenteditable]'))markReading();};const onPosition=()=>{lastY=window.scrollY;};window.addEventListener('scroll',onPosition,{passive:true});window.addEventListener('wheel',markReading,{passive:true});window.addEventListener('touchmove',markReading,{passive:true});window.addEventListener('keydown',keyReading);const persistPosition=()=>{if(!here)return;if(lastY>0){ui.positions.set(id,Math.round(lastY));saveView(ui);}else if(readingTouched&&ui.positions.delete(id))saveView(ui);};window.addEventListener('pagehide',persistPosition);
- if(handheld&&!here)forward.classList.add('wayfinding-dock-forward');
- if(returning&&positions.has(entry)&&!location.hash.includes('/szakasz/'))requestAnimationFrame(()=>{if(bar.isConnected)window.scrollTo({top:positions.get(entry),behavior:'instant'});});
+ if(returning&&positions.has(entry)&&!location.hash.includes('/szakasz/'))requestAnimationFrame(()=>{if(root.isConnected)window.scrollTo({top:positions.get(entry),behavior:'instant'});});
  if(here){
   const section=btn(here.group.title,()=>open(section,here.group.id),{'aria-haspopup':'dialog','aria-label':here.group.title+' – témakör oldalai'});
   const items=[home(),section];if(here.page.id!==id)items.push(link(here.page.title,href(here.page.id)));items.push(el('span',{text:here.current.title,attributes:{'aria-current':'page'}}));
-  crumbs=el('nav',{className:'wayfinding-trail',attributes:{'aria-label':'Jelenlegi útvonal'}},el('p',{text:'Itt jársz',className:'wayfinding-kicker'}),el('ol',{},...items.map(item=>el('li',{},item))));main.prepend(crumbs);
+  crumbs=el('nav',{className:'wayfinding-trail',attributes:{'aria-label':'Jelenlegi útvonal'}},el('ol',{},...items.map(item=>el('li',{},item))));main.prepend(crumbs);
   const side=el('details',{className:'wayfinding-side',attributes:{'data-adaptive-state':'wayfinding-topic'}},el('summary',{text:'Témakör oldalai – '+here.group.title}),recordList(here.group.pages.flatMap(p=>[p.id,...p.children.map(c=>c.id)])));side.open=ui.sideOpen.get(id)??false;side.adaptiveSnapshot=()=>({open:side.open});side.adaptiveRestore=x=>{side.open=!!x?.open;};side.addEventListener('toggle',()=>{ui.sideOpen.set(id,side.open);saveView(ui);});crumbs.after(side);
   const resumeY=ui.positions.get(id);if(!returning&&resumeY>=160&&!location.hash.includes('/szakasz/')){const resume=btn('Olvasás folytatása',()=>{window.scrollTo({top:resumeY,behavior:'instant'});resume.remove();});resume.classList.add('wayfinding-resume');const discard=btn('Olvasási hely törlése',()=>{ui.positions.delete(id);readingTouched=false;lastY=0;saveView(ui);resumeGroup.remove();crumbs.querySelector('ol [aria-current=page]')?.setAttribute('tabindex','-1');crumbs.querySelector('ol [aria-current=page]')?.focus();});const resumeGroup=el('div',{className:'wayfinding-resume-group'},resume,discard);resume.addEventListener('click',()=>{discard.remove();resumeGroup.remove();});crumbs.append(resumeGroup);}
   const sameLevel=here.page.id!==id?here.page.children:here.group.pages;
   if(sameLevel.length>1){const chooser=el('details',{className:'wayfinding-siblings'},el('summary',{text:'Azonos szintű oldalak'}),recordList(sameLevel.map(p=>p.id)));crumbs.append(chooser);}
 
   const parent=here.page.id!==id?link('Szülőoldal',href(here.page.id)):btn('Szülőtémakör',()=>open(parent,here.group.id),{'aria-haspopup':'dialog'});
-  if(handheld){const actions=el('div',{className:'wayfinding-context-actions'},forward,parent);crumbs.append(actions);}else bar.append(parent);
+  bar.append(parent);
   const headings=[...main.querySelectorAll('h2,h3')].filter(x=>!x.closest('.wayfinding-side,.wayfinding-trail,.page-library,dialog,[hidden]')&&x.textContent.trim()).slice(0,40);
   if(headings.length>=2||(headings.length>0&&/\/szakasz\/[a-z0-9-]+$/.test(location.hash))){const toc=el('details',{className:'wayfinding-toc'},el('summary',{text:'Ezen az oldalon'}));const list=el('ol');const jumps=[];const used=new Set(),legacyUsed=new Set(),stableKeys=new Set(headings.map(h=>h.dataset.sectionKey).filter(Boolean));for(const [i,h] of headings.entries()){const base=normalizeNav(h.textContent).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,65)||'resz';let oldId=base,suffix=1;while(legacyUsed.has(oldId))oldId=base+'-'+(++suffix);legacyUsed.add(oldId);h.dataset.navLegacy=oldId;let sectionId=h.dataset.sectionKey||oldId;suffix=1;while(used.has(sectionId)||(!h.dataset.sectionKey&&stableKeys.has(sectionId)))sectionId=oldId+'-'+(++suffix);used.add(sectionId);h.dataset.navSection=sectionId;const jump=el('a',{text:h.textContent.trim(),attributes:{href:href(id)+'/szakasz/'+sectionId}});jump.addEventListener('click',e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();location.hash=jump.getAttribute('href');});jumps.push(jump);list.append(el('li',{},jump));}const sectionControls=el('div',{className:'wayfinding-section-controls'});const sectionStatus=el('span',{attributes:{'aria-live':'off'}});const prevSection=btn('Előző szakasz',()=>{}),nextSection=btn('Következő szakasz',()=>{});let activeSection=0;
    prevSection.addEventListener('click',()=>{if(activeSection>0)location.hash=jumps[activeSection-1].getAttribute('href');});nextSection.addEventListener('click',()=>{if(activeSection+1<jumps.length)location.hash=jumps[activeSection+1].getAttribute('href');});
@@ -189,5 +193,5 @@ export function mountWayfinding(root,config,route){
   const recover=btn('Megkeresem az oldalt',()=>open(recover),{'aria-haspopup':'dialog'});
   notice=el('aside',{className:'wayfinding-trail wayfinding-missing',attributes:{role:'status'}},el('strong',{text:'Ez az oldal nem található.'}),el('p',{text:'A kezdőlapot jelenítjük meg. Az oldaltérkép segítségével megkeresheted a kívánt tartalmat.'}),recover,prev?link('Vissza: '+prev.current.title,href(prev.current.id)):null,btn('Keresés a tartalomban',showSearch));const missingId=/^#\/oldal\/([a-z0-9-]{1,120})(?:\/|$)/.exec(location.hash)?.[1];const hints=missingId?recoverPageMatches(groups,missingId,config.home.search.synonyms):[];if(hints.length){notice.append(el('strong',{text:'Lehetséges találatok'}),recordList(hints));}header.append(notice);
  }
- return ()=>{persistPosition();window.removeEventListener('pagehide',persistPosition);if(entry!==null){positions.set(entry,lastY);if(positions.size>100)positions.delete(positions.keys().next().value);}window.removeEventListener('scroll',onPosition);window.removeEventListener('wheel',markReading);window.removeEventListener('touchmove',markReading);window.removeEventListener('keydown',keyReading);tocCleanup();destroyed=true;if(dialog.open)dialog.close();bar.remove();dialog.remove();crumbs?.remove();end?.remove();notice?.remove();main.querySelector('.wayfinding-side')?.remove();main.querySelector('.wayfinding-toc')?.remove();};
+ return ()=>{document.removeEventListener('csanadi:open-wayfinding',openFromHelp);persistPosition();window.removeEventListener('pagehide',persistPosition);if(entry!==null){positions.set(entry,lastY);if(positions.size>100)positions.delete(positions.keys().next().value);}window.removeEventListener('scroll',onPosition);window.removeEventListener('wheel',markReading);window.removeEventListener('touchmove',markReading);window.removeEventListener('keydown',keyReading);tocCleanup();destroyed=true;if(dialog.open)dialog.close();bar.remove();if(crestWrap?.isConnected){const crest=crestWrap.querySelector('.shell-crest-toggle');if(crest)crestWrap.before(crest);crestWrap.remove();}dialog.remove();crumbs?.remove();end?.remove();notice?.remove();main.querySelector('.wayfinding-side')?.remove();main.querySelector('.wayfinding-toc')?.remove();};
 }

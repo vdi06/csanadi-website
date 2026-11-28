@@ -1,4 +1,4 @@
-import { getMenuPage } from "./menu-data.js?v=2.92";
+import { getMenuPage } from "./menu-data.js?v=2.94";
 
 /** Közös tartalmi szabályok, eltérő mobilos és asztali megjelenítéshez. */
 export const successImageRoot = "./shared/assets/media/web/sport-successes/";

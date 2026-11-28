@@ -1,12 +1,12 @@
-import {optionalData} from "./data/optional-data.js?v=2.92";
-import {validatePersonalData} from "./personal-data.js?v=2.92";
-import { element as el } from './dom.js?v=2.92';
-import { openContentDialog, closeContentDialog } from './content-expansion.js?v=2.92';
-import { menuPageHref } from './menu-data.js?v=2.92';
+import {optionalData} from "./data/optional-data.js?v=2.94";
+import {validatePersonalData} from "./personal-data.js?v=2.94";
+import { element as el } from './dom.js?v=2.94';
+import { openContentDialog, closeContentDialog } from './content-expansion.js?v=2.94';
+import { menuPageHref } from './menu-data.js?v=2.94';
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu-HU');
 export function bindSiteHelp(config,toggle,beforeOpen){
  const data=config.home.help;
- function open(){beforeOpen?.();if(openContentDialog({title:data.title,trigger:toggle,large:true,initialFocus:'.site-help input',restore:()=>toggle.setAttribute('aria-expanded','false'),views:[()=>lazyHelp(config,data)]}))toggle.setAttribute('aria-expanded','true');}
+ function open(){beforeOpen?.();if(openContentDialog({title:data.title,trigger:toggle,large:true,initialFocus:'.site-help input',restore:()=>toggle.setAttribute('aria-expanded','false'),views:[()=>{const content=lazyHelp(config,data);if(document.documentElement.dataset.route!=='home')return content;const map=el('button',{className:'content-action',text:'Oldaltérkép megnyitása',attributes:{type:'button'}});map.addEventListener('click',()=>{closeContentDialog();document.dispatchEvent(new CustomEvent('csanadi:open-wayfinding'));});return el('div',{},map,content);}]}))toggle.setAttribute('aria-expanded','true');}
  toggle.addEventListener('click',open);return()=>{toggle.removeEventListener('click',open);if(toggle.getAttribute('aria-expanded')==='true')closeContentDialog();};
 }
 function helpView(data){

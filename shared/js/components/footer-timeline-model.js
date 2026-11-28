@@ -1,4 +1,4 @@
-import {validDay} from '../calendar-data.js?v=2.92';
+import {validDay} from '../calendar-data.js?v=2.94';
 
 const dayNumber=d=>Date.parse(d+'T00:00:00Z')/86400000;
 export function budapestDay(now=new Date()){

@@ -1,7 +1,7 @@
-import {fetchJSON} from "./data/json-transport.js?v=2.92";
-import { element } from "./dom.js?v=2.92";
-import { trapTab } from "./focus.js?v=2.92";
-import { isolateModal } from "./modal.js?v=2.92";
+import {fetchJSON} from "./data/json-transport.js?v=2.94";
+import { element } from "./dom.js?v=2.94";
+import { trapTab } from "./focus.js?v=2.94";
+import { isolateModal } from "./modal.js?v=2.94";
 
 /** Közös JSON-adatfolyam: a platformok csak a lábléc elrendezését stílusozzák.
  * Az adatok csak ellenőrzött, teljes válasz esetén cserélődnek le. */
@@ -28,6 +28,10 @@ function validFooter(data, release) {
     glyphs.add(notice.glyph);
   }
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email);
+}
+
+function setMeta(node,label,value) {
+  node.replaceChildren(element("span",{className:"footer-meta-label",text:`${label}: `}),element("strong",{className:"footer-meta-value",text:value}));
 }
 
 function formatDate(iso) {
@@ -145,8 +149,8 @@ export function makeFooter(config, platform) {
       } else closeModal(false);
     }
     modalClose.setAttribute("aria-label", data.modalCloseLabel);
-    updated.textContent = `${data.updatedLabel}: ${formatDate(data.updatedAt)}`;
-    version.textContent = `${data.versionLabel}: ${release}`;
+    setMeta(updated,data.updatedLabel,formatDate(data.updatedAt));
+    setMeta(version,data.versionLabel,release);
     return true;
   }
   apply(first, config.release);
@@ -179,7 +183,7 @@ export function makeFooter(config, platform) {
       const time = new Intl.DateTimeFormat("hu-HU", {
         timeZone: "Europe/Budapest", hour: "2-digit", minute: "2-digit"
       }).format(new Date());
-      checked.textContent = `${next.home.footer.checkedLabel}: ${time}`;
+      setMeta(checked,next.home.footer.checkedLabel,time);
       // Új programkiadásnál friss URL: a böngésző nem használhatja a régi HTML/JS-t.
       if (next.release !== config.release && window.location?.href &&
         typeof window.location.replace === "function") {

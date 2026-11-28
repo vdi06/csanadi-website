@@ -1,11 +1,11 @@
-import {ensureDocuments} from "../data/domain-loader.js?v=2.92";
-import {currentMenuLocation} from './wayfinding.js?v=2.92';
-import {highlightText} from "./search-text.js?v=2.92";
-import { element } from "../dom.js?v=2.92";
-import { trapTab } from "../focus.js?v=2.92";
-import { isolateModal } from "../modal.js?v=2.92";
-import { searchSiteResults, prepareSearchIndex, searchIndexReady } from "../search-index.js?v=2.92";
-import { filterSearchItems, navLink, searchItems } from "../shell.js?v=2.92";
+import {ensureDocuments} from "../data/domain-loader.js?v=2.94";
+import {currentMenuLocation} from './wayfinding.js?v=2.94';
+import {highlightText} from "./search-text.js?v=2.94";
+import { element } from "../dom.js?v=2.94";
+import { trapTab } from "../focus.js?v=2.94";
+import { isolateModal } from "../modal.js?v=2.94";
+import { searchSiteResults, prepareSearchIndex, searchIndexReady } from "../search-index.js?v=2.94";
+import { filterSearchItems, navLink, searchItems } from "../shell.js?v=2.94";
 
 /** One shared Spotlight implementation; platform-specific CSS and IDs are selected at mount. */
 export function createSearchDialog(platform, config, trigger, beforeOpen = () => {}) {

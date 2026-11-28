@@ -1,6 +1,6 @@
-import { assignHeroImage } from "../shared/js/responsive-media.js?v=2.92";
-import { dataSaving } from "../shared/js/layout-controller.js?v=2.92";
-import { element } from "../shared/js/dom.js?v=2.92";
+import { assignHeroImage } from "../shared/js/responsive-media.js?v=2.94";
+import { dataSaving } from "../shared/js/layout-controller.js?v=2.94";
+import { element } from "../shared/js/dom.js?v=2.94";
 
 const imageRoot = "./shared/assets/media/web/mobile-story/";
 const clamp = (value) => Math.max(0, Math.min(1, value));

@@ -1,6 +1,6 @@
-import {fetchJSON} from "./data/json-transport.js?v=2.92";
-import { element as el } from './dom.js?v=2.92';
-import { openContentDialog } from './content-expansion.js?v=2.92';
+import {fetchJSON} from "./data/json-transport.js?v=2.94";
+import { element as el } from './dom.js?v=2.94';
+import { openContentDialog } from './content-expansion.js?v=2.94';
 const kindLabels={tiles:'Felfedezőpanel',steps:'Lépésenkénti útmutató',timeline:'Idővonal',quiz:'Interaktív tudáspróba',checklist:'Saját ellenőrzőlista',calculator:'Szemléltető kalkulátor'};
 const button=(text)=>el('button',{text,className:'btn activity-button',attributes:{type:'button'}});
 const cache=new WeakMap();

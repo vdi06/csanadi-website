@@ -1,11 +1,11 @@
-import {fetchJSON} from "./data/json-transport.js?v=2.92";
-import {fold} from "./components/search-text.js?v=2.92";
-import { checkedFeatureCenters } from "./feature-centers-data.js?v=2.92";
-import { getMenuPage, menuPageHref, pagePreviewSearchText } from "./menu-data.js?v=2.92";
-import { orderedSportSuccesses } from "./successes-data.js?v=2.92";
-import { calendarEntries } from "./calendar-data.js?v=2.92";
-import { newsStoryHref } from "./news-panel.js?v=2.92";
-import { checkedAdmissions } from "./admission-data.js?v=2.92";
+import {fetchJSON} from "./data/json-transport.js?v=2.94";
+import {fold} from "./components/search-text.js?v=2.94";
+import { checkedFeatureCenters } from "./feature-centers-data.js?v=2.94";
+import { getMenuPage, menuPageHref, pagePreviewSearchText } from "./menu-data.js?v=2.94";
+import { orderedSportSuccesses } from "./successes-data.js?v=2.94";
+import { calendarEntries } from "./calendar-data.js?v=2.94";
+import { newsStoryHref } from "./news-panel.js?v=2.94";
+import { checkedAdmissions } from "./admission-data.js?v=2.94";
 
 /** A kereső az aktuálisan betöltött, ellenőrzött site.json-ból épít indexet.
  * A két külön kereső ugyanazt a találati sorrendet használja. */
