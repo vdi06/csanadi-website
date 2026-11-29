@@ -43,7 +43,8 @@ export function makeFooter(config, platform) {
   const first = config.home.footer;
   if (!validFooter(first, config.release)) throw new Error("Érvénytelen tájékoztatási JSON-adatok.");
 
-  const brand = element("p", { className: "footer-brand" });
+  const brandLabel = element("span", { className: "footer-brand-label" });
+  const brand = element("p", { className: "footer-brand" }, brandLabel);
   const contactTitle = element("h2");
   const address = element("p");
   const email = element("a");
@@ -71,14 +72,16 @@ export function makeFooter(config, platform) {
   // Nincs második panel, dokumentumhivatkozás vagy mobil lapfül.
   const contactPanel = element("section", { className: "footer-contact",
     attributes: { "aria-label": first.contactTitle } },
-    element("div", { className: "footer-contact-main" }, brand, contactTitle, address, email),
+    brand,
+    element("div", { className: "footer-contact-main" }, contactTitle, address, email),
     element("div", { className: "footer-status", "attributes": { "aria-label": "Honlap frissítési adatai" } },
       updated, checked, version));
   const exit=element('button',{className:'footer-gate-exit',attributes:{type:'button','aria-label':'Kilépés a kapuhoz',title:'Kilépés a kapuhoz'}});
   const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 32 32');icon.setAttribute('aria-hidden','true');icon.setAttribute('fill','none');icon.setAttribute('stroke','currentColor');icon.setAttribute('stroke-width','1.8');icon.setAttribute('stroke-linecap','round');icon.setAttribute('stroke-linejoin','round');
   const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M5 28V12a10 10 0 0 1 20 0v5 M5 28h12 M15 8v20 M19 22h11 M26 18l4 4-4 4');icon.append(path);exit.append(icon);exit.addEventListener('click',()=>{location.replace(config.routes.gate);});
+  brand.append(element("span", { className: "footer-brand-separator", text: "·", attributes: { "aria-hidden": "true" } }), exit);
   const footer = element("footer", { className: `${platform}-footer site-footer` },
-    element("div", { className: "footer-inner" }, contactPanel,exit), modal);
+    element("div", { className: "footer-inner" }, contactPanel), modal);
   let active = true;
   let pending = false;
   let requestController = null;
@@ -135,7 +138,7 @@ export function makeFooter(config, platform) {
       nextTriggers.set(item.id, button);
       return button;
     });
-    brand.textContent = `${data.brand} · ${data.year}`;
+    brandLabel.textContent = `${data.brand} · ${data.year}`;
     contactTitle.textContent = data.contactTitle;
     address.textContent = data.address;
     email.textContent = data.email;

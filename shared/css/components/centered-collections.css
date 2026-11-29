@@ -18,18 +18,22 @@
 .site-footer .page-library-panel .utility-actions{justify-content:center;}
 .site-footer .page-library>p:empty{display:none;}
 html body .site-footer{padding-block:5px calc(5px + env(safe-area-inset-bottom,0px));}
-html body .site-footer .footer-contact{gap:2px;align-items:center;text-align:center;}
-html body .site-footer .footer-contact-main{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 12px;}
-html body .site-footer .footer-contact-main .footer-brand{font-size:clamp(.95rem,1.3vw,1.15rem);font-weight:850;letter-spacing:.08em;text-shadow:none;line-height:1.2;}
+html body .site-footer .footer-contact{display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center;}
+html body .site-footer .footer-contact-main{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 12px;max-width:100%;}
+html body .site-footer .footer-contact > .footer-brand{display:flex;align-items:center;justify-content:center;gap:.3em;max-width:100%;font-size:clamp(.95rem,1.3vw,1.15rem);font-weight:850;letter-spacing:.08em;text-shadow:none;line-height:1.2;}
 html body .site-footer .footer-contact-main h2{font-size:.72rem;letter-spacing:.055em;text-transform:uppercase;line-height:1.2;}
 html body .site-footer .footer-contact-main :is(p:not(.footer-brand),a){font-size:.75rem;line-height:1.25;width:auto;}
-html body .site-footer .footer-status{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 12px;margin:0;}
-html body .site-footer .footer-status p{font-size:.69rem;line-height:1.3;font-weight:500;}
+html body .site-footer .footer-status{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 12px;margin:0;padding:0;max-width:100%;}
+html body .site-footer .footer-status p{font-size:.69rem;line-height:1.2;font-weight:500;}
+.footer-brand-label{min-width:0;white-space:nowrap;letter-spacing:inherit;}
+.footer-brand-separator{flex:none;}
+.footer-brand .footer-gate-exit{flex:none;}
+@media (max-width:360px){html body .site-footer .footer-contact > .footer-brand{gap:.15em;letter-spacing:.025em;}.footer-brand-label{white-space:normal;}}
 .footer-meta-label{opacity:.9}.footer-meta-value{font-weight:750;font-variant-numeric:tabular-nums;}
 html body .site-footer .footer-timeline.numbers-compact{padding-bottom:1px;margin-bottom:1px;}
 html body .site-footer .footer-timeline .numbers-compact-trigger{min-height:28px;}
 .site-footer .numbers-compact-title{justify-content:center;gap:6px;}
-@media (max-width:480px){html body .site-footer .footer-contact-main{gap:1px 9px;}html body .site-footer .footer-contact-main :is(p:not(.footer-brand),a){font-size:.72rem;}html body .site-footer .footer-status{gap:1px 8px;}}
+@media (max-width:480px){html body .site-footer .footer-contact-main{gap:0 9px;}html body .site-footer .footer-contact-main :is(p:not(.footer-brand),a){font-size:.72rem;}html body .site-footer .footer-status{gap:0 8px;}}
 /* A rácsok tartalmi sorrendjét, táblázatokat, naptárnapokat és gyűrűgeometriát nem módosítjuk. */
 @media print{[data-centered-item]{translate:none;}}
 
