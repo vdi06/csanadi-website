@@ -28,8 +28,47 @@ html[data-layout-family=tablet] .tablet-quick-nav a[aria-current]{outline:2px so
 html[data-renderer=tablet] :is(.mobile-document-list,.mobile-page-cards,.mobile-feature-event-list){grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:var(--panel-gap,12px);}
 html[data-renderer=tablet] :is(.calendar-agenda,.appearance-preview){max-width:100%;}
 
-/* 3.0 – bal oldali címer, a két soros név külön blokkban. */
-.tablet-app .tablet-brand-row{display:grid;grid-template-columns:clamp(54px,9vw,88px) minmax(0,1fr);align-items:center;gap:clamp(8px,2vw,20px);width:min(100%,840px);margin:0 auto 10px;}
-.tablet-app .tablet-brand-row .mobile-brand{margin:0;text-align:left;align-items:flex-start;max-width:none;min-width:0;}
-.tablet-app .tablet-brand-row .shell-crest-toggle{width:clamp(54px,9vw,88px);height:clamp(54px,9vw,88px);min-height:44px;padding:2px;justify-self:start;}
-.tablet-app .tablet-header .mobile-toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}
+/* 3.3 – centered tablet brand, separate panorama navigation. */
+.tablet-app .tablet-brand-row{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:min(100%,840px);margin:0 auto 8px;text-align:center;}
+.tablet-app .tablet-brand-row .mobile-brand{margin:0;text-align:center;align-items:center;max-width:100%;min-width:0;}
+.tablet-app .tablet-brand-row .shell-crest-toggle{width:clamp(64px,10vw,94px);height:clamp(64px,10vw,94px);padding:2px;flex:none;}
+html[data-layout-family=tablet] .tablet-app .tablet-header .mobile-toolbar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;width:min(100%,840px);margin-inline:auto;}
+.tablet-app .tablet-header :is(.mobile-links-left,.mobile-links-right){display:flex;justify-content:center;flex-wrap:wrap;gap:6px;}
+.tablet-app .tablet-header .mobile-motto{text-align:center;margin-inline:auto;}
+html body .tablet-panorama-dialog{width:min(100%,960px);max-width:960px!important;height:100%;margin:auto;text-align:center;padding:clamp(10px,2vw,24px);}
+.tablet-panorama-brand{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 auto 8px;}
+.tablet-panorama-brand .mobile-compass-center{width:68px;height:68px;border:0;background:transparent;box-shadow:none;border-radius:0;}
+.tablet-panorama-brand .mobile-compass-crest-image{width:100%;height:100%;}
+.tablet-panorama-brand .mobile-compass-home{position:static;transform:none;width:44px;height:44px;background:transparent;box-shadow:none;border:1px solid var(--accent);}
+.tablet-panorama-name{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;color:var(--text);font-size:clamp(.85rem,2vw,1.15rem);}
+.tablet-panorama-name span{font-size:.85em;}
+.tablet-panorama-stage{position:relative;isolation:isolate;width:min(100%,840px);height:clamp(208px,32vw,290px);margin:0 auto 8px;}
+.tablet-panorama-arc{position:absolute;inset:9% 7% 0;border:1px solid color-mix(in srgb,var(--accent) 80%,transparent);border-bottom:0;border-radius:50% 50% 0 0;pointer-events:none;}
+.tablet-panorama-inner{inset:22% 15% 0;opacity:.5;}
+.tablet-panorama-node{position:absolute;transform:translate(-50%,-50%);width:18%;min-height:64px;display:grid;align-content:center;justify-items:center;gap:4px;padding:8px 4px;border:1px solid var(--accent);border-radius:16px;background:color-mix(in srgb,var(--surface) 91%,var(--accent));color:var(--text);font:inherit;font-weight:700;line-height:1.15;text-align:center;overflow-wrap:anywhere;box-shadow:0 6px 18px #0002;cursor:pointer;}
+.tablet-panorama-node .mobile-compass-label{font-size:clamp(.72rem,1.7vw,1rem);}
+.tablet-panorama-node[data-sector="1"]{left:10%;top:77%;}.tablet-panorama-node[data-sector="2"]{left:23%;top:39%;}.tablet-panorama-node[data-sector="3"]{left:40%;top:16%;}.tablet-panorama-node[data-sector="4"]{left:60%;top:16%;}.tablet-panorama-node[data-sector="5"]{left:77%;top:39%;}.tablet-panorama-node[data-sector="6"]{left:90%;top:77%;}
+.tablet-panorama-node:is(:hover,:focus-visible,.is-selected){outline:2px solid var(--accent);outline-offset:3px;background:color-mix(in srgb,var(--accent) 28%,var(--surface));}
+.tablet-panorama-dialog .mobile-compass-sub-section{width:min(100%,840px);margin:0 auto 16px;}
+.tablet-panorama-dialog .mobile-compass-sub-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+@media (min-width:760px) and (orientation:landscape){.tablet-panorama-dialog .mobile-compass-sub-grid{grid-template-columns:repeat(3,minmax(0,1fr));}.tablet-panorama-stage{height:clamp(180px,30dvh,245px);}.tablet-panorama-brand .mobile-compass-center{width:54px;height:54px;}}
+@media (max-width:575px){.tablet-panorama-stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;height:auto;}.tablet-panorama-arc{display:none;}.tablet-panorama-node{position:static;transform:none;width:100%;min-height:58px;}}
+@media (max-width:575px),(max-height:450px){.tablet-panorama-dialog .mobile-compass-grid-item{min-height:48px;}.tablet-panorama-brand .mobile-compass-center{width:48px;height:48px;}}
+/* On narrow or enlarged displays the native tablet presentation remains usable. */
+html[data-layout-font-scale=larger] .tablet-panorama-stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;height:auto;}
+html[data-layout-font-scale=larger] .tablet-panorama-node{position:static;transform:none;width:100%;}
+html[data-layout-font-scale=larger] .tablet-panorama-arc{display:none;}
+/* The two toolbar groups are centered as a single unit, not stretched into rows. */
+html[data-layout-family=tablet] .tablet-app .tablet-header .mobile-toolbar .shell-tool{width:auto;min-width:44px;flex:0 0 auto;}
+.tablet-app .tablet-header .school-header-clock{flex:0 0 100%;margin:2px auto 0;}
+.tablet-app .tablet-header .header-crest-stack{justify-items:center;}
+.tablet-panorama-arc{height:83%;bottom:auto;}
+.tablet-panorama-inner{height:70%;bottom:auto;}
+@media (min-width:576px) and (max-width:740px){.tablet-panorama-stage{height:285px;}.tablet-panorama-node{width:17%;min-height:64px;}}
+@media (min-width:576px){.tablet-panorama-node{width:16.5%;}}
+@media (min-width:760px) and (orientation:landscape){.tablet-panorama-stage{height:clamp(240px,32dvh,270px);}}
+html[data-layout-font-scale=larger] .tablet-panorama-stage{height:auto;}
+html[data-layout-font-scale=larger] .tablet-panorama-node{width:100%;}
+
+.tablet-panorama-stage{touch-action:pan-y;}
+html body .tablet-panorama-dialog{border:0!important;box-shadow:none!important;}

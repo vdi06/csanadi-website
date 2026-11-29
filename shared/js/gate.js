@@ -1,7 +1,7 @@
-import {createGateState,gateTransition,portableFamily} from "./state/gate-policy.js?v=3.2";
-import {trapTab} from "./focus.js?v=3.2";
-import {dataSaving,layoutNow,physicalDeviceFamily,updatePreference} from "./layout-controller.js?v=3.2";
-import { element, crest, schoolDisplayNames } from "./dom.js?v=3.2";
+import {createGateState,gateTransition,portableFamily,resolveGateChoice,defaultMode} from "./state/gate-policy.js?v=3.8";
+import {trapTab} from "./focus.js?v=3.8";
+import {dataSaving,layoutNow,physicalDeviceFamily,updatePreference} from "./layout-controller.js?v=3.8";
+import { element, crest, schoolDisplayNames } from "./dom.js?v=3.8";
 
 const NS = "http://www.w3.org/2000/svg";
 const DOOR_SHAPE = "M 6 78 C 37 48 76 17 140 12 C 204 17 243 48 274 78 L 274 510 Q 274 514 269 514 L 11 514 Q 6 514 6 510 Z";
@@ -121,22 +121,55 @@ export function mountGate(root, config, platform, enter) {
   screen.style.setProperty("--finish-duration", `${settings.finishFadeMs}ms`);
   screen.style.setProperty("--finish-blur", `${settings.finishBlurPx}px`);
   const choices=element('div',{className:'gate-choice-options',attributes:{role:'group','aria-label':'Megjelenítési mód'}});
-  const confirm=element('button',{className:'gate-confirm-choice',text:'Belépés a kiválasztott nézetben',attributes:{type:'button'}});
-  const status=element('p',{attributes:{role:'status'},text:'Válaszd ki, majd erősítsd meg a megjelenítést.'});
-  const chooser=element('dialog',{className:'gate-choice-dialog',attributes:{'aria-labelledby':'gate-choice-title','aria-modal':'true'}},element('h2',{text:'Megjelenítés kiválasztása',attributes:{id:'gate-choice-title'}}),status,choices,confirm);
-  const drawMode=()=>{for(const b of choices.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.mode===state.selected));};
-  for(const [mode,label] of [['tablet','Tablet'],['mobile','Telefon']]){const b=element('button',{text:label,attributes:{type:'button','data-mode':mode,'aria-pressed':'false'}});b.addEventListener('click',()=>{state=gateTransition(state,{type:'SELECT',mode});drawMode();});choices.append(b);}
+  const status=element('p',{className:'gate-choice-status',attributes:{role:'status'},text:'Érintsd meg a kívánt nézetet a belépéshez.'});
+  const chooser=element('dialog',{className:'gate-choice-dialog',attributes:{'aria-labelledby':'gate-choice-title','aria-modal':'true','aria-describedby':'gate-choice-hint'}},
+    element('span',{className:'gate-choice-eyebrow',text:'CSANÁDI · SPORTISKOLA'}),
+    element('h2',{text:'Melyik nézetet választod?',attributes:{id:'gate-choice-title'}}),
+    element('p',{className:'gate-choice-hint',text:'Válassz a készülékedhez illő megjelenítést.',attributes:{id:'gate-choice-hint'}}),choices,status);
+  function deviceIcon(mode){
+    const tablet=mode==='tablet';
+    return svgNode('svg',{viewBox:'0 0 64 64',class:'gate-choice-icon','aria-hidden':'true',fill:'none',stroke:'currentColor','stroke-width':2.4,'stroke-linecap':'round','stroke-linejoin':'round'},
+      svgNode('rect',{x:tablet?8:20,y:tablet?13:5,width:tablet?48:24,height:tablet?38:54,rx:5}),
+      svgNode('path',{d:tablet?'M14 20H50V43H14Z M28 47H36':'M24 13H40V48H24Z M29 9H35 M29 54H35'}));
+  }
+  for(const [mode,label,detail] of [['tablet','Tablet','Tágasabb elrendezés'],['mobile','Telefon','Kompakt elrendezés']]){
+    const recommended=state.family===mode;
+    const b=element('button',{className:'gate-choice-card',attributes:{type:'button','data-mode':mode,'data-recommended':String(recommended),'aria-label':`${label} – belépés${recommended?', ajánlott nézet':''}`} },
+      deviceIcon(mode),element('span',{className:'gate-choice-label',text:label}),element('span',{className:'gate-choice-description',text:detail}),
+      element('span',{className:'gate-choice-recommendation',text:recommended?'Ajánlott nézet':'',attributes:{'aria-hidden':'true'}}));
+    b.addEventListener('click',()=>{
+      if(destroyed||entered||state.phase!=='choice')return;
+      const viewport=window.visualViewport;
+      const width=Math.floor(viewport?.width??window.innerWidth),height=Math.floor(viewport?.height??window.innerHeight);
+      let result=resolveGateChoice(state.family,mode,width,height);
+      try{updatePreference({mode:result.mode});}
+      catch{
+        result={mode:defaultMode(state.family),reason:'error'};
+        try{updatePreference({mode:result.mode});}
+        catch{status.textContent='A nézet beállítása nem sikerült. Próbáld újra.';status.dataset.warning='true';return;}
+      }
+      const selected=gateTransition(state,{type:'SELECT',mode:result.mode});if(selected===state)return;
+      const next=gateTransition(selected,{type:'CONFIRM'});if(next===selected)return;
+      state=next;
+      choices.querySelector(`[data-mode="${state.selected}"]`).dataset.selected='true';
+      for(const control of choices.querySelectorAll('button'))control.disabled=true;
+      const chosenLabel=state.selected==='tablet'?'Tablet':'Telefon';
+      if(result.reason){
+        status.dataset.warning='true';
+        status.textContent=result.reason==='size'?`A ${label.toLowerCase()} nézethez kevés a rendelkezésre álló hely (${width} × ${height} px). A készüléked saját, ${chosenLabel.toLowerCase()} nézetével lépsz be.`:`A választott nézet nem állítható be biztonságosan. A készüléked saját, ${chosenLabel.toLowerCase()} nézetével lépsz be.`;
+        status.setAttribute('tabindex','-1');status.focus({preventScroll:true});status.scrollIntoView({block:'nearest'});
+      }else{delete status.dataset.warning;status.textContent=`${chosenLabel} nézet beállítva. Belépés…`;}
+      chooser.classList.add('is-confirmed');
+      const finish=()=>{if(destroyed||entered)return;screen.classList.add('is-finishing');finishTimer=setTimeout(navigate,layoutNow().motion==='reduced'?0:settings.finishFadeMs);};
+      if(result.reason)finishTimer=setTimeout(finish,3500);else finish();
+    });choices.append(b);
+  }
   chooser.addEventListener('cancel',e=>e.preventDefault());
-  chooser.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();return;}trapTab(e,[...choices.querySelectorAll('button'),confirm]);});
-  confirm.addEventListener('click',()=>{
-    const next=gateTransition(state,{type:'CONFIRM'});if(next===state||destroyed)return;state=next;updatePreference({mode:state.selected});
-    for(const b of chooser.querySelectorAll('button'))b.disabled=true;status.textContent='Megjelenítés beállítva. Belépés…';
-    screen.classList.add('is-finishing');chooser.classList.add('is-confirmed');finishTimer=setTimeout(navigate,layoutNow().motion==='reduced'?0:settings.finishFadeMs);
-  });
-  if(portableFamily(state.family))screen.append(chooser);drawMode();root.replaceChildren(screen);
+  chooser.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();return;}if(state.phase==='confirmed'){if(e.key==='Tab')e.preventDefault();return;}trapTab(e,[...choices.querySelectorAll('button')]);});
+  if(portableFamily(state.family))screen.append(chooser);root.replaceChildren(screen);
   function opened(){
     if(destroyed||entered)return;state=gateTransition(state,{type:'OPENED'});
-    if(state.phase==='choice'){screen.classList.add('is-awaiting-choice');if(typeof chooser.showModal==='function')chooser.showModal();else{chooser.setAttribute('open','');stage.inert=true;}choices.querySelector('[aria-pressed=true]')?.focus();}
+    if(state.phase==='choice'){screen.classList.add('is-awaiting-choice');if(typeof chooser.showModal==='function')chooser.showModal();else{chooser.setAttribute('open','');stage.inert=true;}choices.querySelector('[data-recommended=true]')?.focus();}
     else if(state.phase==='confirmed'){screen.classList.add('is-finishing');finishTimer=setTimeout(navigate,layoutNow().motion==='reduced'?0:settings.finishFadeMs);}
   }
 

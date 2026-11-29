@@ -1,8 +1,8 @@
-import {visibleMenu,visibleMenuLocation as currentMenuLocation} from '../shared/js/data/hub-router.js?v=3.2';
-import { element } from "../shared/js/dom.js?v=3.2";
-import { trapTab } from "../shared/js/focus.js?v=3.2";
-import { isolateModal } from "../shared/js/modal.js?v=3.2";
-import { menuPageHref } from "../shared/js/menu-data.js?v=3.2";
+import {visibleMenu,visibleMenuLocation as currentMenuLocation} from '../shared/js/data/hub-router.js?v=3.8';
+import { element } from "../shared/js/dom.js?v=3.8";
+import { trapTab } from "../shared/js/focus.js?v=3.8";
+import { isolateModal } from "../shared/js/modal.js?v=3.8";
+import { menuPageHref } from "../shared/js/menu-data.js?v=3.8";
 
 /** Asztali kétgyűrűs menü: az almenük valós, JSON-vázlatos belső oldalakra visznek. */
 export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
@@ -122,23 +122,26 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
   }
   trigger.addEventListener("click", () => overlay.hidden ? open() : close());
   centerButton.addEventListener("click", () => close());
-  homeLink.addEventListener("click", () => close());
   dialog.addEventListener("keydown", (event) => {
     if (event.key === "Escape") { event.preventDefault(); close(); }
     else trapTab(event, [centerButton, homeLink, ...rootButtons,
       ...secondControls]);
   });
   overlay.addEventListener("click", (event) => {
+    if (event.target === backdrop || event.target === overlay) { close(); return; }
     const link = event.target.closest?.("a[href]");
-    if (!link) return;
+    if (!link || event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const destination = link.getAttribute("href");
     if (destination?.startsWith("#/")) {
       // A menü bezárásakor a link DOM-eleme eltűnik. Navigáljunk még előtte,
       // különben a böngésző eldobhatja a leválasztott <a> alapműveletét.
       event.preventDefault();
+      const unchanged = location.hash === destination;
       location.hash = destination;
+      close(unchanged);
+      return;
     }
-    close(false);
+    close();
   });
   return { overlay, open, close, destroy: () => close(false) };
 }

@@ -1,2 +1,2 @@
-import {createSearchDialog} from "../shared/js/components/search-dialog.js?v=3.2";
+import {createSearchDialog} from "../shared/js/components/search-dialog.js?v=3.8";
 export function createMobileSearch(config,trigger,beforeOpen){return createSearchDialog("mobile",config,trigger,beforeOpen);}

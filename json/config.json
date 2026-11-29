@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.30",
-  "release": "3.2",
+  "release": "3.8",
   "site": {
     "fullName": "Csanádi Árpád Sportiskola, Általános Iskola és Gimnázium",
     "crest": "./shared/assets/media/logo/csanadi-crest-512.webp",
@@ -5405,10 +5405,18 @@
         {
           "period": "1897",
           "title": "Alapítás – az oktatás kezdete",
-          "description": "Az iskola 1897-ben kezdte meg működését.",
+          "description": "A történeti idővonal 1897-re teszi az oktatás kezdetét; a korábbi intézményi forrás pontos kezdőéve ellentmondásos.",
           "source": "https://ksi.hu/hirek/kozpont/szaz-eve-szuletett-csanadi-arpad",
           "id": "foundation",
           "kind": "history"
+        },
+        {
+          "id": "school-building",
+          "kind": "history",
+          "period": "1904",
+          "title": "Az iskolaépület átadása",
+          "description": "Átadták az Őrnagy utcai iskolaépületet.",
+          "source": "https://ksi.hu/hirek/kozpont/szaz-eve-szuletett-csanadi-arpad"
         },
         {
           "period": "1987",
@@ -5421,10 +5429,18 @@
         {
           "period": "1989",
           "title": "Csanádi Árpád neve",
-          "description": "Május 25-én az intézmény felvette Csanádi Árpád nevét.",
+          "description": "Május 25-én az intézmény felvette Csanádi Árpád, a nemzetközi olimpiai mozgalom sportvezetőjének nevét.",
           "source": "https://hunskate.hu/hirek/szovetseg/25-eves-csanadi-iskola-olimpikon-korcsolyasokat-koszontottek?p=1911",
           "id": "name",
           "kind": "history"
+        },
+        {
+          "id": "olympic-merit",
+          "kind": "history",
+          "period": "1998",
+          "title": "Olimpiai Érdemérem",
+          "description": "A Magyar Olimpiai Bizottság Olimpiai Érdeméremmel tüntette ki az intézményt.",
+          "source": "https://csanadi-bp.edu.hu/tortenet.html"
         },
         {
           "period": "2026. 05. 31.",
@@ -5432,49 +5448,17 @@
           "description": "III–IV. korcsoportos országos diákolimpiai döntő, 3. hely. A döntő utolsó napja.",
           "source": "https://www.archiv.diakolimpia.hu/hirek-hu/2026/06/01/tobb-sportagban-is-bizonyitottak-a-diakolimpia-legjobbjai-a-hetvegen/",
           "id": "football-bronze",
-          "kind": "result"
-        },
-        {
-          "period": "2026. 11. 17–19.",
-          "title": "Gimnáziumi nyílt napok",
-          "description": "November 17-re és 19-re meghirdetett nyílt napok; a közlemény nem igazolja a megtörténtüket.",
-          "source": "https://csanadi-bp.edu.hu/def.html",
-          "id": "open-days-fallback",
-          "kind": "announcement",
-          "date": "2026-11-17",
-          "endDate": "2026-11-19",
-          "newsId": "nyilt-napok-2026"
-        },
-        {
-          "period": "2026. 12. 22.",
-          "title": "Étkezési rendszer szünete",
-          "description": "A közzétett tájékoztatás szerint december 22. 9:00 és december 31. 9:15 között szünetel a szülői modul. Meghirdetett időszak.",
-          "source": "https://csanadi-bp.edu.hu/def.html",
-          "id": "meals-fallback",
-          "kind": "announcement",
-          "date": "2026-12-22",
-          "endDate": "2026-12-31",
-          "newsId": "etkezesi-rendszer-2026"
+          "kind": "result",
+          "date": "2026-05-31"
         }
       ],
       "footerTimeline": {
-        "fixedCount": 4,
-        "dynamicCount": 2,
-        "sourceIds": [
-          "old-current",
-          "old-eco"
-        ],
-        "refreshSeconds": 300,
-        "recentDays": 120,
-        "futureDays": 120,
+        "fixedCount": 6,
+        "dynamicCount": 0,
         "labels": {
           "history": "Történeti esemény",
-          "result": "Igazolt sporteredmény",
-          "recent": "Közelmúltbeli közlemény",
-          "upcoming": "Közelgő esemény",
-          "deadline": "Közelgő határidő",
-          "active": "Meghirdetett időszak",
-          "archive": "Archív közlemény"
+          "result": "Forrással jelölt sporteredmény",
+          "sport-history": "Sporttörténeti esemény"
         }
       }
     },
@@ -13865,7 +13849,7 @@
   },
   "navigation30": {
     "schema": "csanadi-config-3.0",
-    "release": "3.2",
+    "release": "3.8",
     "legacyConfig": "../shared/data/site.json",
     "structure": "structure.json",
     "access": {

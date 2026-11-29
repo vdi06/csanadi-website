@@ -1,6 +1,6 @@
-import {fetchJSON} from "./json-transport.js?v=3.2";
-import {validatePageContent} from "../menu-data.js?v=3.2";
-import {recordDataLoad} from "../layout-health.js?v=3.2";
+import {fetchJSON} from "./json-transport.js?v=3.8";
+import {validatePageContent} from "../menu-data.js?v=3.8";
+import {recordDataLoad} from "../layout-health.js?v=3.8";
 const pending=new WeakMap();
 const base=new URL("../../data/",import.meta.url);
 export function storedPageId(config,routeId){
@@ -28,8 +28,20 @@ export async function readPage(config,id,{refresh=false}={}){
  const u=new URL(`pages/${id}.json`,base);u.searchParams.set("v",config.release);const {data,bytes,elapsed}=await fetchJSON(u,{maxBytes:1000000,refresh});
  if(data.release!==config.release||data.id!==id||!Array.isArray(data.items)||data.items.length!==meta.cardCount)throw Error("Oldalverzió vagy tartalom eltér.");
  const {cardCount,highlights,...fields}=meta;const page={...fields,items:data.items};validatePageContent(config,id,page);
- // A same-release refresh may change text but must not silently invalidate deep links.
- if(refresh&&config.structure3?.sections?.[id]){const expected=config.structure3.sections[id],found={};for(const card of page.items)for(const item of [card,...card.groups])if(item.sectionId)found[item.sectionId]=item.sectionAlias;
- if(Object.keys(found).length!==Object.keys(expected).length||Object.keys(expected).some(k=>!Object.hasOwn(found,k)||found[k]!==expected[k]))throw Error("Megváltozott szakaszjegyzék – teljes kiadás szükséges.");}
+ validateSectionInventory(config,id,page);
  recordDataLoad("page",id,bytes,elapsed);return page;
+}
+
+/** The canonical IDs and legacy aliases must match the release inventory. */
+export function validateSectionInventory(config,id,page){
+ if(!config.structure3)return;
+ const inventory=config.structure3.sections;
+ if(!inventory||!Object.hasOwn(inventory,id))throw Error('Hiányzó szakaszjegyzék: '+id);
+ const expected=inventory[id],found=Object.create(null);
+ for(const card of page.items)for(const item of [card,...card.groups]){
+  if(item.sectionId)found[item.sectionId]=item.sectionAlias;
+  else if(item.sectionAlias!==undefined)throw Error('Álnév szakaszazonosító nélkül.');
+ }
+ if(Object.keys(found).length!==Object.keys(expected).length||Object.keys(expected).some(k=>!Object.hasOwn(found,k)||found[k]!==expected[k]))throw Error('Megváltozott szakaszjegyzék – teljes kiadás szükséges.');
+ return Object.keys(found).length;
 }

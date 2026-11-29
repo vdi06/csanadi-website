@@ -1,5 +1,5 @@
 /** Közös, adatvezérelt tanévnaptár. A newsRef a már meglévő hírt használja. */
-import {newsVisible,budapestDay} from "./data/news-lifecycle.js?v=3.2";
+import {newsVisible,budapestDay} from "./data/news-lifecycle.js?v=3.8";
 const isoPattern = /^\d{4}-\d{2}-\d{2}$/;
 
 export function validDay(date) {
@@ -59,13 +59,26 @@ export function fullDayLabel(calendar, day) {
   return `${year}. ${calendar.monthNames[month - 1]} ${date}.`;
 }
 
+// Shared clock grammar: only an absent time denotes an all-day event.
+const clockPattern=/^((?:[01]\d|2[0-3]):[0-5]\d)(?:\s*[–—-]\s*((?:[01]\d|2[0-3]):[0-5]\d))?$/;
+export function parseEventTime(value){
+  if(value==null||value==='')return null;
+  if(typeof value!=='string')throw Error('Érvénytelen eseményidő.');
+  const match=clockPattern.exec(value.trim());
+  if(!match)throw Error('Érvénytelen eseményidő.');
+  return {start:match[1],end:match[2]??null};
+}
+const nonemptyText=value=>typeof value==='string'&&value.trim().length>0;
+const labelArray=(value,size)=>Array.isArray(value)&&value.length===size&&value.every(nonemptyText);
 export function checkedCalendar(config) {
-  const calendar = config.home.calendar;
+  const calendar = config.home?.calendar;
   if (!calendar || calendar.monthCount !== 12 || !validDay(`${calendar.firstMonth}-01`)) {
     throw new Error("Érvénytelen tanévnaptár-fejléc.");
   }
-  if (calendar.weekdayNames?.length !== 7 || calendar.monthNames?.length !== 12 ||
-      !Array.isArray(calendar.events)) {
+  if (!labelArray(calendar.weekdayNames,7) || !labelArray(calendar.monthNames,12) ||
+      !Array.isArray(calendar.events) || !calendar.categories || typeof calendar.categories!=="object" || Array.isArray(calendar.categories) ||
+      !Object.keys(calendar.categories).length || Object.entries(calendar.categories).some(([key,label])=>!/^[a-z0-9-]+$/.test(key)||!nonemptyText(label)) ||
+      (calendar.undated!=null&&!Array.isArray(calendar.undated))) {
     throw new Error("Hiányos tanévnaptár-megjelenítési adat.");
   }
   const months = schoolMonths(calendar);
@@ -73,12 +86,14 @@ export function checkedCalendar(config) {
   for (const event of calendar.events) {
     if (!event || typeof event.id!=="string" || !/^[a-z0-9-]+$/.test(event.id) || ids.has(event.id)) throw new Error("Ismétlődő vagy hibás eseményazonosító.");
     ids.add(event.id);
-    if (!validDay(event.date) || (event.endDate && (!validDay(event.endDate) || event.endDate < event.date)) ||
+    if (!validDay(event.date) || (event.endDate != null && (!validDay(event.endDate) || event.endDate < event.date)) ||
         !calendar.categories || typeof event.category!=="string" || !Object.hasOwn(calendar.categories,event.category) || !months.includes(event.date.slice(0, 7)) ||
         (event.endDate && !months.includes(event.endDate.slice(0, 7)))) {
       throw new Error(`Hibás naptári esemény: ${event.id}`);
     }
-    if (event.newsRef && !config.publicNews.some((news) => news.id === event.newsRef)) {
+    parseEventTime(event.time);
+    if(event.summary!=null&&typeof event.summary!=='string'||event.details!=null&&(!Array.isArray(event.details)||event.details.some(t=>!nonemptyText(t))))throw Error('Hibás eseményszöveg: '+event.id);
+    if (event.newsRef != null && (typeof event.newsRef!=='string'||!event.newsRef||!Array.isArray(config.publicNews)||!config.publicNews.some((news) => news.id === event.newsRef))) {
       throw new Error(`Hiányzó közös hír: ${event.newsRef}`);
     }
     if (!event.newsRef && (typeof event.title!=="string" || !event.title.trim())) throw new Error(`Hiányzó eseménycím: ${event.id}`);

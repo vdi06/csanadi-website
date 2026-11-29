@@ -1,9 +1,9 @@
-import {element as el} from '../dom.js?v=3.2';
-import {calendarEntries,addDayForExport,validDay,eventState} from '../calendar-data.js?v=3.2';
-import {downloadLocal} from './local-files.js?v=3.2';
-import {registerAdaptiveState} from '../state/component-state.js?v=3.2';
-import {fold} from './search-text.js?v=3.2';
-const escapeICS=s=>String(s??'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');
+import {element as el} from '../dom.js?v=3.8';
+import {parseEventTime,calendarEntries,addDayForExport,validDay,eventState} from '../calendar-data.js?v=3.8';
+import {downloadLocal} from './local-files.js?v=3.8';
+import {registerAdaptiveState} from '../state/component-state.js?v=3.8';
+import {fold} from './search-text.js?v=3.8';
+const escapeICS=s=>String(s??'').replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g,'').replace(/,/g,'\\,').replace(/;/g,'\\;');
 const day=s=>s.replace(/-/g,'');
 const pageSize=6;
 export const agendaModes=Object.freeze({year:'Éves lista',semester:'Féléves lista',month:'Havi lista',week:'Heti lista',day:'Napi lista',timeline:'Idővonal',cards:'Kártyák',personal:'Mentett események'});
@@ -46,17 +46,16 @@ export function budapestUTC(date,time){
  return new Date(matches[0]).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
 }
 export function eventTimeLines(e){
- const time=typeof e.time==='string'?e.time.trim():'';
- const match=/^([0-2]\d:[0-5]\d)(?:\s*[–—-]\s*([0-2]\d:[0-5]\d))?$/.exec(time);
+ const match=parseEventTime(e.time);
  if(!match)return ['DTSTART;VALUE=DATE:'+day(e.date),'DTEND;VALUE=DATE:'+day(addDayForExport(e.endDate||e.date))];
- const start=budapestUTC(e.date,match[1]);const out=['DTSTART:'+start];
- if(match[2]){const finishDate=e.endDate|| (match[2]<match[1]?addDayForExport(e.date):e.date);const end=budapestUTC(finishDate,match[2]);if(end<=start)throw Error('Az esemény vége nem későbbi a kezdésénél.');out.push('DTEND:'+end);}
+ const start=budapestUTC(e.date,match.start);const out=['DTSTART:'+start];
+ if(match.end){const finishDate=e.endDate|| (match.end<match.start?addDayForExport(e.date):e.date);const end=budapestUTC(finishDate,match.end);if(end<=start)throw Error('Az esemény vége nem későbbi a kezdésénél.');out.push('DTEND:'+end);}
  // If only a start time is known, do not invent duration.
  return out;
 }
 export function calendarICS(entries){
  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Csanadi//Tanev//HU','CALSCALE:GREGORIAN'];
- for(const e of entries){if(!validDay(e.date)||e.endDate&&(!validDay(e.endDate)||e.endDate<e.date)||!/^[a-z0-9-]+$/.test(e.id))throw Error('Érvénytelen esemény.');
+ for(const e of entries){if(!validDay(e.date)||e.endDate&&(!validDay(e.endDate)||e.endDate<e.date)||typeof e.id!=='string'||!/^[a-z0-9-]+$/.test(e.id))throw Error('Érvénytelen esemény.');
   lines.push('BEGIN:VEVENT','UID:'+e.id+'@csanadi.local','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z'),...eventTimeLines(e),'SUMMARY:'+escapeICS(e.title),'DESCRIPTION:'+escapeICS('Tájékoztató jellegű, intézményi ellenőrzés szükséges. '+(e.time?'Nyilvántartott helyi idő (Europe/Budapest): '+e.time+'. ':'')+(e.summary||'')),'STATUS:'+(e.status==='cancelled'?'CANCELLED':'TENTATIVE'),'END:VEVENT');
  }
  lines.push('END:VCALENDAR');return lines.flatMap(line=>{const out=[];let part='';for(const ch of line){if(new TextEncoder().encode(part+ch).length>75){out.push(part);part=' ';}part+=ch;}out.push(part);return out;}).join('\r\n')+'\r\n';

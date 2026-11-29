@@ -1,8 +1,8 @@
-import {attachWindowTools} from "./components/window-tools30.js?v=3.2";
-import {readDocumentPosition,saveDocumentPosition,removeDocumentPosition} from "./state/document-bookmarks.js?v=3.2";
-import {fetchJSON,fetchText} from "./data/json-transport.js?v=3.2";
-import {recordDataLoad} from "./layout-health.js?v=3.2";
-import { element } from "./dom.js?v=3.2";
+import {attachWindowTools} from "./components/window-tools30.js?v=3.8";
+import {readDocumentPosition,saveDocumentPosition,removeDocumentPosition} from "./state/document-bookmarks.js?v=3.8";
+import {fetchJSON,fetchText} from "./data/json-transport.js?v=3.8";
+import {recordDataLoad} from "./layout-health.js?v=3.8";
+import { element } from "./dom.js?v=3.8";
 /** A dokumentumot NEM új lapon, hanem saját vezérlésű <dialog> olvasóban nyitja. */
 const el=element;
 const pdfModuleUrl="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs";
@@ -39,11 +39,18 @@ export function createDocumentReader(scope,platform){
   const body=el("div",{className:"document-reader-content"},
     el("header",{className:"document-reader-header"},el("div",{},title,summary),closeButton),controls,bookmarkStatus,status,stage);
   dialog.append(body); scope.append(dialog);const windowTools=attachWindowTools(dialog,controls,{kind:"document"});
-  let current=null,doc=null,task=null,page=1,count=1,zoom=1,plain=false,seq=0,openSeq=0,returnFocus=null;
-  let cachedPageText="",restoreAfterRender=null;
+  let current=null,doc=null,loadingJob=null,task=null,page=1,count=1,zoom=1,plain=false,seq=0,openSeq=0,returnFocus=null;
+  let restoreAfterRender=null;
+  // PDF.js destroy() is asynchronous. Close/reopen must cancel the loading
+  // task as well as a render task; failures during disposal are not UI errors.
+  function disposePdf(){
+    try{task?.cancel?.();}catch{}task=null;
+    const job=loadingJob,loaded=doc;loadingJob=null;doc=null;
+    try{const pending=job?job.destroy?.():loaded?.destroy?.();Promise.resolve(pending).catch(()=>{});}catch{}
+  }
   const position=()=>({page,zoom,plain,top:stage.scrollTop,left:stage.scrollLeft});
   function updateBookmarks(){const saved=current&&readDocumentPosition(current);resume.hidden=forget.hidden=!saved;resume.textContent=saved?`Mentett hely: ${saved.page}. oldal`:"Mentett olvasási hely";}
-  function applyRestoredPosition(){const target=restoreAfterRender;if(!target)return;const ticket=openSeq,turn=seq;const apply=()=>{if(ticket===openSeq&&turn===seq&&dialog.open){stage.scrollTop=target.top||0;stage.scrollLeft=target.left||0;}};requestAnimationFrame(apply);for(const img of stage.querySelectorAll("img"))img.addEventListener("load",apply,{once:true});}
+  function applyRestoredPosition(ticket,turn){const target=restoreAfterRender;if(!target||ticket!==openSeq||turn!==seq||!dialog.open)return;const apply=()=>{if(ticket===openSeq&&turn===seq&&dialog.open){stage.scrollTop=target.top||0;stage.scrollLeft=target.left||0;}};requestAnimationFrame(apply);for(const img of stage.querySelectorAll("img"))img.addEventListener("load",apply,{once:true});}
   bookmark.addEventListener("click",()=>{if(current){bookmarkStatus.textContent=saveDocumentPosition(current,position())?"Könyvjelző mentve ezen az eszközön.":"A könyvjelző nem menthető.";updateBookmarks();}});
   resume.addEventListener("click",()=>{const saved=current&&readDocumentPosition(current);if(!saved)return;page=saved.page;zoom=saved.zoom;plain=saved.plain;restoreAfterRender=saved;void render();bookmarkStatus.textContent="Mentett olvasási hely visszaállítása.";});
   forget.addEventListener("click",()=>{if(current){bookmarkStatus.textContent=removeDocumentPosition(current)?"Könyvjelző törölve.":"A könyvjelző nem törölhető.";updateBookmarks();bookmark.focus();}});
@@ -58,7 +65,7 @@ export function createDocumentReader(scope,platform){
     textToggle.setAttribute("aria-pressed",String(plain));
     textToggle.disabled=!!current && current.kind==="pdf" && !doc && !current.pageTexts?.length && !current.pageTextSource;
   }
-  async function render(){try{await renderContent();}finally{applyRestoredPosition();}}
+  async function render(){const ticket=openSeq;const pending=renderContent();const turn=seq;try{await pending;}finally{applyRestoredPosition(ticket,turn);}}
   async function renderContent(){
     if(!current||!dialog.open)return;
     const turn=++seq;task?.cancel?.();task=null;stage.replaceChildren(); updateButtons();
@@ -72,7 +79,7 @@ export function createDocumentReader(scope,platform){
       return;
     }
     if(current.kind!=="pdf"){
-      stage.append(el("img",{className:"document-reader-picture",attributes:{src:current.file,alt:current.title}}));
+      const image=el("img",{className:"document-reader-picture",attributes:{src:current.file,alt:current.title}});image.addEventListener("error",()=>{if(turn===seq&&dialog.open)showStatus("A képes dokumentum nem tölthető be. Használd a letöltést.");},{once:true});stage.append(image);
       showStatus("");return;
     }
     if(plain && !doc && (current.pageTextSource||Array.isArray(current.pageTexts))) {
@@ -83,10 +90,15 @@ export function createDocumentReader(scope,platform){
       try {
         const p=await doc.getPage(page),data=await p.getTextContent();
         if(turn!==seq||!dialog.open)return;
-        cachedPageText=data.items.map((x)=>x.str||"").join(" ");
+        const cachedPageText=data.items.map((x)=>x.str||"").join(" ");
         stage.append(el("div",{className:"document-reader-pdftext",attributes:{role:"document","aria-label":`${page}. oldal szövege`},text:cachedPageText||"Ehhez az oldalhoz nem található kinyerhető szöveg."}));
         showStatus("");
-      }catch(err){if(turn===seq)showStatus("A szöveges nézet nem tölthető be.");}
+      }catch(err){if(turn!==seq||!dialog.open)return;
+        // If PDF.js cannot extract the page, the validated local text remains usable.
+        try{const texts=await documentText(current);if(turn!==seq||!dialog.open)return;
+          stage.append(el("div",{className:"document-reader-pdftext",attributes:{role:"document","aria-label":`${page}. oldal szövege`},text:texts[page-1]}));showStatus("A PDF szöveges előnézete látható.");
+        }catch{if(turn===seq&&dialog.open)showStatus("A szöveges nézet nem tölthető be.");}
+      }
       return;
     }
     if(doc){
@@ -118,7 +130,7 @@ export function createDocumentReader(scope,platform){
     if(!src){showStatus("A PDF előnézete nem érhető el. A fájl letölthető, de külön böngészőlap nem nyílik meg.");return;}
     const image=el("img",{className:"document-reader-preview",attributes:{src,alt:`${current.title} – ${page}. oldal képes előnézete`,decoding:"async"}});
     image.style.width=`${Math.round(100*zoom)}%`;
-    stage.append(image);
+    image.addEventListener("error",()=>{if(turn===seq&&dialog.open)showStatus("A képes előnézet nem tölthető be. Használd a letöltést.");},{once:true});stage.append(image);
     showStatus("A PDF képes előnézete látható. A dinamikus PDF-megjelenítő jelenleg nem érhető el.");
   }
   async function preparePdf(openId){
@@ -127,14 +139,14 @@ export function createDocumentReader(scope,platform){
     try{
       const lib=await getPdfModule();if(openId!==openSeq||!dialog.open)return;
       lib.GlobalWorkerOptions.workerSrc=workerUrl;
-      const job=lib.getDocument({url:current.file,withCredentials:false});
-      const d=await job.promise;if(openId!==openSeq||!dialog.open){d.destroy();return;}
+      const job=lib.getDocument({url:current.file,withCredentials:false});loadingJob=job;
+      const d=await job.promise;if(openId!==openSeq||!dialog.open)return;
       doc=d;count=d.numPages;page=Math.max(1,Math.min(page,count));await render();
-    }catch(err){if(openId!==openSeq||!dialog.open)return;doc=null;await render();}
+    }catch(err){if(openId!==openSeq||!dialog.open)return;disposePdf();await render();}
   }
   function open(item,trigger,state=null){
     if(!item||item.status!=="available")return;
-    openSeq++;seq++;task?.cancel?.();task=null;doc?.destroy?.();doc=null;current=item;page=1;count=item.pageCount||item.pages?.length||1;zoom=1;plain=false;restoreAfterRender=state;bookmarkStatus.textContent="";
+    openSeq++;seq++;disposePdf();current=item;stage.scrollTop=0;stage.scrollLeft=0;page=1;count=item.pageCount||item.pages?.length||1;zoom=1;plain=false;restoreAfterRender=state;bookmarkStatus.textContent="";
     if(state){page=Math.max(1,Math.min(count,state.page||1));zoom=Math.min(2.1,Math.max(.65,state.zoom||1));plain=!!state.plain;}
     returnFocus=trigger||document.activeElement;
     title.textContent=item.title;summary.textContent=item.summary;
@@ -145,8 +157,8 @@ export function createDocumentReader(scope,platform){
     if(item.kind==="pdf"){ render(); preparePdf(openSeq); } else render();
 
   }
-  function close(){if(dialog.open){if(typeof dialog.close==="function")dialog.close();else {dialog.removeAttribute("open");onClosed();}}}
-  function onClosed(){if(dialog.open)return;openSeq++;seq++;current=null;restoreAfterRender=null;doc?.destroy?.();doc=null;task?.cancel?.();task=null;stage.replaceChildren();showStatus("");if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});}
+  function close(){if(dialog.open){if(typeof dialog.close==="function")dialog.close();else dialog.removeAttribute("open");onClosed();}}
+  function onClosed(){if(dialog.open||!current)return;openSeq++;seq++;current=null;restoreAfterRender=null;disposePdf();stage.replaceChildren();showStatus("");if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});}
   const move=(n)=>{if(page+n<1||page+n>count)return;restoreAfterRender=null;page+=n;stage.scrollTop=0;render();};
   prev.addEventListener("click",()=>move(-1)); next.addEventListener("click",()=>move(1));
   minus.addEventListener("click",()=>{restoreAfterRender=null;zoom=Math.max(.65,Number((zoom-.2).toFixed(2)));render();});
@@ -163,5 +175,5 @@ export function createDocumentReader(scope,platform){
       ev.preventDefault();move(ev.key==="ArrowLeft"?-1:1);
     }
   });
-  return {dialog,open,close,snapshot:()=>dialog.open&&current?{id:current.id,page,zoom,plain,top:stage.scrollTop,left:stage.scrollLeft}:null,destroy(){windowTools.destroy();close();dialog.remove();}};
+  return {dialog,open,close,snapshot:()=>dialog.open&&current?{id:current.id,page,zoom,plain,top:stage.scrollTop,left:stage.scrollLeft}:null,destroy(){windowTools.destroy();close();onClosed();dialog.remove();}};
 }

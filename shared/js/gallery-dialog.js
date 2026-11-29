@@ -1,6 +1,6 @@
-import {attachWindowTools} from "./components/window-tools30.js?v=3.2";
-import { element } from "./dom.js?v=3.2";
-import { responsiveImageAttributes, canDownloadMedia } from "./media-data.js?v=3.2";
+import {attachWindowTools} from "./components/window-tools30.js?v=3.8";
+import { element } from "./dom.js?v=3.8";
+import { responsiveImageAttributes, canDownloadMedia } from "./media-data.js?v=3.8";
 /** Natív képnéző: billentyűzet, simítás, valódi kétujjas nagyítás és egyujjas panorámázás. */
 export function createGalleryDialog(scope, platform) {
   const el=element;
@@ -33,7 +33,8 @@ export function createGalleryDialog(scope, platform) {
   const themeHost=()=>scope.closest(".desktop-home,.mobile-home");
   const reduce=()=>typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   function setZoom(next,dx=x,dy=y){
-    scale=Math.max(1,Math.min(4,next));
+    scale=Math.max(1,Math.min(4,Number.isFinite(next)?next:1));
+    dx=Number.isFinite(dx)?dx:0;dy=Number.isFinite(dy)?dy:0;
     const maxX=Math.max(0,(viewport.clientWidth*(scale-1))/2);
     const maxY=Math.max(0,(viewport.clientHeight*(scale-1))/2);
     x=scale===1?0:Math.max(-maxX,Math.min(maxX,dx));
@@ -64,6 +65,7 @@ export function createGalleryDialog(scope, platform) {
   }
   function display(direction=0){
     const item=items[index];if(!item)return;
+    for(const animation of image.getAnimations?.()||[])animation.cancel();
     setZoom(1);gesture=null;mouseDrag=null;lastTap=null;
     const attrs=responsiveImageAttributes(item,true);
     image.src=attrs.src;image.srcset=attrs.srcset;image.sizes=attrs.sizes;image.alt=item.alt;
@@ -84,8 +86,8 @@ export function createGalleryDialog(scope, platform) {
   }
   function show(data,selected,focusEl){
     if(!data.length)return;
-    items=data.slice();index=Math.max(0,Math.min(items.length-1,selected));
-    restore=focusEl||document.activeElement;watchTheme();display();
+    items=data.slice();index=Math.max(0,Math.min(items.length-1,Number.isInteger(selected)?selected:0));
+    restore=focusEl||(dialog.open?restore:document.activeElement);watchTheme();display();
     if(typeof dialog.showModal==="function"){
       if(!dialog.open)dialog.showModal();windowTools.apply();closeButton.focus();
     }else{dialog.setAttribute("open","");closeButton.focus?.();}
@@ -101,13 +103,16 @@ export function createGalleryDialog(scope, platform) {
   function close(){
     if(typeof dialog.close==="function"&&dialog.open)dialog.close();
     else dialog.removeAttribute("open");
-    themeObserver?.disconnect();setZoom(1);returnFocus();
+    themeObserver?.disconnect();setZoom(1);gesture=null;mouseDrag=null;lastTap=null;returnFocus();
   }
   closeButton.addEventListener("click",close);
+  dialog.addEventListener("cancel",ev=>{ev.preventDefault();close();});
+  related.addEventListener("click",close);share.addEventListener("click",close);
   prev.addEventListener("click",()=>move(-1));next.addEventListener("click",()=>move(1));
-  zoomButton.addEventListener("click",()=>setZoom(scale>1?1:2.5));
+  zoomButton.addEventListener("click",()=>{for(const animation of image.getAnimations?.()||[])animation.cancel();setZoom(scale>1?1:2.5);});
   viewport.addEventListener("dblclick",ev=>{if(Date.now()-lastTouchAt<500)return;ev.preventDefault();setZoom(scale>1?1:2.5);});
   dialog.addEventListener("close",()=>{
+    if(dialog.open)return; // A delayed close event must not reset a reopened viewer.
     themeObserver?.disconnect();setZoom(1);
     if(!restore?.isConnected){restore=null;return;}
     const focused=document.activeElement;

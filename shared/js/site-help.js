@@ -1,8 +1,7 @@
-import {optionalData} from "./data/optional-data.js?v=3.2";
-import {validatePersonalData} from "./personal-data.js?v=3.2";
-import { element as el } from './dom.js?v=3.2';
-import { openContentDialog, closeContentDialog } from './content-expansion.js?v=3.2';
-import { menuPageHref } from './menu-data.js?v=3.2';
+import {optionalData} from "./data/optional-data.js?v=3.8";
+import { element as el } from './dom.js?v=3.8';
+import { openContentDialog, closeContentDialog } from './content-expansion.js?v=3.8';
+import { menuPageHref } from './menu-data.js?v=3.8';
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu-HU');
 export function bindSiteHelp(config,toggle,beforeOpen){
  const data=config.home.help;
@@ -31,6 +30,17 @@ function helpView(data){
 
 function lazyHelp(config,data){
  if(Array.isArray(data.topics))return helpView(data);
- const root=el('div',{className:'site-help'});const status=el('p',{text:'A használati útmutató betöltése…',attributes:{role:'status'}});root.append(status);
- const load=()=>{root.replaceChildren(status);status.textContent='A használati útmutató betöltése…';optionalData(config,'help').then(record=>{const full={...data,topics:record.topics};if(record.topics.length!==data.topicCount)throw Error('Eltérő súgótémaszám');validatePersonalData({...config,home:{...config.home,help:full}});if(root.isConnected){root.replaceChildren(helpView(full));root.querySelector('input')?.focus();}}).catch(()=>{status.textContent='A súgó átmenetileg nem tölthető be.';const retry=el('button',{text:'Újrapróbálás',attributes:{type:'button'}});retry.addEventListener('click',load);root.append(retry);});};load();return root;
+ const root=el('div',{className:'site-help'});const status=el('p',{text:'A használati útmutató betöltése…',attributes:{role:'status',tabindex:'-1'}});root.append(status);
+ const load=(retrying=false)=>{
+  root.replaceChildren(status);status.textContent='A használati útmutató betöltése…';if(retrying&&root.isConnected)status.focus();
+  optionalData(config,'help').then(record=>{
+   const focused=root.isConnected&&document.activeElement===status;
+   // The guide may be detached while another help tab is active. Populate it
+   // anyway so returning to that tab never leaves a permanent loading view.
+   root.replaceChildren(helpView({...data,topics:record.topics}));if(focused)root.querySelector('input')?.focus();
+  }).catch(()=>{
+   const focused=root.isConnected&&document.activeElement===status;
+   status.textContent='A súgó átmenetileg nem tölthető be.';const retry=el('button',{text:'Újrapróbálás',attributes:{type:'button'}});retry.addEventListener('click',()=>load(true));root.append(retry);if(focused)retry.focus();
+  });
+ };load();return root;
 }

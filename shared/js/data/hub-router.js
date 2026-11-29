@@ -1,19 +1,30 @@
-import {fetchJSON} from './json-transport.js?v=3.2';
+import {fetchJSON} from './json-transport.js?v=3.8';
 const own=(o,k)=>Object.hasOwn(o||{},k);
 const validId=id=>typeof id==='string'&&/^[a-z0-9-]+$/.test(id);
+const label=value=>typeof value==='string'&&value.trim().length>0;
+const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+const sectionKey=value=>validId(value)&&value.length<=80;
 const root=new URL('../../../json/',import.meta.url);
 export function validateStructure(s,legacy){
  if(s?.schema!=='csanadi-structure-3.0'||s.release!==legacy.release)throw Error('Érvénytelen navigációs kiadás.');
  const old=legacy.menu.items.flatMap(g=>g.children.map(p=>p.id));
  const locals=legacy.pagePreview.localPages.map(p=>p.id);
  const ids=Object.keys(s.primary||{});if(ids.length!==28||Object.keys(s.aliases||{}).length!==63||old.length!==63||locals.length!==3||Object.keys(s.localPages||{}).length!==3)throw Error('Hiányos útvonaljegyzék.');
- const seen=new Set();for(const id of ids){const p=s.primary[id];if(!validId(id)||p.id!==id||p.href!==`#/oldal/${id}`||typeof p.title!=='string'||!Array.isArray(p.topics)||p.defaultTopic!==(p.topics[0]??null))throw Error('Hibás központ: '+id);if(!p.topics.length&&id!=='information-access')throw Error('Üres központ.');for(const t of p.topics){if(!old.includes(t)||seen.has(t)||s.aliases[t]!==id)throw Error('Hibás témahivatkozás: '+t);seen.add(t);}}
- if(seen.size!==63||!locals.every(id=>own(s.localPages,id)&&s.localPages[id].parent===legacy.pagePreview.localPages.find(x=>x.id===id).parentId))throw Error('Hiányos témalefedettség.');
+ const seen=new Set();for(const id of ids){const p=s.primary[id];if(!validId(id)||p.id!==id||p.href!==`#/oldal/${id}`||!label(p.title)||!Array.isArray(p.topics)||p.defaultTopic!==(p.topics[0]??null))throw Error('Hibás központ: '+id);if(!p.topics.length&&id!=='information-access')throw Error('Üres központ.');for(const t of p.topics){if(!old.includes(t)||seen.has(t)||s.aliases[t]!==id)throw Error('Hibás témahivatkozás: '+t);seen.add(t);}}
+ if(seen.size!==63||!locals.every(id=>own(s.localPages,id)&&s.localPages[id]?.parent===legacy.pagePreview.localPages.find(x=>x.id===id).parentId&&label(s.localPages[id].title)&&s.localPages[id].href===`#/oldal/${id}`))throw Error('Hiányos témalefedettség.');
  if(!Array.isArray(s.groups)||s.groups.length!==6)throw Error('Hiányos főmenü.');
- const primaryMenu=new Set();for(const [i,g] of s.groups.entries()){if(g.id!==legacy.menu.items[i].id||!Array.isArray(g.children)||g.children.length!==6)throw Error('Hibás főmenü.');const unique=new Set();for(const c of g.children){if(!validId(c.id)||unique.has(c.id)||c.href!==`#/oldal/${c.id}`||typeof c.label!=='string')throw Error('Hibás menücél.');unique.add(c.id);if(c.kind==='elsődleges'){if(!own(s.primary,c.id)||primaryMenu.has(c.id))throw Error('Hibás elsődleges cél.');primaryMenu.add(c.id);}else if(c.kind!=='témalink'||!own(s.aliases,c.id))throw Error('Hibás témalink.');}}
+ const primaryMenu=new Set(),menuIds=new Set();for(const [i,g] of s.groups.entries()){if(g.id!==legacy.menu.items[i].id||!label(g.label)||!Array.isArray(g.children)||g.children.length!==6)throw Error('Hibás főmenü.');const unique=new Set();for(const c of g.children){if(!validId(c.id)||unique.has(c.id)||menuIds.has(c.id)||c.href!==`#/oldal/${c.id}`||!label(c.label))throw Error('Hibás menücél.');unique.add(c.id);menuIds.add(c.id);if(c.kind==='elsődleges'){if(!own(s.primary,c.id)||primaryMenu.has(c.id))throw Error('Hibás elsődleges cél.');primaryMenu.add(c.id);}else if(c.kind!=='témalink'||!own(s.aliases,c.id))throw Error('Hibás témalink.');}}
  const secondary=s.secondary;if(!Array.isArray(secondary)||secondary.length!==1)throw Error('Hiányos másodlagos céljegyzék.');
- for(const c of secondary){if(!own(s.primary,c.id)||primaryMenu.has(c.id)||!primaryMenu.has(c.parent)||c.href!==`#/oldal/${c.id}`||typeof c.label!=='string')throw Error('Hibás másodlagos menücél.');primaryMenu.add(c.id);}
+ for(const c of secondary){if(!own(s.primary,c.id)||primaryMenu.has(c.id)||!primaryMenu.has(c.parent)||c.href!==`#/oldal/${c.id}`||!label(c.label))throw Error('Hibás másodlagos menücél.');primaryMenu.add(c.id);}
  if(primaryMenu.size!==28)throw Error('Hiányzó menücél.');
+ // The manifest must cover each original topic. Repeated historical aliases
+ // remain legal (canonical section IDs are unique), but an alias must not
+ // shadow another canonical ID or point outside the registered topic.
+ if(!record(s.sections)||Object.keys(s.sections).length!==old.length||!old.every(id=>own(s.sections,id)))throw Error('Hiányos szakaszjegyzék.');
+ for(const id of old){const sections=s.sections[id];if(!record(sections))throw Error('Hibás szakaszjegyzék: '+id);
+  for(const [key,alias] of Object.entries(sections))if(!sectionKey(key)||!sectionKey(alias)||(key!==alias&&own(sections,alias)))throw Error('Hibás szakaszhivatkozás: '+id);
+ }
+
  return s;
 }
 export async function readStructure(config,{refresh=false}={}){

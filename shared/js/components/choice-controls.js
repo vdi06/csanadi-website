@@ -1,4 +1,4 @@
-import {fold} from './search-text.js?v=3.2';
+import {fold} from './search-text.js?v=3.8';
 // Native values and change events remain the source of truth. Multi-select uses a searchable panel; size>1 single-select and opt-out stay native.
 export function mountChoiceControls(root){
  const records=new Map();let sequence=0,scheduled=false,active=null;

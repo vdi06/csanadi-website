@@ -20,3 +20,14 @@ export function gateRoutePolicy({family,active,confirmed,requested,gate='#/'}){
  if(!portableFamily(family)||!active||confirmed||!requested||requested===gate||requested==='#/kapu')return {hash:requested,blocked:false};
  return {hash:gate,blocked:true};
 }
+
+/** Entry-only viewport guard: CSS pixels, never hardware pixels. */
+export const GATE_VIEWPORT_MINIMA=Object.freeze({mobile:Object.freeze({width:320,height:240}),tablet:Object.freeze({short:600,long:768}),desktop:Object.freeze({width:1024,height:480})});
+export function resolveGateChoice(family,requested,width,height){
+ const fallback=defaultMode(family), w=Number(width), h=Number(height);
+ if(!allowedModes(family).includes(requested))return {mode:fallback,reason:'invalid'};
+ // Unknown dimensions require a safe native fallback.
+ if(!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0)return {mode:fallback,reason:'unknown'};
+ const fits=requested==='tablet'?Math.min(w,h)>=GATE_VIEWPORT_MINIMA.tablet.short&&Math.max(w,h)>=GATE_VIEWPORT_MINIMA.tablet.long:requested==='mobile'?w>=GATE_VIEWPORT_MINIMA.mobile.width&&h>=GATE_VIEWPORT_MINIMA.mobile.height:w>=GATE_VIEWPORT_MINIMA.desktop.width&&h>=GATE_VIEWPORT_MINIMA.desktop.height;
+ return fits?{mode:requested,reason:null}:{mode:fallback,reason:'size'};
+}

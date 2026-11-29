@@ -1,10 +1,10 @@
-import {ensureDocuments} from './data/domain-loader.js?v=3.2';
-import {element as el} from './dom.js?v=3.2';
-import {openContentDialog} from './content-expansion.js?v=3.2';
-import {recommendationPreview} from './recommendations.js?v=3.2';
-import {menuPageHref} from './menu-data.js?v=3.2';
-import {documentResults} from './document-data.js?v=3.2';
-import {loadActivity} from './page-activities.js?v=3.2';
+import {ensureDocuments} from './data/domain-loader.js?v=3.8';
+import {element as el} from './dom.js?v=3.8';
+import {openContentDialog} from './content-expansion.js?v=3.8';
+import {recommendationPreview} from './recommendations.js?v=3.8';
+import {menuPageHref} from './menu-data.js?v=3.8';
+import {documentResults} from './document-data.js?v=3.8';
+import {loadActivity} from './page-activities.js?v=3.8';
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu-HU');
 const button=(text,action,attrs={})=>el('button',{className:'center-button',text,attributes:{type:'button','data-center-action':action,...attrs}});
 const link=(id,text)=>el('a',{className:'center-button',text,attributes:{href:menuPageHref(id)}});

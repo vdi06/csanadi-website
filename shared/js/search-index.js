@@ -1,12 +1,12 @@
-import {fetchJSON} from "./data/json-transport.js?v=3.2";
-import {fold} from "./components/search-text.js?v=3.2";
-import { checkedFeatureCenters } from "./feature-centers-data.js?v=3.2";
-import { getMenuPage, menuPageHref, pagePreviewSearchText } from "./menu-data.js?v=3.2";
-import { orderedSportSuccesses } from "./successes-data.js?v=3.2";
-import { calendarEntries } from "./calendar-data.js?v=3.2";
-import {newsVisible,budapestDay} from "./data/news-lifecycle.js?v=3.2";
-import { newsStoryHref } from "./news-panel.js?v=3.2";
-import { checkedAdmissions } from "./admission-data.js?v=3.2";
+import {fetchJSON} from "./data/json-transport.js?v=3.8";
+import {fold} from "./components/search-text.js?v=3.8";
+import { checkedFeatureCenters } from "./feature-centers-data.js?v=3.8";
+import { getMenuPage, menuPageHref, pagePreviewSearchText } from "./menu-data.js?v=3.8";
+import { orderedSportSuccesses } from "./successes-data.js?v=3.8";
+import { calendarEntries } from "./calendar-data.js?v=3.8";
+import {newsVisible,budapestDay} from "./data/news-lifecycle.js?v=3.8";
+import { newsStoryHref } from "./news-panel.js?v=3.8";
+import { checkedAdmissions } from "./admission-data.js?v=3.8";
 
 /** A kereső az aktuálisan betöltött, ellenőrzött site.json-ból épít indexet.
  * A két külön kereső ugyanazt a találati sorrendet használja. */

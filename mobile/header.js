@@ -1,13 +1,13 @@
-import { createHeaderClock, trackHeaderHeight } from "../shared/js/header-clock.js?v=3.2";
-import { crest, element, schoolDisplayNames } from "../shared/js/dom.js?v=3.2";
-import { bindAppearance } from "../shared/js/appearance.js?v=3.2";
-import { bindSiteHelp } from "../shared/js/site-help.js?v=3.2";
-import { makeSocialLink } from "../shared/js/shell.js?v=3.2";
-import { createMobileMenu } from "./menu.js?v=3.2";
-import { createMobileSearch } from "./search.js?v=3.2";
+import { createHeaderClock, trackHeaderHeight } from "../shared/js/header-clock.js?v=3.8";
+import { crest, element, schoolDisplayNames } from "../shared/js/dom.js?v=3.8";
+import { bindAppearance } from "../shared/js/appearance.js?v=3.8";
+import { bindSiteHelp } from "../shared/js/site-help.js?v=3.8";
+import { makeSocialLink } from "../shared/js/shell.js?v=3.8";
+import { createMobileMenu } from "./menu.js?v=3.8";
+import { createMobileSearch } from "./search.js?v=3.8";
 
 /** Csak mobilos fejléc: középső címerből nyíló harmonikamenü, külön kereső. */
-export function makeMobileHeader(config, home) {
+export function makeMobileHeader(config, home, presentation="mobile") {
   const data = config.home.header;
   const schoolName = schoolDisplayNames(config.site.fullName);
   const brand = element("a", { className: "home-brand mobile-brand", attributes: {
@@ -29,16 +29,16 @@ export function makeMobileHeader(config, home) {
       "aria-expanded": "false", "aria-haspopup": "dialog", title: data.helpLabel } });
 
   const search = createMobileSearch(config, searchToggle, () => menu.close(false));
-  const menu = createMobileMenu(config, crestToggle, () => search.close(false));
+  const menu = createMobileMenu(config, crestToggle, () => search.close(false), presentation);
   const unbindHelp = bindSiteHelp(config, helpToggle, () => { search.close(false); menu.close(false); });
 
   const clock = createHeaderClock(config);
   const header = element("header", { className: "mobile-header" },
-    brand,
+    presentation==="tablet" ? element("div",{className:"tablet-brand-row"},crestToggle,brand) : brand,
     element("div", { className: "mobile-toolbar" },
       element("nav", { className: "mobile-links-left", attributes: { "aria-label": data.socialLabel } },
         ...data.social.map((item) => makeSocialLink(item, "mobile-social shell-tool"))),
-      crestToggle,
+      presentation==="tablet" ? null : crestToggle,
       element("div", { className: "mobile-links-right" }, searchToggle, themeToggle, helpToggle), clock.node),
     element("p", { className: "mobile-motto", text: data.motto }),
     menu.overlay, search.overlay);

@@ -1,10 +1,11 @@
-import {GALLERY_WIDTHS, galleryVariants} from "./data/media-catalog.js?v=3.2";
-import {dataSaving, adaptiveBreakpoints} from "./layout-controller.js?v=3.2";
+import {GALLERY_WIDTHS, galleryVariants} from "./data/media-catalog.js?v=3.8";
+import {dataSaving, adaptiveBreakpoints} from "./layout-controller.js?v=3.8";
 const validText=(s,max=350)=>typeof s==="string"&&s.trim().length>0&&s.length<=max;
-const id=/^[a-z0-9-]+$/;
+const id=v=>typeof v==="string"&&/^[a-z0-9-]{1,120}$/.test(v);
+const validDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
 const acceptedSource=/^\.\/shared\/assets\/media\/web\/(?:desktop-hero|mobile-story|sport-successes|imported)\/[a-z0-9-]+\.webp$/;
 const variants=GALLERY_WIDTHS;
-export const hasDocumentedRights=item=>item?.rightsConfirmed===true&&validText(item.license,500)&&validText(item.sourceNote,500)&&/^\d{4}-\d{2}-\d{2}$/.test(item.verifiedAt||"");
+export const hasDocumentedRights=item=>item?.rightsConfirmed===true&&validText(item.license,500)&&validText(item.sourceNote,500)&&validDate(item.verifiedAt);
 // Helyi fejlesztői előnézet: a forrásadatok megőrzése mellett minden publikált kép letölthető.
 // A nem helyi tárhelyen a dokumentált jogállás ellenőrzése változatlan.
 export function canDownloadMedia(item,hostname=globalThis.location?.hostname||"") {
@@ -23,7 +24,7 @@ export function checkedMediaCenter(config) {
     !Number.isInteger(media.loadStep)||media.loadStep<1) throw new Error("Érvénytelen médiaközpont.");
   const categories=new Set(), ids=new Set(), albumKeys={};
   for (const cat of media.categories) {
-    if (!cat||!id.test(cat.id||"")||categories.has(cat.id)||!validText(cat.label,60))
+    if (!cat||!id(cat.id)||categories.has(cat.id)||!validText(cat.label,60))
       throw new Error("Érvénytelen médiakategória.");
     categories.add(cat.id);
   }
@@ -33,24 +34,24 @@ export function checkedMediaCenter(config) {
     if(!Array.isArray(opts)||opts.length<2)throw new Error(`Hiányzó albumlista: ${dimension}`);
     const keys=new Set();
     for(const entry of opts){
-      if(!entry||!id.test(entry.id||"")||keys.has(entry.id)||!validText(entry.label,90))
+      if(!entry||!id(entry.id)||keys.has(entry.id)||!validText(entry.label,90))
         throw new Error(`Hibás albumlista: ${dimension}`);
       keys.add(entry.id);
     }
     if(!keys.has("all")||!keys.has("nincs"))throw new Error(`Hiányos albumlista: ${dimension}`);
     albumKeys[dimension]=keys;
     for(const entry of opts.filter(a=>a.id!=="all")) {
-      if(entry.coverId!==undefined && (!id.test(entry.coverId)||!validText(entry.description,250)||typeof entry.featured!=="boolean"||
+      if(entry.coverId!==undefined && (!id(entry.coverId)||!validText(entry.description,250)||typeof entry.featured!=="boolean"||
         entry.cover!==`./shared/assets/media/gallery/covers/${dimension}-${entry.id}.webp`))
         throw new Error(`Érvénytelen albumborító: ${dimension}/${entry.id}`);
     }
   }
   const pages=new Set(config.menu.items.flatMap((root)=>root.children?.map((p)=>`#/oldal/${p.id}`)||[]));
   for (const item of media.items) {
-    if (!item||!id.test(item.id||"")||ids.has(item.id)||!categories.has(item.category)||
+    if (!item||!id(item.id)||ids.has(item.id)||!categories.has(item.category)||
       item.category==="all"||!["title","alt","caption"].every((key)=>validText(item[key]))||
-      !acceptedSource.test(item.src||"")||!pages.has(item.href)||!([undefined,"draft","published"].includes(item.publication))||!(["illustration","verified"].includes(item.provenance))||
-      !item.album || albumDimensions.some((dimension)=>
+      typeof item.src!=="string"||!acceptedSource.test(item.src)||!pages.has(item.href)||!([undefined,"draft","published"].includes(item.publication))||!(["illustration","verified"].includes(item.provenance))||
+      !item.album || typeof item.album!=="object" || Array.isArray(item.album) || albumDimensions.some((dimension)=>
         !albumKeys[dimension].has(item.album[dimension])||item.album[dimension]==="all")||
       !item.responsive||variants.some((w)=>item.responsive[String(w)]!==
         galleryVariants(item.id)[String(w)])) {
@@ -58,9 +59,9 @@ export function checkedMediaCenter(config) {
     }
     if(item.provenance==="verified"&&item.publication==="published"&&
       (!validText(item.sourceNote,500)||item.rightsConfirmed!==true||
-       !/^\d{4}-\d{2}-\d{2}$/.test(item.verifiedAt||"")))
+       !validDate(item.verifiedAt)))
       throw new Error(`A kép publikálásához forrás- és jogellenőrzés szükséges: ${item.id}`);
-    if(item.rightsConfirmed===true&&(!validText(item.license,500)||!validText(item.sourceNote,500)||!/^\d{4}-\d{2}-\d{2}$/.test(item.verifiedAt||""))&&item.provenance==='illustration')throw new Error(`Hiányzó illusztrációs forrásadat: ${item.id}`);
+    if(item.rightsConfirmed===true&&(!validText(item.license,500)||!validText(item.sourceNote,500)||!validDate(item.verifiedAt))&&item.provenance==='illustration')throw new Error(`Hiányzó illusztrációs forrásadat: ${item.id}`);
     ids.add(item.id);
   }
   for(const dimension of albumDimensions)for(const entry of media.albums[dimension]){

@@ -1,19 +1,21 @@
-import {visibleMenu,visibleMenuLocation as currentMenuLocation} from '../shared/js/data/hub-router.js?v=3.2';
-import { element } from "../shared/js/dom.js?v=3.2";
-import { trapTab } from "../shared/js/focus.js?v=3.2";
-import { isolateModal } from "../shared/js/modal.js?v=3.2";
-import { menuPageHref } from "../shared/js/menu-data.js?v=3.2";
+import {tabletPanorama} from "../tablet/components/navigation.js?v=3.8";
+import {visibleMenu,visibleMenuLocation as currentMenuLocation} from '../shared/js/data/hub-router.js?v=3.8';
+import { element } from "../shared/js/dom.js?v=3.8";
+import { trapTab } from "../shared/js/focus.js?v=3.8";
+import { isolateModal } from "../shared/js/modal.js?v=3.8";
+import { menuPageHref } from "../shared/js/menu-data.js?v=3.8";
 
 /** Mobilos iránytű: kizárólag főpontok és egyetlen almenürács. */
-export function createMobileMenu(config, trigger, beforeOpen = () => {}) {
+export function createMobileMenu(config, trigger, beforeOpen = () => {}, presentation = "mobile") {
   const data = visibleMenu(config);
+  const tablet = presentation === "tablet";
   const crest = element("img", { className:"mobile-compass-crest-image",
-    attributes: { src:config.site.crest, alt:config.site.crestAlt, width:512, height:512 } });
+    attributes: { src:tablet?(config.site.headerCrest||config.site.crest):config.site.crest, alt:config.site.crestAlt, width:512, height:512 } });
   const centerButton = element("button", { className:"mobile-compass-center",
-    attributes: { type:"button", "aria-label":data.closeLabel } }, crest);
+    attributes: { type:"button", "aria-label":data.closeLabel, title:data.closeLabel } }, crest);
   const homeLink = element("a", { className:"mobile-compass-home", text:data.homeGlyph,
     attributes: { href:config.routes.home, "aria-label":data.homeLabel } });
-  const stage = element("nav", { className:"mobile-compass-stage",
+  const compass = tablet ? null : element("nav", { className:"mobile-compass-stage",
     attributes: { "aria-label":data.categoryLabel } },
     element("span", { className:"mobile-compass-arc mobile-compass-arc-upper",
       attributes: { "aria-hidden":"true" } }),
@@ -21,6 +23,8 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}) {
       attributes: { "aria-hidden":"true" } }),
     element("div", { className:"mobile-compass-center-group" }, centerButton, homeLink));
 
+  const panorama = tablet ? tabletPanorama(config,data,centerButton,homeLink) : null;
+  const stage = panorama?.stage || compass;
   const subHeading = element("h3", { className:"mobile-compass-grid-heading" });
   const subGrid = element("div", { className:"mobile-compass-sub-grid" });
   const subSection = element("section", { className:"mobile-compass-sub-section",
@@ -58,11 +62,13 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}) {
         text:child.label, attributes: { href:child.href || menuPageHref(child.id) } }));
     const here=currentMenuLocation(config,location.hash);for(const node of secondControls)if(here&&node.getAttribute('href')===menuPageHref(here.page.id)){node.setAttribute('aria-current',here.current.id===here.page.id?'page':'location');node.classList.add('is-current-route');}
     subGrid.replaceChildren(...secondControls);
+    if(tablet)subGrid.getAnimations?.().forEach(a=>a.cancel());
+    if(tablet&&document.documentElement.dataset.layoutMotion!=="reduced"&&!matchMedia("(prefers-reduced-motion: reduce)").matches)subGrid.animate?.([{opacity:0,transform:"translateY(8px) rotate(-1.5deg)"},{opacity:1,transform:"none"}],{duration:240,easing:"cubic-bezier(.2,.8,.2,1)"});
     subSection.hidden = secondControls.length === 0;
   }
 
   const rootButtons = data.items.map((item, index) => {
-    const button = element("button", { className:"mobile-compass-node",
+    const button = element("button", { className:tablet?"tablet-panorama-node":"mobile-compass-node",
       attributes: { type:"button", "aria-label":item.label,
         "aria-controls":"mobile-compass-submenu", "aria-expanded":"false", "aria-pressed":"false" } },
       element("span", { className:"mobile-compass-number", text:String(index + 1).padStart(2,"0"),
@@ -74,10 +80,20 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}) {
     return button;
   });
 
-  const dialog = element("section", { className:"mobile-menu-dialog", attributes: {
+  // Tablet: a horizontal touch gesture changes the active category once;
+  // vertical scrolling and ordinary button taps retain their native behavior.
+  if(tablet){
+    let touch=null,suppressUntil=0;
+    stage.addEventListener('pointerdown',e=>{suppressUntil=0;if(e.pointerType==='touch'&&e.isPrimary)touch={id:e.pointerId,x:e.clientX,y:e.clientY};});
+    stage.addEventListener('pointercancel',()=>{touch=null;});
+    stage.addEventListener('pointerup',e=>{if(!touch||e.pointerId!==touch.id)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=null;if(Math.abs(dx)<55||Math.abs(dx)<1.5*Math.abs(dy))return;const start=currentRoot<0?(dx<0?-1:0):currentRoot;selectRoot((start+(dx<0?1:-1)+rootButtons.length)%rootButtons.length);suppressUntil=performance.now()+400;});
+    stage.addEventListener('click',e=>{if(e.detail!==0&&performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();suppressUntil=0;}},true);
+  }
+
+  const dialog = element("section", { className:tablet?"mobile-menu-dialog tablet-panorama-dialog":"mobile-menu-dialog", attributes: {
     role:"dialog", "aria-modal":"true", "aria-label":data.title
   } }, element("h2", { className:"mobile-menu-title", text:data.title }),
-  stage, subSection);
+  panorama?.top, stage, subSection);
   const backdrop = element("div", { className:"mobile-menu-backdrop",
     attributes: { "aria-hidden":"true" } });
   const overlay = element("div", { className:"mobile-menu-overlay",
@@ -111,20 +127,24 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}) {
   }
   trigger.addEventListener("click", () => overlay.hidden ? open() : close());
   centerButton.addEventListener("click", () => close());
-  homeLink.addEventListener("click", () => close(false));
   dialog.addEventListener("keydown", (event) => {
     if (event.key === "Escape") { event.preventDefault(); close(); return; }
+    if(tablet&&rootButtons.includes(document.activeElement)&&["ArrowLeft","ArrowRight","Home","End"].includes(event.key)){event.preventDefault();const i=rootButtons.indexOf(document.activeElement);rootButtons[event.key==="Home"?0:event.key==="End"?rootButtons.length-1:(i+(event.key==="ArrowLeft"?-1:1)+rootButtons.length)%rootButtons.length].focus();return;}
     trapTab(event, [centerButton, homeLink, ...rootButtons, ...secondControls]);
   });
   overlay.addEventListener("click", (event) => {
+    if (event.target === backdrop || event.target === overlay) { close(); return; }
     const link = event.target.closest?.("a[href]");
-    if (!link) return;
+    if (!link || event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const destination = link.getAttribute("href");
     if (destination?.startsWith("#/")) {
       event.preventDefault();
+      const unchanged = location.hash === destination;
       location.hash = destination;
+      close(unchanged);
+      return;
     }
-    close(false);
+    close();
   });
   return { overlay, close, destroy: () => close(false) };
 }
