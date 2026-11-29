@@ -1,8 +1,8 @@
-import {newsVisible} from "./news-lifecycle.js?v=4.0-r2";
-import {resolveHub} from './hub-router.js?v=4.0-r2';
-import {getMenuPage} from '../menu-data.js?v=4.0-r2';
-import {featuredSportSuccesses,archivedSportSuccesses} from '../successes-data.js?v=4.0-r2';
-import {eventById} from '../calendar-data.js?v=4.0-r2';
+import {newsVisible} from "./news-lifecycle.js?v=4.0-r4";
+import {resolveHub} from './hub-router.js?v=4.0-r4';
+import {getMenuPage} from '../menu-data.js?v=4.0-r4';
+import {featuredSportSuccesses,archivedSportSuccesses} from '../successes-data.js?v=4.0-r4';
+import {eventById} from '../calendar-data.js?v=4.0-r4';
 export function resolveRoute(config, hash) {
   if (!hash || hash === config.routes.gate || hash === "#/kapu") return "gate";
   if (hash === config.routes.home) return "home";

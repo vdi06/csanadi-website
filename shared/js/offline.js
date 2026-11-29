@@ -1,4 +1,4 @@
-import { element } from "./dom.js?v=4.0-r2";
+import { element } from "./dom.js?v=4.0-r4";
 
 /** Vészhelyzeti, JSON-tól független nézet. Csak a minimális tartalékfeliratok
  * élnek itt: a normál iskolai tartalom továbbra is kizárólag JSON-alapú. */
@@ -9,6 +9,7 @@ export function mountOffline(root, retry) {
     text: "Az automatikus újrapróbálás aktív.",
     attributes: { "aria-live": "polite" } });
   retryButton.addEventListener("click", retry);
+  const reason = element("p", { className: "offline-note", attributes: { role: "status" } });
   const heading = element("h1", { className: "offline-title", text: "Átmeneti offline nézet",
     attributes: { tabindex: "-1" } });
   const screen = element("main", { className: "offline-screen" },
@@ -24,15 +25,19 @@ export function mountOffline(root, retry) {
     element("div", { className: "offline-signal", text: "KAPCSOLAT-ELLENŐRZÉS" }),
     heading,
     element("p", { className: "offline-description",
-      text: "A friss tartalom most nem tölthető be. Ez a tartalékoldal addig látható, amíg a webhely újra elérhető nem lesz." }),
+      text: "A friss tartalom most nem tölthető be. Ennek oka lehet átmeneti kapcsolati hiba vagy hiányzó, illetve hibás weboldali állomány." }),
     element("p", { className: "offline-description offline-note",
       text: "A rendszer a háttérben ismét próbálkozik, és siker esetén automatikusan visszavált az eredeti oldalra." }),
-    element("div", { className: "offline-actions" }, retryButton, status)));
+    reason, element("div", { className: "offline-actions" }, retryButton, status)));
   heading.setAttribute("id", "offline-heading");
   root.replaceChildren(screen);
   heading.focus({ preventScroll:true });
 
   return {
+    setReason(error) {
+      const message = String(error?.message ?? "");
+      reason.textContent = /^HTTP \d+/.test(message) ? "Egy szükséges állomány nem érhető el. Ellenőrizd a feltöltést (F12 – Network)." : /kiadás|verzió|paletta|JSON|konfiguráció/i.test(message) ? "A betöltött adatok ellenőrzése nem sikerült. Ellenőrizd, hogy minden fájl ugyanabból a kiadásból származik-e (F12 – Console)." : "A részletes hiba a böngésző fejlesztői konzoljában (F12) olvasható.";
+    },
     setChecking(checking) {
       retryButton.disabled = checking;
       status.textContent = checking ? "Kapcsolat ellenőrzése folyamatban…"

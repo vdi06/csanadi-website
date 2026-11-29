@@ -1,6 +1,7 @@
-import {fetchJSON} from "./json-transport.js?v=4.0-r2";
-import {recordDataLoad} from "../layout-health.js?v=4.0-r2";
-import {validatePersonalData} from "../personal-data.js?v=4.0-r2";
+import {ASSET_REVISION} from "./release-check.js?v=4.0-r4";
+import {fetchJSON} from "./json-transport.js?v=4.0-r4";
+import {recordDataLoad} from "../layout-health.js?v=4.0-r4";
+import {validatePersonalData} from "../personal-data.js?v=4.0-r4";
 const cache=new WeakMap();
 const paths=Object.freeze({help:"help/topics.json",documentAudit:"documents/release-audit.json"});
 // Historical comparisons retain their real release numbers. Never represent
@@ -17,7 +18,7 @@ export async function optionalData(config,id){
  if(!Object.hasOwn(paths,id))throw Error("Ismeretlen adatkör.");
  let items=cache.get(config);if(!items){items=new Map();cache.set(config,items);}if(items.has(id))return items.get(id);
  const job=(async()=>{try{
- const u=new URL('../../data/'+paths[id],import.meta.url);u.searchParams.set('v',config.release);const {data,bytes,elapsed}=await fetchJSON(u,{maxBytes:1000000});
+ const u=new URL('../../data/'+paths[id],import.meta.url);u.searchParams.set('v',ASSET_REVISION);const {data,bytes,elapsed}=await fetchJSON(u,{maxBytes:1000000});
  if(id==='help'){
   const help=config.home?.help;
   if(data?.release!==config.release||data.schema!=='help-1'||!Array.isArray(data.topics)||data.topics.length!==help?.topicCount)throw Error('Hibás opcionális súgóadat.');

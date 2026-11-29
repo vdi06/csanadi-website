@@ -1,5 +1,5 @@
-import { element } from "../shared/js/dom.js?v=4.0-r2";
-import { informationView } from "../shared/js/information-data.js?v=4.0-r2";
+import { element } from "../shared/js/dom.js?v=4.0-r4";
+import { informationView } from "../shared/js/information-data.js?v=4.0-r4";
 const el=element;
 const huDate=(day)=>new Intl.DateTimeFormat("hu-HU",{year:"numeric",month:"long",day:"numeric",weekday:"long",timeZone:"Europe/Budapest"}).format(new Date(`${day}T12:00:00Z`));
 function linkToEvent(e){return `#/oldal/news-calendar/esemeny/${e.id}`;}

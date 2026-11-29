@@ -1,12 +1,13 @@
-import {fetchJSON} from "./data/json-transport.js?v=4.0-r2";
-import {fold} from "./components/search-text.js?v=4.0-r2";
-import { checkedFeatureCenters } from "./feature-centers-data.js?v=4.0-r2";
-import { getMenuPage, menuPageHref, pagePreviewSearchText } from "./menu-data.js?v=4.0-r2";
-import { orderedSportSuccesses } from "./successes-data.js?v=4.0-r2";
-import { calendarEntries } from "./calendar-data.js?v=4.0-r2";
-import {newsVisible,budapestDay} from "./data/news-lifecycle.js?v=4.0-r2";
-import { newsStoryHref } from "./news-panel.js?v=4.0-r2";
-import { checkedAdmissions } from "./admission-data.js?v=4.0-r2";
+import {ASSET_REVISION} from "./data/release-check.js?v=4.0-r4";
+import {fetchJSON} from "./data/json-transport.js?v=4.0-r4";
+import {fold} from "./components/search-text.js?v=4.0-r4";
+import { checkedFeatureCenters } from "./feature-centers-data.js?v=4.0-r4";
+import { getMenuPage, menuPageHref, pagePreviewSearchText } from "./menu-data.js?v=4.0-r4";
+import { orderedSportSuccesses } from "./successes-data.js?v=4.0-r4";
+import { calendarEntries } from "./calendar-data.js?v=4.0-r4";
+import {newsVisible,budapestDay} from "./data/news-lifecycle.js?v=4.0-r4";
+import { newsStoryHref } from "./news-panel.js?v=4.0-r4";
+import { checkedAdmissions } from "./admission-data.js?v=4.0-r4";
 
 /** A kereső az aktuálisan betöltött, ellenőrzött site.json-ból épít indexet.
  * A két külön kereső ugyanazt a találati sorrendet használja. */
@@ -47,7 +48,7 @@ export async function prepareSearchIndex(config){
  if(searchIndexReady(config))return;
  if(pendingSearch.has(config))return pendingSearch.get(config);
  const task=(async()=>{const ctl=new AbortController();const timeout=setTimeout(()=>ctl.abort(),8000);try{
- const load=async path=>{const u=new URL('../data/search/'+path,import.meta.url);u.searchParams.set('v',config.release);return (await fetchJSON(u,{signal:ctl.signal,maxBytes:4000000})).data;};
+ const load=async path=>{const u=new URL('../data/search/'+path,import.meta.url);u.searchParams.set('v',ASSET_REVISION);return (await fetchJSON(u,{signal:ctl.signal,maxBytes:4000000})).data;};
  const [data,detail]=await Promise.all([load('page-terms.json'),config.structure3?load('details.json'):Promise.resolve(null)]);
  const ids=[...Object.keys(config.pagePreview.catalog),...config.pagePreview.localPages.map(p=>p.id)];if(data.release!==config.release||Object.keys(data.terms||{}).length!==ids.length||ids.some(id=>typeof data.terms[id]!=="string"||data.terms[id].length>100000))throw Error("Hibás keresőindex.");
  if(detail)searchDetails.set(config,validateSearchDetails(detail,config));searchTerms.set(config,data.terms);indexCache.delete(config);resultCache.delete(config);

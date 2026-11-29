@@ -1,7 +1,7 @@
-import {createGateState,gateTransition,portableFamily,resolveGateChoice,defaultMode} from "./state/gate-policy.js?v=4.0-r2";
-import {trapTab} from "./focus.js?v=4.0-r2";
-import {dataSaving,layoutNow,physicalDeviceFamily,updatePreference} from "./layout-controller.js?v=4.0-r2";
-import { element, crest, schoolDisplayNames } from "./dom.js?v=4.0-r2";
+import {createGateState,gateTransition,portableFamily,resolveGateChoice,defaultMode} from "./state/gate-policy.js?v=4.0-r4";
+import {trapTab} from "./focus.js?v=4.0-r4";
+import {dataSaving,layoutNow,physicalDeviceFamily,updatePreference} from "./layout-controller.js?v=4.0-r4";
+import { element, crest, schoolDisplayNames } from "./dom.js?v=4.0-r4";
 
 const NS = "http://www.w3.org/2000/svg";
 const DOOR_SHAPE = "M 6 78 C 37 48 76 17 140 12 C 204 17 243 48 274 78 L 274 510 Q 274 514 269 514 L 11 514 Q 6 514 6 510 Z";

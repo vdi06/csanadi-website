@@ -6,8 +6,8 @@ export async function fetchText(url,{timeout=8000,maxBytes=4000000,refresh=false
  const timer=setTimeout(()=>ctl.abort(),timeout);
  let reader;
  try{
-  const response=await fetch(url,{signal:ctl.signal,...(cache?{cache}:refresh?{cache:'no-cache'}:{})});
-  if(!response.ok)throw Error('HTTP '+response.status);
+  const response=await fetch(url,{signal:ctl.signal,cache:cache??'no-cache'});
+  if(!response.ok){const target=new URL(url,globalThis.location?.href??import.meta.url);throw Error('HTTP '+response.status+' – '+target.pathname);}
   const declared=Number(response.headers?.get?.('content-length'));
   if(declared>maxBytes){void response.body?.cancel?.().catch(()=>{});throw Error('Túl nagy JSON vagy szöveg.');}
   let bytes=0,text='';

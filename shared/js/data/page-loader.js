@@ -1,6 +1,7 @@
-import {fetchJSON} from "./json-transport.js?v=4.0-r2";
-import {validatePageContent} from "../menu-data.js?v=4.0-r2";
-import {recordDataLoad} from "../layout-health.js?v=4.0-r2";
+import {ASSET_REVISION} from "./release-check.js?v=4.0-r4";
+import {fetchJSON} from "./json-transport.js?v=4.0-r4";
+import {validatePageContent} from "../menu-data.js?v=4.0-r4";
+import {recordDataLoad} from "../layout-health.js?v=4.0-r4";
 const pending=new WeakMap();
 const base=new URL("../../data/",import.meta.url);
 export function storedPageId(config,routeId){
@@ -25,7 +26,7 @@ export async function ensurePage(config,routeId){
 // Separate fresh read; validate before replacing the active, cached page.
 export async function readPage(config,id,{refresh=false}={}){
  const meta=config.pagePreview?.catalog?.[id];if(!meta||!Object.hasOwn(config.pagePreview.catalog,id)||!/^[a-z0-9-]+$/.test(id))throw Error("Ismeretlen oldalazonosító.");
- const u=new URL(`pages/${id}.json`,base);u.searchParams.set("v",config.release);const {data,bytes,elapsed}=await fetchJSON(u,{maxBytes:1000000,refresh});
+ const u=new URL(`pages/${id}.json`,base);u.searchParams.set("v",ASSET_REVISION);const {data,bytes,elapsed}=await fetchJSON(u,{maxBytes:1000000,refresh});
  if(data.release!==config.release||data.id!==id||!Array.isArray(data.items)||data.items.length!==meta.cardCount)throw Error("Oldalverzió vagy tartalom eltér.");
  const {cardCount,highlights,...fields}=meta;const page={...fields,items:data.items};validatePageContent(config,id,page);
  validateSectionInventory(config,id,page);

@@ -1,4 +1,4 @@
-import {fold} from "./components/search-text.js?v=4.0-r2";
+import {fold} from "./components/search-text.js?v=4.0-r4";
 /** Kiadás előtt ellenőrzött helyi dokumentumregiszter, nem külső dokumentumlinkek. */
 const label=(v,max=500)=>typeof v==="string"&&v.trim().length>0&&v.length<=max;
 const id=v=>typeof v==="string"&&/^[a-z0-9-]{1,120}$/.test(v);

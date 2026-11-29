@@ -1,8 +1,8 @@
-import {isISODate} from "./data/news-lifecycle.js?v=4.0-r2";
-import {fetchJSON} from "./data/json-transport.js?v=4.0-r2";
-import { element } from "./dom.js?v=4.0-r2";
-import { trapTab } from "./focus.js?v=4.0-r2";
-import { isolateModal } from "./modal.js?v=4.0-r2";
+import {isISODate} from "./data/news-lifecycle.js?v=4.0-r4";
+import {fetchJSON} from "./data/json-transport.js?v=4.0-r4";
+import { element } from "./dom.js?v=4.0-r4";
+import { trapTab } from "./focus.js?v=4.0-r4";
+import { isolateModal } from "./modal.js?v=4.0-r4";
 
 /** Közös JSON-adatfolyam: a platformok csak a lábléc elrendezését stílusozzák.
  * Az adatok csak ellenőrzött, teljes válasz esetén cserélődnek le. */
@@ -179,7 +179,7 @@ export function makeFooter(config, platform) {
       if(!['site.json','release-status.json'].includes(statusFile))throw Error('Ismeretlen láblécadat.');
       const readStatus=path=>fetchJSON(`./shared/data/${path}?footer=${Date.now()}`,{cache:'no-store',signal:controller.signal});
       let next;
-      try{({data:next}=await readStatus(statusFile));}catch(e){if(statusFile==='site.json'||!/^HTTP \d+$/.test(e.message))throw e;({data:next}=await readStatus('site.json'));}
+      try{({data:next}=await readStatus(statusFile));}catch(e){if(statusFile==='site.json'||!/^HTTP \d+\b/.test(e.message))throw e;({data:next}=await readStatus('site.json'));}
       const nextFooter = next?.home?.footer;
       if (!active || !validFooter(nextFooter, next?.release)) throw new Error("Érvénytelen frissítés.");
       const nextSignature = JSON.stringify(nextFooter);

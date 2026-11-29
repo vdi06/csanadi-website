@@ -1,4 +1,5 @@
-import {fetchJSON} from './json-transport.js?v=4.0-r2';
+import {ASSET_REVISION} from "./release-check.js?v=4.0-r4";
+import {fetchJSON} from './json-transport.js?v=4.0-r4';
 const own=(o,k)=>Object.hasOwn(o||{},k);
 const validId=id=>typeof id==='string'&&/^[a-z0-9-]+$/.test(id);
 const label=value=>typeof value==='string'&&value.trim().length>0;
@@ -29,7 +30,7 @@ export function validateStructure(s,legacy){
 }
 export async function readStructure(config,{refresh=false}={}){
  if(config.gateOnly)return null;
- const load=async path=>{const url=new URL(path,root);url.searchParams.set('v',config.release);return (await fetchJSON(url,{maxBytes:1000000,refresh})).data;};
+ const load=async path=>{const url=new URL(path,root);url.searchParams.set('v',ASSET_REVISION);return (await fetchJSON(url,{maxBytes:1000000,refresh})).data;};
  const settings=config.navigation30;if(settings?.schema!=='csanadi-config-3.0'||settings.release!==config.release||settings.structure!=='structure.json'||settings.access?.id!=='information-access'||settings.access.addressRef!=='home.footer.address')throw Error('Érvénytelen 3.0 konfiguráció.');
  return validateStructure(await load('structure.json'),config);
 }
