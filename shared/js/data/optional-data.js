@@ -1,6 +1,6 @@
-import {fetchJSON} from "./json-transport.js?v=3.8";
-import {recordDataLoad} from "../layout-health.js?v=3.8";
-import {validatePersonalData} from "../personal-data.js?v=3.8";
+import {fetchJSON} from "./json-transport.js?v=4.0-r2";
+import {recordDataLoad} from "../layout-health.js?v=4.0-r2";
+import {validatePersonalData} from "../personal-data.js?v=4.0-r2";
 const cache=new WeakMap();
 const paths=Object.freeze({help:"help/topics.json",documentAudit:"documents/release-audit.json"});
 // Historical comparisons retain their real release numbers. Never represent

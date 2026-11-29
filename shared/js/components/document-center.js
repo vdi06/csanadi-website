@@ -1,9 +1,9 @@
-import {optionalData} from '../data/optional-data.js?v=3.8';
-import {readLocalList,saveLocalList} from "./local-files.js?v=3.8";
-import {element as el} from "../dom.js?v=3.8";
-import {checkedDocumentCenter,documentResults} from "../document-data.js?v=3.8";
-import {createDocumentReader} from "../document-reader.js?v=3.8";
-import {registerAdaptiveState} from "../state/component-state.js?v=3.8";
+import {optionalData} from '../data/optional-data.js?v=4.0-r2';
+import {readLocalList,saveLocalList} from "./local-files.js?v=4.0-r2";
+import {element as el} from "../dom.js?v=4.0-r2";
+import {checkedDocumentCenter,documentResults} from "../document-data.js?v=4.0-r2";
+import {createDocumentReader} from "../document-reader.js?v=4.0-r2";
+import {registerAdaptiveState} from "../state/component-state.js?v=4.0-r2";
 /** Shared behavior; platform-specific markup remains distinct. */
 export function createDocumentCenter(config,platform){
  const desktop=platform==="desktop",settings=checkedDocumentCenter(config),pageSize=settings[platform+"PageSize"];

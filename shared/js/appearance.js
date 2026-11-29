@@ -1,5 +1,29 @@
 /** Közös témabeállítás; a fejléc ikonja a megjelenítési párbeszédablak vezérlője. */
 let preference;
+const writeToken=(style,key,value)=>{if(style.getPropertyValue(key)!==value)style.setProperty(key,value);};
+let patternSignature;
+const PALETTE_KEYS = ["background", "backgroundSecondary", "surface", "surfaceSecondary", "surfaceFeatured", "header", "footer", "text", "muted", "brandPrimary", "brandSecondary", "accent", "buttonPrimary", "buttonSecondary", "border", "link", "info", "success", "warning", "danger", "headerSecondary", "headerScrolled", "footerSecondary", "dialogSurface", "dialogBackdrop", "educationSurface", "sportSurface", "newsSurface", "documentSurface", "calendarSurface", "gallerySurface", "selectedSurface", "hoverSurface", "buttonHover", "buttonPressed", "focus", "borderStrong", "goldText", "pattern", "disabledText"];
+export function validatePalette(config) {
+ const palettes=[config.appearance?.light,config.theme]; const colors=[];
+ for(const palette of palettes){if(!palette||Object.keys(palette).length!==40)throw Error('Érvénytelen 4.0 paletta.');for(const key of PALETTE_KEYS){const value=palette[key];if(typeof value!=='string'||!/^#[0-9a-f]{6}$/i.test(value))throw Error('Hibás színtoken: '+key);colors.push(value.toUpperCase());}}
+ if(new Set(colors).size!==80)throw Error('Nem egyedi 4.0 színpaletta.');
+}
+export function applyRootAppearance(config){
+ const selected=initialPreference(config);const effective=selected==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):selected;
+ const root=document.documentElement;root.dataset.siteTheme=effective;root.dataset.bsTheme=effective;root.style.colorScheme=effective;
+ const palette=effective==='light'?config.appearance.light:config.theme;
+ for(const [name,value] of Object.entries(palette))writeToken(root.style,'--'+name,value);
+ const nextPatternSignature=effective+':'+palette.pattern;
+ if(patternSignature!==nextPatternSignature||!root.style.getPropertyValue('--pattern40')){
+ root.style.removeProperty('--pattern40');
+ const fallbackPattern=getComputedStyle(root).getPropertyValue('--sport-pattern').trim();
+ if(/^url\([\"']?data:image\/svg\+xml,/.test(fallbackPattern))root.style.setProperty('--pattern40',fallbackPattern.replace(/stroke%3D%22%23[0-9a-f]{6}%22/i,'stroke%3D%22%23'+palette.pattern.slice(1)+'%22'));
+ patternSignature=nextPatternSignature;
+ }
+ for(const [name,value] of Object.entries(config.appearance.decorations||{}))if(/^#[0-9a-f]{6}$/i.test(value))writeToken(root.style,'--'+name,value);
+ return effective;
+}
+
 const subscribers = new Set();
 
 function initialPreference(config) {
@@ -39,16 +63,13 @@ export function bindAppearance(config, home, themeButton) {
     home.dataset.theme = effective;
     home.style.setProperty("color-scheme", effective);
     const colors = effective === "light" ? appearance.light : config.theme;
-    for (const [name, value] of Object.entries(colors)) home.style.setProperty(`--${name}`, value);
-    const root = document.documentElement;
-    root.dataset.siteTheme = effective;
-    root.style.colorScheme = effective;
-    for (const [name, value] of Object.entries(colors)) root.style.setProperty(`--${name}`, value);
+    for (const [name, value] of Object.entries(colors)) writeToken(home.style,`--${name}`,value);
+    applyRootAppearance(config);
     // Detached native dialogs used by content, gallery and document tools must follow live theme changes.
     for (const dialog of document.querySelectorAll('dialog[open]')) {
       if (dialog.closest('.mobile-home,.desktop-home')) continue;
       dialog.dataset.theme = effective;
-      for (const [name,value] of Object.entries(colors)) dialog.style.setProperty(`--${name}`,value);
+      for (const [name,value] of Object.entries(colors)) writeToken(dialog.style,`--${name}`,value);
     }
     themeButton.dataset.themeMode = selected;
     modeIcon.textContent = appearance.glyphs[selected];

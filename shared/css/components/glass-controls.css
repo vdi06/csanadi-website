@@ -1,9 +1,9 @@
 /* 2.96 – közös, háttér nélküli kontúrvezérlők és áttetsző üvegfelületek.
    Szándékosan nem változtatja a gyűrű/iránytű geometriáját, naptárcellákat,
    a címer és házikó önálló kattintási területét vagy az űrlap szemantikáját. */
-:root {--glass-surface:var(--surface);--glass-edge:color-mix(in srgb,var(--accent) 70%,var(--text));--glass-ink:var(--text);--glass-focus:var(--accent);--glass-card-fill:color-mix(in srgb,var(--surface) 76%,transparent);--glass-dialog-fill:color-mix(in srgb,var(--dialog-surface,var(--surface)) 82%,transparent);--glass-border:color-mix(in srgb,var(--accent) 50%,transparent);--glass-shine:color-mix(in srgb,var(--accent) 24%,transparent);}
-html[data-site-theme=light]{--glass-edge:#826333;--glass-focus:#795313;--glass-shine:#9b783c30;}
-html[data-site-theme=dark]{--glass-edge:#bfa16b;--glass-focus:#e7c888;}
+:root {--glass-surface:var(--surface);--glass-edge:var(--borderStrong);--glass-ink:var(--text);--glass-focus:var(--borderStrong);--glass-card-fill:var(--surface);--glass-dialog-fill:color-mix(in srgb,var(--dialog-surface,var(--surface)) 82%,transparent);--glass-border:var(--border);--glass-shine:color-mix(in srgb,var(--accent) 24%,transparent);}
+html[data-site-theme=light]{--glass-edge:var(--borderStrong);--glass-focus:var(--borderStrong);--glass-shine:#9b783c30;}
+html[data-site-theme=dark]{--glass-edge:var(--borderStrong);--glass-focus:var(--borderStrong);}
 /* Explicit text-control families; no global button geometry override. */
 html body :is(.home-carousel-tab,.center-button,.content-action,.feature-filter,.feature-link,.activity-button,.utility-actions button,.media-editor-actions button,.media-editor-form button,.media-album-reset,.wayfinding-modes button,.wayfinding-section-controls button,.school-chart-filter-actions button,.personal-widget-action,.admission-center button,.btn,.choice-widget button,.feature-event-pager button,.calendar-view-tab,.desktop-search-chip,.mobile-search-chip,.wayfinding-context-actions button,.wayfinding-context-actions a,.tablet-quick-nav a):not([hidden]){
   background:transparent!important;color:var(--glass-ink)!important;border:1px solid var(--glass-edge)!important;border-radius:12px!important;
@@ -15,7 +15,7 @@ html body :is(.home-carousel-tab,.center-button,.content-action,.feature-filter,
   border-color:var(--glass-focus)!important;box-shadow:inset 0 0 0 1px var(--glass-focus),0 0 12px var(--glass-shine)!important;
 }
 html body :is(.home-carousel-tab,.feature-filter,.wayfinding-modes button,.choice-widget button,.calendar-view-tab,.desktop-search-chip,.mobile-search-chip,.tablet-quick-nav a,.btn):is(.is-active,.active,[aria-selected=true],[aria-pressed=true],[aria-current=page]){
-  border-color:var(--glass-focus)!important;box-shadow:inset 0 0 0 1px var(--glass-focus),inset 0 -3px 0 var(--glass-focus)!important;font-weight:800;
+  border-color:var(--borderStrong)!important;box-shadow:inset 0 0 0 1px var(--glass-focus),inset 0 -3px 0 var(--glass-focus)!important;font-weight:800;
 }
 html body :is(.home-carousel-tab,.center-button,.content-action,.feature-filter,.feature-link,.activity-button,.utility-actions button,.media-editor-actions button,.media-editor-form button,.media-album-reset,.wayfinding-modes button,.wayfinding-section-controls button,.school-chart-filter-actions button,.personal-widget-action,.admission-center button,.btn,.choice-widget button,.feature-event-pager button,.calendar-view-tab,.desktop-search-chip,.mobile-search-chip,.wayfinding-context-actions button,.wayfinding-context-actions a,.tablet-quick-nav a):focus-visible{outline:2px solid var(--glass-focus)!important;outline-offset:3px;}
 html body :is(.choice-widget button,.feature-event-pager button,.center-button,.btn,.wayfinding-section-controls button):disabled{opacity:.55;border-style:dashed!important;box-shadow:none!important;cursor:not-allowed;}
@@ -34,7 +34,7 @@ html body :is(dialog[open],.footer-modal-dialog,.choice-panel,.adaptive-settings
  html body dialog[open]::backdrop{background:rgba(5,15,28,.16)!important;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);}
  html body .footer-modal-backdrop{background:rgba(5,15,28,.16);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);}
 }
-html body :is(dialog[open],.footer-modal-dialog,.adaptive-settings) {border-color:var(--glass-edge);box-shadow:0 20px 60px #00000038,inset 0 1px 0 var(--glass-shine);}
+html body :is(dialog[open],.footer-modal-dialog,.adaptive-settings) {border-color:var(--borderStrong);box-shadow:0 20px 60px #00000038,inset 0 1px 0 var(--glass-shine);}
 html body :is(.media-dialog-toolbar,.media-dialog-details,.media-dialog-stage){background:var(--glass-card-fill)!important;}
 html body :is(.desktop-header,.mobile-header){background-color:var(--glass-card-fill);}
 @media (prefers-reduced-motion:reduce){html body :is(.home-carousel-tab,.choice-widget button,.btn,.center-button,.feature-filter){transition:none!important;}}
@@ -44,8 +44,8 @@ html body :is(.desktop-header,.mobile-header){background-color:var(--glass-card-
 html body :is(.adaptive-control,.numbers-detail-button,.document-reader-action,.admission-tab,.media-premium-tab,.media-premium-back,.document-center-more,.desktop-document-category,.document-favorite,.school-chart-key,.shell-tool,.gate-layout-choice button):not([hidden]){background:transparent!important;color:var(--text);border:1px solid var(--glass-edge)!important;box-shadow:inset 0 1px 0 var(--glass-shine),inset 0 -1px 0 var(--glass-shine)!important;transition:border-color .15s,box-shadow .15s;}
 html body :is(.adaptive-control,.numbers-detail-button,.document-reader-action,.admission-tab,.media-premium-tab,.media-premium-back,.document-center-more,.desktop-document-category,.document-favorite,.school-chart-key,.shell-tool,.gate-layout-choice button):not(:disabled):hover{border-color:var(--glass-focus)!important;box-shadow:inset 0 0 0 1px var(--glass-focus),0 0 12px var(--glass-shine)!important;}
 html body :is(.adaptive-control,.admission-tab,.media-premium-tab,.desktop-document-category,.document-favorite,.school-chart-key,.shell-tool,.gate-layout-choice button):is(.active,.is-active,[aria-selected=true],[aria-pressed=true],[aria-current=page]){border-color:var(--glass-focus)!important;box-shadow:inset 0 0 0 1px var(--glass-focus),inset 0 -3px 0 var(--glass-focus)!important;}
-html body .gate-layout-choice button{color:#fff!important;border-color:#e1bc75!important;}
-html body :is(.content-tile,.activity-tile,.center-tile,.center-document,.document-card,.school-news-story,.personal-widget-card,.desktop-page-gallery-item,.mobile-page-gallery-item,.content-recommendation){background:var(--glass-card-fill)!important;border-color:var(--glass-border);}
+html body .gate-layout-choice button{color:#fff!important;border-color:var(--borderStrong)!important;}
+html body :is(.content-tile,.activity-tile,.center-tile,.center-document,.document-card,.school-news-story,.personal-widget-card,.desktop-page-gallery-item,.mobile-page-gallery-item,.content-recommendation){background:var(--glass-card-fill)!important;border-color:var(--borderStrong);}
 html body :is(.desktop-search-dialog,.mobile-search-dialog,.mobile-menu-dialog,.desktop-wheel-dialog,.desktop-successes-dialog,.mobile-successes-dialog){background:var(--surface);}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  html body :is(.desktop-search-dialog,.mobile-search-dialog,.mobile-menu-dialog,.desktop-wheel-dialog,.desktop-successes-dialog,.mobile-successes-dialog){background:color-mix(in srgb,var(--surface) 78%,transparent)!important;-webkit-backdrop-filter:blur(12px) saturate(115%);backdrop-filter:blur(12px) saturate(115%);}
@@ -56,9 +56,9 @@ html[data-layout-contrast=high] body :is(dialog[open],.footer-modal-dialog,.desk
 /* Kisebb telefonon is kártya, nem régi vízszintes gombsor. */
 html body .home-feature-carousel .home-carousel-tab{flex-direction:column!important;min-height:84px;gap:6px;}
 /* Helyi témapaletták (a hero, modálok, világos/sötét felületek) is öröklődnek. */
-html body :is(.desktop-home,.mobile-home,[data-theme],dialog,.footer-modal-dialog){--glass-ink:var(--text);--glass-card-fill:color-mix(in srgb,var(--surface) 76%,transparent);--glass-dialog-fill:color-mix(in srgb,var(--dialog-surface,var(--surface)) 82%,transparent);}
-html body :is(.desktop-home,.mobile-home,[data-theme])[data-theme=light]{--glass-edge:#826333;--glass-focus:#795313;--glass-shine:#9b783c30;}
-html body :is(.desktop-home,.mobile-home,[data-theme])[data-theme=dark]{--glass-edge:#bfa16b;--glass-focus:#e7c888;}
+html body :is(.desktop-home,.mobile-home,[data-theme],dialog,.footer-modal-dialog){--glass-ink:var(--text);--glass-card-fill:var(--surface);--glass-dialog-fill:color-mix(in srgb,var(--dialog-surface,var(--surface)) 82%,transparent);}
+html body :is(.desktop-home,.mobile-home,[data-theme])[data-theme=light]{--glass-edge:var(--borderStrong);--glass-focus:var(--borderStrong);--glass-shine:#9b783c30;}
+html body :is(.desktop-home,.mobile-home,[data-theme])[data-theme=dark]{--glass-edge:var(--borderStrong);--glass-focus:var(--borderStrong);}
 /* A keret nélküli körmenünek nincs új téglalap alakú hátlapja. */
 html body .desktop-wheel-dialog{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
 html body :is(.home-carousel-tab,.center-button,.content-action,.feature-filter,.feature-link,.activity-button,.utility-actions button,.wayfinding-modes button,.choice-widget button,.feature-event-pager button,.calendar-view-tab,.btn,.adaptive-control,.document-reader-action,.numbers-detail-button):not(:disabled):active{box-shadow:inset 0 0 0 2px var(--glass-focus),inset 0 3px 7px var(--glass-shine)!important;}
@@ -72,19 +72,19 @@ html[data-layout-contrast=high][data-route=page] body :is(.desktop-header,.mobil
 .context-help{display:grid;gap:14px;min-width:0;text-align:center;}
 .context-help-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;}
 .context-help-tabs .content-action{flex:0 1 calc(50% - 8px);min-height:44px;min-width:0;white-space:normal;overflow-wrap:anywhere;}
-html body .context-help-tabs button[aria-pressed=true]{border-color:var(--glass-focus)!important;box-shadow:inset 0 0 0 1px var(--glass-focus),inset 0 -3px 0 var(--glass-focus)!important;font-weight:800;}
+html body .context-help-tabs button[aria-pressed=true]{border-color:var(--borderStrong)!important;box-shadow:inset 0 0 0 1px var(--glass-focus),inset 0 -3px 0 var(--glass-focus)!important;font-weight:800;}
 .context-help-body{min-width:0;width:100%;}
 .context-help-body>.wayfinding-list,.context-help-sections>ol{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;list-style:none;padding:0;margin:0;}
 .context-help-body>.wayfinding-list>li,.context-help-sections>ol>li{flex:0 1 calc(50% - 8px);min-width:0;display:flex;}
-.context-help-body>.wayfinding-list a,.context-help-sections>ol a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;color:inherit;text-decoration:none;text-align:center;overflow-wrap:anywhere;border:1px solid var(--glass-border);border-radius:12px;background:transparent;}
+.context-help-body>.wayfinding-list a,.context-help-sections>ol a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;color:inherit;text-decoration:none;text-align:center;overflow-wrap:anywhere;border:1px solid var(--borderStrong);border-radius:12px;background:transparent;}
 .context-help-body>.wayfinding-list a{flex-wrap:wrap;gap:4px;}
-.context-help-body>.wayfinding-list a[aria-current=page],.context-help-sections a[aria-current=location]{border:2px solid var(--glass-focus);outline:none;box-shadow:inset 0 -3px 0 var(--glass-focus);font-weight:750;}
+.context-help-body>.wayfinding-list a[aria-current=page],.context-help-sections a[aria-current=location]{border:2px solid var(--borderStrong);outline:none;box-shadow:inset 0 -3px 0 var(--glass-focus);font-weight:750;}
 .context-help-sections a[aria-current=location]::after{content:none;}
-.context-help-body a:hover{border-color:var(--glass-focus);text-decoration:underline;}
+.context-help-body a:hover{border-color:var(--borderStrong);text-decoration:underline;}
 .context-help-body a:focus-visible{outline:2px solid var(--glass-focus);outline-offset:2px;}
 .context-help-sections>ol{counter-reset:section-index;}
 .context-help-sections>ol>li{counter-increment:section-index;}
-.context-help-sections>ol a::before{content:attr(data-section-number) '.';flex:none;margin-inline-end:7px;color:inherit;font-weight:750;}
+.context-help-sections>ol a::before{content:attr(data-section-number) ".";flex:none;margin-inline-end:7px;color:inherit;font-weight:750;}
 .context-help .wayfinding-section-controls{justify-content:center;gap:8px;}
 .context-help .wayfinding-section-controls button{min-height:44px;}
 .context-help>.content-action{justify-self:center;}
@@ -97,10 +97,10 @@ html body .context-help-tabs button[aria-pressed=true]{border-color:var(--glass-
 /* 2.96 – feliratos vezérlők: az interaktivitást a kontúr és a tipográfia mutatja. */
 html body .home-feature-carousel .home-carousel-tab{gap:4px;justify-content:center;min-height:84px;}
 html body .home-feature-carousel .home-carousel-tab .home-tab-label{font-weight:750;line-height:1.35;}
-html body .home-feature-carousel .home-carousel-tab::after{content:'';display:block;width:24px;height:1px;background:var(--glass-edge);flex:none;}
+html body .home-feature-carousel .home-carousel-tab::after{content:"";display:block;width:24px;height:1px;background:var(--glass-edge);flex:none;}
 @media(max-width:600px){html body .home-feature-carousel .home-carousel-tab{min-height:64px;}}
-html body :is(.desktop-info-shortcut,.mobile-info-shortcuts a){text-align:center;justify-items:center;align-items:center;justify-content:center;align-content:center;min-height:88px;background:var(--glass-card-fill);border-color:var(--glass-edge);}
-html body :is(.desktop-info-shortcut,.mobile-info-shortcuts a,.content-recommendation.card):hover{border-color:var(--glass-focus);box-shadow:inset 0 0 0 1px var(--glass-focus),0 0 12px var(--glass-shine);}
+html body :is(.desktop-info-shortcut,.mobile-info-shortcuts a){text-align:center;justify-items:center;align-items:center;justify-content:center;align-content:center;min-height:88px;background:var(--glass-card-fill);border-color:var(--borderStrong);}
+html body :is(.desktop-info-shortcut,.mobile-info-shortcuts a,.content-recommendation.card):hover{border-color:var(--borderStrong);box-shadow:inset 0 0 0 1px var(--glass-focus),0 0 12px var(--glass-shine);}
 html body :is(.desktop-info-shortcut,.mobile-info-shortcuts a,.content-recommendation.card):focus-visible{outline:2px solid var(--glass-focus);outline-offset:3px;}
 html body .content-recommendation.card{min-height:92px;}
 /* A lábléc címgombjának befoglaló mérete nem változik. */
@@ -114,7 +114,7 @@ html body :is(.wayfinding-bar button,.wayfinding-bar a,.wayfinding-trail button,
 html body :is(.wayfinding-bar button,.wayfinding-bar a,.wayfinding-dialog button,.document-center-more,.document-favorite,.adaptive-control,.school-chart-key,.media-premium-tab,.admission-tab):is([aria-pressed=true],[aria-current=page],[aria-selected=true],.is-active){border-color:var(--glass-focus)!important;box-shadow:inset 0 0 0 1px var(--glass-focus),inset 0 -3px 0 var(--glass-focus)!important;}
 html body :is(.wayfinding-dialog button,.document-center-more,.document-favorite,.adaptive-control,.numbers-detail-button,.document-reader-action,.school-chart-key,.timeline-tools-280 button,.feature-event-reset):disabled{opacity:.55;border-style:dashed!important;box-shadow:none!important;cursor:not-allowed;}
 /* Adatablakok: a helyi adatpaletta határozza meg a hátteret és a szöveget. */
-html body .school-data-dialog{--glass-edge:var(--strip-border);--glass-focus:var(--strip-gold);--glass-ink:var(--strip-text);--glass-dialog-fill:color-mix(in srgb,var(--strip-bg) 88%,transparent);--glass-card-fill:color-mix(in srgb,var(--strip-bg) 90%,transparent);color:var(--strip-text);}
+html body .school-data-dialog{--glass-edge:var(--borderStrong);--glass-focus:var(--borderStrong);--glass-ink:var(--text);--glass-dialog-fill:color-mix(in srgb,var(--strip-bg) 88%,transparent);--glass-card-fill:var(--surface);color:var(--strip-text);}
 html body .school-data-dialog :is(.numbers-detail-button,.school-chart-key,.timeline-tools-280 button,.school-chart-filter-actions button){color:var(--strip-text)!important;}
 /* Szűrt súgólisták: a rejtett tételek nem foglalnak helyet. */
 .context-help-filter{display:grid;gap:4px;min-width:0;}
@@ -126,7 +126,7 @@ html body .school-data-dialog :is(.numbers-detail-button,.school-chart-key,.time
 html body :is(.desktop-feature-events,.mobile-feature-events) .feature-event-reset{min-height:44px;max-width:100%;}
 /* A csökkentett átlátszóság és magas kontraszt az örökölt üvegfelületekre is kiterjed. */
 @media(prefers-reduced-transparency:reduce),(forced-colors:active){html body :is(.desktop-info-shortcut,.mobile-info-shortcuts a,.content-recommendation.card,.wayfinding-trail,.wayfinding-end){background:var(--surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}html body .school-data-dialog[open]{background:var(--strip-bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}}
-html[data-layout-contrast=high] body :is(.desktop-info-shortcut,.mobile-info-shortcuts a,.content-recommendation.card,.wayfinding-trail,.wayfinding-end){background:var(--surface)!important;border-color:currentColor!important;backdrop-filter:none!important;}
+html[data-layout-contrast=high] body :is(.desktop-info-shortcut,.mobile-info-shortcuts a,.content-recommendation.card,.wayfinding-trail,.wayfinding-end){background:var(--surface)!important;border-color:var(--borderStrong)!important;backdrop-filter:none!important;}
 html[data-layout-contrast=high] body .school-data-dialog[open]{background:var(--strip-bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
 html[data-layout-motion=reduced] body :is(.desktop-info-shortcut,.mobile-info-shortcuts a,.content-recommendation.card,.numbers-compact-trigger,.feature-event-reset){transition:none!important;transform:none!important;}
 @media(prefers-reduced-motion:reduce){html body :is(.desktop-info-shortcut,.mobile-info-shortcuts a,.content-recommendation.card,.numbers-compact-trigger,.feature-event-reset){transition:none!important;transform:none!important;}}

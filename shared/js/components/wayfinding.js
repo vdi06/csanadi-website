@@ -1,8 +1,8 @@
-import {normalizeSearchText,tokenScore} from '../search-index.js?v=3.8';
-import {element as el} from '../dom.js?v=3.8';
-import {ensureDocuments} from '../data/domain-loader.js?v=3.8';
-import {recommendationTopics,recommendationPreview,relatedRecords} from '../recommendations.js?v=3.8';
-import {libraryRecords} from './page-library.js?v=3.8';
+import {normalizeSearchText,tokenScore} from '../search-index.js?v=4.0-r2';
+import {element as el} from '../dom.js?v=4.0-r2';
+import {ensureDocuments} from '../data/domain-loader.js?v=4.0-r2';
+import {recommendationTopics,recommendationPreview,relatedRecords} from '../recommendations.js?v=4.0-r2';
+import {libraryRecords} from './page-library.js?v=4.0-r2';
 const indexes=new WeakMap();
 const viewState=new WeakMap();
 const NAV_KEY='csanadi.wayfinding.session.v1';

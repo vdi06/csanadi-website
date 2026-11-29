@@ -1,10 +1,10 @@
-import {generateNewsFeeds} from "./data/news-feeds30.js?v=3.8";
-import {newsVisible} from "./data/news-lifecycle.js?v=3.8";
-import {readLocalList,saveLocalList,downloadLocal} from "./components/local-files.js?v=3.8";
-import { element } from "./dom.js?v=3.8";
-import { menuPageHref } from "./menu-data.js?v=3.8";
-import { newsDateLabel, newsStoryHref, publicNewsForPage, newsProvenance } from "./news-panel.js?v=3.8";
-import { calendarEntries } from "./calendar-data.js?v=3.8";
+import {generateNewsFeeds} from "./data/news-feeds30.js?v=4.0-r2";
+import {newsVisible} from "./data/news-lifecycle.js?v=4.0-r2";
+import {readLocalList,saveLocalList,downloadLocal} from "./components/local-files.js?v=4.0-r2";
+import { element } from "./dom.js?v=4.0-r2";
+import { menuPageHref } from "./menu-data.js?v=4.0-r2";
+import { newsDateLabel, newsStoryHref, publicNewsForPage, newsProvenance } from "./news-panel.js?v=4.0-r2";
+import { calendarEntries } from "./calendar-data.js?v=4.0-r2";
 
 /** Preserve usable filter values when the available categories or records change. */
 export function normalizeNewsView(state,{categories=[],step=12,total=0,announcements=false}={}){

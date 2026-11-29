@@ -1,8 +1,8 @@
 /* 2.82: common modal tokens. Do not change the existing per-component layout contracts. */
-:root {--dialog-radius:18px;--dialog-duration:180ms;--dialog-ease:cubic-bezier(.2,.8,.2,1);--dialog-border:#b89a65;--dialog-shadow:0 20px 70px rgba(0,0,0,.42);--dialog-backdrop:rgba(5,15,28,.76);--dialog-surface:#102d47;--dialog-ink:#f4f7fc;--dialog-focus:#edc779;}
-:root[data-site-theme="light"], [data-theme="light"] {--dialog-border:#947443;--dialog-shadow:0 18px 56px rgba(18,39,58,.23);--dialog-backdrop:rgba(23,52,81,.48);--dialog-surface:#fff;--dialog-ink:#173451;--dialog-focus:#795313;}
-:root[data-site-theme="dark"], [data-theme="dark"] {--dialog-border:#b89a65;--dialog-shadow:0 20px 70px rgba(0,0,0,.42);--dialog-backdrop:rgba(5,15,28,.76);--dialog-surface:#102d47;--dialog-ink:#f4f7fc;--dialog-focus:#edc779;}
-html body :is(dialog[open], [role="dialog"][aria-modal="true"]) {border-radius:var(--dialog-radius);box-shadow:var(--dialog-shadow);border-color:var(--dialog-border);overscroll-behavior:contain;}
+:root {--dialog-radius:18px;--dialog-duration:180ms;--dialog-ease:cubic-bezier(.2,.8,.2,1);--dialog-border:var(--borderStrong);--dialog-shadow:0 20px 70px rgba(0,0,0,.42);--dialog-backdrop:rgba(5,15,28,.76);--dialog-surface:var(--dialogSurface);--dialog-ink:var(--text);--dialog-focus:var(--focus);}
+:root[data-site-theme="light"], [data-theme="light"] {--dialog-border:var(--borderStrong);--dialog-shadow:0 18px 56px rgba(18,39,58,.23);--dialog-backdrop:rgba(23,52,81,.48);--dialog-surface:var(--dialogSurface);--dialog-ink:var(--text);--dialog-focus:var(--focus);}
+:root[data-site-theme="dark"], [data-theme="dark"] {--dialog-border:var(--borderStrong);--dialog-shadow:0 20px 70px rgba(0,0,0,.42);--dialog-backdrop:rgba(5,15,28,.76);--dialog-surface:var(--dialogSurface);--dialog-ink:var(--text);--dialog-focus:var(--focus);}
+html body :is(dialog[open], [role="dialog"][aria-modal="true"]) {border-radius:var(--dialog-radius);box-shadow:var(--dialog-shadow);border-color:var(--borderStrong);overscroll-behavior:contain;}
 html body dialog[open]::backdrop {background:var(--dialog-backdrop);}
 html body dialog[open] {animation:dialog-enter-280 var(--dialog-duration) var(--dialog-ease) both;}
 html body :is(dialog[open],[role="dialog"][aria-modal="true"]) :focus-visible {outline:3px solid var(--dialog-focus);outline-offset:2px;}
@@ -13,7 +13,7 @@ html[data-layout-motion="reduced"] body dialog[open]{animation:none!important;}
 /* Theme-aware timeline controls inside the expanded view. The compact opener remains unaltered. */
 .timeline-tools-280{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin:.5rem 0;min-width:0;}
 .timeline-tools-280 label{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;}
-.timeline-tools-280 select{background:var(--strip-control);color:var(--strip-text);border:1px solid var(--strip-border);border-radius:.4rem;padding:.45rem;min-height:44px;}
+.timeline-tools-280 select{background:var(--strip-control);color:var(--strip-text);border:1px solid var(--borderStrong);border-radius:.4rem;padding:.45rem;min-height:44px;}
 .timeline-tools-280 button{min-height:44px;min-width:44px;}.timeline-status-280{font-variant-numeric:tabular-nums;color:var(--strip-muted);}
 .numbers-full-content :is(.numbers-timeline,.numbers-history-list).timeline-scroll-280{grid-auto-columns:minmax(var(--timeline-min,170px),1fr);scroll-snap-type:none;}
 .timeline-scroll-280:focus-visible{outline:2px solid var(--strip-gold);outline-offset:2px;}
@@ -42,19 +42,19 @@ html body dialog[open] :is(button,select,input,textarea):focus-visible{scroll-ma
 @media (forced-colors:active){:is(.wayfinding-dialog,.page-library-panel,.segment-companion) :focus-visible{outline-color:Highlight;}}
 
 /* 2.96: közös kezelőfelületi réteg, a gyűrű és a fejléc címerének geometriája érintetlen. */
-:root {--ui-radius:12px;--ui-gap:8px;--ui-stroke:color-mix(in srgb,var(--dialog-ink) 24%,var(--dialog-surface));--ui-soft:color-mix(in srgb,var(--dialog-surface) 94%,var(--dialog-ink));--ui-selected:color-mix(in srgb,var(--dialog-surface) 79%,var(--dialog-focus));}
+:root {--ui-radius:12px;--ui-gap:8px;--ui-stroke:var(--border);--ui-soft:var(--surfaceSecondary);--ui-selected:var(--selectedSurface);}
 :is(.wayfinding-dialog,.page-library-panel,.segment-companion) :is(.wayfinding-modes,.utility-actions){gap:var(--ui-gap);}
 :is(.wayfinding-dialog,.page-library-panel,.segment-companion) :is(button,input:not([type=checkbox],[type=radio],[type=file]),textarea,select){border-radius:var(--ui-radius);}
 :is(.wayfinding-dialog,.page-library-panel,.segment-companion) :is(button,.adaptive-control){transition:background-color var(--component-motion-duration),border-color var(--component-motion-duration);}
-.wayfinding-dialog .wayfinding-modes button{border:1px solid var(--ui-stroke);background:var(--ui-soft);}
-.wayfinding-dialog .wayfinding-modes button[aria-pressed=true]{background:var(--ui-selected);border-color:var(--dialog-focus);outline:2px solid var(--dialog-focus);outline-offset:-2px;}
-.wayfinding-dialog .wayfinding-category{border-color:var(--ui-stroke);border-radius:var(--ui-radius);background:var(--ui-soft);}
+.wayfinding-dialog .wayfinding-modes button{border:1px solid var(--borderStrong);background:var(--ui-soft);}
+.wayfinding-dialog .wayfinding-modes button[aria-pressed=true]{background:var(--ui-selected);border-color:var(--borderStrong);outline:2px solid var(--dialog-focus);outline-offset:-2px;}
+.wayfinding-dialog .wayfinding-category{border-color:var(--borderStrong);border-radius:var(--ui-radius);background:var(--ui-soft);}
 .wayfinding-dialog .wayfinding-category h3 button{background:var(--dialog-surface);}
 .wayfinding-dialog .wayfinding-list a[aria-current=page]{background:var(--ui-selected);}
-.wayfinding-dialog .wayfinding-dialog-head{border-bottom:1px solid var(--ui-stroke);padding-bottom:10px;margin-bottom:8px;}
-.wayfinding-dialog .wayfinding-filter input{border-color:var(--ui-stroke);}
+.wayfinding-dialog .wayfinding-dialog-head{border-bottom:1px solid var(--borderStrong);padding-bottom:10px;margin-bottom:8px;}
+.wayfinding-dialog .wayfinding-filter input{border-color:var(--borderStrong);}
 .wayfinding-resume-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;margin-block:4px;}
-.wayfinding-resume-group button{border:1px solid var(--ui-stroke);border-radius:var(--ui-radius);padding-inline:10px;text-decoration:none;}
+.wayfinding-resume-group button{border:1px solid var(--borderStrong);border-radius:var(--ui-radius);padding-inline:10px;text-decoration:none;}
 .segment-companion .segment-preview{max-block-size:clamp(180px,54dvh,580px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;min-width:0;}
 .segment-companion .segment-reading-body details{border-radius:var(--ui-radius);}
 @media (prefers-reduced-motion:reduce){:is(.wayfinding-dialog,.page-library-panel,.segment-companion) :is(button,.adaptive-control){transition:none!important;}}
@@ -72,7 +72,7 @@ html body dialog[open] :is(button,select,input,textarea):focus-visible{scroll-ma
 @media (prefers-reduced-motion:reduce){.school-chart-panel *{animation:none!important;transition:none!important;}}
 
 /* Egyszerű, keret nélküli keresőmező: egyetlen külső, nem belső fókuszjel. */
-:is(.desktop-search-field,.mobile-search-field){border:1px solid color-mix(in srgb,var(--accent) 34%,transparent);box-shadow:none;border-radius:14px;}
+:is(.desktop-search-field,.mobile-search-field){border:1px solid var(--borderStrong);box-shadow:none;border-radius:14px;}
 :is(.desktop-search-field,.mobile-search-field):focus-within{outline:0;box-shadow:0 2px 0 var(--accent);}
 :is(.desktop-search-overlay,.mobile-search-overlay) :is(.desktop-search-input,.mobile-search-input),:is(.desktop-search-overlay,.mobile-search-overlay) :is(.desktop-search-input,.mobile-search-input):focus-visible{border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;background:transparent;}
 @media(forced-colors:active){:is(.desktop-search-field,.mobile-search-field):focus-within{outline:2px solid Highlight;outline-offset:2px;}}

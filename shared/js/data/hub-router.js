@@ -1,4 +1,4 @@
-import {fetchJSON} from './json-transport.js?v=3.8';
+import {fetchJSON} from './json-transport.js?v=4.0-r2';
 const own=(o,k)=>Object.hasOwn(o||{},k);
 const validId=id=>typeof id==='string'&&/^[a-z0-9-]+$/.test(id);
 const label=value=>typeof value==='string'&&value.trim().length>0;

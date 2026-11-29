@@ -1,37 +1,38 @@
-import {refreshIntervals,stageRefresh} from "./data/live-refresh30.js?v=3.8";
-import {resolveRoute} from "./data/app-route.js?v=3.8";
-import {mountNotFound} from "./components/not-found.js?v=3.8";
-import {attachStructure,resolveHub} from "./data/hub-router.js?v=3.8";
-import {mountHubNavigation} from "./components/hub-navigation.js?v=3.8";
-import {mountCenteredCollections} from "./components/center-collections.js?v=3.8";
-import {mountChoiceControls} from "./components/choice-controls.js?v=3.8";
-import {mountWayfinding} from "./components/wayfinding.js?v=3.8";
-import {fetchJSON} from "./data/json-transport.js?v=3.8";
-import {mountViewportAdaptation} from "./components/viewport-adaptation.js?v=3.8";
-import {mountPageLibrary} from "./components/page-library.js?v=3.8";
-import {hydrateStartupDomains,ensureDocuments} from "./data/domain-loader.js?v=3.8";
-import {ensurePage} from "./data/page-loader.js?v=3.8";
-import {installHealth,recordConfig} from "./layout-health.js?v=3.8";
+import {validatePalette,applyRootAppearance} from "./appearance.js?v=4.0-r2";
+import {refreshIntervals,stageRefresh} from "./data/live-refresh30.js?v=4.0-r2";
+import {resolveRoute} from "./data/app-route.js?v=4.0-r2";
+import {mountNotFound} from "./components/not-found.js?v=4.0-r2";
+import {attachStructure,resolveHub} from "./data/hub-router.js?v=4.0-r2";
+import {mountHubNavigation} from "./components/hub-navigation.js?v=4.0-r2";
+import {mountCenteredCollections} from "./components/center-collections.js?v=4.0-r2";
+import {mountChoiceControls} from "./components/choice-controls.js?v=4.0-r2";
+import {mountWayfinding} from "./components/wayfinding.js?v=4.0-r2";
+import {fetchJSON} from "./data/json-transport.js?v=4.0-r2";
+import {mountViewportAdaptation} from "./components/viewport-adaptation.js?v=4.0-r2";
+import {mountPageLibrary} from "./components/page-library.js?v=4.0-r2";
+import {hydrateStartupDomains,ensureDocuments} from "./data/domain-loader.js?v=4.0-r2";
+import {ensurePage} from "./data/page-loader.js?v=4.0-r2";
+import {installHealth,recordConfig} from "./layout-health.js?v=4.0-r2";
 installHealth();
-import { trackLiveState, resetSwitchState, switchBlocked, captureState, restoreState, noteDeferred } from "./layout-state.js?v=3.8";
-import { configureLegacyMedia } from "./layout-controller.js?v=3.8";
-import { configureResponsiveMedia } from "./responsive-media.js?v=3.8";
-import { initLayout, layoutNow } from "./layout-controller.js?v=3.8";
-import { mountLayoutPanel } from "./layout-panel.js?v=3.8";
-import { loadActivity } from "./page-activities.js?v=3.8";
+import { trackLiveState, resetSwitchState, switchBlocked, captureState, restoreState, noteDeferred } from "./layout-state.js?v=4.0-r2";
+import { configureLegacyMedia } from "./layout-controller.js?v=4.0-r2";
+import { configureResponsiveMedia } from "./responsive-media.js?v=4.0-r2";
+import { initLayout, layoutNow } from "./layout-controller.js?v=4.0-r2";
+import { mountLayoutPanel } from "./layout-panel.js?v=4.0-r2";
+import { loadActivity } from "./page-activities.js?v=4.0-r2";
 /** Egyetlen HTML, közvetlen kezdőlap és valódi menüvégpont-útvonalak. */
-import { validateMenu, getMenuPage } from "./menu-data.js?v=3.8";
-import { featuredSportSuccesses, archivedSportSuccesses } from "./successes-data.js?v=3.8";
-import { eventById } from "./calendar-data.js?v=3.8";
-import { mountOffline } from "./offline.js?v=3.8";
+import { validateMenu, getMenuPage } from "./menu-data.js?v=4.0-r2";
+import { featuredSportSuccesses, archivedSportSuccesses } from "./successes-data.js?v=4.0-r2";
+import { eventById } from "./calendar-data.js?v=4.0-r2";
+import { mountOffline } from "./offline.js?v=4.0-r2";
 const root = document.getElementById("app");
 const wantedRenderer = () => layoutNow().family;
 const settingsUrl = new URL("../data/site.json", import.meta.url); // Legacy relative base for activity files
 const canonicalSettingsUrl = new URL("../../json/config.json", import.meta.url);
 let config;
 let fullConfigPromise=null;
-import {gateRoutePolicy} from "./state/gate-policy.js?v=3.8";
-import {physicalDeviceFamily,updatePreference} from "./layout-controller.js?v=3.8";
+import {gateRoutePolicy} from "./state/gate-policy.js?v=4.0-r2";
+import {physicalDeviceFamily,updatePreference} from "./layout-controller.js?v=4.0-r2";
 let visualGateActive=false,gateConfirmed=false,pendingGateTarget=null;
 const gateHash=()=>!location.hash||location.hash==="#/"||location.hash==="#/kapu";
 let destroyCurrent = () => {};
@@ -227,7 +228,7 @@ async function ensureFullConfig(){
     try{const u=new URL(canonicalSettingsUrl);u.searchParams.set('check',String(Date.now()));
       const {data:parsed,bytes,fetchMs,parseMs}=await fetchJSON(u,{cache:'no-store',signal:controller.signal});recordConfig(bytes,fetchMs,parseMs);const next=await attachStructure(await hydrateStartupDomains(parsed));
       if(next.release!==config.release||next.schemaVersion!==config.schemaVersion||next.gateOnly)throw Error('Eltérő tartalmi kiadás.');
-      await ensurePage(next,"information-timetable");validateMenu(next,{deferDocuments:true});Object.defineProperty(next,'__staticContent',{value:true});config=next;configureResponsiveMedia(config.adaptiveLayout?.responsiveMedia);
+      validatePalette(next);await ensurePage(next,"information-timetable");validateMenu(next,{deferDocuments:true});Object.defineProperty(next,'__staticContent',{value:true});config=next;configureResponsiveMedia(config.adaptiveLayout?.responsiveMedia);
     }finally{clearTimeout(timer);}
   })().finally(()=>{fullConfigPromise=null;});
   return fullConfigPromise;
@@ -302,9 +303,8 @@ async function loadConfig() {
       }
     }
     document.title = config.site.fullName;
-    for (const [name, value] of Object.entries(config.theme)) {
-      document.documentElement.style.setProperty(`--${name}`, value);
-    }
+    validatePalette(config);
+    applyRootAppearance(config);
     // A kapu külön kezdőútvonalon jelenik meg; a közvetlen oldalhivatkozások nem sérülnek.
     document.documentElement.style.setProperty("--home-reveal-duration", `${config.gate.homeRevealMs}ms`);
     // A betöltés közben változó hash és töréspont ne vesszen el.
