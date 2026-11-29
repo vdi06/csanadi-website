@@ -1,5 +1,5 @@
-import {element as el} from '../dom.js?v=3.0';
-import {downloadLocal} from './local-files.js?v=3.0';
+import {element as el} from '../dom.js?v=3.2';
+import {downloadLocal} from './local-files.js?v=3.2';
 const collator=new Intl.Collator('hu',{numeric:true,sensitivity:'base'});
 const fold=v=>String(v??'').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('hu');
 const numeric=new Intl.NumberFormat('hu-HU',{maximumFractionDigits:4});

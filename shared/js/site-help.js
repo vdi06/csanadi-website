@@ -1,8 +1,8 @@
-import {optionalData} from "./data/optional-data.js?v=3.0";
-import {validatePersonalData} from "./personal-data.js?v=3.0";
-import { element as el } from './dom.js?v=3.0';
-import { openContentDialog, closeContentDialog } from './content-expansion.js?v=3.0';
-import { menuPageHref } from './menu-data.js?v=3.0';
+import {optionalData} from "./data/optional-data.js?v=3.2";
+import {validatePersonalData} from "./personal-data.js?v=3.2";
+import { element as el } from './dom.js?v=3.2';
+import { openContentDialog, closeContentDialog } from './content-expansion.js?v=3.2';
+import { menuPageHref } from './menu-data.js?v=3.2';
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu-HU');
 export function bindSiteHelp(config,toggle,beforeOpen){
  const data=config.home.help;

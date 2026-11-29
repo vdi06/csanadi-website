@@ -92,10 +92,10 @@ html body .context-help-tabs button[aria-pressed=true]{border-color:var(--glass-
 /* Asztali szélsávok: saját, statikus sportpiktogram-minta, a középső tartalmon kívül. */
 @media(min-width:1200px){
  html[data-layout-family=desktop] :is(.desktop-main,.mobile-main){position:relative;}
- html[data-layout-family=desktop] :is(.desktop-main,.mobile-main)::before,html[data-layout-family=desktop] :is(.desktop-main,.mobile-main)::after{content:'';position:absolute;inset-block:var(--sport-pattern-start,0px) 0;width:max(0px,calc(max(var(--adaptive-gutter),(100% - var(--adaptive-max))/2) - 8px));pointer-events:none;z-index:0;background:#b58d4c;opacity:.24;-webkit-mask:url('../../assets/media/brand/sport-pictograms.svg') repeat center top;mask:url('../../assets/media/brand/sport-pictograms.svg') repeat center top;-webkit-mask-size:min(144px,100%) auto;mask-size:min(144px,100%) auto;}
+ html[data-layout-family=desktop] :is(.desktop-main,.mobile-main)::before,html[data-layout-family=desktop] :is(.desktop-main,.mobile-main)::after{content:'';position:absolute;inset-block:var(--sport-pattern-start,0px) 0;width:clamp(0px,calc((100% - var(--adaptive-max))/2 - 20px),118px);pointer-events:none;z-index:0;background:#b58d4c;opacity:.17;-webkit-mask:url('../../assets/media/brand/sport-pictograms.svg') repeat-y center top;mask:url('../../assets/media/brand/sport-pictograms.svg') repeat-y center top;-webkit-mask-size:min(118px,100%) auto;mask-size:min(118px,100%) auto;}
  html[data-layout-family=desktop] :is(.desktop-main,.mobile-main)::before{left:0;}
  html[data-layout-family=desktop] :is(.desktop-main,.mobile-main)::after{right:0;transform:scaleX(-1);-webkit-mask-position:center top;mask-position:center top;}
- html[data-site-theme=light][data-layout-family=desktop] :is(.desktop-main,.mobile-main)::before,html[data-site-theme=light][data-layout-family=desktop] :is(.desktop-main,.mobile-main)::after{background:#9b783c;opacity:.21;}
+ html[data-site-theme=light][data-layout-family=desktop] :is(.desktop-main,.mobile-main)::before,html[data-site-theme=light][data-layout-family=desktop] :is(.desktop-main,.mobile-main)::after{background:#9b783c;opacity:.15;}
  html[data-layout-family=desktop] :is(.wayfinding-trail,.wayfinding-end){width:min(var(--adaptive-max),calc(100% - var(--adaptive-gutter)*2));}
 }
 @media(forced-colors:active){html[data-layout-family=desktop] :is(.desktop-main,.mobile-main)::before,html[data-layout-family=desktop] :is(.desktop-main,.mobile-main)::after{display:none;}}
@@ -147,3 +147,5 @@ html[data-layout-motion=reduced] body :is(.desktop-info-shortcut,.mobile-info-sh
 /* 3.0 – címerkeret eltávolítása, látható billentyűzetfókusz megtartásával. */
 html body .shell-crest-toggle,html body .shell-crest-toggle:hover{border:0!important;background:transparent!important;box-shadow:none!important;}
 html body .shell-crest-toggle:focus-visible{outline:2px solid var(--glass-focus)!important;outline-offset:3px;}
+
+@media(min-width:1200px){html[data-layout-family=desktop][data-layout-low=true] .desktop-main:has(.desktop-hero-track){--sport-pattern-start:clamp(100px,32dvh,180px);}}

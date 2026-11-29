@@ -1,12 +1,12 @@
-import {createPersonalDashboard} from "./components/personal-dashboard30.js?v=3.0";
-import {getPersonal,patchPersonal} from './state/personal-preferences.js?v=3.0';
-import {fold as norm} from "./components/search-text.js?v=3.0";
-import {downloadLocal,importLocalJSON} from "./components/local-files.js?v=3.0";
-import { reservedWidgetPages } from "./carousel-data.js?v=3.0";
-import { element as el } from './dom.js?v=3.0';
-import { recommendationPreview } from './recommendations.js?v=3.0';
-import { menuPageHref } from './menu-data.js?v=3.0';
-import { openContentDialog } from './content-expansion.js?v=3.0';
+import {createPersonalDashboard} from "./components/personal-dashboard30.js?v=3.2";
+import {getPersonal,patchPersonal} from './state/personal-preferences.js?v=3.2';
+import {fold as norm} from "./components/search-text.js?v=3.2";
+import {downloadLocal,importLocalJSON} from "./components/local-files.js?v=3.2";
+import { reservedWidgetPages } from "./carousel-data.js?v=3.2";
+import { element as el } from './dom.js?v=3.2';
+import { recommendationPreview } from './recommendations.js?v=3.2';
+import { menuPageHref } from './menu-data.js?v=3.2';
+import { openContentDialog } from './content-expansion.js?v=3.2';
 
 const storageKey='csanadi.personal-widgets.v1';
 let memorySelection=null, memorySizes=null, memoryGrouped=null, unsaved=false;

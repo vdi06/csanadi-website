@@ -1,4 +1,4 @@
-import { element } from "./dom.js?v=3.0";
+import { element } from "./dom.js?v=3.2";
 
 /** Vészhelyzeti, JSON-tól független nézet. Csak a minimális tartalékfeliratok
  * élnek itt: a normál iskolai tartalom továbbra is kizárólag JSON-alapú. */

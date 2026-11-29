@@ -63,3 +63,23 @@ html[data-route=gate] .gate-choice-dialog button:disabled{cursor:default}
 html body dialog[open][data-window-full30=true]{position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;height:100dvh!important;max-width:100vw!important;max-height:100dvh!important;border-radius:0!important;min-height:0!important}
 html body dialog[open][data-window-geometry30=true]:not([data-window-full30=true]){position:fixed!important;inset:auto!important;left:var(--window-left)!important;top:var(--window-top)!important;width:var(--window-width)!important;height:var(--window-height)!important;margin:0!important;max-width:100vw!important;max-height:100dvh!important;min-height:0!important}
 @media (max-width:560px){.window-tools30{width:100%;justify-content:flex-end}.window-tool30{min-height:44px}.content-dialog-head{padding-block:.5rem}.content-dialog-head h2{flex:1 1 140px}.media-dialog-toolbar .window-tools30{width:auto}.document-reader-controls .window-tools30{width:auto}}
+
+/* 3.2 – a teljes oldal egyetlen folytonos háttere. A szerkezeti tárolók
+   csak elrendezést adnak, a valódi vezérlők, dokumentumok és modálok megmaradnak. */
+html[data-layout-family] body :is(.desktop-home,.mobile-home){
+ background:linear-gradient(112deg,color-mix(in srgb,var(--background) 94%,var(--surface)),color-mix(in srgb,var(--background) 78%,var(--surface)) 52%,var(--background));
+}
+html[data-layout-family] body :is(.desktop-main,.mobile-main,.home-feature-carousel,.home-carousel-inner,.home-carousel-item,.home-carousel-controls,.home-news-panel,.desktop-successes-section,.mobile-successes-section,.home-center,.personal-widgets,.desktop-page-preview,.mobile-page-preview,.desktop-info-center,.mobile-info-center,.desktop-feature-center,.mobile-feature-center,.desktop-document-center,.mobile-document-center,.desktop-media-center,.mobile-media-center,.desktop-admission-center,.mobile-admission-center,.desktop-timetable-center,.mobile-timetable-center,.school-calendar-section,.school-news-page,.content-related,.content-practical,.wayfinding-layout,.wayfinding-content,.tablet-content-section){background:transparent!important;box-shadow:none!important;border-color:transparent!important;}
+html[data-layout-family] body :is(.page-activity,.wayfinding-trail,.wayfinding-end,.tablet-section-menu,.desktop-info-panel,.mobile-info-panel,.desktop-info-head,.mobile-info-head,.desktop-media-toolbar,.mobile-media-toolbar,.admission-desktop-layout,.admission-desktop-main,.admission-desktop-aside){background:transparent!important;box-shadow:none!important;border-color:transparent!important;}
+/* Finom felület, nem vastag téglalapkeret. A gombok fókusza és az alert-kontúr kivétel. */
+html:not([data-layout-contrast=high]) body :is(.desktop-page-card,.mobile-page-card,.home-news-card,.school-news-story,.desktop-successes-card,.mobile-successes-card,.desktop-feature-sport-card,.mobile-feature-sport,.personal-widget-tile,.center-tile,.center-page-tile,.desktop-document-card,.mobile-document-card):not(.desktop-page-kind-alert,.mobile-page-kind-alert){
+ background:color-mix(in srgb,var(--surface) 30%,transparent)!important;
+ border-color:color-mix(in srgb,var(--accent) 14%,transparent);border-width:1px;box-shadow:none;
+}
+/* A képsáv és a hírsáv megmarad, de a nyitókép után nincs külön színű kitöltött tartalmi téglalap. */
+html[data-layout-family=desktop] body .desktop-hero-track{background:transparent;}
+html[data-layout-family=desktop] body .desktop-hero-after{background:transparent;}
+@media (forced-colors:active),(prefers-reduced-transparency:reduce){
+ html[data-layout-family] body :is(.desktop-home,.mobile-home){background:var(--background);}
+ html body :is(.desktop-page-card,.mobile-page-card,.home-news-card,.school-news-story,.desktop-successes-card,.mobile-successes-card,.personal-widget-tile,.center-tile){background:var(--surface)!important;border-color:currentColor!important;}
+}

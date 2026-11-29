@@ -1,11 +1,11 @@
-import {ensureDocuments} from "../data/domain-loader.js?v=3.0";
-import {currentMenuLocation} from './wayfinding.js?v=3.0';
-import {highlightText} from "./search-text.js?v=3.0";
-import { element } from "../dom.js?v=3.0";
-import { trapTab } from "../focus.js?v=3.0";
-import { isolateModal } from "../modal.js?v=3.0";
-import { searchSiteResults, prepareSearchIndex, searchIndexReady } from "../search-index.js?v=3.0";
-import { filterSearchItems, navLink, searchItems } from "../shell.js?v=3.0";
+import {ensureDocuments} from "../data/domain-loader.js?v=3.2";
+import {currentMenuLocation} from './wayfinding.js?v=3.2';
+import {highlightText} from "./search-text.js?v=3.2";
+import { element } from "../dom.js?v=3.2";
+import { trapTab } from "../focus.js?v=3.2";
+import { isolateModal } from "../modal.js?v=3.2";
+import { searchSiteResults, prepareSearchIndex, searchIndexReady } from "../search-index.js?v=3.2";
+import { filterSearchItems, navLink, searchItems } from "../shell.js?v=3.2";
 
 /** One shared Spotlight implementation; platform-specific CSS and IDs are selected at mount. */
 export function createSearchDialog(platform, config, trigger, beforeOpen = () => {}) {
@@ -42,6 +42,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
       attributes: { type: "button", "aria-label": item.short } });
     button.addEventListener("click", () => {
       searchInput.value = item.short;
+      activeCategory="all"; visibleLimit=12; indexFailed=false;
       render();
       searchInput.focus({ preventScroll:true });
     });
@@ -82,7 +83,20 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
   let previousOverflow;
   let releaseIsolation = () => {};
 
-  let indexPending=false,documentsPending=false,documentsFailed=false;
+  let indexPending=false,indexFailed=false,documentsPending=false,documentsFailed=false,destroyed=false;
+  // Async completion always renders the current query, never a captured stale result.
+  // If a replaced result or filter had focus, restore the equivalent control or the input.
+  function renderAfterLoad(){
+    if(destroyed||overlay.hidden)return;
+    const active=document.activeElement,wasInside=searchDialog.contains(active);
+    const href=active?.getAttribute?.('href'),label=active?.textContent?.trim();
+    const isFilter=categoryFilters.contains(active);
+    render();
+    if(wasInside&&!searchDialog.contains(document.activeElement)){
+      const target=href?[...searchResults.querySelectorAll('a[href]')].find(a=>a.getAttribute('href')===href):isFilter?[...categoryFilters.querySelectorAll('button')].find(b=>b.textContent.trim()===label):null;
+      (target||searchInput).focus({preventScroll:true});
+    }
+  }
   function render() {
     const query = String(searchInput.value || "").trim();
     const searching = Boolean(query);
@@ -90,11 +104,18 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     clearButton.hidden = !searchInput.value.length;
     resultsTitle.textContent = searching ? data.searchResultsTitle : data.searchFeaturedTitle;
     if(searching&&!searchIndexReady(config)){
-      searchCount.textContent="Keresőindex betöltése…";categoryFilters.hidden=true;loadMore.hidden=true;
+      categoryFilters.hidden=true;loadMore.hidden=true;
+      if(indexFailed){
+        searchCount.textContent="A keresőindex nem tölthető be.";
+        const retry=element("button",{text:"Újrapróbálás",attributes:{type:"button"}});
+        retry.addEventListener("click",()=>{indexFailed=false;render();searchInput.focus({preventScroll:true});});
+        searchResults.replaceChildren(retry);return;
+      }
+      searchCount.textContent="Keresőindex betöltése…";
       searchResults.replaceChildren(element("p",{text:"A teljes keresőindex betöltése…",attributes:{role:"status"}}));
-      if(!indexPending){indexPending=true;prepareSearchIndex(config).then(()=>{indexPending=false;if(!overlay.hidden)render();}).catch(()=>{indexPending=false;searchCount.textContent="A keresőindex nem tölthető be.";const retry=element("button",{text:"Újrapróbálás",attributes:{type:"button"}});retry.addEventListener("click",render);searchResults.replaceChildren(retry);});}return;
+      if(!indexPending){indexPending=true;prepareSearchIndex(config).then(()=>{indexPending=false;indexFailed=false;renderAfterLoad();},()=>{indexPending=false;indexFailed=true;renderAfterLoad();});}return;
     }
-    if(searching&&!config.documentCenter&&!documentsPending&&!documentsFailed){documentsPending=true;ensureDocuments(config).then(()=>{documentsPending=false;if(!overlay.hidden)render();}).catch(()=>{documentsPending=false;documentsFailed=true;if(!overlay.hidden)render();});}
+    if(searching&&!config.documentCenter&&!documentsPending&&!documentsFailed){documentsPending=true;ensureDocuments(config).then(()=>{documentsPending=false;documentsFailed=false;renderAfterLoad();},()=>{documentsPending=false;documentsFailed=true;renderAfterLoad();});}
     // Kategóriaváltáskor a szűrők minden találatot, nem csak az első 12-t számolják.
     const overall = searching ? searchSiteResults(config,query) : null;
     if (!overall?.facets.some(item => item.id === activeCategory)) activeCategory = "all";
@@ -157,7 +178,8 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
   }
   function open() {
     beforeOpen();
-    if (!overlay.hidden) return;
+    if (destroyed || !overlay.hidden) return;
+    indexFailed=false;
     previousOverflow = document.body?.style.overflow;
     if (document.body) document.body.style.overflow = "hidden";
     overlay.hidden = false;
@@ -167,14 +189,14 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     render();
     searchInput.focus({ preventScroll: true });
   }
-  searchInput.addEventListener("input", () => { activeCategory="all"; visibleLimit=12; render(); });
+  searchInput.addEventListener("input", () => { activeCategory="all"; visibleLimit=12; indexFailed=false; render(); });
   searchInput.addEventListener("keydown", (event) => {
     if (event.key !== "ArrowDown") return;
     const first = Array.from(searchResults.children).find((node) => node.tagName === "A");
     if (first) { event.preventDefault(); first.focus({ preventScroll:true }); }
   });
   clearButton.addEventListener("click", () => {
-    searchInput.value = ""; activeCategory="all"; visibleLimit=12; render(); searchInput.focus({ preventScroll: true });
+    searchInput.value = ""; activeCategory="all"; visibleLimit=12; indexFailed=false; render(); searchInput.focus({ preventScroll: true });
   });
   loadMore.addEventListener("click", () => {const oldLimit=visibleLimit;visibleLimit+=12;render();
     const firstNew=searchResults.querySelectorAll('a[href]')[oldLimit];
@@ -198,5 +220,5 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     if(target?.startsWith('#/')&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();close(false);location.hash=target;}
     else close(false);
   });
-  overlay.dataset.adaptiveState='search';overlay.adaptiveSnapshot=()=>({query:searchInput.value,category:activeCategory,limit:visibleLimit,open:!overlay.hidden,start:searchInput.selectionStart,end:searchInput.selectionEnd});overlay.adaptiveRestore=(state)=>{searchInput.value=state.query;activeCategory=state.category;visibleLimit=state.limit;if(state.open){open();try{searchInput.setSelectionRange(state.start,state.end);}catch{}}};return { overlay, close, destroy: () => {document.removeEventListener("keydown",shortcut);close(false);} };
+  overlay.dataset.adaptiveState='search';overlay.adaptiveSnapshot=()=>({query:searchInput.value,category:activeCategory,limit:visibleLimit,open:!overlay.hidden,start:searchInput.selectionStart,end:searchInput.selectionEnd});overlay.adaptiveRestore=(state)=>{searchInput.value=state.query;activeCategory=state.category;visibleLimit=state.limit;if(state.open){open();try{searchInput.setSelectionRange(state.start,state.end);}catch{}}};return { overlay, close, destroy: () => {destroyed=true;document.removeEventListener("keydown",shortcut);close(false);} };
 }

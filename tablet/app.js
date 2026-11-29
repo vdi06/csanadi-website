@@ -1,4 +1,4 @@
-import {mountTabletNavigation} from "./components/navigation.js?v=3.0";
-import {mount as mountMobile} from '../mobile/app.js?v=3.0';
+import {mountTabletNavigation} from "./components/navigation.js?v=3.2";
+import {mount as mountMobile} from '../mobile/app.js?v=3.2';
 /** The tablet owns its shell decoration, while mobile functional components are reused. */
 export function mount(root,config,route,enterGate){const destroy=mountMobile(root,config,route,enterGate);const app=root.querySelector('.mobile-app');if(app)app.classList.add('tablet-app');const header=root.querySelector('.mobile-header');if(header){header.classList.add('tablet-header');const brand=header.querySelector('.mobile-brand'),crest=header.querySelector('.header-crest-stack')||header.querySelector('.mobile-crest-toggle');if(brand&&crest){const row=document.createElement('div');row.className='tablet-brand-row';brand.before(row);row.append(crest,brand);}mountTabletNavigation(header,config,route);root.querySelectorAll('main section').forEach(section=>{if(section.className&&typeof section.className==='string')section.classList.add('tablet-content-section');});}return destroy;}

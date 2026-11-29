@@ -1,11 +1,12 @@
-import {fetchJSON} from "./data/json-transport.js?v=3.0";
-import { element } from "./dom.js?v=3.0";
-import { trapTab } from "./focus.js?v=3.0";
-import { isolateModal } from "./modal.js?v=3.0";
+import {isISODate} from "./data/news-lifecycle.js?v=3.2";
+import {fetchJSON} from "./data/json-transport.js?v=3.2";
+import { element } from "./dom.js?v=3.2";
+import { trapTab } from "./focus.js?v=3.2";
+import { isolateModal } from "./modal.js?v=3.2";
 
 /** Közös JSON-adatfolyam: a platformok csak a lábléc elrendezését stílusozzák.
  * Az adatok csak ellenőrzött, teljes válasz esetén cserélődnek le. */
-function validFooter(data, release) {
+export function validFooter(data, release) {
   if (!data || typeof release !== "string" || !/^\d+\.\d+$/.test(release)) return false;
   for (const name of ["brand", "year", "address", "email", "contactTitle",
     "versionLabel", "modalCloseLabel", "updatedLabel", "checkedLabel", "pendingLabel", "errorLabel"]) {
@@ -14,8 +15,7 @@ function validFooter(data, release) {
   if ((data.pendingLabel.match(/\{seconds\}/g) || []).length !== 1) return false;
   if (!Number.isInteger(data.refreshSeconds) || data.refreshSeconds < 10 ||
     data.refreshSeconds > 600) return false;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data.updatedAt || "") ||
-    !Number.isFinite(Date.parse(`${data.updatedAt}T12:00:00Z`))) return false;
+  if (!isISODate(data.updatedAt)) return false;
   if (!Array.isArray(data.notices) || data.notices.length > 8) return false;
   const ids = new Set();
   const glyphs = new Set();
@@ -112,10 +112,12 @@ export function makeFooter(config, platform) {
     currentTrigger = trigger;
     modalTitle.textContent = item.title;
     modalContent.textContent = item.body;
-    previousOverflow = document.body?.style.overflow;
-    if (document.body) document.body.style.overflow = "hidden";
-    modal.hidden = false;
-    releaseIsolation = isolateModal(modal);
+    if(modal.hidden){
+      previousOverflow = document.body?.style.overflow;
+      if (document.body) document.body.style.overflow = "hidden";
+      modal.hidden = false;
+      releaseIsolation = isolateModal(modal);
+    }
     modalClose.focus({ preventScroll:true });
   }
   modalClose.addEventListener("click", () => closeModal());

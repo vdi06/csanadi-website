@@ -1,6 +1,6 @@
-import {fetchJSON} from "./json-transport.js?v=3.0";
-import {validatePageContent} from "../menu-data.js?v=3.0";
-import {recordDataLoad} from "../layout-health.js?v=3.0";
+import {fetchJSON} from "./json-transport.js?v=3.2";
+import {validatePageContent} from "../menu-data.js?v=3.2";
+import {recordDataLoad} from "../layout-health.js?v=3.2";
 const pending=new WeakMap();
 const base=new URL("../../data/",import.meta.url);
 export function storedPageId(config,routeId){

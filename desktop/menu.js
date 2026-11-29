@@ -1,8 +1,8 @@
-import {visibleMenu,visibleMenuLocation as currentMenuLocation} from '../shared/js/data/hub-router.js?v=3.0';
-import { element } from "../shared/js/dom.js?v=3.0";
-import { trapTab } from "../shared/js/focus.js?v=3.0";
-import { isolateModal } from "../shared/js/modal.js?v=3.0";
-import { menuPageHref } from "../shared/js/menu-data.js?v=3.0";
+import {visibleMenu,visibleMenuLocation as currentMenuLocation} from '../shared/js/data/hub-router.js?v=3.2';
+import { element } from "../shared/js/dom.js?v=3.2";
+import { trapTab } from "../shared/js/focus.js?v=3.2";
+import { isolateModal } from "../shared/js/modal.js?v=3.2";
+import { menuPageHref } from "../shared/js/menu-data.js?v=3.2";
 
 /** Asztali kétgyűrűs menü: az almenük valós, JSON-vázlatos belső oldalakra visznek. */
 export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {

@@ -1,5 +1,5 @@
-import {newsVisible} from "../data/news-lifecycle.js?v=3.0";
-import {validDay} from '../calendar-data.js?v=3.0';
+import {newsVisible} from "../data/news-lifecycle.js?v=3.2";
+import {validDay} from '../calendar-data.js?v=3.2';
 
 const dayNumber=d=>Date.parse(d+'T00:00:00Z')/86400000;
 export function budapestDay(now=new Date()){

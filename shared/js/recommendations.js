@@ -1,6 +1,6 @@
-import {newsVisible} from "./data/news-lifecycle.js?v=3.0";
-import {newsStoryHref} from './news-panel.js?v=3.0';
-import {calendarEntries} from './calendar-data.js?v=3.0';
+import {newsVisible} from "./data/news-lifecycle.js?v=3.2";
+import {newsStoryHref} from './news-panel.js?v=3.2';
+import {calendarEntries} from './calendar-data.js?v=3.2';
 /** Topic groups explicitly correspond to existing record tags/categories. No inference of official status. */
 export function relatedRecords(config,group){
  const tags={school:['community'],education:['studies'],admission:['admission'],sports:['sports'],news:['community','event'],information:['announcement']};

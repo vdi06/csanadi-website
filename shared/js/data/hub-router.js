@@ -1,4 +1,4 @@
-import {fetchJSON} from './json-transport.js?v=3.0';
+import {fetchJSON} from './json-transport.js?v=3.2';
 const own=(o,k)=>Object.hasOwn(o||{},k);
 const validId=id=>typeof id==='string'&&/^[a-z0-9-]+$/.test(id);
 const root=new URL('../../../json/',import.meta.url);
