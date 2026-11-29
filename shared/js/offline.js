@@ -1,4 +1,4 @@
-import { element } from "./dom.js?v=4.0-r4";
+import { element } from "./dom.js?v=4.0-r6";
 
 /** Vészhelyzeti, JSON-tól független nézet. Csak a minimális tartalékfeliratok
  * élnek itt: a normál iskolai tartalom továbbra is kizárólag JSON-alapú. */
@@ -36,7 +36,7 @@ export function mountOffline(root, retry) {
   return {
     setReason(error) {
       const message = String(error?.message ?? "");
-      reason.textContent = /^HTTP \d+/.test(message) ? "Egy szükséges állomány nem érhető el. Ellenőrizd a feltöltést (F12 – Network)." : /kiadás|verzió|paletta|JSON|konfiguráció/i.test(message) ? "A betöltött adatok ellenőrzése nem sikerült. Ellenőrizd, hogy minden fájl ugyanabból a kiadásból származik-e (F12 – Console)." : "A részletes hiba a böngésző fejlesztői konzoljában (F12) olvasható.";
+      reason.textContent = /^HTTP \d+/.test(message) ? `Egy szükséges állomány nem érhető el (${message}). Ellenőrizd a feltöltést (F12 – Network).` : /kiadás|verzió|paletta|JSON|konfiguráció/i.test(message) ? "A betöltött adatok ellenőrzése nem sikerült. Ellenőrizd, hogy minden fájl ugyanabból a kiadásból származik-e (F12 – Console)." : "A részletes hiba a böngésző fejlesztői konzoljában (F12) olvasható.";
     },
     setChecking(checking) {
       retryButton.disabled = checking;

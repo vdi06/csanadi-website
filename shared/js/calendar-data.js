@@ -1,5 +1,5 @@
 /** Közös, adatvezérelt tanévnaptár. A newsRef a már meglévő hírt használja. */
-import {newsVisible,budapestDay} from "./data/news-lifecycle.js?v=4.0-r4";
+import {newsVisible,budapestDay} from "./data/news-lifecycle.js?v=4.0-r6";
 const isoPattern = /^\d{4}-\d{2}-\d{2}$/;
 
 export function validDay(date) {

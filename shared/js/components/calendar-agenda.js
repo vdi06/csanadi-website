@@ -1,8 +1,8 @@
-import {element as el} from '../dom.js?v=4.0-r4';
-import {parseEventTime,calendarEntries,addDayForExport,validDay,eventState} from '../calendar-data.js?v=4.0-r4';
-import {downloadLocal} from './local-files.js?v=4.0-r4';
-import {registerAdaptiveState} from '../state/component-state.js?v=4.0-r4';
-import {fold} from './search-text.js?v=4.0-r4';
+import {element as el} from '../dom.js?v=4.0-r6';
+import {parseEventTime,calendarEntries,addDayForExport,validDay,eventState} from '../calendar-data.js?v=4.0-r6';
+import {downloadLocal} from './local-files.js?v=4.0-r6';
+import {registerAdaptiveState} from '../state/component-state.js?v=4.0-r6';
+import {fold} from './search-text.js?v=4.0-r6';
 const escapeICS=s=>String(s??'').replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g,'').replace(/,/g,'\\,').replace(/;/g,'\\;');
 const day=s=>s.replace(/-/g,'');
 const pageSize=6;

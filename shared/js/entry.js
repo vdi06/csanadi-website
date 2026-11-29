@@ -1,39 +1,39 @@
-import {validatePalette,applyRootAppearance} from "./appearance.js?v=4.0-r4";
-import {refreshIntervals,stageRefresh} from "./data/live-refresh30.js?v=4.0-r4";
-import {resolveRoute} from "./data/app-route.js?v=4.0-r4";
-import {mountNotFound} from "./components/not-found.js?v=4.0-r4";
-import {attachStructure,resolveHub} from "./data/hub-router.js?v=4.0-r4";
-import {mountHubNavigation} from "./components/hub-navigation.js?v=4.0-r4";
-import {mountCenteredCollections} from "./components/center-collections.js?v=4.0-r4";
-import {mountChoiceControls} from "./components/choice-controls.js?v=4.0-r4";
-import {mountWayfinding} from "./components/wayfinding.js?v=4.0-r4";
-import {fetchJSON} from "./data/json-transport.js?v=4.0-r4";
-import {mountViewportAdaptation} from "./components/viewport-adaptation.js?v=4.0-r4";
-import {mountPageLibrary} from "./components/page-library.js?v=4.0-r4";
-import {hydrateStartupDomains,ensureDocuments} from "./data/domain-loader.js?v=4.0-r4";
-import {ensurePage} from "./data/page-loader.js?v=4.0-r4";
-import {installHealth,recordConfig} from "./layout-health.js?v=4.0-r4";
+import {validatePalette,applyRootAppearance} from "./appearance.js?v=4.0-r6";
+import {refreshIntervals,stageRefresh} from "./data/live-refresh30.js?v=4.0-r6";
+import {resolveRoute} from "./data/app-route.js?v=4.0-r6";
+import {mountNotFound} from "./components/not-found.js?v=4.0-r6";
+import {attachStructure,resolveHub} from "./data/hub-router.js?v=4.0-r6";
+import {mountHubNavigation} from "./components/hub-navigation.js?v=4.0-r6";
+import {mountCenteredCollections} from "./components/center-collections.js?v=4.0-r6";
+import {mountChoiceControls} from "./components/choice-controls.js?v=4.0-r6";
+import {mountWayfinding} from "./components/wayfinding.js?v=4.0-r6";
+import {fetchJSON} from "./data/json-transport.js?v=4.0-r6";
+import {mountViewportAdaptation} from "./components/viewport-adaptation.js?v=4.0-r6";
+import {mountPageLibrary} from "./components/page-library.js?v=4.0-r6";
+import {hydrateStartupDomains,ensureDocuments} from "./data/domain-loader.js?v=4.0-r6";
+import {ensurePage} from "./data/page-loader.js?v=4.0-r6";
+import {installHealth,recordConfig} from "./layout-health.js?v=4.0-r6";
 installHealth();
-import { trackLiveState, resetSwitchState, switchBlocked, captureState, restoreState, noteDeferred } from "./layout-state.js?v=4.0-r4";
-import { configureLegacyMedia } from "./layout-controller.js?v=4.0-r4";
-import { configureResponsiveMedia } from "./responsive-media.js?v=4.0-r4";
-import { initLayout, layoutNow } from "./layout-controller.js?v=4.0-r4";
-import { mountLayoutPanel } from "./layout-panel.js?v=4.0-r4";
-import { loadActivity } from "./page-activities.js?v=4.0-r4";
+import { trackLiveState, resetSwitchState, switchBlocked, captureState, restoreState, noteDeferred } from "./layout-state.js?v=4.0-r6";
+import { configureLegacyMedia } from "./layout-controller.js?v=4.0-r6";
+import { configureResponsiveMedia } from "./responsive-media.js?v=4.0-r6";
+import { initLayout, layoutNow } from "./layout-controller.js?v=4.0-r6";
+import { mountLayoutPanel } from "./layout-panel.js?v=4.0-r6";
+import { loadActivity } from "./page-activities.js?v=4.0-r6";
 /** Egyetlen HTML, közvetlen kezdőlap és valódi menüvégpont-útvonalak. */
-import { validateMenu, getMenuPage } from "./menu-data.js?v=4.0-r4";
-import { featuredSportSuccesses, archivedSportSuccesses } from "./successes-data.js?v=4.0-r4";
-import { eventById } from "./calendar-data.js?v=4.0-r4";
-import { mountOffline } from "./offline.js?v=4.0-r4";
-import {ASSET_REVISION, validateContentRelease} from "./data/release-check.js?v=4.0-r4";
+import { validateMenu, getMenuPage } from "./menu-data.js?v=4.0-r6";
+import { featuredSportSuccesses, archivedSportSuccesses } from "./successes-data.js?v=4.0-r6";
+import { eventById } from "./calendar-data.js?v=4.0-r6";
+import { mountOffline } from "./offline.js?v=4.0-r6";
+import {ASSET_REVISION, validateContentRelease} from "./data/release-check.js?v=4.0-r6";
 const root = document.getElementById("app");
 const wantedRenderer = () => layoutNow().family;
 const settingsUrl = new URL("../data/site.json", import.meta.url); // Legacy relative base for activity files
 const canonicalSettingsUrl = new URL("../../json/config.json", import.meta.url);
 let config;
 let fullConfigPromise=null;
-import {gateRoutePolicy} from "./state/gate-policy.js?v=4.0-r4";
-import {physicalDeviceFamily,updatePreference} from "./layout-controller.js?v=4.0-r4";
+import {gateRoutePolicy} from "./state/gate-policy.js?v=4.0-r6";
+import {physicalDeviceFamily,updatePreference} from "./layout-controller.js?v=4.0-r6";
 let visualGateActive=false,gateConfirmed=false,pendingGateTarget=null;
 const gateHash=()=>!location.hash||location.hash==="#/"||location.hash==="#/kapu";
 let destroyCurrent = () => {};
@@ -227,7 +227,7 @@ async function ensureFullConfig(){
   if(!fullConfigPromise)fullConfigPromise=(async()=>{
     const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),8000);
     try{const u=new URL(canonicalSettingsUrl);u.searchParams.set('check',String(Date.now()));
-      const {data:parsed,bytes,fetchMs,parseMs}=await fetchJSON(u,{cache:'no-store',signal:controller.signal});recordConfig(bytes,fetchMs,parseMs);const next=await attachStructure(await hydrateStartupDomains(parsed));
+      const {data:parsed,bytes,fetchMs,parseMs}=await fetchJSON(u,{cache:'no-store',signal:controller.signal});recordConfig(bytes,fetchMs,parseMs);validateContentRelease(parsed);const next=await attachStructure(await hydrateStartupDomains(parsed));
       validateContentRelease(next);
       if(next.release!==config.release||next.schemaVersion!==config.schemaVersion||next.gateOnly)throw Error('Eltérő tartalmi kiadás.');
       validatePalette(next);await ensurePage(next,"information-timetable");validateMenu(next,{deferDocuments:true});Object.defineProperty(next,'__staticContent',{value:true});config=next;configureResponsiveMedia(config.adaptiveLayout?.responsiveMedia);
@@ -280,7 +280,7 @@ async function loadConfig() {
     const freshSettings = new URL(gateHash()?"gate-config.json":canonicalSettingsUrl,settingsUrl);
     freshSettings.searchParams.set("check", String(Date.now()));
     
-    const {data:parsed,bytes,fetchMs,parseMs}=await fetchJSON(freshSettings,{cache:"no-store",signal:controller.signal});recordConfig(bytes,fetchMs,parseMs);const nextConfig=await attachStructure(await hydrateStartupDomains(parsed));
+    const {data:parsed,bytes,fetchMs,parseMs}=await fetchJSON(freshSettings,{cache:"no-store",signal:controller.signal});recordConfig(bytes,fetchMs,parseMs);validateContentRelease(parsed);const nextConfig=await attachStructure(await hydrateStartupDomains(parsed));
     if (nextConfig?.schemaVersion !== "2.30" || !nextConfig.routes?.home ||
       nextConfig.routes.gate !== "#/" || nextConfig.gate?.frames !== 30) {
       throw new Error("A honlap JSON-beállításai hibásak.");

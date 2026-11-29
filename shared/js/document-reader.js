@@ -1,8 +1,8 @@
-import {attachWindowTools} from "./components/window-tools30.js?v=4.0-r4";
-import {readDocumentPosition,saveDocumentPosition,removeDocumentPosition} from "./state/document-bookmarks.js?v=4.0-r4";
-import {fetchJSON,fetchText} from "./data/json-transport.js?v=4.0-r4";
-import {recordDataLoad} from "./layout-health.js?v=4.0-r4";
-import { element } from "./dom.js?v=4.0-r4";
+import {attachWindowTools} from "./components/window-tools30.js?v=4.0-r6";
+import {readDocumentPosition,saveDocumentPosition,removeDocumentPosition} from "./state/document-bookmarks.js?v=4.0-r6";
+import {fetchJSON,fetchText} from "./data/json-transport.js?v=4.0-r6";
+import {recordDataLoad} from "./layout-health.js?v=4.0-r6";
+import { element } from "./dom.js?v=4.0-r6";
 /** A dokumentumot NEM új lapon, hanem saját vezérlésű <dialog> olvasóban nyitja. */
 const el=element;
 const pdfModuleUrl="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs";

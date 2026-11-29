@@ -1,7 +1,7 @@
-import {ASSET_REVISION} from "./release-check.js?v=4.0-r4";
-import {fetchJSON} from "./json-transport.js?v=4.0-r4";
-import {recordDataLoad} from "../layout-health.js?v=4.0-r4";
-import {validatePersonalData} from "../personal-data.js?v=4.0-r4";
+import {ASSET_REVISION} from "./release-check.js?v=4.0-r6";
+import {fetchJSON} from "./json-transport.js?v=4.0-r6";
+import {recordDataLoad} from "../layout-health.js?v=4.0-r6";
+import {validatePersonalData} from "../personal-data.js?v=4.0-r6";
 const cache=new WeakMap();
 const paths=Object.freeze({help:"help/topics.json",documentAudit:"documents/release-audit.json"});
 // Historical comparisons retain their real release numbers. Never represent

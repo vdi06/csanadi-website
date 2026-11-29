@@ -1,6 +1,6 @@
-import {packMediaCatalog} from "./data/media-catalog.js?v=4.0-r4";
-import { element } from "./dom.js?v=4.0-r4";
-import { checkedMediaCenter } from "./media-data.js?v=4.0-r4";
+import {packMediaCatalog} from "./data/media-catalog.js?v=4.0-r6";
+import { element } from "./dom.js?v=4.0-r6";
+import { checkedMediaCenter } from "./media-data.js?v=4.0-r6";
 const el=element;
 /** Csak localhost + ?media-editor=1 esetén hívott, offline JSON-exportáló szerkesztő. */
 export function createMediaEditor(scope,config,onUpdate){

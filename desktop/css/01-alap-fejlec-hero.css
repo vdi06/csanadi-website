@@ -156,7 +156,6 @@
 .desktop-home[data-hero-home="true"] .desktop-header {
   position:fixed; inset:0 0 auto; z-index:40;
   padding:12px clamp(22px,3.5vw,54px) 11px;
-  --text:#fff3df; --muted:#e4e7ea; --surface:#102b46; --background:#071c30;
   background:linear-gradient(180deg,rgba(3,17,31,.91) 0%,rgba(4,20,34,.68) 72%,transparent);
   border-bottom:1px solid var(--borderStrong);
   transition:background .25s ease,border-color .25s ease;
@@ -168,7 +167,6 @@
 }
 /* A modális rétegek a fejlécen kívül vannak, de annak színvilágát követik. */
 .desktop-home[data-hero-home="true"] :is(.desktop-wheel-overlay,.desktop-search-overlay) {
-  --text:#fff3df; --muted:#e4e7ea; --surface:#102b46; --background:#071c30;
 }
 .desktop-home[data-hero-home="true"] .desktop-headline { margin-bottom:8px; }
 .desktop-home[data-hero-home="true"] .desktop-brand strong { font-size:clamp(17px,1.4vw,23px); }
@@ -296,7 +294,6 @@
 }
 /* A korábbi sötétre rögzített nyitórész most követi a valódi témaállapotot. */
 .desktop-home[data-hero-home="true"][data-theme="light"] .desktop-header {
-  --text:#16334a; --muted:#3b596e; --surface:#fff9ed; --background:#f4efe5;
   background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 97%,transparent),var(--surface) 85%,var(--surface));
   border-bottom-color:var(--borderStrong);
 }
@@ -304,7 +301,6 @@
   background:color-mix(in srgb,var(--surface) 94%,transparent); border-bottom-color:var(--borderStrong);
 }
 .desktop-home[data-hero-home="true"][data-theme="light"] :is(.desktop-wheel-overlay,.desktop-search-overlay) {
-  --text:#16334a; --muted:#3b596e; --surface:#fff9ed; --background:#f4efe5;
 }
 .desktop-home[data-hero-home="true"][data-theme="light"] .desktop-hero-after {
   /* A réteg a fotó előtt van: világos témában is áttetszőnek kell maradnia. */

@@ -1,5 +1,5 @@
-import {ASSET_REVISION} from "../data/release-check.js?v=4.0-r4";
-import {fetchJSON} from "../data/json-transport.js?v=4.0-r4";
+import {ASSET_REVISION} from "../data/release-check.js?v=4.0-r6";
+import {fetchJSON} from "../data/json-transport.js?v=4.0-r6";
 /** Counts refer only to verified, dated records, never to missing school years. */
 export const schoolYear=date=>{if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;const t=new Date(date+'T00:00:00Z');if(!Number.isFinite(t.getTime())||t.toISOString().slice(0,10)!==date)return null;const y=Number(date.slice(0,4))-(Number(date.slice(5,7))<9?1:0);return `${y}/${y+1}`;};
 export const verifiedSports=items=>items.filter(x=>x.verified===true&&typeof x.source==='string'&&x.source.trim()&&schoolYear(x.date));

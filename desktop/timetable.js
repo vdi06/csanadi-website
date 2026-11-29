@@ -1,5 +1,5 @@
-import { element } from "../shared/js/dom.js?v=4.0-r4";
-import { checkedTimetable, currentBell, budapestClock } from "../shared/js/timetable-data.js?v=4.0-r4";
+import { element } from "../shared/js/dom.js?v=4.0-r6";
+import { checkedTimetable, currentBell, budapestClock } from "../shared/js/timetable-data.js?v=4.0-r6";
 const el=element;
 /** Asztali időrend: két blokk – hiteles csengetés és jól jelölt bemutató-órarend. */
 export function createDesktopTimetable(config){

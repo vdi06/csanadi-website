@@ -1,11 +1,11 @@
-import {ASSET_REVISION} from "./release-check.js?v=4.0-r4";
-import {fetchJSON} from "./json-transport.js?v=4.0-r4";
-import {validateNewsLifecycle} from "./news-lifecycle.js?v=4.0-r4";
-import {checkedCalendar} from "../calendar-data.js?v=4.0-r4";
-import {checkedDocumentCenter} from "../document-data.js?v=4.0-r4";
-import {checkedMediaCenter} from "../media-data.js?v=4.0-r4";
-import {recordDataLoad} from "../layout-health.js?v=4.0-r4";
-import {expandMediaCatalog} from "./media-catalog.js?v=4.0-r4";
+import {ASSET_REVISION} from "./release-check.js?v=4.0-r6";
+import {fetchJSON} from "./json-transport.js?v=4.0-r6";
+import {validateNewsLifecycle} from "./news-lifecycle.js?v=4.0-r6";
+import {checkedCalendar} from "../calendar-data.js?v=4.0-r6";
+import {checkedDocumentCenter} from "../document-data.js?v=4.0-r6";
+import {checkedMediaCenter} from "../media-data.js?v=4.0-r6";
+import {recordDataLoad} from "../layout-health.js?v=4.0-r6";
+import {expandMediaCatalog} from "./media-catalog.js?v=4.0-r6";
 export const DOMAIN_FILES=Object.freeze({news:"news/public.json",calendar:"calendar/school-year.json",documents:"documents/catalog.json",media:"media/catalog.json"});
 const base=new URL("../../data/",import.meta.url), pending=new WeakMap(), recordsCache=new WeakMap();
 export function assembleDomains(config, records){
