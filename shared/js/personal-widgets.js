@@ -1,11 +1,12 @@
-import {getPersonal,patchPersonal} from './state/personal-preferences.js?v=2.96';
-import {fold as norm} from "./components/search-text.js?v=2.96";
-import {downloadLocal,importLocalJSON} from "./components/local-files.js?v=2.96";
-import { reservedWidgetPages } from "./carousel-data.js?v=2.96";
-import { element as el } from './dom.js?v=2.96';
-import { recommendationPreview } from './recommendations.js?v=2.96';
-import { menuPageHref } from './menu-data.js?v=2.96';
-import { openContentDialog } from './content-expansion.js?v=2.96';
+import {createPersonalDashboard} from "./components/personal-dashboard30.js?v=3.0";
+import {getPersonal,patchPersonal} from './state/personal-preferences.js?v=3.0';
+import {fold as norm} from "./components/search-text.js?v=3.0";
+import {downloadLocal,importLocalJSON} from "./components/local-files.js?v=3.0";
+import { reservedWidgetPages } from "./carousel-data.js?v=3.0";
+import { element as el } from './dom.js?v=3.0';
+import { recommendationPreview } from './recommendations.js?v=3.0';
+import { menuPageHref } from './menu-data.js?v=3.0';
+import { openContentDialog } from './content-expansion.js?v=3.0';
 
 const storageKey='csanadi.personal-widgets.v1';
 let memorySelection=null, memorySizes=null, memoryGrouped=null, unsaved=false;
@@ -19,7 +20,7 @@ export function widgetCatalog(config){
  return groups.map(g=>({...g,items:g.items.filter(p=>!excluded.has(p.id))})).filter(g=>g.items.length);
 }
 export function cleanWidgetSelection(value,allowed,max){return Array.isArray(value)?[...new Set(value.filter(id=>typeof id==='string'&&allowed.has(id)))].slice(0,max):null;}
-export function createPersonalWidgets(config,holdForReading){
+export function createPersonalWidgets(config,holdForReading,platform="desktop"){
  const data=config.home.widgets,groups=widgetCatalog(config),catalog=new Map(groups.flatMap(g=>g.items.map(p=>[p.id,p]))),allowed=new Set(catalog.keys());
  let personal=getPersonal(config); const defaults=cleanWidgetSelection(data.defaults,allowed,data.maxItems)||[];
  let editing=false,storageFailed=false,selection,sizes={},grouped=false,dragId=null,rendering=false;try{grouped=localStorage.getItem("csanadi.widget-grouped.v1")==="true";}catch{}
@@ -66,5 +67,5 @@ export function createPersonalWidgets(config,holdForReading){
 }finally{rendering=false;}
  }
  edit.addEventListener('click',()=>{editing=!editing;holdForReading();render();if(editing)search.focus({preventScroll:true});});search.addEventListener('input',choices);add.addEventListener('click',()=>{const id=select.value;if(!allowed.has(id)||selection.includes(id)||selection.length>=data.maxItems)return;selection.push(id);persist();render();announce(`${catalog.get(id).title} hozzáadva`);search.focus({preventScroll:true});});reset.addEventListener('click',()=>{selection=[...defaults];sizes={};grouped=false;persist();render();announce('Alapértelmezett widgetek visszaállítva');});
- section.dataset.adaptiveState='widgets';section.adaptiveSnapshot=()=>({selection:[...selection],sizes:{...sizes},grouped,editing,query:search.value,selected:select.value});section.adaptiveRestore=state=>{selection=cleanWidgetSelection(state.selection,allowed,data.maxItems)||defaults;sizes=cleanWidgetSizes(state.sizes,allowed);grouped=state.grouped===true;editing=state.editing;search.value=state.query;render();if([...select.options].some(o=>o.value===state.selected))select.value=state.selected;};render();return {section,isOpen:()=>editing||Boolean(document.querySelector('dialog[open]')),destroy(){}};
+ const dashboard=createPersonalDashboard(config,platform,holdForReading);section.append(dashboard.root);section.dataset.adaptiveState='widgets';section.adaptiveSnapshot=()=>({selection:[...selection],sizes:{...sizes},grouped,editing,query:search.value,selected:select.value});section.adaptiveRestore=state=>{selection=cleanWidgetSelection(state.selection,allowed,data.maxItems)||defaults;sizes=cleanWidgetSizes(state.sizes,allowed);grouped=state.grouped===true;editing=state.editing;search.value=state.query;render();if([...select.options].some(o=>o.value===state.selected))select.value=state.selected;};render();return {section,activate:()=>dashboard.activate(),isOpen:()=>editing||dashboard.isOpen()||Boolean(document.querySelector('dialog[open]')),destroy(){dashboard.destroy();}};
 }

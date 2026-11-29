@@ -1,7 +1,7 @@
-import {makeCalendarAgenda} from "../shared/js/components/calendar-agenda.js?v=2.96";
-import { element } from "../shared/js/dom.js?v=2.96";
-import { checkedCalendar, calendarEntries, schoolMonths, monthLabel } from "../shared/js/calendar-data.js?v=2.96";
-import { makeCalendarMonth, makeCalendarWeek, createCalendarPopover, schoolWeeks, weekLabel } from "../shared/js/calendar-view.js?v=2.96";
+import {makeCalendarAgenda} from "../shared/js/components/calendar-agenda.js?v=3.0";
+import { element } from "../shared/js/dom.js?v=3.0";
+import { checkedCalendar, calendarEntries, schoolMonths, monthLabel } from "../shared/js/calendar-data.js?v=3.0";
+import { makeCalendarMonth, makeCalendarWeek, createCalendarPopover, schoolWeeks, weekLabel } from "../shared/js/calendar-view.js?v=3.0";
 
 /** Telefonon kizárólag heti és havi mód, jól olvasható, kattintható napokkal. */
 export function createMobileCalendar(config,onInteract=()=>{}) {
@@ -50,7 +50,7 @@ export function createMobileCalendar(config,onInteract=()=>{}) {
       element("p",{text:calendar.intro}),
       element("p",{className:"school-calendar-hint",text:calendar.detailsHint})),
     switcher,period,host));
-  section.append(makeCalendarAgenda(config,onInteract));
+  section.append(makeCalendarAgenda(config,onInteract,"mobile"));
   function render() {
     popover.close();
     const isMonth=mode==="month";

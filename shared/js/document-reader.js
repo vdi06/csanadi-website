@@ -1,6 +1,8 @@
-import {fetchJSON,fetchText} from "./data/json-transport.js?v=2.96";
-import {recordDataLoad} from "./layout-health.js?v=2.96";
-import { element } from "./dom.js?v=2.96";
+import {attachWindowTools} from "./components/window-tools30.js?v=3.0";
+import {readDocumentPosition,saveDocumentPosition,removeDocumentPosition} from "./state/document-bookmarks.js?v=3.0";
+import {fetchJSON,fetchText} from "./data/json-transport.js?v=3.0";
+import {recordDataLoad} from "./layout-health.js?v=3.0";
+import { element } from "./dom.js?v=3.0";
 /** A dokumentumot NEM új lapon, hanem saját vezérlésű <dialog> olvasóban nyitja. */
 const el=element;
 const pdfModuleUrl="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs";
@@ -26,14 +28,25 @@ export function createDocumentReader(scope,platform){
   const zoomLabel=el("output",{className:"document-reader-zoom",attributes:{"aria-live":"polite"}});
   const textToggle=el("button",{className:"document-reader-action",text:"Szöveges nézet",attributes:{type:"button","aria-pressed":"false"}});
   const download=el("a",{className:"document-reader-action document-reader-download",text:"Letöltés",attributes:{download:""}});
-  const controls=el("div",{className:"document-reader-controls",attributes:{"aria-label":"Dokumentum megtekintésének vezérlése"}},prev,pageLabel,next,minus,zoomLabel,plus,textToggle,download);
+  const bookmark=el("button",{className:"document-reader-action",text:"Könyvjelző mentése",attributes:{type:"button"}});
+  const resume=el("button",{className:"document-reader-action",text:"Mentett olvasási hely",attributes:{type:"button"}});
+  const forget=el("button",{className:"document-reader-action",text:"Könyvjelző törlése",attributes:{type:"button"}});
+  const share=el("a",{className:"document-reader-action",text:"Hivatkozás a dokumentumhoz"});
+  const bookmarkStatus=el("p",{className:"document-reader-bookmark-status",attributes:{role:"status"}});
+  const controls=el("div",{className:"document-reader-controls",attributes:{"aria-label":"Dokumentum megtekintésének vezérlése"}},prev,pageLabel,next,minus,zoomLabel,plus,textToggle,download,bookmark,resume,forget,share);
   const status=el("p",{className:"document-reader-status",attributes:{role:"status","aria-live":"polite"}});
   const stage=el("div",{className:"document-reader-stage",attributes:{tabindex:"0","aria-label":"Dokumentum olvasási területe"}});
   const body=el("div",{className:"document-reader-content"},
-    el("header",{className:"document-reader-header"},el("div",{},title,summary),closeButton),controls,status,stage);
-  dialog.append(body); scope.append(dialog);
+    el("header",{className:"document-reader-header"},el("div",{},title,summary),closeButton),controls,bookmarkStatus,status,stage);
+  dialog.append(body); scope.append(dialog);const windowTools=attachWindowTools(dialog,controls,{kind:"document"});
   let current=null,doc=null,task=null,page=1,count=1,zoom=1,plain=false,seq=0,openSeq=0,returnFocus=null;
-  let cachedPageText="";
+  let cachedPageText="",restoreAfterRender=null;
+  const position=()=>({page,zoom,plain,top:stage.scrollTop,left:stage.scrollLeft});
+  function updateBookmarks(){const saved=current&&readDocumentPosition(current);resume.hidden=forget.hidden=!saved;resume.textContent=saved?`Mentett hely: ${saved.page}. oldal`:"Mentett olvasási hely";}
+  function applyRestoredPosition(){const target=restoreAfterRender;if(!target)return;const ticket=openSeq,turn=seq;const apply=()=>{if(ticket===openSeq&&turn===seq&&dialog.open){stage.scrollTop=target.top||0;stage.scrollLeft=target.left||0;}};requestAnimationFrame(apply);for(const img of stage.querySelectorAll("img"))img.addEventListener("load",apply,{once:true});}
+  bookmark.addEventListener("click",()=>{if(current){bookmarkStatus.textContent=saveDocumentPosition(current,position())?"Könyvjelző mentve ezen az eszközön.":"A könyvjelző nem menthető.";updateBookmarks();}});
+  resume.addEventListener("click",()=>{const saved=current&&readDocumentPosition(current);if(!saved)return;page=saved.page;zoom=saved.zoom;plain=saved.plain;restoreAfterRender=saved;void render();bookmarkStatus.textContent="Mentett olvasási hely visszaállítása.";});
+  forget.addEventListener("click",()=>{if(current){bookmarkStatus.textContent=removeDocumentPosition(current)?"Könyvjelző törölve.":"A könyvjelző nem törölhető.";updateBookmarks();bookmark.focus();}});
   function showStatus(message){status.textContent=message;status.hidden=!message;}
   function updateButtons(){
     const pdf=current?.kind==="pdf";
@@ -45,7 +58,8 @@ export function createDocumentReader(scope,platform){
     textToggle.setAttribute("aria-pressed",String(plain));
     textToggle.disabled=!!current && current.kind==="pdf" && !doc && !current.pageTexts?.length && !current.pageTextSource;
   }
-  async function render(){
+  async function render(){try{await renderContent();}finally{applyRestoredPosition();}}
+  async function renderContent(){
     if(!current||!dialog.open)return;
     const turn=++seq;task?.cancel?.();task=null;stage.replaceChildren(); updateButtons();
     if(current.kind==="txt") {
@@ -120,23 +134,25 @@ export function createDocumentReader(scope,platform){
   }
   function open(item,trigger,state=null){
     if(!item||item.status!=="available")return;
-    openSeq++;seq++;task?.cancel?.();task=null;doc?.destroy?.();doc=null;current=item;page=1;count=item.pageCount||item.pages?.length||1;zoom=1;plain=false;
+    openSeq++;seq++;task?.cancel?.();task=null;doc?.destroy?.();doc=null;current=item;page=1;count=item.pageCount||item.pages?.length||1;zoom=1;plain=false;restoreAfterRender=state;bookmarkStatus.textContent="";
     if(state){page=Math.max(1,Math.min(count,state.page||1));zoom=Math.min(2.1,Math.max(.65,state.zoom||1));plain=!!state.plain;}
     returnFocus=trigger||document.activeElement;
     title.textContent=item.title;summary.textContent=item.summary;
+    share.href="#/oldal/information-documents/dokumentum/"+encodeURIComponent(item.id);updateBookmarks();
     download.setAttribute("href",item.file);download.setAttribute("download",item.file.split("/").at(-1));
     if(!dialog.open){if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");}
-    closeButton.focus({preventScroll:true});updateButtons();
+    windowTools.apply();closeButton.focus({preventScroll:true});updateButtons();
     if(item.kind==="pdf"){ render(); preparePdf(openSeq); } else render();
-    if(state){const ticket=openSeq;const restorePosition=()=>{if(ticket===openSeq&&dialog.open){stage.scrollTop=state.top||0;stage.scrollLeft=state.left||0;}};requestAnimationFrame(restorePosition);for(const img of stage.querySelectorAll("img"))img.addEventListener("load",restorePosition,{once:true});}
+
   }
   function close(){if(dialog.open){if(typeof dialog.close==="function")dialog.close();else {dialog.removeAttribute("open");onClosed();}}}
-  function onClosed(){if(dialog.open)return;openSeq++;seq++;current=null;doc?.destroy?.();doc=null;task?.cancel?.();task=null;stage.replaceChildren();showStatus("");if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});}
-  const move=(n)=>{if(page+n<1||page+n>count)return;page+=n;render();};
+  function onClosed(){if(dialog.open)return;openSeq++;seq++;current=null;restoreAfterRender=null;doc?.destroy?.();doc=null;task?.cancel?.();task=null;stage.replaceChildren();showStatus("");if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});}
+  const move=(n)=>{if(page+n<1||page+n>count)return;restoreAfterRender=null;page+=n;stage.scrollTop=0;render();};
   prev.addEventListener("click",()=>move(-1)); next.addEventListener("click",()=>move(1));
-  minus.addEventListener("click",()=>{zoom=Math.max(.65,Number((zoom-.2).toFixed(2)));render();});
-  plus.addEventListener("click",()=>{zoom=Math.min(2.1,Number((zoom+.2).toFixed(2)));render();});
-  textToggle.addEventListener("click",()=>{plain=!plain;render();});
+  minus.addEventListener("click",()=>{restoreAfterRender=null;zoom=Math.max(.65,Number((zoom-.2).toFixed(2)));render();});
+  plus.addEventListener("click",()=>{restoreAfterRender=null;zoom=Math.min(2.1,Number((zoom+.2).toFixed(2)));render();});
+  textToggle.addEventListener("click",()=>{restoreAfterRender=null;plain=!plain;render();});
+  for(const type of ["wheel","touchstart","pointerdown","keydown"])stage.addEventListener(type,()=>{restoreAfterRender=null;},{passive:true});
   closeButton.addEventListener("click",close);
   dialog.addEventListener("close",onClosed);
   dialog.addEventListener("click",(ev)=>{if(ev.target===dialog)close();});
@@ -147,5 +163,5 @@ export function createDocumentReader(scope,platform){
       ev.preventDefault();move(ev.key==="ArrowLeft"?-1:1);
     }
   });
-  return {dialog,open,close,snapshot:()=>dialog.open&&current?{id:current.id,page,zoom,plain,top:stage.scrollTop,left:stage.scrollLeft}:null,destroy(){close();dialog.remove();}};
+  return {dialog,open,close,snapshot:()=>dialog.open&&current?{id:current.id,page,zoom,plain,top:stage.scrollTop,left:stage.scrollLeft}:null,destroy(){windowTools.destroy();close();dialog.remove();}};
 }

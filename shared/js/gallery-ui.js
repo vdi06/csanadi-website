@@ -1,5 +1,5 @@
-import { element } from "./dom.js?v=2.96";
-import { albumDimensions, mediaGroups, responsiveImageAttributes, premiumAlbumCards } from "./media-data.js?v=2.96";
+import { element } from "./dom.js?v=3.0";
+import { albumDimensions, mediaGroups, responsiveImageAttributes, premiumAlbumCards } from "./media-data.js?v=3.0";
 const el=element;
 export function createAlbumControls(config,platform,change){
   const group=el("div",{className:`${platform}-album-controls media-album-controls`,attributes:{"aria-label":"Albumcsoportok és szűrők"}});

@@ -1,7 +1,7 @@
-import { assignHeroImage } from "../shared/js/responsive-media.js?v=2.96";
-import { reducedMotion } from "../shared/js/layout-controller.js?v=2.96";
-import { crest, element } from "../shared/js/dom.js?v=2.96";
-import { getMenuPage, menuPageHref } from "../shared/js/menu-data.js?v=2.96";
+import { assignHeroImage } from "../shared/js/responsive-media.js?v=3.0";
+import { reducedMotion } from "../shared/js/layout-controller.js?v=3.0";
+import { crest, element } from "../shared/js/dom.js?v=3.0";
+import { getMenuPage, menuPageHref } from "../shared/js/menu-data.js?v=3.0";
 
 const clamp = (value) => Math.max(0, Math.min(1, value));
 const mediaRoot = "./shared/assets/media/web/desktop-hero/";
@@ -54,12 +54,11 @@ export function createDesktopHero(config, { openMenu, headerCrest, setCompact })
     attributes: { "aria-hidden": "true" } }, photo,
     element("div", { className: "desktop-hero-shade" }));
   const stage = element("div", { className: "desktop-hero-stage" },
-    accessibleTitle, heroCrest, previous, next,
+    imageLayer, accessibleTitle, heroCrest, previous, next,
     element("div", { className: "desktop-hero-controls" }, story));
   const track = element("section", { className: "desktop-hero-track", attributes: {
     "aria-label": data.ariaLabel
   } },
-    imageLayer,
     element("div", { className: "desktop-hero-after", attributes: { "aria-hidden": "true" } }),
     stage);
   let sequence = shuffledHeroOrder(data.slides.length);
@@ -109,12 +108,15 @@ export function createDesktopHero(config, { openMenu, headerCrest, setCompact })
     }
   });
 
+  const controls=stage.querySelector(".desktop-hero-controls");
+  const measure=()=>{stage.style.setProperty("--news-strip-height",`${controls.getBoundingClientRect().height}px`);};
+  const observer=typeof ResizeObserver==="function"?new ResizeObserver(measure):null;observer?.observe(controls);
   const foldLength = () => Math.max(1, (track.offsetHeight || window.innerHeight * 1.6 || 1200) -
     (window.innerHeight || 800));
   function updateScroll() {
     scheduled = false;
     if (disposed) return;
-    scrollRatio = clamp((window.scrollY || 0) / foldLength());
+    measure();scrollRatio = clamp((window.scrollY || 0) / foldLength());
     // A felfelé mozgás eleinte lassú, és pontosan a ragadós szakasz végén ér célba.
     const progress = reducedMotion() ? (scrollRatio >= 1 ? 1 : 0)
       : scrollRatio * scrollRatio * scrollRatio;
@@ -123,7 +125,7 @@ export function createDesktopHero(config, { openMenu, headerCrest, setCompact })
     const target = headerCrest?.getBoundingClientRect?.() || { left:bounds.width/2 - 38,
       top:0, width:76, height:76 };
     const startX = bounds.width / 2;
-    const startY = bounds.height / 2;
+    const startY = Math.max(0, bounds.height - controls.getBoundingClientRect().height) / 2;
     const targetX = target.left + target.width / 2 - bounds.left;
     const targetY = target.top + target.height / 2 - bounds.top;
     const moveX = (targetX - startX) * progress;
@@ -159,7 +161,7 @@ export function createDesktopHero(config, { openMenu, headerCrest, setCompact })
   showSlide();
   updateScroll();
   return { track, updateScroll, destroy() {
-    disposed = true;
+    disposed = true;observer?.disconnect();
     clearInterval(timer);
     window.removeEventListener?.("scroll", onScroll);
     window.removeEventListener?.("resize", onScroll);

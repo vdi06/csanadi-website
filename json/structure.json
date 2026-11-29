@@ -1,0 +1,1195 @@
+{
+  "schema": "csanadi-structure-3.0",
+  "release": "3.0",
+  "groups": [
+    {
+      "id": "school",
+      "label": "Iskolánk",
+      "children": [
+        {
+          "id": "hub-school-values",
+          "label": "Bemutatkozás és iskolai értékek",
+          "href": "#/oldal/hub-school-values",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "hub-school-history",
+          "label": "Iskolatörténet és elismerések",
+          "href": "#/oldal/hub-school-history",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "school-staff",
+          "label": "Pedagógusaink",
+          "href": "#/oldal/school-staff",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "hub-school-partners",
+          "label": "Partnerek és alapítvány",
+          "href": "#/oldal/hub-school-partners",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "hub-school-projects",
+          "label": "Iskolai projektek és műhelyek",
+          "href": "#/oldal/hub-school-projects",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "school-values",
+          "label": "Nevelési céljaink",
+          "href": "#/oldal/school-values",
+          "kind": "témalink"
+        }
+      ]
+    },
+    {
+      "id": "education",
+      "label": "Tanulás és képzés",
+      "children": [
+        {
+          "id": "education-programs",
+          "label": "Iskolai képzések",
+          "href": "#/oldal/education-programs",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "education-exams",
+          "label": "Vizsgák és követelmények",
+          "href": "#/oldal/education-exams",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "hub-education-resources",
+          "label": "Tanulási tudástár",
+          "href": "#/oldal/hub-education-resources",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "hub-education-digital",
+          "label": "Digitális tanulás és biztonság",
+          "href": "#/oldal/hub-education-digital",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "hub-education-development",
+          "label": "Fejlődés és pályaorientáció",
+          "href": "#/oldal/hub-education-development",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "education-years",
+          "label": "A tanév rendje",
+          "href": "#/oldal/education-years",
+          "kind": "témalink"
+        }
+      ]
+    },
+    {
+      "id": "admission",
+      "label": "Felvételi",
+      "children": [
+        {
+          "id": "admission-primary",
+          "label": "1. osztályos beiratkozás",
+          "href": "#/oldal/admission-primary",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "admission-secondary",
+          "label": "9. évfolyamos felvételi",
+          "href": "#/oldal/admission-secondary",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "hub-admission-process",
+          "label": "Jelentkezés és ügyintézés",
+          "href": "#/oldal/hub-admission-process",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "hub-admission-guide",
+          "label": "Felvételi tájékozódás és felkészülés",
+          "href": "#/oldal/hub-admission-guide",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "admission-deadlines",
+          "label": "Jelentkezési határidők",
+          "href": "#/oldal/admission-deadlines",
+          "kind": "témalink"
+        },
+        {
+          "id": "admission-open",
+          "label": "Nyílt napok",
+          "href": "#/oldal/admission-open",
+          "kind": "témalink"
+        }
+      ]
+    },
+    {
+      "id": "sports",
+      "label": "Sport és eredmények",
+      "children": [
+        {
+          "id": "hub-sports-disciplines",
+          "label": "Sportágak és létesítmények",
+          "href": "#/oldal/hub-sports-disciplines",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "hub-sports-results",
+          "label": "Sportsikerek és versenyek",
+          "href": "#/oldal/hub-sports-results",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "hub-sports-lifestyle",
+          "label": "Edzés és sportolói életmód",
+          "href": "#/oldal/hub-sports-lifestyle",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "hub-sports-knowledge",
+          "label": "Sportági tudástár",
+          "href": "#/oldal/hub-sports-knowledge",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "sports-gallery",
+          "label": "Médiaközpont",
+          "href": "#/oldal/sports-gallery",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "sports-training",
+          "label": "Edzések és sportprogramok",
+          "href": "#/oldal/sports-training",
+          "kind": "témalink"
+        }
+      ]
+    },
+    {
+      "id": "news",
+      "label": "Hírek és programok",
+      "children": [
+        {
+          "id": "hub-news",
+          "label": "Hírközpont",
+          "href": "#/oldal/hub-news",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "hub-calendar",
+          "label": "Tanév rendje és eseményközpont",
+          "href": "#/oldal/hub-calendar",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "news-latest",
+          "label": "Legfrissebb hírek",
+          "href": "#/oldal/news-latest",
+          "kind": "témalink"
+        },
+        {
+          "id": "news-announcements",
+          "label": "Fontos közlemények",
+          "href": "#/oldal/news-announcements",
+          "kind": "témalink"
+        },
+        {
+          "id": "news-archive",
+          "label": "Korábbi hírek",
+          "href": "#/oldal/news-archive",
+          "kind": "témalink"
+        },
+        {
+          "id": "news-events",
+          "label": "Iskolai rendezvények",
+          "href": "#/oldal/news-events",
+          "kind": "témalink"
+        }
+      ]
+    },
+    {
+      "id": "information",
+      "label": "Iskolai tudnivalók",
+      "children": [
+        {
+          "id": "hub-information-daily",
+          "label": "Iskolai napirend és információk",
+          "href": "#/oldal/hub-information-daily",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "information-documents",
+          "label": "Dokumentumközpont",
+          "href": "#/oldal/information-documents",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "hub-information-services",
+          "label": "Iskolai ügyintézés",
+          "href": "#/oldal/hub-information-services",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "information-service",
+          "label": "Közösségi szolgálat",
+          "href": "#/oldal/information-service",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "information-contact",
+          "label": "Elérhetőségek",
+          "href": "#/oldal/information-contact",
+          "kind": "elsődleges"
+        },
+        {
+          "id": "information-access",
+          "label": "Iskola megközelítése",
+          "href": "#/oldal/information-access",
+          "kind": "elsődleges"
+        }
+      ]
+    }
+  ],
+  "primary": {
+    "hub-school-values": {
+      "id": "hub-school-values",
+      "title": "Bemutatkozás és iskolai értékek",
+      "href": "#/oldal/hub-school-values",
+      "topics": [
+        "school-introduction",
+        "school-values",
+        "school-compass"
+      ],
+      "defaultTopic": "school-introduction"
+    },
+    "hub-school-history": {
+      "id": "hub-school-history",
+      "title": "Iskolatörténet és elismerések",
+      "href": "#/oldal/hub-school-history",
+      "topics": [
+        "school-history",
+        "school-awards"
+      ],
+      "defaultTopic": "school-history"
+    },
+    "school-staff": {
+      "id": "school-staff",
+      "title": "Pedagógusaink",
+      "href": "#/oldal/school-staff",
+      "topics": [
+        "school-staff"
+      ],
+      "defaultTopic": "school-staff"
+    },
+    "hub-school-partners": {
+      "id": "hub-school-partners",
+      "title": "Partnerek és alapítvány",
+      "href": "#/oldal/hub-school-partners",
+      "topics": [
+        "school-partners",
+        "school-foundation"
+      ],
+      "defaultTopic": "school-partners"
+    },
+    "hub-school-projects": {
+      "id": "hub-school-projects",
+      "title": "Iskolai projektek és műhelyek",
+      "href": "#/oldal/hub-school-projects",
+      "topics": [
+        "school-eco",
+        "school-explore",
+        "school-workshop"
+      ],
+      "defaultTopic": "school-eco"
+    },
+    "education-programs": {
+      "id": "education-programs",
+      "title": "Iskolai képzések",
+      "href": "#/oldal/education-programs",
+      "topics": [
+        "education-programs"
+      ],
+      "defaultTopic": "education-programs"
+    },
+    "education-exams": {
+      "id": "education-exams",
+      "title": "Vizsgák és követelmények",
+      "href": "#/oldal/education-exams",
+      "topics": [
+        "education-exams"
+      ],
+      "defaultTopic": "education-exams"
+    },
+    "hub-education-resources": {
+      "id": "hub-education-resources",
+      "title": "Tanulási tudástár",
+      "href": "#/oldal/hub-education-resources",
+      "topics": [
+        "education-resources",
+        "education-library",
+        "education-study-skills",
+        "education-subject-guides"
+      ],
+      "defaultTopic": "education-resources"
+    },
+    "hub-education-digital": {
+      "id": "hub-education-digital",
+      "title": "Digitális tanulás és biztonság",
+      "href": "#/oldal/hub-education-digital",
+      "topics": [
+        "education-digital",
+        "education-digital-safety"
+      ],
+      "defaultTopic": "education-digital"
+    },
+    "hub-education-development": {
+      "id": "hub-education-development",
+      "title": "Fejlődés és pályaorientáció",
+      "href": "#/oldal/hub-education-development",
+      "topics": [
+        "education-community",
+        "education-talent",
+        "education-career"
+      ],
+      "defaultTopic": "education-community"
+    },
+    "admission-primary": {
+      "id": "admission-primary",
+      "title": "1. osztályos beiratkozás",
+      "href": "#/oldal/admission-primary",
+      "topics": [
+        "admission-primary"
+      ],
+      "defaultTopic": "admission-primary"
+    },
+    "admission-secondary": {
+      "id": "admission-secondary",
+      "title": "9. évfolyamos felvételi",
+      "href": "#/oldal/admission-secondary",
+      "topics": [
+        "admission-secondary"
+      ],
+      "defaultTopic": "admission-secondary"
+    },
+    "hub-admission-process": {
+      "id": "hub-admission-process",
+      "title": "Jelentkezés és ügyintézés",
+      "href": "#/oldal/hub-admission-process",
+      "topics": [
+        "admission-deadlines",
+        "admission-process",
+        "admission-documents",
+        "admission-checklist"
+      ],
+      "defaultTopic": "admission-deadlines"
+    },
+    "hub-admission-guide": {
+      "id": "hub-admission-guide",
+      "title": "Felvételi tájékozódás és felkészülés",
+      "href": "#/oldal/hub-admission-guide",
+      "topics": [
+        "admission-open",
+        "admission-guide",
+        "admission-faq",
+        "admission-preparation"
+      ],
+      "defaultTopic": "admission-open"
+    },
+    "hub-sports-disciplines": {
+      "id": "hub-sports-disciplines",
+      "title": "Sportágak és létesítmények",
+      "href": "#/oldal/hub-sports-disciplines",
+      "topics": [
+        "sports-disciplines",
+        "sports-facilities"
+      ],
+      "defaultTopic": "sports-disciplines"
+    },
+    "hub-sports-results": {
+      "id": "hub-sports-results",
+      "title": "Sportsikerek és versenyek",
+      "href": "#/oldal/hub-sports-results",
+      "topics": [
+        "sports-results",
+        "sports-competitions"
+      ],
+      "defaultTopic": "sports-results"
+    },
+    "hub-sports-lifestyle": {
+      "id": "hub-sports-lifestyle",
+      "title": "Edzés és sportolói életmód",
+      "href": "#/oldal/hub-sports-lifestyle",
+      "topics": [
+        "sports-training",
+        "sports-leisure",
+        "sports-wellbeing"
+      ],
+      "defaultTopic": "sports-training"
+    },
+    "hub-sports-knowledge": {
+      "id": "hub-sports-knowledge",
+      "title": "Sportági tudástár",
+      "href": "#/oldal/hub-sports-knowledge",
+      "topics": [
+        "sports-olympic",
+        "sports-knowledge",
+        "sports-quiz",
+        "sports-statistics"
+      ],
+      "defaultTopic": "sports-olympic"
+    },
+    "sports-gallery": {
+      "id": "sports-gallery",
+      "title": "Médiaközpont",
+      "href": "#/oldal/sports-gallery",
+      "topics": [
+        "sports-gallery"
+      ],
+      "defaultTopic": "sports-gallery"
+    },
+    "hub-news": {
+      "id": "hub-news",
+      "title": "Hírközpont",
+      "href": "#/oldal/hub-news",
+      "topics": [
+        "news-latest",
+        "news-announcements",
+        "news-archive",
+        "news-sports",
+        "news-studies"
+      ],
+      "defaultTopic": "news-latest"
+    },
+    "hub-calendar": {
+      "id": "hub-calendar",
+      "title": "Tanév rendje és eseményközpont",
+      "href": "#/oldal/hub-calendar",
+      "topics": [
+        "news-calendar",
+        "education-years",
+        "news-events",
+        "news-community"
+      ],
+      "defaultTopic": "news-calendar"
+    },
+    "hub-information-daily": {
+      "id": "hub-information-daily",
+      "title": "Iskolai napirend és információk",
+      "href": "#/oldal/hub-information-daily",
+      "topics": [
+        "information-daily",
+        "information-timetable"
+      ],
+      "defaultTopic": "information-daily"
+    },
+    "information-documents": {
+      "id": "information-documents",
+      "title": "Dokumentumközpont",
+      "href": "#/oldal/information-documents",
+      "topics": [
+        "information-documents"
+      ],
+      "defaultTopic": "information-documents"
+    },
+    "hub-information-services": {
+      "id": "hub-information-services",
+      "title": "Iskolai ügyintézés",
+      "href": "#/oldal/hub-information-services",
+      "topics": [
+        "information-services",
+        "information-meals",
+        "information-absence",
+        "information-parent-guide"
+      ],
+      "defaultTopic": "information-services"
+    },
+    "information-service": {
+      "id": "information-service",
+      "title": "Közösségi szolgálat",
+      "href": "#/oldal/information-service",
+      "topics": [
+        "information-service"
+      ],
+      "defaultTopic": "information-service"
+    },
+    "information-contact": {
+      "id": "information-contact",
+      "title": "Elérhetőségek",
+      "href": "#/oldal/information-contact",
+      "topics": [
+        "information-contact"
+      ],
+      "defaultTopic": "information-contact"
+    },
+    "information-disclosure": {
+      "id": "information-disclosure",
+      "title": "Közzétételi adatok",
+      "href": "#/oldal/information-disclosure",
+      "topics": [
+        "information-disclosure"
+      ],
+      "defaultTopic": "information-disclosure"
+    },
+    "information-access": {
+      "id": "information-access",
+      "title": "Iskola megközelítése",
+      "href": "#/oldal/information-access",
+      "topics": [],
+      "defaultTopic": null
+    }
+  },
+  "aliases": {
+    "school-introduction": "hub-school-values",
+    "school-values": "hub-school-values",
+    "school-compass": "hub-school-values",
+    "school-history": "hub-school-history",
+    "school-awards": "hub-school-history",
+    "school-staff": "school-staff",
+    "school-partners": "hub-school-partners",
+    "school-foundation": "hub-school-partners",
+    "school-eco": "hub-school-projects",
+    "school-explore": "hub-school-projects",
+    "school-workshop": "hub-school-projects",
+    "education-programs": "education-programs",
+    "education-exams": "education-exams",
+    "education-resources": "hub-education-resources",
+    "education-library": "hub-education-resources",
+    "education-study-skills": "hub-education-resources",
+    "education-subject-guides": "hub-education-resources",
+    "education-digital": "hub-education-digital",
+    "education-digital-safety": "hub-education-digital",
+    "education-community": "hub-education-development",
+    "education-talent": "hub-education-development",
+    "education-career": "hub-education-development",
+    "admission-primary": "admission-primary",
+    "admission-secondary": "admission-secondary",
+    "admission-deadlines": "hub-admission-process",
+    "admission-process": "hub-admission-process",
+    "admission-documents": "hub-admission-process",
+    "admission-checklist": "hub-admission-process",
+    "admission-open": "hub-admission-guide",
+    "admission-guide": "hub-admission-guide",
+    "admission-faq": "hub-admission-guide",
+    "admission-preparation": "hub-admission-guide",
+    "sports-disciplines": "hub-sports-disciplines",
+    "sports-facilities": "hub-sports-disciplines",
+    "sports-results": "hub-sports-results",
+    "sports-competitions": "hub-sports-results",
+    "sports-training": "hub-sports-lifestyle",
+    "sports-leisure": "hub-sports-lifestyle",
+    "sports-wellbeing": "hub-sports-lifestyle",
+    "sports-olympic": "hub-sports-knowledge",
+    "sports-knowledge": "hub-sports-knowledge",
+    "sports-quiz": "hub-sports-knowledge",
+    "sports-statistics": "hub-sports-knowledge",
+    "sports-gallery": "sports-gallery",
+    "news-latest": "hub-news",
+    "news-announcements": "hub-news",
+    "news-archive": "hub-news",
+    "news-sports": "hub-news",
+    "news-studies": "hub-news",
+    "education-years": "hub-calendar",
+    "news-calendar": "hub-calendar",
+    "news-events": "hub-calendar",
+    "news-community": "hub-calendar",
+    "information-daily": "hub-information-daily",
+    "information-timetable": "hub-information-daily",
+    "information-documents": "information-documents",
+    "information-services": "hub-information-services",
+    "information-meals": "hub-information-services",
+    "information-absence": "hub-information-services",
+    "information-parent-guide": "hub-information-services",
+    "information-service": "information-service",
+    "information-contact": "information-contact",
+    "information-disclosure": "information-disclosure"
+  },
+  "localPages": {
+    "education-primary": {
+      "parent": "education-programs",
+      "title": "Általános iskola",
+      "href": "#/oldal/education-primary"
+    },
+    "education-secondary": {
+      "parent": "education-programs",
+      "title": "Gimnázium",
+      "href": "#/oldal/education-secondary"
+    },
+    "education-sports": {
+      "parent": "education-programs",
+      "title": "Sportiskolai nevelés",
+      "href": "#/oldal/education-sports"
+    }
+  },
+  "sections": {
+    "school-introduction": {
+      "card-01": "tanulas-es-sport-egyutt",
+      "card-01-group-01": "kozismereti-neveles",
+      "card-01-group-02": "sportiskolai-neveles",
+      "card-02": "kepzesi-szakaszok",
+      "card-02-group-01": "altalanos-iskola",
+      "card-02-group-02": "gimnazium",
+      "card-03": "iskolai-identitas",
+      "card-03-group-01": "hagyomanyok",
+      "card-03-group-02": "kozosseg",
+      "card-04": "ellenorzott-intezmenyi-adatok",
+      "card-04-group-01": "reszletes-tudnivalok"
+    },
+    "school-values": {
+      "card-01": "a-szemelyiseg-fejlodese",
+      "card-01-group-01": "onismeret-es-felelosseg",
+      "card-02": "a-tanulas-kulturaja",
+      "card-02-group-01": "tanulasmodszertan",
+      "card-03": "sportetika-es-egeszseg",
+      "card-03-group-01": "sportoloi-ertekek",
+      "card-03-group-02": "egeszseges-eletmod",
+      "card-04": "iskolai-kozossegi-szemlelet",
+      "card-04-group-01": "bekes-es-tamogato-kornyezet",
+      "card-04-group-02": "fenntarthatosag"
+    },
+    "school-staff": {
+      "card-01": "intezmenyvezetes",
+      "card-01-group-01": "vezetoi-feladatok",
+      "card-02": "pedagogiai-munka",
+      "card-02-group-01": "tantargyi-munkakozossegek",
+      "card-02-group-02": "pedagogiai-tamogatas",
+      "card-03": "hogyan-talalod-meg-az-illetekest",
+      "card-03-group-01": "reszletes-tudnivalok",
+      "card-04": "az-intezmenyi-kapcsolattartas-rendje",
+      "card-04-group-01": "tudnivalok"
+    },
+    "school-history": {
+      "card-01": "az-iskola-torteneti-korszakai",
+      "card-01-group-01": "kezdetek-es-epulet",
+      "card-02": "a-sportiskolai-arculat-megszuletese",
+      "card-02-group-01": "sportiskolai-fordulat",
+      "card-03": "nevadonk-es-elismereseink",
+      "card-03-group-01": "csanadi-arpad",
+      "card-03-group-02": "intezmenyi-elismeres",
+      "card-04": "idovonal-forrasokkal-ellenorzott-merfoldkovek",
+      "card-04-group-01": "reszletes-tudnivalok",
+      "card-05": "epulet-es-sportiskolai-fordulopontok",
+      "card-05-group-01": "tudnivalok"
+    },
+    "school-partners": {
+      "card-01": "fenntartas-es-szakmai-kapcsolatok",
+      "card-01-group-01": "fenntarto",
+      "card-01-group-02": "sportkapcsolatok",
+      "card-02": "tanulasert-es-sportert-iskolai-alapitvany",
+      "card-02-group-01": "a-tamogatas-celjai",
+      "card-02-group-02": "tamogatasi-formak",
+      "card-03": "a-ksi-vel-valo-kapcsolat-ellenorzott-hatter",
+      "card-03-group-01": "reszletes-tudnivalok"
+    },
+    "school-eco": {
+      "card-01": "okoiskolai-szemlelet",
+      "card-01-group-01": "gondolkodj-globalisan-cselekedj-helyben",
+      "card-02": "kornyezeti-projektek",
+      "card-02-group-01": "termeszetismeret",
+      "card-02-group-02": "szemleletformalas",
+      "card-03": "kiprobalhato-kornyezeti-megfigyelesek",
+      "card-03-group-01": "reszletes-tudnivalok"
+    },
+    "school-explore": {
+      "card-01": "megfigyeles-es-kutatas",
+      "card-01-group-01": "termeszettudomanyos-gondolkodas",
+      "card-01-group-02": "informaciokereses",
+      "card-02": "felfedezes-tantargyakon-at",
+      "card-02-group-01": "sport-es-tudomany",
+      "card-02-group-02": "bemutatas",
+      "card-03": "a-felfedezo-tanulas-negy-lepese",
+      "card-03-group-01": "reszletes-tudnivalok"
+    },
+    "school-compass": {
+      "card-01": "hazirend-es-egyutteles",
+      "card-01-group-01": "tanuloi-jogok-es-kotelessegek",
+      "card-02": "hagyomanyok-es-kozosseg",
+      "card-02-group-01": "iskolai-hagyomanyok",
+      "card-02-group-02": "kapcsolattartas",
+      "card-03": "gyakori-iskolai-helyzetek",
+      "card-03-group-01": "reszletes-tudnivalok"
+    },
+    "school-workshop": {
+      "card-01": "tervezes-es-alkotas",
+      "card-01-group-01": "alkoto-gondolkodas",
+      "card-01-group-02": "tantargyi-kapcsolatok",
+      "card-02": "digitalis-alkotasok",
+      "card-02-group-01": "tartalomkeszites",
+      "card-02-group-02": "felelos-felhasznalas",
+      "card-03": "az-alkotomunka-dokumentalasa",
+      "card-03-group-01": "reszletes-tudnivalok"
+    },
+    "school-awards": {
+      "card-01": "olimpiai-orokseg",
+      "card-01-group-01": "tudnivalok",
+      "card-02": "sportiskolai-ertekelesek",
+      "card-02-group-01": "tudnivalok",
+      "card-03": "kozossegi-ertekek",
+      "card-03-group-01": "tudnivalok"
+    },
+    "school-foundation": {
+      "card-01": "tamogatasi-teruletek",
+      "card-01-group-01": "tudnivalok",
+      "card-02": "hogyan-erdeklodhetsz",
+      "card-02-group-01": "tudnivalok"
+    },
+    "education-programs": {
+      "card-01": "altalanos-iskolai-kepzes",
+      "card-01-group-01": "also-tagozat",
+      "card-01-group-02": "felso-tagozat",
+      "card-02": "gimnaziumi-kepzes",
+      "card-02-group-01": "kozismereti-tanulmanyok",
+      "card-02-group-02": "sportoloi-eletut",
+      "card-03": "sportiskolai-nevelesi-program",
+      "card-03-group-01": "sporttudas",
+      "card-03-group-02": "tanulasi-tamogatas"
+    },
+    "education-years": {
+      "card-01": "tanevi-szakaszok",
+      "card-01-group-01": "kezdes-es-lezaras",
+      "card-01-group-02": "szunetek",
+      "card-02": "helyi-iskolai-esemenyek",
+      "card-02-group-01": "tanitas-nelkuli-munkanapok",
+      "card-02-group-02": "tanevi-ertekeles"
+    },
+    "education-exams": {
+      "card-01": "erettsegi-vizsgak",
+      "card-01-group-01": "vizsgareszek",
+      "card-01-group-02": "vizsgaidoszak",
+      "card-02": "osztalyozo-es-egyeb-vizsgak",
+      "card-02-group-01": "osztalyozo-vizsga",
+      "card-03": "vizsgadokumentumok",
+      "card-03-group-01": "temakorok-es-urlapok"
+    },
+    "education-resources": {
+      "card-01": "sportiskolai-jegyzetek",
+      "card-01-group-01": "sportelmeleti-temak",
+      "card-02": "tanulasi-modszerek",
+      "card-02-group-01": "tanulasmodszertan",
+      "card-02-group-02": "forrasok-hasznalata",
+      "card-03": "helyi-tantervek",
+      "card-03-group-01": "evfolyamok-szerinti-attekintes",
+      "card-04": "segedanyagok-hasznalata",
+      "card-04-group-01": "reszletes-tudnivalok",
+      "card-05": "a-sportiskolai-jegyzetek-temakorei",
+      "card-05-group-01": "tudnivalok"
+    },
+    "education-library": {
+      "card-01": "konyvtari-tajekozodas",
+      "card-01-group-01": "allomany-es-dokumentumtipusok",
+      "card-01-group-02": "keresesi-strategiak",
+      "card-02": "konyvtarhasznalati-keszsegek",
+      "card-02-group-01": "szabalyok-es-felelosseg",
+      "card-02-group-02": "tantargyi-kapcsolatok",
+      "card-03": "forraskeresesi-utmutato",
+      "card-03-group-01": "reszletes-tudnivalok"
+    },
+    "education-digital": {
+      "card-01": "digitalis-tanulasi-feluletek",
+      "card-01-group-01": "tanulmanyi-adminisztracio",
+      "card-01-group-02": "tanulasi-platformok",
+      "card-02": "digitalis-munkakultura",
+      "card-02-group-01": "biztonsagos-hasznalat",
+      "card-02-group-02": "digitalis-keszsegek",
+      "card-03": "digitalis-beadasi-ellenorzolista",
+      "card-03-group-01": "reszletes-tudnivalok",
+      "card-04": "digitalis-oktatas-torteneti-tajekoztatoja",
+      "card-04-group-01": "tudnivalok"
+    },
+    "education-community": {
+      "card-01": "egyuttmukodo-tanulas",
+      "card-01-group-01": "csoportos-feladatok",
+      "card-01-group-02": "visszajelzes",
+      "card-02": "iskolai-hagyomanyok-a-tanulasban",
+      "card-02-group-01": "csanadi-hagyomanyok",
+      "card-02-group-02": "sport-es-kozismeret"
+    },
+    "education-talent": {
+      "card-01": "egyeni-fejlodesi-utak",
+      "card-01-group-01": "kiemelkedo-erdeklodes",
+      "card-01-group-02": "tanulasi-nehezsegek",
+      "card-02": "sport-es-tanulmanyi-celok",
+      "card-02-group-01": "terheles-es-idobeosztas",
+      "card-02-group-02": "fejlodes-kovetese",
+      "card-03": "fejlodesi-celok-kovetese",
+      "card-03-group-01": "reszletes-tudnivalok"
+    },
+    "education-study-skills": {
+      "card-01": "sajat-tanulasi-rendszer",
+      "card-01-group-01": "tudnivalok",
+      "card-02": "kapcsolodo-tajekozodas",
+      "card-02-group-01": "tudnivalok"
+    },
+    "education-digital-safety": {
+      "card-01": "fiok-es-adatok",
+      "card-01-group-01": "tudnivalok",
+      "card-02": "tartalom-es-kommunikacio",
+      "card-02-group-01": "tudnivalok"
+    },
+    "education-subject-guides": {
+      "card-01": "gyakorlas-es-visszajelzes",
+      "card-01-group-01": "tudnivalok",
+      "card-02": "kapcsolodo-tajekozodas",
+      "card-02-group-01": "tudnivalok"
+    },
+    "education-career": {
+      "card-01": "erdeklodesi-terkep",
+      "card-01-group-01": "tudnivalok",
+      "card-02": "dontesi-matrix",
+      "card-02-group-01": "tudnivalok"
+    },
+    "admission-primary": {
+      "card-01": "ismerkedes-az-altalanos-iskolaval",
+      "card-01-group-01": "ovoda-iskola-atmenet",
+      "card-01-group-02": "a-sport-szerepe",
+      "card-02": "beiratkozasi-teendok",
+      "card-02-group-01": "lepesek",
+      "card-02-group-02": "dokumentumok"
+    },
+    "admission-secondary": {
+      "card-01": "kepzes-es-jelentkezesi-feltetelek",
+      "card-01-group-01": "gimnaziumi-profil",
+      "card-01-group-02": "tanulmanyi-terulet",
+      "card-02": "felveteli-vizsgareszek",
+      "card-02-group-01": "tanulmanyi-felmeres",
+      "card-02-group-02": "sportalkalmassag",
+      "card-03": "a-jelentkezestol-a-dontesig",
+      "card-03-group-01": "jelentkezes",
+      "card-03-group-02": "visszajelzes"
+    },
+    "admission-open": {
+      "card-01": "a-nyilt-nap-celja",
+      "card-01-group-01": "iskolabemutato",
+      "card-01-group-02": "kerdezesi-lehetoseg",
+      "card-02": "szervezes-es-reszvetel",
+      "card-02-group-01": "regisztracio",
+      "card-02-group-02": "korabbi-alkalmak",
+      "card-03": "nyilt-nap-elott-ellenorizd",
+      "card-03-group-01": "reszletes-tudnivalok"
+    },
+    "admission-deadlines": {
+      "card-01": "az-eljaras-idorendje",
+      "card-01-group-01": "elokeszites",
+      "card-01-group-02": "benyujtas",
+      "card-02": "vizsgak-es-ertesitesek",
+      "card-02-group-01": "vizsgaalkalmak",
+      "card-02-group-02": "dontesi-szakasz"
+    },
+    "admission-process": {
+      "card-01": "1-tajekozodas",
+      "card-01-group-01": "kepzesi-lehetosegek",
+      "card-02": "2-jelentkezes",
+      "card-02-group-01": "hivatalos-ugyintezes",
+      "card-03": "3-vizsgak-es-eljaras",
+      "card-03-group-01": "szemelyes-alkalmak",
+      "card-04": "4-ertesites-es-beiratkozas",
+      "card-04-group-01": "tovabbi-teendok",
+      "card-05": "a-jelentkezes-ellenorzese",
+      "card-05-group-01": "reszletes-tudnivalok"
+    },
+    "admission-guide": {
+      "card-01": "iskolavalasztasi-szempontok",
+      "card-01-group-01": "tanulmanyi-ut",
+      "card-01-group-02": "sportoloi-eletvitel",
+      "card-02": "ertekeles-es-alkalmassag",
+      "card-02-group-01": "tanulmanyi-szempontok",
+      "card-02-group-02": "sporthoz-kapcsolodo-kovetelmenyek"
+    },
+    "admission-documents": {
+      "card-01": "elso-osztalyos-beiratkozas",
+      "card-01-group-01": "beiratkozasi-iratok",
+      "card-02": "kilencedik-evfolyamos-felveteli",
+      "card-02-group-01": "jelentkezesi-dokumentumok",
+      "card-02-group-02": "vizsgahoz-kapcsolodo-iratok",
+      "card-03": "kitoltesi-segitseg",
+      "card-03-group-01": "ellenorzes-benyujtas-elott",
+      "card-04": "ellenorzolista-tipusonkent",
+      "card-04-group-01": "reszletes-tudnivalok"
+    },
+    "admission-faq": {
+      "card-01": "kepzessel-kapcsolatos-kerdesek",
+      "card-01-group-01": "iskolai-profil",
+      "card-02": "jelentkezesi-kerdesek",
+      "card-02-group-01": "idopontok",
+      "card-02-group-02": "iratok",
+      "card-03": "vizsga-es-eredmeny",
+      "card-03-group-01": "ertekeles",
+      "card-03-group-02": "visszajelzes",
+      "card-04": "melyik-valasz-hol-talalhato",
+      "card-04-group-01": "reszletes-tudnivalok"
+    },
+    "admission-preparation": {
+      "card-01": "negyhetes-gyakorloritmus",
+      "card-01-group-01": "tudnivalok",
+      "card-02": "kapcsolodo-tajekozodas",
+      "card-02-group-01": "tudnivalok"
+    },
+    "admission-checklist": {
+      "card-01": "elso-evfolyam",
+      "card-01-group-01": "tudnivalok",
+      "card-02": "kilencedik-evfolyam",
+      "card-02-group-01": "tudnivalok"
+    },
+    "sports-disciplines": {
+      "card-01": "a-sportagvalasztas-pedagogiaja",
+      "card-01-group-01": "erdeklodes-es-alkalmassag",
+      "card-01-group-02": "sportagi-fejlodes",
+      "card-02": "sportiskolai-tanulmanyok",
+      "card-02-group-01": "kuzdelem-es-jatek",
+      "card-02-group-02": "sporterkolcstan-es-sportelmelet"
+    },
+    "sports-results": {
+      "card-01": "sporteredmenyek-ertelmezese",
+      "card-01-group-01": "versenytipusok",
+      "card-01-group-02": "sportagi-fejlodes",
+      "card-02": "eredmenyek-keresese-es-archivuma",
+      "card-02-group-01": "archivum"
+    },
+    "sports-gallery": {
+      "card-01": "sportmozgasok-kepekben",
+      "card-01-group-01": "sportagi-pillanatok",
+      "card-01-group-02": "edzeskornyezet",
+      "card-02": "keptemak-es-valogatasok",
+      "card-02-group-01": "tematikus-sorozatok"
+    },
+    "sports-olympic": {
+      "card-01": "olimpiai-alapertekek",
+      "card-01-group-01": "olimpiai-eszme",
+      "card-01-group-02": "olimpiai-tortenet",
+      "card-02": "csanadi-arpad-az-olimpiai-mozgalomban",
+      "card-02-group-01": "olimpiai-vezeto",
+      "card-02-group-02": "iskolai-emlekezet",
+      "card-03": "sporttorteneti-tajekozodas",
+      "card-03-group-01": "sporttorteneti-temak",
+      "card-04": "nevadonk-dokumentalt-eletutja",
+      "card-04-group-01": "reszletes-tudnivalok"
+    },
+    "sports-training": {
+      "card-01": "edzes-es-tanulas",
+      "card-01-group-01": "sportoloi-napirend",
+      "card-02": "egeszseges-sportoloi-eletmod",
+      "card-02-group-01": "regeneracio",
+      "card-02-group-02": "sportetika",
+      "card-03": "edzestervezesi-szempontok",
+      "card-03-group-01": "reszletes-tudnivalok"
+    },
+    "sports-competitions": {
+      "card-01": "versenytipusok-es-szerepuk",
+      "card-01-group-01": "iskolai-es-sportagi-versenyek",
+      "card-01-group-02": "sportszeru-reszvetel",
+      "card-02": "versenynaptar-es-beszamolok",
+      "card-02-group-01": "esemenyek",
+      "card-02-group-02": "korabbi-esemenyek",
+      "card-03": "versenyeredmenyek-hitelesitese",
+      "card-03-group-01": "reszletes-tudnivalok"
+    },
+    "sports-facilities": {
+      "card-01": "mozgashoz-hasznalhato-terek",
+      "card-01-group-01": "tornatermek",
+      "card-01-group-02": "udvar-es-kozossegi-terek",
+      "card-02": "hasznalat-es-biztonsag",
+      "card-02-group-01": "balesetmegelozes",
+      "card-02-group-02": "allagmegovas"
+    },
+    "sports-leisure": {
+      "card-01": "mozgas-a-mindennapokban",
+      "card-01-group-01": "kozossegi-mozgas",
+      "card-01-group-02": "egeszseg",
+      "card-02": "kozossegi-sportkultura",
+      "card-02-group-01": "reszvetel",
+      "card-03": "biztonsagos-szabadidos-mozgas",
+      "card-03-group-01": "reszletes-tudnivalok"
+    },
+    "sports-knowledge": {
+      "card-01": "sportagak-megismerese",
+      "card-01-group-01": "tudnivalok",
+      "card-02": "kapcsolodo-tajekozodas",
+      "card-02-group-01": "tudnivalok"
+    },
+    "sports-wellbeing": {
+      "card-01": "a-terheles-es-pihenes-egyensulya",
+      "card-01-group-01": "tudnivalok",
+      "card-02": "heti-tervezes",
+      "card-02-group-01": "tudnivalok"
+    },
+    "sports-quiz": {
+      "card-01": "hogyan-mukodik",
+      "card-01-group-01": "tudnivalok",
+      "card-02": "kapcsolodo-tajekozodas",
+      "card-02-group-01": "tudnivalok"
+    },
+    "sports-statistics": {
+      "card-01": "mit-mer-a-diagram",
+      "card-01-group-01": "tudnivalok",
+      "card-02": "kapcsolodo-tajekozodas",
+      "card-02-group-01": "tudnivalok"
+    },
+    "news-latest": {
+      "card-01": "aktualis-intezmenyi-kozlemenyek",
+      "card-01-group-01": "idoszeru-tajekoztatas",
+      "card-01-group-02": "frissesseg",
+      "card-02": "az-iskola-eletebol",
+      "card-02-group-01": "kozossegi-hirek",
+      "card-02-group-02": "tema-szerinti-bontas"
+    },
+    "news-calendar": {
+      "card-01": "kozelgo-esemenyek",
+      "card-01-group-01": "aktualis-idopontok",
+      "card-02": "visszatekintes",
+      "card-02-group-01": "lezajlott-rendezvenyek"
+    },
+    "news-announcements": {
+      "card-01": "azonnali-teendot-igenylo-kozlesek",
+      "card-01-group-01": "valtozasok",
+      "card-02": "altalanos-tajekoztatok",
+      "card-02-group-01": "hataridos-ugyek",
+      "card-02-group-02": "lejart-kozlemenyek"
+    },
+    "news-archive": {
+      "card-01": "evek-szerinti-visszakereses",
+      "card-01-group-01": "eves-csoportositas",
+      "card-02": "temak-szerinti-kereses",
+      "card-02-group-01": "kategoriak"
+    },
+    "news-sports": {
+      "card-01": "sportiskolai-esemenyek",
+      "card-01-group-01": "sporthagyomanyok",
+      "card-01-group-02": "sportszakmai-kapcsolatok",
+      "card-02": "sportiskolai-elismeresek",
+      "card-02-group-01": "dijak-es-kituntetesek"
+    },
+    "news-studies": {
+      "card-01": "tanulmanyi-aktualitasok",
+      "card-01-group-01": "vizsgak",
+      "card-01-group-02": "tovabbtanulas",
+      "card-02": "szakmai-tudasmegosztas",
+      "card-02-group-01": "konferenciak-es-jegyzetek"
+    },
+    "news-events": {
+      "card-01": "hagyomanyos-alkalmak",
+      "card-01-group-01": "csanadi-nap",
+      "card-01-group-02": "tanevi-unnepsegek",
+      "card-02": "esemenybeszamolok",
+      "card-02-group-01": "archiv-emlekek"
+    },
+    "news-community": {
+      "card-01": "kozossegi-programok",
+      "card-01-group-01": "elmenyek-es-reszvetel",
+      "card-01-group-02": "kornyezeti-szemlelet",
+      "card-02": "felelos-egyuttmukodes",
+      "card-02-group-01": "kozossegi-szolgalat"
+    },
+    "information-daily": {
+      "card-01": "iskolai-nap-idorendje",
+      "card-01-group-01": "orak-es-szunetek",
+      "card-01-group-02": "felugyelet",
+      "card-02": "aktualis-ugyek",
+      "card-02-group-01": "szuloi-ugyintezes",
+      "card-02-group-02": "etkezes"
+    },
+    "information-documents": {
+      "card-01": "nevelesi-es-oktatasi-dokumentumok",
+      "card-01-group-01": "pedagogiai-program",
+      "card-01-group-02": "helyi-tantervek",
+      "card-02": "mukodesi-szabalyzatok",
+      "card-02-group-01": "hazirend",
+      "card-02-group-02": "szervezeti-dokumentumok",
+      "card-03": "adatvedelem-es-kozzetetel",
+      "card-03-group-01": "adatkezeles",
+      "card-03-group-02": "kozzeteteli-lista"
+    },
+    "information-services": {
+      "card-01": "tanulmanyi-ugyek",
+      "card-01-group-01": "kerelmek",
+      "card-01-group-02": "elektronikus-ugyintezes",
+      "card-02": "iskolai-szolgaltatasok",
+      "card-02-group-01": "etkezes",
+      "card-02-group-02": "kapcsolat",
+      "card-03": "ugyintezes-elokeszitese",
+      "card-03-group-01": "reszletes-tudnivalok"
+    },
+    "information-service": {
+      "card-01": "a-kozossegi-szolgalat-lenyege",
+      "card-01-group-01": "lehetseges-teruletek",
+      "card-01-group-02": "szervezett-keretek",
+      "card-02": "jelentkezes-es-dokumentalas",
+      "card-02-group-01": "indulas-elott",
+      "card-02-group-02": "teljesites-kozben",
+      "card-03": "kozossegi-szolgalat-ellenorzopontjai",
+      "card-03-group-01": "reszletes-tudnivalok",
+      "card-04": "kapcsolattartas-es-igazolas",
+      "card-04-group-01": "tudnivalok"
+    },
+    "information-contact": {
+      "card-01": "hivatalos-kapcsolattartasi-adatok",
+      "card-01-group-01": "iskola",
+      "card-02": "iskola-elerhetosege",
+      "card-02-group-01": "szemelyes-megkereses",
+      "card-02-group-02": "elektronikus-kapcsolat",
+      "card-03": "fenntartoi-kapcsolat",
+      "card-03-group-01": "kozep-pesti-tankeruleti-kozpont",
+      "card-04": "azonositashoz-szukseges-adatok",
+      "card-04-group-01": "reszletes-tudnivalok",
+      "card-05": "kozponti-kapcsolattartas-ellenorzott-adatok",
+      "card-05-group-01": "tudnivalok"
+    },
+    "information-timetable": {
+      "card-01": "a-tanitasi-nap-csengetesi-rendje",
+      "card-01-group-01": "delelotti-orak",
+      "card-01-group-02": "kesobbi-orak",
+      "card-02": "orarend-es-valtozasok",
+      "card-02-group-01": "orarend-hozzaferese",
+      "card-02-group-02": "rendkivuli-napok",
+      "card-03": "altalanos-iskolai-ugyelet",
+      "card-03-group-01": "tudnivalok"
+    },
+    "information-meals": {
+      "card-01": "etkezes-megrendelese",
+      "card-01-group-01": "rendelesi-felulet",
+      "card-01-group-02": "havi-tervezes",
+      "card-02": "lemondas-es-kedvezmenyek",
+      "card-02-group-01": "lemondas",
+      "card-02-group-02": "nyilatkozatok",
+      "card-03": "etkezesi-ugyek-kulonvalasztasa",
+      "card-03-group-01": "reszletes-tudnivalok",
+      "card-04": "etkezesi-ugyek-elokeszitese",
+      "card-04-group-01": "tudnivalok"
+    },
+    "information-absence": {
+      "card-01": "a-mulasztas-igazolasanak-rendje",
+      "card-01-group-01": "bejelentes",
+      "card-01-group-02": "hataridok",
+      "card-02": "szukseges-dokumentumok",
+      "card-02-group-01": "szuloi-nyilatkozat",
+      "card-02-group-02": "elektronikus-nyilvantartas",
+      "card-03": "mulasztas-igazolasanak-lepesei",
+      "card-03-group-01": "reszletes-tudnivalok"
+    },
+    "information-parent-guide": {
+      "card-01": "kerelmek-es-nyilatkozatok",
+      "card-01-group-01": "tudnivalok",
+      "card-02": "mielott-irsz",
+      "card-02-group-01": "tudnivalok"
+    },
+    "information-disclosure": {
+      "card-01": "szemelyi-es-szervezeti-adatok",
+      "card-01-group-01": "tudnivalok",
+      "card-02": "eredmenyek-es-mukodes",
+      "card-02-group-01": "tudnivalok",
+      "card-03": "hozzaferes",
+      "card-03-group-01": "tudnivalok"
+    }
+  },
+  "secondary": [
+    {
+      "id": "information-disclosure",
+      "parent": "information-contact",
+      "href": "#/oldal/information-disclosure",
+      "label": "Közzétételi adatok"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
-import {normalizeSearchText,tokenScore} from '../search-index.js?v=2.96';
-import {element as el} from '../dom.js?v=2.96';
-import {ensureDocuments} from '../data/domain-loader.js?v=2.96';
-import {recommendationTopics,recommendationPreview,relatedRecords} from '../recommendations.js?v=2.96';
-import {libraryRecords} from './page-library.js?v=2.96';
+import {normalizeSearchText,tokenScore} from '../search-index.js?v=3.0';
+import {element as el} from '../dom.js?v=3.0';
+import {ensureDocuments} from '../data/domain-loader.js?v=3.0';
+import {recommendationTopics,recommendationPreview,relatedRecords} from '../recommendations.js?v=3.0';
+import {libraryRecords} from './page-library.js?v=3.0';
 const indexes=new WeakMap();
 const viewState=new WeakMap();
 const NAV_KEY='csanadi.wayfinding.session.v1';
@@ -23,7 +23,10 @@ function saveView(ui){try{sessionStorage.setItem(NAV_KEY,JSON.stringify({view:ui
 export function navigationModel(config){
  const locals=config.pagePreview.localPages||[];
  const cached=indexes.get(config); if(cached)return cached;
- const result=config.menu.items.map(g=>({id:g.id,title:g.label,pages:g.children.map(p=>({id:p.id,title:p.label,children:locals.filter(l=>l.parentId===p.id).map(l=>({id:l.id,title:l.title}))}))}));
+ const original=config.menu.items.map(g=>({id:g.id,title:g.label,pages:g.children.map(p=>({id:p.id,title:p.label,children:locals.filter(l=>l.parentId===p.id).map(l=>({id:l.id,title:l.title}))}))}));
+ const s=config.structure3;let result=original;
+ if(s){const labels=new Map(config.menu.items.flatMap(g=>g.children.map(p=>[p.id,p.label])));
+ result=s.groups.map(g=>{const ids=[...g.children.filter(c=>c.kind==='elsődleges').map(c=>c.id),...(s.secondary||[]).filter(c=>g.children.some(x=>x.id===c.parent)).map(c=>c.id)];return {id:g.id,title:g.label,pages:ids.map(id=>{const p=s.primary[id],topics=p.topics.filter(t=>t!==id).map(t=>({id:t,title:labels.get(t)})),local=locals.filter(l=>p.topics.includes(l.parentId)).map(l=>({id:l.id,title:l.title}));return {id,title:p.title,children:[...topics,...local]};})};});}
  indexes.set(config,result);return result;
 }
 export function locatePage(groups,id){

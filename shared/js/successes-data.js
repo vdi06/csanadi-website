@@ -1,4 +1,5 @@
-import { getMenuPage } from "./menu-data.js?v=2.96";
+import {validDay} from "./calendar-data.js?v=3.0";
+import { getMenuPage } from "./menu-data.js?v=3.0";
 
 /** Közös tartalmi szabályok, eltérő mobilos és asztali megjelenítéshez. */
 export const successImageRoot = "./shared/assets/media/web/sport-successes/";
@@ -8,7 +9,7 @@ export function checkedSportSuccesses(config) {
   const fields = ["ariaLabel", "eyebrow", "title", "intro", "archiveTitle", "archiveIntro", "openLabel",
     "closeLabel", "detailLabel", "linkLabel", "verificationLabel", "verificationNotice"];
   if (!data || fields.some((field) => typeof data[field] !== "string" || !data[field].trim()) ||
-    !Array.isArray(data.items) || data.items.length < 6 || data.items.length > 250) {
+    !Array.isArray(data.items) || data.items.length < 6) {
     throw new Error("Érvénytelen sportsiker-tartalom.");
   }
   const archiveFields = ["eyebrow", "searchLabel", "searchPlaceholder", "sportLabel", "allSports",
@@ -24,8 +25,7 @@ export function checkedSportSuccesses(config) {
   for (const item of data.items) {
     if (!item || !/^[a-z0-9-]{3,64}$/.test(item.id || "") || ids.has(item.id) ||
       (item.image != null && item.image !== "" && !/^[a-z0-9-]+\.webp$/.test(item.image)) ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(item.date || "") ||
-      !Number.isFinite(Date.parse(`${item.date}T12:00:00Z`)) ||
+      !validDay(item.date) ||
       !["name", "sport", "result", "competition", "summary"].every((field) =>
         typeof item[field] === "string" && item[field].trim().length >= 2 && item[field].length < 350) ||
       typeof item.verified !== "boolean" ||

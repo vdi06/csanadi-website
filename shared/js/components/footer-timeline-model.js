@@ -1,4 +1,5 @@
-import {validDay} from '../calendar-data.js?v=2.96';
+import {newsVisible} from "../data/news-lifecycle.js?v=3.0";
+import {validDay} from '../calendar-data.js?v=3.0';
 
 const dayNumber=d=>Date.parse(d+'T00:00:00Z')/86400000;
 export function budapestDay(now=new Date()){
@@ -19,7 +20,7 @@ export function selectFooterTimeline(config,news=config.publicNews,today=budapes
  const fixed=(settings.footerMilestones||[]).slice(0,fixedCount).filter(x=>text(x?.period,60)&&text(x.title,180)&&text(x.description)&&safeSource(x.source)).map(x=>({...x,status:x.kind==='result'?'result':'history'}));
  const allowed=new Set(Array.isArray(policy.sourceIds)?policy.sourceIds:[]), candidates=new Map();
  for(const row of Array.isArray(news)?news:[]){
-  if(row?.verification!=='verified'||!validDay(row.verifiedAt)||!allowed.has(row.source)||!Array.isArray(row.tags)||row.tags.includes('demo')||row.publication==='draft'||row.publication==='withdrawn'||!text(row.id,100))continue;
+  if(row?.verification!=='verified'||!validDay(row.verifiedAt)||!allowed.has(row.source)||!Array.isArray(row.tags)||row.tags.includes('demo')||!newsVisible(row,today)||!text(row.id,100))continue;
   const source=sourceOf(config,row.source);if(!source)continue;
   const records=Array.isArray(row.timeline)?row.timeline.slice(0,20):[{id:row.id,title:row.title,date:row.date,endDate:row.endDate,description:row.summary,kind:'announcement'}];
   for(const entry of records){if(!validRecord(entry)||!text(entry.id,100)||!['announcement','deadline'].includes(entry.kind))continue;
@@ -36,7 +37,7 @@ export function selectFooterTimeline(config,news=config.publicNews,today=budapes
  add(current[0]);add(future[0]);for(const p of [...current,...future,...past])add(p);
  // The two approved 2.81 fallback records guarantee six real points if the feed is unavailable.
  for(const p of (settings.footerMilestones||[]).slice(fixedCount)){
-  if(!validRecord(p)||!safeSource(p.source)||chosen.some(x=>x.newsId===p.newsId))continue;
+  if(!validRecord(p)||!safeSource(p.source)||chosen.some(x=>x.newsId===p.newsId)||(p.newsId&&news.some(n=>n.id===p.newsId&&!newsVisible(n,today))))continue;
   add({...p,status:status(p,today,recentDays)});
  }
  return [...fixed,...chosen.sort(byDate)];

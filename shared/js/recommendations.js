@@ -1,11 +1,12 @@
-import {newsStoryHref} from './news-panel.js?v=2.96';
-import {calendarEntries} from './calendar-data.js?v=2.96';
+import {newsVisible} from "./data/news-lifecycle.js?v=3.0";
+import {newsStoryHref} from './news-panel.js?v=3.0';
+import {calendarEntries} from './calendar-data.js?v=3.0';
 /** Topic groups explicitly correspond to existing record tags/categories. No inference of official status. */
 export function relatedRecords(config,group){
  const tags={school:['community'],education:['studies'],admission:['admission'],sports:['sports'],news:['community','event'],information:['announcement']};
  const categories={school:['school','community'],education:['exam'],admission:['admission'],sports:['sports'],news:['community'],information:['parent','notice','holiday']};
  const docCategories={school:['organization'],education:['education','study-guides'],admission:['admission'],information:['rules','privacy','guides']};
- const news=(config.publicNews||[]).filter(n=>n.verification==='verified'&&!n.tags.includes('demo')&&n.tags.some(t=>tags[group]?.includes(t))).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id)).slice(0,3).map(n=>({title:n.title,date:n.date,href:newsStoryHref(config,n)}));
+ const news=(config.publicNews||[]).filter(n=>newsVisible(n)&&n.verification==='verified'&&!n.tags.includes('demo')&&n.tags.some(t=>tags[group]?.includes(t))).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id)).slice(0,3).map(n=>({title:n.title,date:n.date,href:newsStoryHref(config,n)}));
  const events=(config.home?.calendar?calendarEntries(config):[]).filter(e=>categories[group]?.includes(e.category)).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id)).slice(0,3).map(e=>({title:e.title,date:e.date,href:'#/oldal/news-calendar/esemeny/'+e.id}));
  const documents=(config.documentCenter?.items||[]).filter(d=>docCategories[group]?.includes(d.category)).sort((a,b)=>Number(b.status==='available')-Number(a.status==='available')||a.title.localeCompare(b.title,'hu')).slice(0,3).map(d=>({title:d.title,status:d.status==='available'?'Megtekinthető':'Feltöltésre vár',href:'#/oldal/information-documents/dokumentum/'+d.id}));
  return {news,events,documents};

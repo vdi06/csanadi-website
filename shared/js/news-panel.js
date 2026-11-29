@@ -1,6 +1,7 @@
-import { element } from "./dom.js?v=2.96";
-import { menuPageHref } from "./menu-data.js?v=2.96";
-import { calendarEntries } from "./calendar-data.js?v=2.96";
+import {newsVisible,newsArchived,newsRank} from "./data/news-lifecycle.js?v=3.0";
+import { element } from "./dom.js?v=3.0";
+import { menuPageHref } from "./menu-data.js?v=3.0";
+import { calendarEntries } from "./calendar-data.js?v=3.0";
 
 /** Az intézmény JSON-ban rögzített hírei. Az időpontok a hír/esemény dátumai,
  * nem feltételezett közzétételi időpontok. Az összes szöveg textContent-ként kerül a DOM-ba. */
@@ -12,9 +13,9 @@ export function newsDetailHref(item) {
 }
 /** Ismeretlen vagy másik hírgyűjteményhez tartozó címhez soha nem jelenik meg adat. */
 export function newsForRoute(config,pageId,id) {
-  if (!["news-latest","news-announcements"].includes(pageId)) return null;
+  if (!["news-latest","news-announcements","news-archive"].includes(pageId)) return null;
   const item=config.publicNews.find((news)=>news.id===id);
-  if (!item || newsTargetId(item)!==pageId) return null;
+  if (!newsVisible(item) || (newsTargetId(item)==="news-announcements")!==(pageId==="news-announcements")) return null;
   return item;
 }
 const budapestToday = () => new Intl.DateTimeFormat("sv-SE", {timeZone:"Europe/Budapest",
@@ -30,10 +31,9 @@ export function selectedNews(config,panel,today=budapestToday()) {
   const earliest=shiftDay(today,-maxAgeDays);
   const latest=shiftDay(today,maxFutureDays);
   return config.publicNews.filter((item) =>
-    newsProvenance(item)==="verified" && (item.endDate ?? item.date) >= earliest && item.date <= latest &&
+    newsVisible(item,today) && !newsArchived(item,today,maxAgeDays) && newsProvenance(item)==="verified" && (item.endDate ?? item.date) >= earliest && item.date <= latest &&
     (!panel.tags || panel.tags.some((tag)=>item.tags.includes(tag))))
-    .sort((a,b)=>Number(Boolean(b.featured))-Number(Boolean(a.featured)) ||
-      b.date.localeCompare(a.date) || a.id.localeCompare(b.id,"hu"))
+    .sort(newsRank)
     .slice(0,maxItems);
 }
 
@@ -44,19 +44,18 @@ export function newsDateLabel(iso) {
 }
 export function newsStoryPage(config,record,today=budapestToday()) {
   if (record.tags.includes("announcement")) return "news-announcements";
-  const latestLimit=shiftDay(today,-config.home.newsSpotlight.maxAgeDays);
-  return (record.endDate??record.date)<latestLimit ? "news-archive" : "news-latest";
+  return newsArchived(record,today,config.home.newsSpotlight.maxAgeDays) ? "news-archive" : "news-latest";
 }
 export function newsStoryHref(config,record,today=budapestToday()) {
   return `${menuPageHref(newsStoryPage(config,record,today))}/hir/${record.id}`;
 }
 export function publicNewsForPage(config,pageId,today=budapestToday()) {
-  const limit=shiftDay(today,-config.home.newsSpotlight.maxAgeDays);
+  const age=config.home.newsSpotlight.maxAgeDays;
   return config.publicNews.filter((record)=>{
+    if(!newsVisible(record,today))return false;
     if(pageId==="news-announcements") return record.tags.includes("announcement");
-    if(pageId==="news-archive") return !record.tags.includes("announcement") && (record.endDate??record.date)<limit;
-    if(pageId==="news-latest") return !record.tags.includes("announcement") &&
-      (record.endDate??record.date)>=limit;
+    if(pageId==="news-archive") return !record.tags.includes("announcement") && newsArchived(record,today,age);
+    if(pageId==="news-latest") return !record.tags.includes("announcement") && !newsArchived(record,today,age);
     return false;
   }).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id,"hu"));
 }

@@ -55,7 +55,6 @@ html[data-layout-contrast=high] body :is(dialog[open],.footer-modal-dialog,.desk
 @media (prefers-reduced-transparency:reduce),(forced-colors:active){html body :is(.desktop-search-dialog,.mobile-search-dialog,.mobile-menu-dialog,.desktop-wheel-dialog,.desktop-successes-dialog,.mobile-successes-dialog,.content-tile,.activity-tile,.center-tile,.center-document,.document-card,.school-news-story,.personal-widget-card,.desktop-page-gallery-item,.mobile-page-gallery-item,.content-recommendation){background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}}
 /* Kisebb telefonon is kártya, nem régi vízszintes gombsor. */
 html body .home-feature-carousel .home-carousel-tab{flex-direction:column!important;min-height:84px;gap:6px;}
-@media(max-width:600px){html body .home-feature-carousel .home-carousel-tab{min-height:64px;}}
 /* Helyi témapaletták (a hero, modálok, világos/sötét felületek) is öröklődnek. */
 html body :is(.desktop-home,.mobile-home,[data-theme],dialog,.footer-modal-dialog){--glass-ink:var(--text);--glass-card-fill:color-mix(in srgb,var(--surface) 76%,transparent);--glass-dialog-fill:color-mix(in srgb,var(--dialog-surface,var(--surface)) 82%,transparent);}
 html body :is(.desktop-home,.mobile-home,[data-theme])[data-theme=light]{--glass-edge:#826333;--glass-focus:#795313;--glass-shine:#9b783c30;}
@@ -93,9 +92,9 @@ html body .context-help-tabs button[aria-pressed=true]{border-color:var(--glass-
 /* Asztali szélsávok: saját, statikus sportpiktogram-minta, a középső tartalmon kívül. */
 @media(min-width:1200px){
  html[data-layout-family=desktop] :is(.desktop-main,.mobile-main){position:relative;}
- html[data-layout-family=desktop] :is(.desktop-main,.mobile-main)::before,html[data-layout-family=desktop] :is(.desktop-main,.mobile-main)::after{content:'';position:absolute;inset-block:0;width:max(0px,calc(max(var(--adaptive-gutter),(100% - var(--adaptive-max))/2) - 8px));pointer-events:none;z-index:0;background:#b58d4c;opacity:.24;-webkit-mask:url('../../assets/media/brand/sport-pictograms.svg') repeat center top;mask:url('../../assets/media/brand/sport-pictograms.svg') repeat center top;-webkit-mask-size:min(72px,100%) auto;mask-size:min(72px,100%) auto;}
+ html[data-layout-family=desktop] :is(.desktop-main,.mobile-main)::before,html[data-layout-family=desktop] :is(.desktop-main,.mobile-main)::after{content:'';position:absolute;inset-block:var(--sport-pattern-start,0px) 0;width:max(0px,calc(max(var(--adaptive-gutter),(100% - var(--adaptive-max))/2) - 8px));pointer-events:none;z-index:0;background:#b58d4c;opacity:.24;-webkit-mask:url('../../assets/media/brand/sport-pictograms.svg') repeat center top;mask:url('../../assets/media/brand/sport-pictograms.svg') repeat center top;-webkit-mask-size:min(144px,100%) auto;mask-size:min(144px,100%) auto;}
  html[data-layout-family=desktop] :is(.desktop-main,.mobile-main)::before{left:0;}
- html[data-layout-family=desktop] :is(.desktop-main,.mobile-main)::after{right:0;-webkit-mask-position:center 36px;mask-position:center 36px;}
+ html[data-layout-family=desktop] :is(.desktop-main,.mobile-main)::after{right:0;transform:scaleX(-1);-webkit-mask-position:center top;mask-position:center top;}
  html[data-site-theme=light][data-layout-family=desktop] :is(.desktop-main,.mobile-main)::before,html[data-site-theme=light][data-layout-family=desktop] :is(.desktop-main,.mobile-main)::after{background:#9b783c;opacity:.21;}
  html[data-layout-family=desktop] :is(.wayfinding-trail,.wayfinding-end){width:min(var(--adaptive-max),calc(100% - var(--adaptive-gutter)*2));}
 }
@@ -141,3 +140,10 @@ html[data-layout-contrast=high] body .school-data-dialog[open]{background:var(--
 html[data-layout-motion=reduced] body :is(.desktop-info-shortcut,.mobile-info-shortcuts a,.content-recommendation.card,.numbers-compact-trigger,.feature-event-reset){transition:none!important;transform:none!important;}
 @media(prefers-reduced-motion:reduce){html body :is(.desktop-info-shortcut,.mobile-info-shortcuts a,.content-recommendation.card,.numbers-compact-trigger,.feature-event-reset){transition:none!important;transform:none!important;}}
 @media(forced-colors:active){html body :is(.numbers-compact-trigger,.wayfinding-bar button,.wayfinding-bar a,.wayfinding-dialog button,.document-favorite,.adaptive-control,.numbers-detail-button,.school-chart-key,.feature-event-reset){color:ButtonText!important;border-color:ButtonText!important;box-shadow:none!important;}html body :is(.wayfinding-dialog button,.document-favorite,.adaptive-control,.school-chart-key):is([aria-pressed=true],[aria-selected=true]){outline:2px solid Highlight!important;}}
+
+/* 3.0 – a nyitókép mögötti sávok szabadon hagyása, tükrözött szabálytalan minta. */
+@media(min-width:1200px){html[data-layout-family=desktop] .desktop-main:has(.desktop-hero-track){--sport-pattern-start:max(160dvh,960px);}}
+
+/* 3.0 – címerkeret eltávolítása, látható billentyűzetfókusz megtartásával. */
+html body .shell-crest-toggle,html body .shell-crest-toggle:hover{border:0!important;background:transparent!important;box-shadow:none!important;}
+html body .shell-crest-toggle:focus-visible{outline:2px solid var(--glass-focus)!important;outline-offset:3px;}

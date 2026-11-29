@@ -1,29 +1,38 @@
-import {mountCenteredCollections} from "./components/center-collections.js?v=2.96";
-import {mountChoiceControls} from "./components/choice-controls.js?v=2.96";
-import {mountWayfinding} from "./components/wayfinding.js?v=2.96";
-import {fetchJSON} from "./data/json-transport.js?v=2.96";
-import {mountViewportAdaptation} from "./components/viewport-adaptation.js?v=2.96";
-import {mountPageLibrary} from "./components/page-library.js?v=2.96";
-import {hydrateStartupDomains,ensureDocuments} from "./data/domain-loader.js?v=2.96";
-import {ensurePage} from "./data/page-loader.js?v=2.96";
-import {installHealth,recordConfig} from "./layout-health.js?v=2.96";
+import {refreshIntervals,stageRefresh} from "./data/live-refresh30.js?v=3.0";
+import {resolveRoute} from "./data/app-route.js?v=3.0";
+import {mountNotFound} from "./components/not-found.js?v=3.0";
+import {attachStructure,resolveHub} from "./data/hub-router.js?v=3.0";
+import {mountHubNavigation} from "./components/hub-navigation.js?v=3.0";
+import {mountCenteredCollections} from "./components/center-collections.js?v=3.0";
+import {mountChoiceControls} from "./components/choice-controls.js?v=3.0";
+import {mountWayfinding} from "./components/wayfinding.js?v=3.0";
+import {fetchJSON} from "./data/json-transport.js?v=3.0";
+import {mountViewportAdaptation} from "./components/viewport-adaptation.js?v=3.0";
+import {mountPageLibrary} from "./components/page-library.js?v=3.0";
+import {hydrateStartupDomains,ensureDocuments} from "./data/domain-loader.js?v=3.0";
+import {ensurePage} from "./data/page-loader.js?v=3.0";
+import {installHealth,recordConfig} from "./layout-health.js?v=3.0";
 installHealth();
-import { trackLiveState, resetSwitchState, switchBlocked, captureState, restoreState, noteDeferred } from "./layout-state.js?v=2.96";
-import { configureLegacyMedia } from "./layout-controller.js?v=2.96";
-import { configureResponsiveMedia } from "./responsive-media.js?v=2.96";
-import { initLayout, layoutNow } from "./layout-controller.js?v=2.96";
-import { mountLayoutPanel } from "./layout-panel.js?v=2.96";
-import { loadActivity } from "./page-activities.js?v=2.96";
+import { trackLiveState, resetSwitchState, switchBlocked, captureState, restoreState, noteDeferred } from "./layout-state.js?v=3.0";
+import { configureLegacyMedia } from "./layout-controller.js?v=3.0";
+import { configureResponsiveMedia } from "./responsive-media.js?v=3.0";
+import { initLayout, layoutNow } from "./layout-controller.js?v=3.0";
+import { mountLayoutPanel } from "./layout-panel.js?v=3.0";
+import { loadActivity } from "./page-activities.js?v=3.0";
 /** Egyetlen HTML, közvetlen kezdőlap és valódi menüvégpont-útvonalak. */
-import { validateMenu, getMenuPage } from "./menu-data.js?v=2.96";
-import { featuredSportSuccesses, archivedSportSuccesses } from "./successes-data.js?v=2.96";
-import { eventById } from "./calendar-data.js?v=2.96";
-import { mountOffline } from "./offline.js?v=2.96";
+import { validateMenu, getMenuPage } from "./menu-data.js?v=3.0";
+import { featuredSportSuccesses, archivedSportSuccesses } from "./successes-data.js?v=3.0";
+import { eventById } from "./calendar-data.js?v=3.0";
+import { mountOffline } from "./offline.js?v=3.0";
 const root = document.getElementById("app");
 const wantedRenderer = () => layoutNow().family;
-const settingsUrl = new URL("../data/site.json", import.meta.url);
+const settingsUrl = new URL("../data/site.json", import.meta.url); // Legacy relative base for activity files
+const canonicalSettingsUrl = new URL("../../json/config.json", import.meta.url);
 let config;
 let fullConfigPromise=null;
+import {gateRoutePolicy} from "./state/gate-policy.js?v=3.0";
+import {physicalDeviceFamily} from "./layout-controller.js?v=3.0";
+let visualGateActive=false,gateConfirmed=false,pendingGateTarget=null;
 const gateHash=()=>!location.hash||location.hash==="#/"||location.hash==="#/kapu";
 let destroyCurrent = () => {};
 let serial = 0;
@@ -31,6 +40,7 @@ let activePlatform = null;
 let activeModule = null;
 let hasRendered = false;
 let lastRenderedRoute = null;
+let routeAnimation=null;
 let lastMountedHash = null;
 let initialized = false;
 let checkingConfig = false;
@@ -43,7 +53,7 @@ let switchTimer=0;
 trackLiveState(root);
 mountChoiceControls(document.body);
 mountCenteredCollections(document.body);
-function requestStructural(){clearTimeout(switchTimer);switchTimer=setTimeout(()=>{if(!initialized||lastMountedHash!==location.hash||wantedRenderer()===activePlatform)return;const why=switchBlocked(root,route());if(why){noteDeferred(why);return;}void render(true).catch(console.error);},180);}
+function requestStructural(){clearTimeout(switchTimer);switchTimer=setTimeout(()=>{if(!initialized||gateHash()||lastMountedHash!==location.hash||wantedRenderer()===activePlatform)return;const why=switchBlocked(root,route());if(why){noteDeferred(why);return;}void render(true).catch(console.error);},180);}
 root.addEventListener("close",requestStructural,true);
 root.addEventListener("click",()=>{if(wantedRenderer()!==activePlatform)requestStructural();},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&wantedRenderer()!==activePlatform)requestStructural();});
@@ -67,46 +77,31 @@ function retryPlatformLater() {
 }
 
 
-function route() {
-  if (!location.hash || location.hash === config.routes.gate || location.hash === "#/kapu") return "gate";
-  if (location.hash === config.routes.home) return "home";
-  const sportMatch = /^#\/kezdolap\/sportsiker\/([a-z0-9-]+)$/.exec(location.hash);
-  if (sportMatch && featuredSportSuccesses(config).some((item) => item.id === sportMatch[1])) return "home";
-  const noticeMatch = /^#\/kezdolap\/tajekoztatas\/([a-z0-9-]+)$/.exec(location.hash);
-  if (noticeMatch && config.home.footer.notices.some((item) => item.id === noticeMatch[1])) return "home";
-  const eventMatch = /^#\/kezdolap\/esemeny\/([a-z0-9-]+)$/.exec(location.hash);
-  if (eventMatch && eventById(config,eventMatch[1])) return "home";
-  const calendarPageMatch = /^#\/oldal\/news-calendar\/esemeny\/([a-z0-9-]+)$/.exec(location.hash);
-  if (calendarPageMatch && eventById(config,calendarPageMatch[1])) return "page:news-calendar";
-  const newsMatch = /^#\/oldal\/(news-latest|news-announcements|news-archive)\/hir\/([a-z0-9-]+)$/.exec(location.hash);
-  if (newsMatch && config.publicNews.some((item)=>item.id===newsMatch[2] &&
-      (newsMatch[1]!=="news-announcements" || item.tags.includes("announcement")) &&
-      (newsMatch[1]==="news-announcements" || !item.tags.includes("announcement")))) {
-    return `page:${newsMatch[1]}`;
-  }
-  const archiveMatch = /^#\/oldal\/sports-results\/sportsiker\/([a-z0-9-]+)$/.exec(location.hash);
-  if (archiveMatch && archivedSportSuccesses(config).some((item) => item.id === archiveMatch[1])) {
-    return "page:sports-results";
-  }
-  if (/^#\/oldal\/information-documents\/dokumentum\/[a-z0-9-]{1,120}$/.test(location.hash)) return "page:information-documents";
-  const match = /^#\/oldal\/([a-z0-9-]+)(?:\/szakasz\/[a-z0-9-]+)?$/.exec(location.hash);
-  return match && getMenuPage(config, match[1]) ? `page:${match[1]}` : "home";
-}
+function route() { return resolveRoute(config,location.hash); }
 
 function mountView(platform, module, selectedRoute, snapshot=null) {
   if(!snapshot)resetSwitchState();
   const routeChanged = hasRendered && selectedRoute !== lastRenderedRoute;
+  routeAnimation?.cancel();routeAnimation=null;
   destroyCurrent();
   document.documentElement.dataset.platform = platform === "tablet" ? "mobile" : platform;
   document.documentElement.dataset.renderer = platform;
   document.documentElement.dataset.route = selectedRoute.startsWith("page:") ? "page" : selectedRoute;
   const menuPage = selectedRoute.startsWith("page:") ? getMenuPage(config, selectedRoute.slice(5)) : null;
-  document.title = menuPage ? `${menuPage.title} – ${config.site.fullName}` : config.site.fullName;
-  const destroyView = module.mount(root, config, selectedRoute) || (() => {});
+  document.title = selectedRoute==="not-found" ? `Az oldal nem található – ${config.site.fullName}` : menuPage ? `${menuPage.title} – ${config.site.fullName}` : config.site.fullName;
+  if(selectedRoute==='gate'){if(!visualGateActive){visualGateActive=true;gateConfirmed=false;pendingGateTarget=null;}}
+  else {visualGateActive=false;gateConfirmed=false;pendingGateTarget=null;}
+  const enterGate=()=>{gateConfirmed=true;const target=pendingGateTarget||config.routes.home;pendingGateTarget=null;location.hash=target;};
+  const destroyView = module.mount(root, config, selectedRoute, enterGate) || (() => {});
+  const destroyHub=mountHubNavigation(root,config,selectedRoute);
+  if(selectedRoute==="not-found")mountNotFound(root,config);
   const destroyPanel = mountLayoutPanel(root,config);
   const destroyViewport=mountViewportAdaptation(root,config),destroyLibrary=mountPageLibrary(root,config,selectedRoute),destroyWayfinding=mountWayfinding(root,config,selectedRoute);
-  destroyCurrent = () => { destroyWayfinding(); destroyViewport(); destroyLibrary(); destroyPanel(); destroyView(); };
+  destroyCurrent = () => { destroyHub(); destroyWayfinding(); destroyViewport(); destroyLibrary(); destroyPanel(); destroyView(); };
   if (routeChanged) window.scrollTo?.({ top:0, behavior:"instant" });
+  if(routeChanged&&lastRenderedRoute!=='gate'&&selectedRoute!=='gate'&&layoutNow().motion!=='reduced'){
+    const main=root.querySelector('main');if(main?.animate){const duration=platform==='desktop'?360:platform==='tablet'?300:220;routeAnimation=main.animate([{opacity:.55,transform:'perspective(1000px) rotateY(-2.5deg) translateX(8px)'},{opacity:1,transform:'none'}],{duration,easing:'cubic-bezier(.15,.7,.25,1)',fill:'none'});}
+  }
   if (hasRendered) {
     const searchDetailOpen = (selectedRoute.startsWith("page:news-") &&
       /^#\/oldal\/(news-latest|news-announcements|news-archive)\/hir\/[a-z0-9-]+$/.test(location.hash)) || (selectedRoute === "page:news-calendar" &&
@@ -114,7 +109,7 @@ function mountView(platform, module, selectedRoute, snapshot=null) {
       /^#\/kezdolap\/(sportsiker|tajekoztatas|esemeny)\/[a-z0-9-]+$/.test(location.hash)) ||
       (selectedRoute === "page:sports-results" &&
         /^#\/oldal\/sports-results\/sportsiker\/[a-z0-9-]+$/.test(location.hash));
-    const focusTarget = searchDetailOpen ? null : menuPage
+    const focusTarget = selectedRoute==="not-found" ? root.querySelector(".route-not-found h1") : searchDetailOpen ? null : menuPage
       ? root.querySelector(`.${platform === "tablet" ? "mobile" : platform}-page-title`)
       : selectedRoute === "home" ? root.querySelector(".home-brand")
       : root.querySelector(".gate-door-button");
@@ -128,6 +123,26 @@ function mountView(platform, module, selectedRoute, snapshot=null) {
   if(snapshot)restoreState(root,snapshot);
 }
 
+// Independently scheduled, validated same-release text/navigation refresh. Never
+// tear down an active dialog, a pending navigation or an opaque interaction.
+let refreshBusy=false,refreshNext={page:0,structure:0};
+async function tickContentRefresh(){
+ if(!initialized||config?.gateOnly||gateHash()||document.visibilityState==='hidden'||refreshBusy||inFlightRender||!activeModule||lastMountedHash!==location.hash)return;
+ const intervals=refreshIntervals(config),now=Date.now();
+ const kind=['structure','page'].filter(k=>now>=refreshNext[k]).sort((a,b)=>refreshNext[a]-refreshNext[b])[0];if(!kind)return;
+ const current=config,hash=location.hash,selected=route(),platform=activePlatform,epoch=serial;
+ if(switchBlocked(root,selected))return;
+ refreshBusy=true;refreshNext[kind]=now+intervals[kind];
+ try{
+  const candidate=await stageRefresh(current,selected,kind);if(!candidate)return;
+  if(!initialized||config!==current||hash!==location.hash||serial!==epoch||activePlatform!==platform||inFlightRender||document.visibilityState==='hidden'||switchBlocked(root,selected))return;
+  const snapshot=captureState(root);candidate.apply();
+  try{mountView(platform,activeModule,route(),snapshot);}
+  catch(error){candidate.rollback();mountView(platform,activeModule,selected,snapshot);throw error;}
+ }catch(error){console.warn('[Csanádi] A tartalmi frissítés nem alkalmazható; az előző érvényes adat megmarad.',error);}
+ finally{refreshBusy=false;}
+}
+setInterval(()=>{void tickContentRefresh();},5000);
 let inFlightRender=null;
 function render(structural=false){const key=JSON.stringify([location.hash,wantedRenderer(),structural]);if(inFlightRender?.key===key)return inFlightRender.promise;const promise=renderActual(structural).finally(()=>{if(inFlightRender?.promise===promise)inFlightRender=null;});inFlightRender={key,promise};return promise;}
 async function renderActual(structural=false) {
@@ -200,15 +215,19 @@ async function ensureFullConfig(){
   if(!config?.gateOnly)return;
   if(!fullConfigPromise)fullConfigPromise=(async()=>{
     const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),8000);
-    try{const u=new URL(settingsUrl);u.searchParams.set('check',String(Date.now()));
-      const {data:parsed,bytes,fetchMs,parseMs}=await fetchJSON(u,{cache:'no-store',signal:controller.signal});recordConfig(bytes,fetchMs,parseMs);const next=await hydrateStartupDomains(parsed);
+    try{const u=new URL(canonicalSettingsUrl);u.searchParams.set('check',String(Date.now()));
+      const {data:parsed,bytes,fetchMs,parseMs}=await fetchJSON(u,{cache:'no-store',signal:controller.signal});recordConfig(bytes,fetchMs,parseMs);const next=await attachStructure(await hydrateStartupDomains(parsed));
       if(next.release!==config.release||next.schemaVersion!==config.schemaVersion||next.gateOnly)throw Error('Eltérő tartalmi kiadás.');
       await ensurePage(next,"information-timetable");validateMenu(next,{deferDocuments:true});Object.defineProperty(next,'__staticContent',{value:true});config=next;configureResponsiveMedia(config.adaptiveLayout?.responsiveMedia);
     }finally{clearTimeout(timer);}
   })().finally(()=>{fullConfigPromise=null;});
   return fullConfigPromise;
 }
-function onHashChange(){void render().catch(console.error);}
+function onHashChange(){
+ const policy=gateRoutePolicy({family:physicalDeviceFamily(),active:visualGateActive,confirmed:gateConfirmed,requested:location.hash,gate:config.routes.gate});
+ if(policy.blocked){pendingGateTarget=location.hash;const u=new URL(location.href);u.hash=policy.hash;history.replaceState(history.state,'',u);return;}
+ void render().catch(console.error);
+}
 function clearRetry() {
   clearTimeout(retryTimer);
   retryTimer = 0;
@@ -245,10 +264,10 @@ async function loadConfig() {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
   try {
-    const freshSettings = new URL(gateHash()?"gate-config.json":settingsUrl,settingsUrl);
+    const freshSettings = new URL(gateHash()?"gate-config.json":canonicalSettingsUrl,settingsUrl);
     freshSettings.searchParams.set("check", String(Date.now()));
     
-    const {data:parsed,bytes,fetchMs,parseMs}=await fetchJSON(freshSettings,{cache:"no-store",signal:controller.signal});recordConfig(bytes,fetchMs,parseMs);const nextConfig=await hydrateStartupDomains(parsed);
+    const {data:parsed,bytes,fetchMs,parseMs}=await fetchJSON(freshSettings,{cache:"no-store",signal:controller.signal});recordConfig(bytes,fetchMs,parseMs);const nextConfig=await attachStructure(await hydrateStartupDomains(parsed));
     if (nextConfig?.schemaVersion !== "2.30" || !nextConfig.routes?.home ||
       nextConfig.routes.gate !== "#/" || nextConfig.gate?.frames !== 30) {
       throw new Error("A honlap JSON-beállításai hibásak.");
@@ -287,6 +306,7 @@ async function loadConfig() {
       await render();
     } while (requestedHash !== location.hash || requestedMobile !== wantedRenderer() || !activeModule);
     initialized = true;
+    const intervals=refreshIntervals(config);refreshNext={page:Date.now()+intervals.page,structure:Date.now()+intervals.structure};
     offlineView = null;
     failedAttempts = 0;
     clearRetry();

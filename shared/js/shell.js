@@ -1,5 +1,5 @@
-import { element } from "./dom.js?v=2.96";
-import { searchSite } from "./search-index.js?v=2.96";
+import { element } from "./dom.js?v=3.0";
+import { searchSite } from "./search-index.js?v=3.0";
 
 /** Kizárólag közös adatelérés, ikonok és lábléc.
  * Fejlécet itt szándékosan NEM építünk: azt a két platform a saját fájljában teszi. */

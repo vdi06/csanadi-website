@@ -1,7 +1,8 @@
-import { element as el } from './dom.js?v=2.96';
+import {attachWindowTools} from "./components/window-tools30.js?v=3.0";
+import { element as el } from './dom.js?v=3.0';
 const norm = x => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu-HU');
 const btn = (text,cl='content-action')=>el('button',{text,className:cl,attributes:{type:'button'}});
-import { validateRecommendations, recommendPages, recommendationPreview, recommendationRoutes } from './recommendations.js?v=2.96';
+import { validateRecommendations, recommendPages, recommendationPreview, recommendationRoutes } from './recommendations.js?v=3.0';
 export function validateExpansion(config){
  const e=config.contentExpansion;if(!e||e.schema!=='1.0')throw new Error('Hiányzó tartalombővítési adatok.');
  const ids=new Set(config.menu.items.flatMap(g=>g.children.map(p=>p.id)));
@@ -38,14 +39,14 @@ export function openContentDialog({title,views,trigger,restore,large=false,initi
  let ix=Number.isInteger(initialIndex)?Math.max(0,Math.min(initialIndex,views.length-1)):0,finished=false;
  function display(){body.replaceChildren(views[ix]());prev.disabled=ix===0;next.disabled=ix===views.length-1;status.textContent=`${ix+1} / ${views.length}`;body.scrollTop=0;}
  const nav=el('nav',{className:'content-dialog-nav',attributes:{'aria-label':'Részletek lapozása'}},prev,status,next);nav.hidden=views.length===1;
- dialog.append(el('header',{className:'content-dialog-head'},heading,close),body,nav);
+ const header=el('header',{className:'content-dialog-head'},heading,close);dialog.append(header,body,nav);const windowTools=attachWindowTools(dialog,header,{kind:'content',resizable:true});
  const old=document.body.style.overflow, oldScroll=window.scrollY;document.body.append(dialog);document.body.style.overflow='hidden';
  const priorState=history.state;let hasHistory=false;
- function finish(pop){if(finished)return;finished=true;current=null;window.removeEventListener('popstate',onPop);window.removeEventListener('hashchange',onHash);document.body.style.overflow=old;try{dialog.close();}catch{}dialog.remove();restore?.();if(trigger?.isConnected){trigger.focus({preventScroll:true});window.scrollTo({top:oldScroll,behavior:'instant'});}if(!pop&&hasHistory&&history.state?.contentDialog===historyId){history.replaceState(priorState,'',location.href);}}
+ function finish(pop){if(finished)return;finished=true;current=null;windowTools.destroy();window.removeEventListener('popstate',onPop);window.removeEventListener('hashchange',onHash);document.body.style.overflow=old;try{dialog.close();}catch{}dialog.remove();restore?.();if(trigger?.isConnected){trigger.focus({preventScroll:true});window.scrollTo({top:oldScroll,behavior:'instant'});}if(!pop&&hasHistory&&history.state?.contentDialog===historyId){history.replaceState(priorState,'',location.href);}}
  function onPop(){finish(true);}
  function onHash(){finish(true);}
  function dismiss(){if(hasHistory&&history.state?.contentDialog===historyId){finish(true);history.back();}else finish(true);}
- current={finish};display();try{dialog.showModal();}catch(e){finish(false);return false;}
+ current={finish};display();try{dialog.showModal();windowTools.apply();}catch(e){finish(false);return false;}
  try{history.pushState({...priorState,contentDialog:historyId},'',location.href);hasHistory=true;}catch{}
  window.addEventListener('popstate',onPop);window.addEventListener('hashchange',onHash);
  dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();dismiss();return;}if(event.key!=='Tab')return;const focusables=[...dialog.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')].filter(n=>n.tabIndex>=0 && !n.closest('[hidden],[inert]') && n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden');if(!focusables.length){event.preventDefault();heading.focus();return;}const first=focusables[0],last=focusables.at(-1),active=document.activeElement;if(!dialog.contains(active)||event.shiftKey&&(active===first||!focusables.includes(active))||!event.shiftKey&&(active===last||!focusables.includes(active))){event.preventDefault();(event.shiftKey?last:first).focus({preventScroll:true});}});

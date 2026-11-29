@@ -1,1 +1,1843 @@
-{"release":"2.96","id":"media","schema":"domain-1","data":{"eyebrow":"KÉPEK ÉS TÖRTÉNETEK","searchLabel":"Keresés a képek között","searchPlaceholder":"Keresés címre vagy témára…","detailsLabel":"Kép részletei","note":"A válogatás az iskola honlapjához készült illusztrációs képanyagból áll. A képek nem tekinthetők ellenőrzött eseményfotóknak.","categories":[{"id":"all","label":"Összes kép"},{"id":"sport","label":"Sport"},{"id":"tanulas","label":"Tanulás"},{"id":"kozosseg","label":"Közösség"},{"id":"iskola","label":"Iskolai környezet"}],"items":[{"id":"sport","category":"sport","title":"Mozgásban a közösség","src":"./shared/assets/media/web/desktop-hero/hero-sport-2026.webp","alt":"Sportolást bemutató illusztráció","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/sports-disciplines","album":{"sport":"altalanos","schoolYear":"2026-2027","event":"nincs"},"provenance":"illustration"},{"id":"atletika","category":"sport","title":"Atlétika és lendület","src":"./shared/assets/media/web/desktop-hero/hero-athletics-new.webp","alt":"Atlétikai sporttevékenységet illusztráló kép","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/sports-disciplines","album":{"sport":"atletika","schoolYear":"nincs","event":"nincs"},"provenance":"illustration"},{"id":"labdarugas","category":"sport","title":"Labdarúgás","src":"./shared/assets/media/web/desktop-hero/hero-football-new.webp","alt":"Labdarúgást bemutató illusztráció","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/sports-disciplines","album":{"sport":"labdarugas","schoolYear":"nincs","event":"nincs"},"provenance":"illustration"},{"id":"roplabda","category":"sport","title":"Röplabda","src":"./shared/assets/media/web/desktop-hero/hero-volleyball-new.webp","alt":"Röplabdát bemutató illusztráció","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/sports-disciplines","album":{"sport":"roplabda","schoolYear":"nincs","event":"nincs"},"provenance":"illustration"},{"id":"kezilabda","category":"sport","title":"Kézilabda","src":"./shared/assets/media/web/desktop-hero/hero-handball-new.webp","alt":"Kézilabdát bemutató illusztráció","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/sports-disciplines","album":{"sport":"kezilabda","schoolYear":"nincs","event":"nincs"},"provenance":"illustration"},{"id":"uszas","category":"sport","title":"Úszás","src":"./shared/assets/media/web/desktop-hero/swimming-1600.webp","alt":"Úszást bemutató illusztráció","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/sports-disciplines","album":{"sport":"uszas","schoolYear":"nincs","event":"nincs"},"provenance":"illustration"},{"id":"asztalitenisz","category":"sport","title":"Asztalitenisz","src":"./shared/assets/media/web/desktop-hero/hero-table-tennis-new.webp","alt":"Asztaliteniszt bemutató illusztráció","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/sports-disciplines","album":{"sport":"asztalitenisz","schoolYear":"nincs","event":"nincs"},"provenance":"illustration"},{"id":"sportnap","category":"sport","title":"Sportnap hangulata","src":"./shared/assets/media/web/mobile-story/kozosseg-01-sportsday.webp","alt":"Iskolai sportnap hangulatát szemléltető illusztráció","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/sports-disciplines","album":{"sport":"altalanos","schoolYear":"2026-2027","event":"sportnap"},"provenance":"illustration"},{"id":"digitalis","category":"tanulas","title":"Digitális tanulás","src":"./shared/assets/media/web/desktop-hero/hero-digital-new.webp","alt":"Digitális tanulási helyzetet illusztráló kép","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/education-resources","album":{"sport":"nincs","schoolYear":"2026-2027","event":"nincs"},"provenance":"illustration"},{"id":"labor","category":"tanulas","title":"Felfedezés és labor","src":"./shared/assets/media/web/desktop-hero/hero-laboratory-new.webp","alt":"Tudományos felfedezést bemutató illusztráció","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/education-resources","album":{"sport":"nincs","schoolYear":"nincs","event":"nincs"},"provenance":"illustration"},{"id":"konyvtar","category":"tanulas","title":"Könyvtári világ","src":"./shared/assets/media/web/desktop-hero/hero-library-new.webp","alt":"Könyvtári olvasást bemutató illusztráció","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/education-resources","album":{"sport":"nincs","schoolYear":"nincs","event":"nincs"},"provenance":"illustration"},{"id":"robotika","category":"tanulas","title":"Robotika","src":"./shared/assets/media/web/mobile-story/tudas-05-robotics.webp","alt":"Robotikát szemléltető illusztráció","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/education-resources","album":{"sport":"nincs","schoolYear":"nincs","event":"nincs"},"provenance":"illustration"},{"id":"tudas","category":"tanulas","title":"Tanulás és tudás","src":"./shared/assets/media/web/desktop-hero/hero-oktatas-2026.webp","alt":"Oktatási életképet illusztráló kép","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/education-resources","album":{"sport":"nincs","schoolYear":"2026-2027","event":"nincs"},"provenance":"illustration"},{"id":"matematika","category":"tanulas","title":"Matematikai gondolkodás","src":"./shared/assets/media/web/mobile-story/tudas-04-mathematics.webp","alt":"Matematikai tanulást illusztráló kép","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/education-resources","album":{"sport":"nincs","schoolYear":"nincs","event":"nincs"},"provenance":"illustration"},{"id":"kozosseg","category":"kozosseg","title":"Iskolai közösség","src":"./shared/assets/media/web/desktop-hero/hero-community-2026.webp","alt":"Iskolai közösségi hangulatot illusztráló kép","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/news-events","album":{"sport":"nincs","schoolYear":"2026-2027","event":"nincs"},"provenance":"illustration"},{"id":"unnep","category":"kozosseg","title":"Közös ünnepek","src":"./shared/assets/media/web/mobile-story/kozosseg-06-celebration.webp","alt":"Iskolai ünnepi hangulatot illusztráló kép","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/news-events","album":{"sport":"nincs","schoolYear":"2026-2027","event":"unnepseg"},"provenance":"illustration"},{"id":"onkentes","category":"kozosseg","title":"Közösségi szolgálat","src":"./shared/assets/media/web/mobile-story/kozosseg-03-volunteers.webp","alt":"Önkéntes közösségi munkát illusztráló kép","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/news-events","album":{"sport":"nincs","schoolYear":"2026-2027","event":"kozossegi-szolgalat"},"provenance":"illustration"},{"id":"diaktanacs","category":"kozosseg","title":"Diákközösség","src":"./shared/assets/media/web/mobile-story/kozosseg-02-student-council.webp","alt":"Diákok közös munkáját illusztráló kép","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/news-events","album":{"sport":"nincs","schoolYear":"2026-2027","event":"nincs"},"provenance":"illustration"},{"id":"iskola","category":"iskola","title":"Az iskola épülete","src":"./shared/assets/media/web/desktop-hero/bejarat-1600.webp","alt":"Iskolai épület bejáratát bemutató kép","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/school-introduction","album":{"sport":"nincs","schoolYear":"2026-2027","event":"nincs"},"provenance":"illustration"},{"id":"termeszet","category":"iskola","title":"Környezeti nevelés","src":"./shared/assets/media/web/desktop-hero/hero-nature-new.webp","alt":"Természetközeli tanulást illusztráló kép","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/school-introduction","album":{"sport":"nincs","schoolYear":"nincs","event":"nincs"},"provenance":"illustration"},{"id":"muhely","category":"iskola","title":"Alkotóműhely","src":"./shared/assets/media/web/desktop-hero/hero-workshop-new.webp","alt":"Kézműves alkotóműhelyt illusztráló kép","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/school-introduction","album":{"sport":"nincs","schoolYear":"nincs","event":"nincs"},"provenance":"illustration"},{"id":"kozos-terek","category":"iskola","title":"Közös terek","src":"./shared/assets/media/web/mobile-story/kozosseg-04-corridor.webp","alt":"Iskolai közösségi teret illusztráló kép","caption":"Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.","href":"#/oldal/school-introduction","album":{"sport":"nincs","schoolYear":"nincs","event":"nincs"},"provenance":"illustration"},{"id":"info-tanulasi-ciklus","category":"tanulas","title":"Tanulási ciklus – infografika","src":"./shared/assets/media/web/imported/info-tanulasi-ciklus.webp","alt":"Tanulási ciklus: Cél, Gyakorlás, Felidézés, Ellenőrzés","caption":"Saját készítésű szemléltető ábra. Cél → Gyakorlás → Felidézés → Ellenőrzés.","href":"#/oldal/education-study-skills","album":{"sport":"nincs","schoolYear":"nincs","event":"nincs"},"provenance":"illustration","publication":"published"},{"id":"info-forrasellenorzes","category":"tanulas","title":"Forrásellenőrzés – infografika","src":"./shared/assets/media/web/imported/info-forrasellenorzes.webp","alt":"Forrásellenőrzés: Szerző, Dátum, Bizonyíték, Összevetés","caption":"Saját készítésű szemléltető ábra. Szerző → Dátum → Bizonyíték → Összevetés.","href":"#/oldal/education-digital-safety","album":{"sport":"nincs","schoolYear":"nincs","event":"nincs"},"provenance":"illustration","publication":"published"},{"id":"info-sportterheles","category":"sport","title":"Terhelés és regeneráció – infografika","src":"./shared/assets/media/web/imported/info-sportterheles.webp","alt":"Terhelés és regeneráció: Tervezés, Mozgás, Pihenés, Értékelés","caption":"Saját készítésű szemléltető ábra. Tervezés → Mozgás → Pihenés → Értékelés.","href":"#/oldal/sports-wellbeing","album":{"sport":"altalanos","schoolYear":"nincs","event":"nincs"},"provenance":"illustration","publication":"published"},{"id":"info-felveteli-terv","category":"iskola","title":"Felvételi tervezés – infografika","src":"./shared/assets/media/web/imported/info-felveteli-terv.webp","alt":"Felvételi tervezés: Tájékozódás, Határidők, Jelentkezés, Ellenőrzés","caption":"Saját készítésű szemléltető ábra. Tájékozódás → Határidők → Jelentkezés → Ellenőrzés.","href":"#/oldal/admission-checklist","album":{"sport":"nincs","schoolYear":"nincs","event":"nincs"},"provenance":"illustration","publication":"published"},{"id":"info-adatertelmezes","category":"tanulas","title":"Adatértelmezés – infografika","src":"./shared/assets/media/web/imported/info-adatertelmezes.webp","alt":"Adatértelmezés: Adat, Egység, Diagram, Következtetés","caption":"Saját készítésű szemléltető ábra. Adat → Egység → Diagram → Következtetés.","href":"#/oldal/sports-statistics","album":{"sport":"nincs","schoolYear":"nincs","event":"nincs"},"provenance":"illustration","publication":"published"},{"id":"info-fair-play","category":"sport","title":"Sportszerűség – infografika","src":"./shared/assets/media/web/imported/info-fair-play.webp","alt":"Sportszerűség: Szabály, Tisztelet, Együttműködés, Felelősség","caption":"Saját készítésű szemléltető ábra. Szabály → Tisztelet → Együttműködés → Felelősség.","href":"#/oldal/sports-knowledge","album":{"sport":"altalanos","schoolYear":"nincs","event":"nincs"},"provenance":"illustration","publication":"published"},{"id":"info-kozossegi-ut","category":"kozosseg","title":"Közösségi szolgálat – infografika","src":"./shared/assets/media/web/imported/info-kozossegi-ut.webp","alt":"Közösségi szolgálat: Egyeztetés, Tevékenység, Igazolás, Visszatekintés","caption":"Saját készítésű szemléltető ábra. Egyeztetés → Tevékenység → Igazolás → Visszatekintés.","href":"#/oldal/information-service","album":{"sport":"nincs","schoolYear":"nincs","event":"nincs"},"provenance":"illustration","publication":"published"},{"id":"info-digitalis-feladat","category":"tanulas","title":"Digitális feladat beadása – infografika","src":"./shared/assets/media/web/imported/info-digitalis-feladat.webp","alt":"Digitális feladat beadása: Fájlnév, Tartalom, Megnyitás, Beadás","caption":"Saját készítésű szemléltető ábra. Fájlnév → Tartalom → Megnyitás → Beadás.","href":"#/oldal/education-digital","album":{"sport":"nincs","schoolYear":"nincs","event":"nincs"},"provenance":"illustration","publication":"published"}],"desktopInitialCount":9,"mobileInitialCount":6,"loadStep":6,"albumInfo":"A jelenlegi bemutatóképek illusztrációk. A tanévi és rendezvényi csoportosítás önmagában nem igazol megtörtént eseményt. Új fotó csak szerkesztői ellenőrzés után jelenhet meg.","albums":{"sport":[{"id":"all","label":"Minden sportág"},{"id":"atletika","label":"Atlétika","coverId":"atletika","featured":true,"description":"Atlétika témájú, szerkesztői illusztrációkat tartalmazó képalbum.","cover":"./shared/assets/media/gallery/covers/sport-atletika.webp"},{"id":"labdarugas","label":"Labdarúgás","coverId":"labdarugas","featured":true,"description":"Labdarúgás témájú, szerkesztői illusztrációkat tartalmazó képalbum.","cover":"./shared/assets/media/gallery/covers/sport-labdarugas.webp"},{"id":"roplabda","label":"Röplabda","coverId":"roplabda","featured":true,"description":"Röplabda témájú, szerkesztői illusztrációkat tartalmazó képalbum.","cover":"./shared/assets/media/gallery/covers/sport-roplabda.webp"},{"id":"kezilabda","label":"Kézilabda","coverId":"kezilabda","featured":false,"description":"Kézilabda témájú, szerkesztői illusztrációkat tartalmazó képalbum.","cover":"./shared/assets/media/gallery/covers/sport-kezilabda.webp"},{"id":"uszas","label":"Úszás","coverId":"uszas","featured":false,"description":"Úszás témájú, szerkesztői illusztrációkat tartalmazó képalbum.","cover":"./shared/assets/media/gallery/covers/sport-uszas.webp"},{"id":"asztalitenisz","label":"Asztalitenisz","coverId":"asztalitenisz","featured":false,"description":"Asztalitenisz témájú, szerkesztői illusztrációkat tartalmazó képalbum.","cover":"./shared/assets/media/gallery/covers/sport-asztalitenisz.webp"},{"id":"altalanos","label":"Általános sport","coverId":"sport","featured":false,"description":"Általános sport témájú, szerkesztői illusztrációkat tartalmazó képalbum.","cover":"./shared/assets/media/gallery/covers/sport-altalanos.webp"},{"id":"nincs","label":"Nem sportági","coverId":"digitalis","featured":false,"description":"Nem sportági témájú, szerkesztői illusztrációkat tartalmazó képalbum.","cover":"./shared/assets/media/gallery/covers/sport-nincs.webp"}],"schoolYear":[{"id":"all","label":"Minden tanév"},{"id":"2026-2027","label":"2026/2027 – bemutatóalbum","coverId":"sport","featured":true,"description":"2026/2027 – bemutatóalbum: tanévhez rendelt bemutatóképek, nem hitelesített eseményfotók.","cover":"./shared/assets/media/gallery/covers/schoolYear-2026-2027.webp"},{"id":"nincs","label":"Tanévhez nem rendelt","coverId":"atletika","featured":false,"description":"Tanévhez nem rendelt: tanévhez rendelt bemutatóképek, nem hitelesített eseményfotók.","cover":"./shared/assets/media/gallery/covers/schoolYear-nincs.webp"}],"event":[{"id":"all","label":"Minden rendezvény"},{"id":"sportnap","label":"Sportnap – illusztráció","coverId":"sportnap","featured":true,"description":"Sportnap – illusztráció: rendezvénytémájú illusztrációk, nem dokumentált fotóbeszámoló.","cover":"./shared/assets/media/gallery/covers/event-sportnap.webp"},{"id":"unnepseg","label":"Iskolai ünnep – illusztráció","coverId":"unnep","featured":false,"description":"Iskolai ünnep – illusztráció: rendezvénytémájú illusztrációk, nem dokumentált fotóbeszámoló.","cover":"./shared/assets/media/gallery/covers/event-unnepseg.webp"},{"id":"kozossegi-szolgalat","label":"Közösségi szolgálat – illusztráció","coverId":"onkentes","featured":false,"description":"Közösségi szolgálat – illusztráció: rendezvénytémájú illusztrációk, nem dokumentált fotóbeszámoló.","cover":"./shared/assets/media/gallery/covers/event-kozossegi-szolgalat.webp"},{"id":"nincs","label":"Nem rendezvényhez rendelt","coverId":"sport","featured":false,"description":"Nem rendezvényhez rendelt: rendezvénytémájú illusztrációk, nem dokumentált fotóbeszámoló.","cover":"./shared/assets/media/gallery/covers/event-nincs.webp"}]},"editorNotice":"A szerkesztő kizárólag localhost környezetben nyílik meg. Az adatok módosítása nem publikál automatikusan: az exportált site.json kézi ellenőrzést és visszamásolást igényel.","premiumAlbums":{"title":"Kiemelt képalbumok","intro":"Sportági, tanévi és rendezvényi albumok egyedi borítókkal, képszámmal és gyors megnyitással.","openedLabel":"Megnyitott album","dimensions":["sport","schoolYear","event"],"shareLabel":"Megosztási metaadat (szerkesztői használat)","disclaimer":"Bemutatóképek – a csoportosítás nem igazol megtörtént eseményt."}}}
+{
+  "release": "3.0",
+  "id": "media",
+  "schema": "domain-1",
+  "data": {
+    "eyebrow": "KÉPEK ÉS TÖRTÉNETEK",
+    "searchLabel": "Keresés a képek között",
+    "searchPlaceholder": "Keresés címre vagy témára…",
+    "detailsLabel": "Kép részletei",
+    "note": "Szerkesztői illusztrációk és eredeti szemléltető grafikák. Nem hitelesített eseményfotók. Az egyes képek forrás- és felhasználási státuszát a képnézegető jelzi.",
+    "categories": [
+      {
+        "id": "all",
+        "label": "Összes kép"
+      },
+      {
+        "id": "sport",
+        "label": "Sport"
+      },
+      {
+        "id": "tanulas",
+        "label": "Tanulás"
+      },
+      {
+        "id": "kozosseg",
+        "label": "Közösség"
+      },
+      {
+        "id": "iskola",
+        "label": "Iskolai környezet"
+      }
+    ],
+    "items": [
+      {
+        "id": "sport",
+        "category": "sport",
+        "title": "Mozgásban a közösség",
+        "src": "./shared/assets/media/web/desktop-hero/hero-sport-2026.webp",
+        "alt": "Sportolást bemutató illusztráció",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "altalanos",
+          "schoolYear": "2026-2027",
+          "event": "nincs"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "atletika",
+        "category": "sport",
+        "title": "Atlétika és lendület",
+        "src": "./shared/assets/media/web/desktop-hero/hero-athletics-new.webp",
+        "alt": "Atlétikai sporttevékenységet illusztráló kép",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "atletika",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "labdarugas",
+        "category": "sport",
+        "title": "Labdarúgás",
+        "src": "./shared/assets/media/web/desktop-hero/hero-football-new.webp",
+        "alt": "Labdarúgást bemutató illusztráció",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "labdarugas",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "roplabda",
+        "category": "sport",
+        "title": "Röplabda",
+        "src": "./shared/assets/media/web/desktop-hero/hero-volleyball-new.webp",
+        "alt": "Röplabdát bemutató illusztráció",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "roplabda",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "kezilabda",
+        "category": "sport",
+        "title": "Kézilabda",
+        "src": "./shared/assets/media/web/desktop-hero/hero-handball-new.webp",
+        "alt": "Kézilabdát bemutató illusztráció",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "kezilabda",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "uszas",
+        "category": "sport",
+        "title": "Úszás",
+        "src": "./shared/assets/media/web/desktop-hero/swimming-1600.webp",
+        "alt": "Úszást bemutató illusztráció",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "uszas",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "asztalitenisz",
+        "category": "sport",
+        "title": "Asztalitenisz",
+        "src": "./shared/assets/media/web/desktop-hero/hero-table-tennis-new.webp",
+        "alt": "Asztaliteniszt bemutató illusztráció",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "asztalitenisz",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "sportnap",
+        "category": "sport",
+        "title": "Sportnap hangulata",
+        "src": "./shared/assets/media/web/mobile-story/kozosseg-01-sportsday.webp",
+        "alt": "Iskolai sportnap hangulatát szemléltető illusztráció",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "altalanos",
+          "schoolYear": "2026-2027",
+          "event": "sportnap"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "digitalis",
+        "category": "tanulas",
+        "title": "Digitális tanulás",
+        "src": "./shared/assets/media/web/desktop-hero/hero-digital-new.webp",
+        "alt": "Digitális tanulási helyzetet illusztráló kép",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/education-resources",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "2026-2027",
+          "event": "nincs"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "labor",
+        "category": "tanulas",
+        "title": "Felfedezés és labor",
+        "src": "./shared/assets/media/web/desktop-hero/hero-laboratory-new.webp",
+        "alt": "Tudományos felfedezést bemutató illusztráció",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/education-resources",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "konyvtar",
+        "category": "tanulas",
+        "title": "Könyvtári világ",
+        "src": "./shared/assets/media/web/desktop-hero/hero-library-new.webp",
+        "alt": "Könyvtári olvasást bemutató illusztráció",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/education-resources",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "robotika",
+        "category": "tanulas",
+        "title": "Robotika",
+        "src": "./shared/assets/media/web/mobile-story/tudas-05-robotics.webp",
+        "alt": "Robotikát szemléltető illusztráció",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/education-resources",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "tudas",
+        "category": "tanulas",
+        "title": "Tanulás és tudás",
+        "src": "./shared/assets/media/web/desktop-hero/hero-oktatas-2026.webp",
+        "alt": "Oktatási életképet illusztráló kép",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/education-resources",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "2026-2027",
+          "event": "nincs"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "matematika",
+        "category": "tanulas",
+        "title": "Matematikai gondolkodás",
+        "src": "./shared/assets/media/web/mobile-story/tudas-04-mathematics.webp",
+        "alt": "Matematikai tanulást illusztráló kép",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/education-resources",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "kozosseg",
+        "category": "kozosseg",
+        "title": "Iskolai közösség",
+        "src": "./shared/assets/media/web/desktop-hero/hero-community-2026.webp",
+        "alt": "Iskolai közösségi hangulatot illusztráló kép",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/news-events",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "2026-2027",
+          "event": "nincs"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "unnep",
+        "category": "kozosseg",
+        "title": "Közös ünnepek",
+        "src": "./shared/assets/media/web/mobile-story/kozosseg-06-celebration.webp",
+        "alt": "Iskolai ünnepi hangulatot illusztráló kép",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/news-events",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "2026-2027",
+          "event": "unnepseg"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "onkentes",
+        "category": "kozosseg",
+        "title": "Közösségi szolgálat",
+        "src": "./shared/assets/media/web/mobile-story/kozosseg-03-volunteers.webp",
+        "alt": "Önkéntes közösségi munkát illusztráló kép",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/news-events",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "2026-2027",
+          "event": "kozossegi-szolgalat"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "diaktanacs",
+        "category": "kozosseg",
+        "title": "Diákközösség",
+        "src": "./shared/assets/media/web/mobile-story/kozosseg-02-student-council.webp",
+        "alt": "Diákok közös munkáját illusztráló kép",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/news-events",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "2026-2027",
+          "event": "nincs"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "iskola",
+        "category": "iskola",
+        "title": "Az iskola épülete",
+        "src": "./shared/assets/media/web/desktop-hero/bejarat-1600.webp",
+        "alt": "Iskolai épület bejáratát bemutató kép",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/school-introduction",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "2026-2027",
+          "event": "nincs"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "termeszet",
+        "category": "iskola",
+        "title": "Környezeti nevelés",
+        "src": "./shared/assets/media/web/desktop-hero/hero-nature-new.webp",
+        "alt": "Természetközeli tanulást illusztráló kép",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/school-introduction",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "muhely",
+        "category": "iskola",
+        "title": "Alkotóműhely",
+        "src": "./shared/assets/media/web/desktop-hero/hero-workshop-new.webp",
+        "alt": "Kézműves alkotóműhelyt illusztráló kép",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/school-introduction",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "kozos-terek",
+        "category": "iskola",
+        "title": "Közös terek",
+        "src": "./shared/assets/media/web/mobile-story/kozosseg-04-corridor.webp",
+        "alt": "Iskolai közösségi teret illusztráló kép",
+        "caption": "Illusztrációs képi tartalom a Csanádi Sportiskola honlapjáról.",
+        "href": "#/oldal/school-introduction",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration"
+      },
+      {
+        "id": "info-tanulasi-ciklus",
+        "category": "tanulas",
+        "title": "Tanulási ciklus – infografika",
+        "src": "./shared/assets/media/web/imported/info-tanulasi-ciklus.webp",
+        "alt": "Tanulási ciklus: Cél, Gyakorlás, Felidézés, Ellenőrzés",
+        "caption": "Saját készítésű szemléltető ábra. Cél → Gyakorlás → Felidézés → Ellenőrzés.",
+        "href": "#/oldal/education-study-skills",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published"
+      },
+      {
+        "id": "info-forrasellenorzes",
+        "category": "tanulas",
+        "title": "Forrásellenőrzés – infografika",
+        "src": "./shared/assets/media/web/imported/info-forrasellenorzes.webp",
+        "alt": "Forrásellenőrzés: Szerző, Dátum, Bizonyíték, Összevetés",
+        "caption": "Saját készítésű szemléltető ábra. Szerző → Dátum → Bizonyíték → Összevetés.",
+        "href": "#/oldal/education-digital-safety",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published"
+      },
+      {
+        "id": "info-sportterheles",
+        "category": "sport",
+        "title": "Terhelés és regeneráció – infografika",
+        "src": "./shared/assets/media/web/imported/info-sportterheles.webp",
+        "alt": "Terhelés és regeneráció: Tervezés, Mozgás, Pihenés, Értékelés",
+        "caption": "Saját készítésű szemléltető ábra. Tervezés → Mozgás → Pihenés → Értékelés.",
+        "href": "#/oldal/sports-wellbeing",
+        "album": {
+          "sport": "altalanos",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published"
+      },
+      {
+        "id": "info-felveteli-terv",
+        "category": "iskola",
+        "title": "Felvételi tervezés – infografika",
+        "src": "./shared/assets/media/web/imported/info-felveteli-terv.webp",
+        "alt": "Felvételi tervezés: Tájékozódás, Határidők, Jelentkezés, Ellenőrzés",
+        "caption": "Saját készítésű szemléltető ábra. Tájékozódás → Határidők → Jelentkezés → Ellenőrzés.",
+        "href": "#/oldal/admission-checklist",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published"
+      },
+      {
+        "id": "info-adatertelmezes",
+        "category": "tanulas",
+        "title": "Adatértelmezés – infografika",
+        "src": "./shared/assets/media/web/imported/info-adatertelmezes.webp",
+        "alt": "Adatértelmezés: Adat, Egység, Diagram, Következtetés",
+        "caption": "Saját készítésű szemléltető ábra. Adat → Egység → Diagram → Következtetés.",
+        "href": "#/oldal/sports-statistics",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published"
+      },
+      {
+        "id": "info-fair-play",
+        "category": "sport",
+        "title": "Sportszerűség – infografika",
+        "src": "./shared/assets/media/web/imported/info-fair-play.webp",
+        "alt": "Sportszerűség: Szabály, Tisztelet, Együttműködés, Felelősség",
+        "caption": "Saját készítésű szemléltető ábra. Szabály → Tisztelet → Együttműködés → Felelősség.",
+        "href": "#/oldal/sports-knowledge",
+        "album": {
+          "sport": "altalanos",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published"
+      },
+      {
+        "id": "info-kozossegi-ut",
+        "category": "kozosseg",
+        "title": "Közösségi szolgálat – infografika",
+        "src": "./shared/assets/media/web/imported/info-kozossegi-ut.webp",
+        "alt": "Közösségi szolgálat: Egyeztetés, Tevékenység, Igazolás, Visszatekintés",
+        "caption": "Saját készítésű szemléltető ábra. Egyeztetés → Tevékenység → Igazolás → Visszatekintés.",
+        "href": "#/oldal/information-service",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published"
+      },
+      {
+        "id": "info-digitalis-feladat",
+        "category": "tanulas",
+        "title": "Digitális feladat beadása – infografika",
+        "src": "./shared/assets/media/web/imported/info-digitalis-feladat.webp",
+        "alt": "Digitális feladat beadása: Fájlnév, Tartalom, Megnyitás, Beadás",
+        "caption": "Saját készítésű szemléltető ábra. Fájlnév → Tartalom → Megnyitás → Beadás.",
+        "href": "#/oldal/education-digital",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published"
+      },
+      {
+        "id": "ill30-futopalya",
+        "category": "sport",
+        "title": "Futópálya",
+        "src": "./shared/assets/media/web/imported/ill30-futopalya.webp",
+        "alt": "Futópálya íves sávokkal és rajtvonalakkal",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "atletika",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-tavolugras",
+        "category": "sport",
+        "title": "Távolugrás",
+        "src": "./shared/assets/media/web/imported/ill30-tavolugras.webp",
+        "alt": "Nekifutó sáv, elugródeszka és homokgödör",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "atletika",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-labdarugas-palya",
+        "category": "sport",
+        "title": "Labdarúgópálya",
+        "src": "./shared/assets/media/web/imported/ill30-labdarugas-palya.webp",
+        "alt": "Felülnézeti futballpálya kapukkal és tizenhatosokkal",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "labdarugas",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-roplabda-palya",
+        "category": "sport",
+        "title": "Röplabdapálya",
+        "src": "./shared/assets/media/web/imported/ill30-roplabda-palya.webp",
+        "alt": "Pálya hálóval, támadóvonalakkal és labdával",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "roplabda",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-kezilabda-palya",
+        "category": "sport",
+        "title": "Kézilabdapálya",
+        "src": "./shared/assets/media/web/imported/ill30-kezilabda-palya.webp",
+        "alt": "Pálya a kapuelőtér ívével és kapukkal",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "kezilabda",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-uszomedence",
+        "category": "sport",
+        "title": "Úszómedence",
+        "src": "./shared/assets/media/web/imported/ill30-uszomedence.webp",
+        "alt": "Hat úszósáv, rajtkövek és vízfelszín",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "uszas",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-asztalitenisz-asztal",
+        "category": "sport",
+        "title": "Asztalitenisz",
+        "src": "./shared/assets/media/web/imported/ill30-asztalitenisz-asztal.webp",
+        "alt": "Asztal hálóval, ütőkkel és labdával",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "asztalitenisz",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-kosarlabda-palya",
+        "category": "sport",
+        "title": "Kosárlabdapálya",
+        "src": "./shared/assets/media/web/imported/ill30-kosarlabda-palya.webp",
+        "alt": "Pálya két palánkkal és hárompontos ívekkel",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "altalanos",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-tornagerenda",
+        "category": "sport",
+        "title": "Tornagerenda",
+        "src": "./shared/assets/media/web/imported/ill30-tornagerenda.webp",
+        "alt": "Tornagerenda, támaszok és tornaszőnyeg",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "altalanos",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-sulyzo",
+        "category": "sport",
+        "title": "Erőfejlesztés",
+        "src": "./shared/assets/media/web/imported/ill30-sulyzo.webp",
+        "alt": "Súlyzók és edzésnapló sematikus ábrája",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/sports-training",
+        "album": {
+          "sport": "altalanos",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-stopper",
+        "category": "sport",
+        "title": "Időmérés",
+        "src": "./shared/assets/media/web/imported/ill30-stopper.webp",
+        "alt": "Analóg stopper és időmérési vonalak",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "altalanos",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-sportszer",
+        "category": "sport",
+        "title": "Sportfelszerelés",
+        "src": "./shared/assets/media/web/imported/ill30-sportszer.webp",
+        "alt": "Cipő, kulacs és sporttáska",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/sports-facilities",
+        "album": {
+          "sport": "altalanos",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-konyv",
+        "category": "tanulas",
+        "title": "Olvasás",
+        "src": "./shared/assets/media/web/imported/ill30-konyv.webp",
+        "alt": "Nyitott könyv és könyvjelző",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/education-programs",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-geometria",
+        "category": "tanulas",
+        "title": "Geometria",
+        "src": "./shared/assets/media/web/imported/ill30-geometria.webp",
+        "alt": "Háromszög, kör és koordinátarendszer",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/education-programs",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-mikroszkop",
+        "category": "tanulas",
+        "title": "Mikroszkóp",
+        "src": "./shared/assets/media/web/imported/ill30-mikroszkop.webp",
+        "alt": "Mikroszkóp optikai útjának sematikus rajza",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/education-programs",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-labor",
+        "category": "tanulas",
+        "title": "Laboratórium",
+        "src": "./shared/assets/media/web/imported/ill30-labor.webp",
+        "alt": "Lombikok és mérőhenger",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/education-programs",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-algoritmus",
+        "category": "tanulas",
+        "title": "Algoritmus",
+        "src": "./shared/assets/media/web/imported/ill30-algoritmus.webp",
+        "alt": "Elágazó folyamatábra kezdő- és végponttal",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/education-programs",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-halozat",
+        "category": "tanulas",
+        "title": "Digitális hálózat",
+        "src": "./shared/assets/media/web/imported/ill30-halozat.webp",
+        "alt": "Eszközök közötti csillagtopológia",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/education-programs",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-robotika",
+        "category": "tanulas",
+        "title": "Robotika",
+        "src": "./shared/assets/media/web/imported/ill30-robotika.webp",
+        "alt": "Robotkar csuklókkal és megfogóval",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/education-programs",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-diagram",
+        "category": "tanulas",
+        "title": "Adatértelmezés",
+        "src": "./shared/assets/media/web/imported/ill30-diagram.webp",
+        "alt": "Példa vonal- és oszlopdiagram, intézményi adatok nélkül",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/education-programs",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-foldgomb",
+        "category": "tanulas",
+        "title": "Földrajz",
+        "src": "./shared/assets/media/web/imported/ill30-foldgomb.webp",
+        "alt": "Földgömb szélességi és hosszúsági vonalakkal",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/education-programs",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-zene",
+        "category": "tanulas",
+        "title": "Zenei kultúra",
+        "src": "./shared/assets/media/web/imported/ill30-zene.webp",
+        "alt": "Kotta és ritmust jelölő hangjegyek, önálló grafika",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/education-programs",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-naptar",
+        "category": "tanulas",
+        "title": "Időtervezés",
+        "src": "./shared/assets/media/web/imported/ill30-naptar.webp",
+        "alt": "Naptárrács és egy kijelölt határidő",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/news-calendar",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-iranytu",
+        "category": "iskola",
+        "title": "Tájékozódás",
+        "src": "./shared/assets/media/web/imported/ill30-iranytu.webp",
+        "alt": "Iránytű és sematikus útvonal, nem valódi térkép",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/information-contact",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-egyuttmukodes",
+        "category": "kozosseg",
+        "title": "Együttműködés",
+        "src": "./shared/assets/media/web/imported/ill30-egyuttmukodes.webp",
+        "alt": "Három eltérő alakzat közös cél körül",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-kommunikacio",
+        "category": "kozosseg",
+        "title": "Kommunikáció",
+        "src": "./shared/assets/media/web/imported/ill30-kommunikacio.webp",
+        "alt": "Párbeszédet ábrázoló beszédbuborékok",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-kozossegi-szolgalat",
+        "category": "kozosseg",
+        "title": "Közösségi szolgálat",
+        "src": "./shared/assets/media/web/imported/ill30-kozossegi-szolgalat.webp",
+        "alt": "Két kéz között átadott szív alakzat",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/news-community",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-fenntarthatosag",
+        "category": "kozosseg",
+        "title": "Fenntarthatóság",
+        "src": "./shared/assets/media/web/imported/ill30-fenntarthatosag.webp",
+        "alt": "Növény, vízcsepp és körforgás",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-hozzaferhetoseg",
+        "category": "iskola",
+        "title": "Hozzáférhetőség",
+        "src": "./shared/assets/media/web/imported/ill30-hozzaferhetoseg.webp",
+        "alt": "Lépcső és rámpa két egyenrangú útvonalként",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/information-services",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30-iskolai-terek",
+        "category": "iskola",
+        "title": "Iskolai terek",
+        "src": "./shared/assets/media/web/imported/ill30-iskolai-terek.webp",
+        "alt": "Könyvtár, tanterem és sporttér kapcsolata",
+        "caption": "Eredeti, szerkesztői szemléltető grafika; nem intézményi fotó, nem hivatalos mérés vagy pályarajz.",
+        "href": "#/oldal/information-services",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez önállóan készített, programozott grafika; külső képforrás nélkül.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-vivomaszk",
+        "category": "sport",
+        "title": "Vívás",
+        "src": "./shared/assets/media/web/imported/ill30b-vivomaszk.webp",
+        "alt": "Vívómaszk és két tőr",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "altalanos",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-kerekpar",
+        "category": "sport",
+        "title": "Kerékpározás",
+        "src": "./shared/assets/media/web/imported/ill30b-kerekpar.webp",
+        "alt": "Kerékpár vázszerkezettel és két kerékkel",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "altalanos",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-kajak",
+        "category": "sport",
+        "title": "Kajakozás",
+        "src": "./shared/assets/media/web/imported/ill30b-kajak.webp",
+        "alt": "Kajak evezővel a vízen",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "altalanos",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-ij",
+        "category": "sport",
+        "title": "Íjászat",
+        "src": "./shared/assets/media/web/imported/ill30b-ij.webp",
+        "alt": "Íj és céltábla",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "altalanos",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-tenisz",
+        "category": "sport",
+        "title": "Tenisz",
+        "src": "./shared/assets/media/web/imported/ill30b-tenisz.webp",
+        "alt": "Teniszütő és labda",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "altalanos",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-sikozas",
+        "category": "sport",
+        "title": "Síelés",
+        "src": "./shared/assets/media/web/imported/ill30b-sikozas.webp",
+        "alt": "Két síléc és síbot",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "altalanos",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-korcsolya",
+        "category": "sport",
+        "title": "Korcsolyázás",
+        "src": "./shared/assets/media/web/imported/ill30b-korcsolya.webp",
+        "alt": "Korcsolyacipő és penge",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "altalanos",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-birkozas",
+        "category": "sport",
+        "title": "Birkózás",
+        "src": "./shared/assets/media/web/imported/ill30b-birkozas.webp",
+        "alt": "Két sematikus sportoló a küzdőtéren",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "altalanos",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-judo",
+        "category": "sport",
+        "title": "Dzsúdó",
+        "src": "./shared/assets/media/web/imported/ill30b-judo.webp",
+        "alt": "Dzsúdóruha és öv",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "altalanos",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-edzes-zsak",
+        "category": "sport",
+        "title": "Edzés",
+        "src": "./shared/assets/media/web/imported/ill30b-edzes-zsak.webp",
+        "alt": "Edzőzsák és kesztyű",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "altalanos",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-elektromossag",
+        "category": "tanulas",
+        "title": "Elektromosság",
+        "src": "./shared/assets/media/web/imported/ill30b-elektromossag.webp",
+        "alt": "Zárt egyszerű elektromos áramkör",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/education-programs",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-optika",
+        "category": "tanulas",
+        "title": "Optika",
+        "src": "./shared/assets/media/web/imported/ill30b-optika.webp",
+        "alt": "Lencse és fénysugarak",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/education-programs",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-molekula",
+        "category": "tanulas",
+        "title": "Molekulák",
+        "src": "./shared/assets/media/web/imported/ill30b-molekula.webp",
+        "alt": "Három atom kapcsolódása",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/education-programs",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-csillagaszat",
+        "category": "tanulas",
+        "title": "Csillagászat",
+        "src": "./shared/assets/media/web/imported/ill30b-csillagaszat.webp",
+        "alt": "Távcső és csillagmező",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/education-programs",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-vulkan",
+        "category": "tanulas",
+        "title": "Földtani folyamatok",
+        "src": "./shared/assets/media/web/imported/ill30b-vulkan.webp",
+        "alt": "Vulkán metszete",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/education-programs",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-noveny",
+        "category": "tanulas",
+        "title": "Növénytan",
+        "src": "./shared/assets/media/web/imported/ill30b-noveny.webp",
+        "alt": "Gyökér, szár és levelek",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/education-programs",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-tortenelem",
+        "category": "tanulas",
+        "title": "Történelem",
+        "src": "./shared/assets/media/web/imported/ill30b-tortenelem.webp",
+        "alt": "Metszetszerű oszlop és idővonal",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/education-programs",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-konyvtar",
+        "category": "tanulas",
+        "title": "Könyvtár",
+        "src": "./shared/assets/media/web/imported/ill30b-konyvtar.webp",
+        "alt": "Különböző méretű könyvek polca",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/education-programs",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-programozas",
+        "category": "tanulas",
+        "title": "Programozás",
+        "src": "./shared/assets/media/web/imported/ill30b-programozas.webp",
+        "alt": "Kódablak és szerkezeti jelölések",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/education-programs",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-billentyuzet",
+        "category": "tanulas",
+        "title": "Digitális írás",
+        "src": "./shared/assets/media/web/imported/ill30b-billentyuzet.webp",
+        "alt": "Billentyűzet felülnézetből",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/education-programs",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-elsosegely",
+        "category": "iskola",
+        "title": "Elsősegély",
+        "src": "./shared/assets/media/web/imported/ill30b-elsosegely.webp",
+        "alt": "Elsősegélydoboz és kötés",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/information-services",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-ivoviz",
+        "category": "iskola",
+        "title": "Vízpótlás",
+        "src": "./shared/assets/media/web/imported/ill30b-ivoviz.webp",
+        "alt": "Kulacs és vízcseppek",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/information-services",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-alvas",
+        "category": "iskola",
+        "title": "Pihenés",
+        "src": "./shared/assets/media/web/imported/ill30b-alvas.webp",
+        "alt": "Hold, csillagok és ágy",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/information-services",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-etkezes",
+        "category": "iskola",
+        "title": "Étkezés",
+        "src": "./shared/assets/media/web/imported/ill30b-etkezes.webp",
+        "alt": "Táplálkozási illusztráció tálcával",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/information-services",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-tervezes",
+        "category": "tanulas",
+        "title": "Feladattervezés",
+        "src": "./shared/assets/media/web/imported/ill30b-tervezes.webp",
+        "alt": "Feladatlista és ceruza",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/education-programs",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-szinhaz",
+        "category": "kozosseg",
+        "title": "Színház",
+        "src": "./shared/assets/media/web/imported/ill30b-szinhaz.webp",
+        "alt": "Színpadi függöny és két maszk",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-muveszet",
+        "category": "kozosseg",
+        "title": "Képzőművészet",
+        "src": "./shared/assets/media/web/imported/ill30b-muveszet.webp",
+        "alt": "Festőpaletta és ecset",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-fotozas",
+        "category": "kozosseg",
+        "title": "Fotózás",
+        "src": "./shared/assets/media/web/imported/ill30b-fotozas.webp",
+        "alt": "Fényképezőgép objektívvel",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-kornyezet",
+        "category": "kozosseg",
+        "title": "Hulladékválogatás",
+        "src": "./shared/assets/media/web/imported/ill30b-kornyezet.webp",
+        "alt": "Három különálló gyűjtőedény",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill30b-csapatcel",
+        "category": "kozosseg",
+        "title": "Csapatcél",
+        "src": "./shared/assets/media/web/imported/ill30b-csapatcel.webp",
+        "alt": "Három egymásba illeszkedő fogaskerék",
+        "caption": "Önálló szerkesztői szemléltető grafika, nem intézményi fotó vagy hivatalos adat.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 3.0 fejlesztéshez újonnan készített programozott grafika; külső képforrás nélkül. Reprodukálható: build_original_illustrations30b.py.",
+        "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-11-29"
+      }
+    ],
+    "desktopInitialCount": 9,
+    "mobileInitialCount": 6,
+    "loadStep": 6,
+    "albumInfo": "A jelenlegi bemutatóképek illusztrációk. A tanévi és rendezvényi csoportosítás önmagában nem igazol megtörtént eseményt. Új fotó csak szerkesztői ellenőrzés után jelenhet meg.",
+    "albums": {
+      "sport": [
+        {
+          "id": "all",
+          "label": "Minden sportág"
+        },
+        {
+          "id": "atletika",
+          "label": "Atlétika",
+          "coverId": "atletika",
+          "featured": true,
+          "description": "Atlétika témájú, szerkesztői illusztrációkat tartalmazó képalbum.",
+          "cover": "./shared/assets/media/gallery/covers/sport-atletika.webp"
+        },
+        {
+          "id": "labdarugas",
+          "label": "Labdarúgás",
+          "coverId": "labdarugas",
+          "featured": true,
+          "description": "Labdarúgás témájú, szerkesztői illusztrációkat tartalmazó képalbum.",
+          "cover": "./shared/assets/media/gallery/covers/sport-labdarugas.webp"
+        },
+        {
+          "id": "roplabda",
+          "label": "Röplabda",
+          "coverId": "roplabda",
+          "featured": true,
+          "description": "Röplabda témájú, szerkesztői illusztrációkat tartalmazó képalbum.",
+          "cover": "./shared/assets/media/gallery/covers/sport-roplabda.webp"
+        },
+        {
+          "id": "kezilabda",
+          "label": "Kézilabda",
+          "coverId": "kezilabda",
+          "featured": false,
+          "description": "Kézilabda témájú, szerkesztői illusztrációkat tartalmazó képalbum.",
+          "cover": "./shared/assets/media/gallery/covers/sport-kezilabda.webp"
+        },
+        {
+          "id": "uszas",
+          "label": "Úszás",
+          "coverId": "uszas",
+          "featured": false,
+          "description": "Úszás témájú, szerkesztői illusztrációkat tartalmazó képalbum.",
+          "cover": "./shared/assets/media/gallery/covers/sport-uszas.webp"
+        },
+        {
+          "id": "asztalitenisz",
+          "label": "Asztalitenisz",
+          "coverId": "asztalitenisz",
+          "featured": false,
+          "description": "Asztalitenisz témájú, szerkesztői illusztrációkat tartalmazó képalbum.",
+          "cover": "./shared/assets/media/gallery/covers/sport-asztalitenisz.webp"
+        },
+        {
+          "id": "altalanos",
+          "label": "Általános sport",
+          "coverId": "sport",
+          "featured": false,
+          "description": "Általános sport témájú, szerkesztői illusztrációkat tartalmazó képalbum.",
+          "cover": "./shared/assets/media/gallery/covers/sport-altalanos.webp"
+        },
+        {
+          "id": "nincs",
+          "label": "Nem sportági",
+          "coverId": "digitalis",
+          "featured": false,
+          "description": "Nem sportági témájú, szerkesztői illusztrációkat tartalmazó képalbum.",
+          "cover": "./shared/assets/media/gallery/covers/sport-nincs.webp"
+        }
+      ],
+      "schoolYear": [
+        {
+          "id": "all",
+          "label": "Minden tanév"
+        },
+        {
+          "id": "2026-2027",
+          "label": "2026/2027 – bemutatóalbum",
+          "coverId": "sport",
+          "featured": true,
+          "description": "2026/2027 – bemutatóalbum: tanévhez rendelt bemutatóképek, nem hitelesített eseményfotók.",
+          "cover": "./shared/assets/media/gallery/covers/schoolYear-2026-2027.webp"
+        },
+        {
+          "id": "nincs",
+          "label": "Tanévhez nem rendelt",
+          "coverId": "atletika",
+          "featured": false,
+          "description": "Tanévhez nem rendelt: tanévhez rendelt bemutatóképek, nem hitelesített eseményfotók.",
+          "cover": "./shared/assets/media/gallery/covers/schoolYear-nincs.webp"
+        }
+      ],
+      "event": [
+        {
+          "id": "all",
+          "label": "Minden rendezvény"
+        },
+        {
+          "id": "sportnap",
+          "label": "Sportnap – illusztráció",
+          "coverId": "sportnap",
+          "featured": true,
+          "description": "Sportnap – illusztráció: rendezvénytémájú illusztrációk, nem dokumentált fotóbeszámoló.",
+          "cover": "./shared/assets/media/gallery/covers/event-sportnap.webp"
+        },
+        {
+          "id": "unnepseg",
+          "label": "Iskolai ünnep – illusztráció",
+          "coverId": "unnep",
+          "featured": false,
+          "description": "Iskolai ünnep – illusztráció: rendezvénytémájú illusztrációk, nem dokumentált fotóbeszámoló.",
+          "cover": "./shared/assets/media/gallery/covers/event-unnepseg.webp"
+        },
+        {
+          "id": "kozossegi-szolgalat",
+          "label": "Közösségi szolgálat – illusztráció",
+          "coverId": "onkentes",
+          "featured": false,
+          "description": "Közösségi szolgálat – illusztráció: rendezvénytémájú illusztrációk, nem dokumentált fotóbeszámoló.",
+          "cover": "./shared/assets/media/gallery/covers/event-kozossegi-szolgalat.webp"
+        },
+        {
+          "id": "nincs",
+          "label": "Nem rendezvényhez rendelt",
+          "coverId": "sport",
+          "featured": false,
+          "description": "Nem rendezvényhez rendelt: rendezvénytémájú illusztrációk, nem dokumentált fotóbeszámoló.",
+          "cover": "./shared/assets/media/gallery/covers/event-nincs.webp"
+        }
+      ]
+    },
+    "editorNotice": "A szerkesztő kizárólag localhost környezetben nyílik meg. Az adatok módosítása nem publikál automatikusan: az exportált site.json kézi ellenőrzést és visszamásolást igényel.",
+    "premiumAlbums": {
+      "title": "Kiemelt képalbumok",
+      "intro": "Sportági, tanévi és rendezvényi albumok egyedi borítókkal, képszámmal és gyors megnyitással.",
+      "openedLabel": "Megnyitott album",
+      "dimensions": [
+        "sport",
+        "schoolYear",
+        "event"
+      ],
+      "shareLabel": "Megosztási metaadat (szerkesztői használat)",
+      "disclaimer": "Bemutatóképek – a csoportosítás nem igazol megtörtént eseményt."
+    }
+  }
+}

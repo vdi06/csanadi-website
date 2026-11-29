@@ -1,11 +1,11 @@
-import { layoutNow, subscribeLayout } from "../shared/js/layout-controller.js?v=2.96";
-import { createHeaderClock, trackHeaderHeight } from "../shared/js/header-clock.js?v=2.96";
-import { crest, element, schoolDisplayNames } from "../shared/js/dom.js?v=2.96";
-import { bindAppearance } from "../shared/js/appearance.js?v=2.96";
-import { bindSiteHelp } from "../shared/js/site-help.js?v=2.96";
-import { makeSocialLink } from "../shared/js/shell.js?v=2.96";
-import { createDesktopMenu } from "./menu.js?v=2.96";
-import { createDesktopSearch } from "./search.js?v=2.96";
+import { layoutNow, subscribeLayout } from "../shared/js/layout-controller.js?v=3.0";
+import { createHeaderClock, trackHeaderHeight } from "../shared/js/header-clock.js?v=3.0";
+import { crest, element, schoolDisplayNames } from "../shared/js/dom.js?v=3.0";
+import { bindAppearance } from "../shared/js/appearance.js?v=3.0";
+import { bindSiteHelp } from "../shared/js/site-help.js?v=3.0";
+import { makeSocialLink } from "../shared/js/shell.js?v=3.0";
+import { createDesktopMenu } from "./menu.js?v=3.0";
+import { createDesktopSearch } from "./search.js?v=3.0";
 
 /** Asztali fejléc: címerből nyíló körmenü és külön nagy lebegő keresőablak.
  * A mobilmenü és annak DOM-ja itt nem létezik. */

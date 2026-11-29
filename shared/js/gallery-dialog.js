@@ -1,5 +1,6 @@
-import { element } from "./dom.js?v=2.96";
-import { responsiveImageAttributes } from "./media-data.js?v=2.96";
+import {attachWindowTools} from "./components/window-tools30.js?v=3.0";
+import { element } from "./dom.js?v=3.0";
+import { responsiveImageAttributes, canDownloadMedia } from "./media-data.js?v=3.0";
 /** Natív képnéző: billentyűzet, simítás, valódi kétujjas nagyítás és egyujjas panorámázás. */
 export function createGalleryDialog(scope, platform) {
   const el=element;
@@ -9,20 +10,26 @@ export function createGalleryDialog(scope, platform) {
   const closeButton=el("button",{className:"media-dialog-close",text:"×",attributes:{type:"button","aria-label":"Képnézet bezárása"}});
   const zoomButton=el("button",{className:"media-dialog-zoom",text:"Nagyítás +",attributes:{type:"button","aria-label":"Kép nagyítása vagy eredeti méret"}});
   const image=el("img",{className:"media-dialog-image",attributes:{alt:"",decoding:"async",draggable:"false"}});
-  const viewport=el("div",{className:"media-dialog-viewport",attributes:{"aria-label":"Nagyítható kép, telefonon két ujjal nagyítható"}},image);
+  const viewport=el("div",{className:"media-dialog-viewport",attributes:{"aria-label":"Nagyítható kép; nagyítva nyilakkal vagy húzással mozgatható",tabindex:"0"}},image);
   const title=el("h2",{attributes:{id:`${platform}-media-dialog-title`}});
   const description=el("p",{attributes:{id:`${platform}-media-dialog-description`}});
   const related=el("a",{className:"media-dialog-related",text:"Kapcsolódó oldal megnyitása"});
+  const share=el("a",{className:"media-dialog-related",text:"Hivatkozás erre a képre"});
+  const source=el("p",{className:"media-source-note"});
+  const download=el("a",{className:"media-dialog-related",text:"Eredeti grafika letöltése",attributes:{download:""}});
+  const imageStatus=el("p",{className:"media-image-status",attributes:{role:"status"}});
+  image.addEventListener("error",()=>{imageStatus.textContent="A kép nem tölthető be. A kapcsolódó oldal továbbra is elérhető.";});
+  image.addEventListener("load",()=>{imageStatus.textContent="";});
   const counter=el("span",{className:"media-dialog-counter",attributes:{"aria-live":"polite"}});
   const prev=el("button",{className:"media-dialog-arrow",text:"‹",attributes:{type:"button","aria-label":"Előző kép"}});
   const next=el("button",{className:"media-dialog-arrow",text:"›",attributes:{type:"button","aria-label":"Következő kép"}});
   dialog.append(el("div",{className:"media-dialog-content"},
     el("div",{className:"media-dialog-toolbar"},counter,zoomButton,closeButton),
     el("div",{className:"media-dialog-stage"},prev,viewport,next),
-    el("div",{className:"media-dialog-details"},title,description,related)));
-  scope.append(dialog);
+    el("div",{className:"media-dialog-details"},title,description,source,imageStatus,related,download,share)));
+  scope.append(dialog);const windowTools=attachWindowTools(dialog,dialog.querySelector(".media-dialog-toolbar"),{kind:"gallery"});
   let items=[],index=0,restore=null,themeObserver=null,scale=1,x=0,y=0;
-  let gesture=null,lastTap=null,lastTouchAt=0;
+  let gesture=null,lastTap=null,lastTouchAt=0,mouseDrag=null;
   const themeHost=()=>scope.closest(".desktop-home,.mobile-home");
   const reduce=()=>typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   function setZoom(next,dx=x,dy=y){
@@ -57,12 +64,16 @@ export function createGalleryDialog(scope, platform) {
   }
   function display(direction=0){
     const item=items[index];if(!item)return;
-    setZoom(1);gesture=null;lastTap=null;
+    setZoom(1);gesture=null;mouseDrag=null;lastTap=null;
     const attrs=responsiveImageAttributes(item,true);
     image.src=attrs.src;image.srcset=attrs.srcset;image.sizes=attrs.sizes;image.alt=item.alt;
     title.textContent=item.title;
-    description.textContent=`${item.caption} ${item.alt} · Illusztráció, nem hitelesített rendezvényfotó.`;
-    related.href=item.href;
+    description.textContent=`${item.caption} ${item.alt}${item.provenance==='illustration'?' · Illusztráció, nem hitelesített rendezvényfotó.':''}`;
+    source.textContent=(item.sourceNote||'Forrás és felhasználási jog: további intézményi ellenőrzés szükséges.')+(item.license?' · '+item.license:'');
+    download.hidden=!canDownloadMedia(item);download.textContent=item.provenance==="illustration"?"Eredeti grafika letöltése":"Eredeti kép letöltése";
+    if(download.hidden)download.removeAttribute('href');else download.href=item.src;
+    imageStatus.textContent='';
+    related.href=item.href;share.href="#/oldal/sports-gallery/kep/"+encodeURIComponent(item.id);
     counter.textContent=`${index+1} / ${items.length}`;
     prev.disabled=items.length<2;next.disabled=items.length<2;
     if(direction&&typeof image.animate==="function"&&!reduce()){
@@ -76,7 +87,7 @@ export function createGalleryDialog(scope, platform) {
     items=data.slice();index=Math.max(0,Math.min(items.length-1,selected));
     restore=focusEl||document.activeElement;watchTheme();display();
     if(typeof dialog.showModal==="function"){
-      if(!dialog.open)dialog.showModal();closeButton.focus();
+      if(!dialog.open)dialog.showModal();windowTools.apply();closeButton.focus();
     }else{dialog.setAttribute("open","");closeButton.focus?.();}
   }
   const move=offset=>{if(items.length<2)return;index=(index+offset+items.length)%items.length;display(offset);};
@@ -107,10 +118,14 @@ export function createGalleryDialog(scope, platform) {
   });
   dialog.addEventListener("click",ev=>{if(ev.target===dialog)close();});
   dialog.addEventListener("keydown",ev=>{
+    if(scale>1&&ev.target===viewport&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(ev.key)){ev.preventDefault();const step=ev.shiftKey?80:30;setZoom(scale,x+(ev.key==="ArrowLeft"?step:ev.key==="ArrowRight"?-step:0),y+(ev.key==="ArrowUp"?step:ev.key==="ArrowDown"?-step:0));return;}
     if(ev.key==="ArrowLeft"||ev.key==="ArrowRight"){
       if(scale>1)return;ev.preventDefault();move(ev.key==="ArrowLeft"?-1:1);
     }else if(ev.key==="Escape"&&typeof dialog.close!=="function"){ev.preventDefault();close();}
   });
+  viewport.addEventListener("pointerdown",ev=>{if(ev.pointerType!=="mouse"||ev.button!==0||scale<=1)return;mouseDrag={id:ev.pointerId,startX:ev.clientX,startY:ev.clientY,x,y};viewport.setPointerCapture?.(ev.pointerId);ev.preventDefault();});
+  viewport.addEventListener("pointermove",ev=>{if(mouseDrag?.id===ev.pointerId)setZoom(scale,mouseDrag.x+ev.clientX-mouseDrag.startX,mouseDrag.y+ev.clientY-mouseDrag.startY);});
+  for(const type of ["pointerup","pointercancel","lostpointercapture"])viewport.addEventListener(type,()=>{mouseDrag=null;});
   viewport.addEventListener("touchstart",ev=>{lastTouchAt=Date.now();
     if(ev.touches.length>=2){
       const a=ev.touches[0],b=ev.touches[1];
@@ -153,5 +168,5 @@ export function createGalleryDialog(scope, platform) {
     if(ev.touches.length===0)gesture=null;
   },{passive:true});
   viewport.addEventListener("touchcancel",()=>{gesture=null;lastTap=null;},{passive:true});
-  return {dialog,show,close,snapshot:()=>dialog.open?{id:items[index]?.id,scale,x,y}:null,restoreState(state,data,trigger){const i=data.findIndex(item=>item.id===state.id);if(i>=0){show(data,i,trigger);setZoom(state.scale,state.x,state.y);}},destroy(){themeObserver?.disconnect();close();dialog.remove();}};
+  return {dialog,show,close,snapshot:()=>dialog.open?{id:items[index]?.id,scale,x,y}:null,restoreState(state,data,trigger){const i=data.findIndex(item=>item.id===state.id);if(i>=0){show(data,i,trigger);setZoom(state.scale,state.x,state.y);}},destroy(){windowTools.destroy();themeObserver?.disconnect();close();dialog.remove();}};
 }

@@ -1,7 +1,7 @@
-import {fetchJSON} from "./data/json-transport.js?v=2.96";
-import { element } from "./dom.js?v=2.96";
-import { trapTab } from "./focus.js?v=2.96";
-import { isolateModal } from "./modal.js?v=2.96";
+import {fetchJSON} from "./data/json-transport.js?v=3.0";
+import { element } from "./dom.js?v=3.0";
+import { trapTab } from "./focus.js?v=3.0";
+import { isolateModal } from "./modal.js?v=3.0";
 
 /** Közös JSON-adatfolyam: a platformok csak a lábléc elrendezését stílusozzák.
  * Az adatok csak ellenőrzött, teljes válasz esetén cserélődnek le. */
@@ -74,8 +74,11 @@ export function makeFooter(config, platform) {
     element("div", { className: "footer-contact-main" }, brand, contactTitle, address, email),
     element("div", { className: "footer-status", "attributes": { "aria-label": "Honlap frissítési adatai" } },
       updated, checked, version));
+  const exit=element('button',{className:'footer-gate-exit',attributes:{type:'button','aria-label':'Kilépés a kapuhoz',title:'Kilépés a kapuhoz'}});
+  const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 32 32');icon.setAttribute('aria-hidden','true');icon.setAttribute('fill','none');icon.setAttribute('stroke','currentColor');icon.setAttribute('stroke-width','1.8');icon.setAttribute('stroke-linecap','round');icon.setAttribute('stroke-linejoin','round');
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M5 28V12a10 10 0 0 1 20 0v5 M5 28h12 M15 8v20 M19 22h11 M26 18l4 4-4 4');icon.append(path);exit.append(icon);exit.addEventListener('click',()=>{location.replace(config.routes.gate);});
   const footer = element("footer", { className: `${platform}-footer site-footer` },
-    element("div", { className: "footer-inner" }, contactPanel), modal);
+    element("div", { className: "footer-inner" }, contactPanel,exit), modal);
   let active = true;
   let pending = false;
   let requestController = null;

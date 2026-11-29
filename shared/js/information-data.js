@@ -1,5 +1,6 @@
-import { calendarEntries } from "./calendar-data.js?v=2.96";
-import { newsStoryHref } from "./news-panel.js?v=2.96";
+import {newsVisible} from "./data/news-lifecycle.js?v=3.0";
+import { calendarEntries } from "./calendar-data.js?v=3.0";
+import { newsStoryHref } from "./news-panel.js?v=3.0";
 
 const validText = (v, length=200) => typeof v === "string" && v.trim().length > 0 && v.length <= length;
 const validHref = (v) => typeof v === "string" && /^#\/oldal\/[a-z0-9-]+$/.test(v);
@@ -60,7 +61,7 @@ export function informationView(config, date=todayBudapest()) {
   const events=calendarEntries(config).filter((e)=>(e.endDate||e.date)>=date)
     .sort((a,b)=>a.date.localeCompare(b.date)||a.title.localeCompare(b.title,"hu"))
     .slice(0,info.eventsLimit);
-  const news=[...config.publicNews].sort((a,b)=>b.date.localeCompare(a.date))
+  const news=config.publicNews.filter(n=>newsVisible(n,date)).sort((a,b)=>b.date.localeCompare(a.date))
     .slice(0,info.newsLimit).map((n)=>({ ...n, href:newsStoryHref(config,n) }));
   return {info,date,events,news,schedule:schoolBellSchedule(config),quickLinks:info.quickLinks};
 }

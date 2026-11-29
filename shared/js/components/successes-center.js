@@ -1,9 +1,12 @@
-import { element } from "../dom.js?v=2.96";
-import { trapTab } from "../focus.js?v=2.96";
-import { isolateModal } from "../modal.js?v=2.96";
+import {registerAdaptiveState} from '../state/component-state.js?v=3.0';
+import {createDataTable} from './data-table30.js?v=3.0';
+import {downloadLocal} from "./local-files.js?v=3.0";
+import { element } from "../dom.js?v=3.0";
+import { trapTab } from "../focus.js?v=3.0";
+import { isolateModal } from "../modal.js?v=3.0";
 import { checkedSportSuccesses, featuredSportSuccesses, orderedSportSuccesses,
-  successImageRoot, successDateText } from "../successes-data.js?v=2.96";
-import { archiveView, readArchiveState, saveArchiveState } from "../archive-data.js?v=2.96";
+  successImageRoot, successDateText } from "../successes-data.js?v=3.0";
+import { archiveView, readArchiveState, saveArchiveState, archiveCSV, archiveExport } from "../archive-data.js?v=3.0";
 
 /** Közös sportsiker- és archívummotor. A platform csak a CSS-osztályokat, a mobil szűrőt és a lapozó nézetét határozza meg. */
 export function createSuccesses(config, { archive = false } = {}, platform="desktop") {
@@ -60,7 +63,7 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
   let previousOverflow = "";
   let origin = null;
   let releaseIsolation = () => {};
-  const cards = items.map((item, index) => {
+  const makeCard = (item, index) => {
     const image = item.image ? element("img", { className: `${platform}-successes-card-image`, attributes: {
       src: `${successImageRoot}${item.image}`, alt: `${item.sport} – sportpillanat`,
       loading: "lazy", decoding: "async", width: mobile ? 480 : 960, height: mobile ? 360 : 640
@@ -87,13 +90,16 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
           attributes:{ datetime:item.date } })] : [])));
     card.addEventListener("click", () => activeIndex === index ? close() : open(index));
     return card;
-  });
-  const cardsById = new Map(items.map((item,index) => [item.id,cards[index]]));
+  };
+  const indices = new Map(items.map((item,index) => [item.id,index]));
+  const cardsById = new Map();
+  const cards = archive ? [] : items.map(makeCard);
+  const cardAt = index => archive ? cardsById.get(items[index]?.id) : cards[index];
   const grid = element("div", { className: `${platform}-successes-grid`,
     attributes:archive ? { tabindex:"-1" } : {} }, ...(archive ? [] : cards));
   let toolbar = null;
   let paginator = null;
-  let searchInput, sportSelect, yearSelect, yearField, orderSelect, countLabel;
+  let searchInput, sportSelect, yearSelect, yearField, orderSelect, sizeSelect, countLabel;
   if (archive) {
     const options = archiveView(config,archiveState).options;
     searchInput = element("input", { className:`${platform}-archive-search`, attributes:{
@@ -115,22 +121,26 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
     const orderField = selector(`${platform}-archive-field`,ui.sortLabel,
       [["newest",ui.newest],["oldest",ui.oldest]]);
     orderSelect = orderField.children[1];
+    const sizeField = selector(`${platform}-archive-field`,"Egyszerre látható találatok",[6,12,24,48].map(n=>[String(n),String(n)]));
+    sizeSelect=sizeField.children[1];
     const clear = element("button", { className:`${platform}-archive-clear`, text:ui.clearLabel,
       attributes:{ type:"button" } });
     countLabel = element("p", { className:`${platform}-archive-count`, attributes:{ "aria-live":"polite" } });
-    const fields=element("div", { className:`${platform}-archive-fields`,attributes:mobile?{id:"mobile-archive-fields"}:{} },sportField,yearField,orderField);
+    const fields=element("div", { className:`${platform}-archive-fields`,attributes:mobile?{id:"mobile-archive-fields"}:{} },sportField,yearField,orderField,sizeField);
     const toggle=mobile?element("button", { className:"mobile-archive-toggle",text:ui.filtersToggle,attributes:{type:"button","aria-expanded":"false","aria-controls":"mobile-archive-fields"}}):null;
     if(mobile){fields.hidden=true;toggle.addEventListener("click",()=>{fields.hidden=!fields.hidden;toggle.setAttribute("aria-expanded",String(!fields.hidden));});}
     toolbar = element("div", { className:`${platform}-archive-toolbar` },
       element("label", { className:`${platform}-archive-search-label` },
         element("span", { text:ui.searchLabel }),searchInput),
       toggle,fields,element("div", { className:`${platform}-archive-status` },countLabel,clear));
+    const csv=element('button',{className:'adaptive-control',text:'Szűrt lista – CSV',attributes:{type:'button'}}),json=element('button',{className:'adaptive-control',text:'Szűrt lista – JSON',attributes:{type:'button'}});csv.addEventListener('click',()=>downloadLocal('csanadi-sportsikerek.csv',archiveCSV(archiveView(config,archiveState)),'text/csv;charset=utf-8'));json.addEventListener('click',()=>downloadLocal('csanadi-sportsikerek.json',JSON.stringify({scope:'helyi nyilvántartás, státusszal',items:archiveExport(archiveView(config,archiveState))},null,2)));toolbar.append(element('div',{className:'utility-actions'},csv,json));
     paginator = element("nav", { className:`${platform}-archive-pagination`, attributes:{ "aria-label":ui.pageLabel } });
     const update = (patch) => {
       archiveState = saveArchiveState({ ...archiveState,...patch,page:1 });
       renderArchive();
     };
     searchInput.addEventListener("input", () => update({ query:searchInput.value }));
+    sizeSelect.addEventListener("change",()=>update({size:Number(sizeSelect.value)}));
     sportSelect.addEventListener("change", () => update({ sport:sportSelect.value }));
     yearSelect.addEventListener("change", () => update({ year:yearSelect.value }));
     orderSelect.addEventListener("change", () => update({ order:orderSelect.value }));
@@ -147,15 +157,21 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
       element("p", { text: archive ? data.archiveIntro : data.intro })),
     ...(archive ? [toolbar] : []),grid,...(archive ? [paginator] : [])));
 
+  let tableExplorer=null;
+  if(archive){const tableDetails=element("details",{className:"data-table30-wrapper"},element("summary",{text:"Szűrt eredmények – összehasonlítható adattábla"}));section.append(tableDetails);const ensureTable=()=>{if(tableExplorer)return tableExplorer;tableExplorer=createDataTable({title:"Sporteredmények",rows:archiveExport(archiveView(config,archiveState)),columns:[{key:"id",label:"Azonosító",type:"text"},{key:"date",label:"Dátum",type:"date"},{key:"name",label:"Név",type:"text"},{key:"sport",label:"Sportág",type:"text"},{key:"result",label:"Eredmény",type:"text"},{key:"competition",label:"Verseny",type:"text"},{key:"verified",label:"Ellenőrzött",type:"boolean"}],onOpen:(row,trigger)=>{const index=indices.get(row.id)??-1;if(index>=0){visibleIds=archiveView(config,archiveState).items.map(x=>x.id);open(index);origin=trigger;}}});tableDetails.append(tableExplorer.root);return tableExplorer;};tableDetails.addEventListener("toggle",()=>{if(tableDetails.open)ensureTable();});registerAdaptiveState(tableDetails,"sport-results-table",{snapshot:()=>({open:tableDetails.open,table:tableExplorer?.snapshot()}),restore:saved=>{if(!saved)return;tableDetails.open=!!saved.open;if(saved.table||saved.open){const widget=ensureTable();if(saved.table)widget.restore(saved.table);}}});}
   function renderArchive() {
     if (!archive) return;
     const view = archiveView(config,archiveState);
     archiveState = saveArchiveState(view.state);
-    visibleIds = view.visible.map((item) => item.id);
+    visibleIds = view.items.map((item) => item.id);
+    cardsById.clear();
+    for(const item of view.visible)cardsById.set(item.id,makeCard(item,indices.get(item.id)));
+    tableExplorer?.setRows(archiveExport(view));
     searchInput.value = archiveState.query;
     sportSelect.value = archiveState.sport;
     yearSelect.value = archiveState.year;
     orderSelect.value = archiveState.order;
+    sizeSelect.value = String(archiveState.size);
     countLabel.textContent = `${view.total} ${ui.resultsLabel}`;
     for (const item of view.visible) {
       const badge = cardsById.get(item.id).querySelector?.(`.${platform}-archive-featured`) ||
@@ -173,10 +189,9 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
       renderArchive();
     });
     const pages = [];
-    const include = (page) => page === 1 || page === view.pageCount || Math.abs(page - view.state.page) <= 1;
+    
     let last = 0;
-    for (let page = 1; !mobile && page <= view.pageCount; page++) {
-      if (!include(page)) continue;
+    for (const page of (mobile?[]:[...new Set([1,view.state.page-1,view.state.page,view.state.page+1,view.pageCount])].filter(p=>p>=1&&p<=view.pageCount).sort((a,b)=>a-b))) {
       if (page > last + 1) pages.push(element("span", { className:`${platform}-archive-ellipsis`, text:"…" }));
       const button = element("button", { className:`${platform}-archive-page`, text:String(page),
         attributes:{ type:"button", "aria-label":`${page}. ${ui.pageLabel}`,
@@ -195,7 +210,13 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
     paginator.replaceChildren(prev,...(mobile?[element("span",{className:"mobile-archive-current",text:`${view.state.page} / ${view.pageCount}`})]:pages),next,
       element("span", { className:`${platform}-archive-range`, text:view.total
         ? `${view.start+1}–${view.start+view.visible.length} / ${view.total}` : `0 / 0` }));
-    paginator.hidden = view.total <= 6;
+    const jump=element("input",{attributes:{type:"number",min:1,max:view.pageCount,value:view.state.page,"aria-label":"Ugrás a találatok oldalára"}});
+    const jumpButton=element("button",{className:`${platform}-archive-page`,text:"Ugrás",attributes:{type:"button"}});
+    const go=()=>{const p=Number(jump.value);if(Number.isInteger(p)&&p>=1&&p<=view.pageCount)changePage(p);};
+    jumpButton.addEventListener("click",go);jump.addEventListener("keydown",e=>{if(e.key==="Enter")go();});
+    if(view.pageCount>5)paginator.append(jump,jumpButton);
+    if(view.state.page===1&&view.state.size<48&&view.total>view.state.size){const more=element("button",{className:"adaptive-control",text:"További találatok megjelenítése",attributes:{type:"button"}});more.addEventListener("click",()=>{archiveState=saveArchiveState({...archiveState,size:view.state.size*2});renderArchive();paginator.querySelector("button:last-of-type")?.focus({preventScroll:true});});paginator.append(more);}
+    paginator.hidden = view.total <= view.state.size;
   }
   function changePage(page) {
     archiveState = saveArchiveState({ ...archiveState,page });
@@ -211,12 +232,13 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
     overlay.hidden = true;
     releaseIsolation();
     releaseIsolation = () => {};
-    if (activeIndex >= 0) cards[activeIndex].setAttribute("aria-expanded", "false");
+    if (activeIndex >= 0) cardAt(activeIndex)?.setAttribute("aria-expanded", "false");
     activeIndex = -1;
     document.body.style.overflow = previousOverflow;
     if (restoreFocus) {
       if (origin?.isConnected === false && archive) grid.focus({ preventScroll:true });
-      else if (origin?.isConnected !== false) origin?.focus({ preventScroll:true });
+      else if (origin?.isConnected !== false && origin) origin.focus({ preventScroll:true });
+      else if(archive)grid.focus({preventScroll:true});
     }
     origin = null;
     if (restoreRoute && activeItem &&
@@ -229,11 +251,11 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
     if (!item) return;
     const wasHidden = overlay.hidden;
     if (wasHidden) {
-      origin = cards[index];
+      origin = cardAt(index);
       previousOverflow = document.body.style.overflow || "";
       document.body.style.overflow = "hidden";
-    } else if (!fromNavigation) origin = cards[index];
-    if (activeIndex >= 0) cards[activeIndex].setAttribute("aria-expanded","false");
+    } else if (!fromNavigation) origin = cardAt(index);
+    if (activeIndex >= 0) cardAt(activeIndex)?.setAttribute("aria-expanded","false");
     name.textContent = item.name;
     sport.textContent = item.sport;
     result.textContent = item.result;
@@ -249,7 +271,7 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
     description.replaceChildren(...(!item.verified ? [element("p", { className:"successes-verification-warning", text:data.verificationNotice })] : []), ...item.details.map((text) => element("p", { text })));
     if (!archive) link.setAttribute("href", item.href);
     activeIndex = index;
-    cards[index].setAttribute("aria-expanded", "true");
+    cardAt(index)?.setAttribute("aria-expanded", "true");
     if (archive) {
       const position = visibleIds.indexOf(item.id);
       previousDetail.disabled = position <= 0;
@@ -262,7 +284,7 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
   function moveDetail(step) {
     const position = visibleIds.indexOf(items[activeIndex]?.id);
     const nextId = visibleIds[position+step];
-    const nextIndex = items.findIndex((item) => item.id === nextId);
+    const nextIndex = indices.get(nextId) ?? -1;
     if (position >= 0 && nextIndex >= 0) open(nextIndex,true);
   }
   previousDetail.addEventListener("click", () => moveDetail(-1));
@@ -280,7 +302,7 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
   });
   return { section, overlay,
     openById: (id) => {
-      const index = items.findIndex((item) => item.id === id);
+      const index = indices.get(id) ?? -1;
       if (index < 0) return false;
       open(index); return true;
     },

@@ -1,14 +1,15 @@
-import {fetchJSON} from "./json-transport.js?v=2.96";
-import {checkedCalendar} from "../calendar-data.js?v=2.96";
-import {checkedDocumentCenter} from "../document-data.js?v=2.96";
-import {checkedMediaCenter} from "../media-data.js?v=2.96";
-import {recordDataLoad} from "../layout-health.js?v=2.96";
-import {expandMediaCatalog} from "./media-catalog.js?v=2.96";
+import {fetchJSON} from "./json-transport.js?v=3.0";
+import {validateNewsLifecycle} from "./news-lifecycle.js?v=3.0";
+import {checkedCalendar} from "../calendar-data.js?v=3.0";
+import {checkedDocumentCenter} from "../document-data.js?v=3.0";
+import {checkedMediaCenter} from "../media-data.js?v=3.0";
+import {recordDataLoad} from "../layout-health.js?v=3.0";
+import {expandMediaCatalog} from "./media-catalog.js?v=3.0";
 export const DOMAIN_FILES=Object.freeze({news:"news/public.json",calendar:"calendar/school-year.json",documents:"documents/catalog.json",media:"media/catalog.json"});
 const base=new URL("../../data/",import.meta.url), pending=new WeakMap(), recordsCache=new WeakMap();
 export function assembleDomains(config, records){
  for(const id of Object.keys(DOMAIN_FILES)){const r=records[id];if(!r||r.id!==id||r.release!==config.release||r.schema!=="domain-1"||!r.data||typeof r.data!=="object")throw Error("Hibás adatkör: "+id);}
- if(!Array.isArray(records.news.data))throw Error("Hibás hírlista");
+ validateNewsLifecycle(records.news.data);
  const full={...config,publicNews:records.news.data,home:{...config.home,calendar:records.calendar.data},documentCenter:records.documents.data,mediaCenter:expandMediaCatalog(records.media.data)};
  checkedCalendar(full);checkedDocumentCenter(full);checkedMediaCenter(full);return full;
 }
@@ -37,17 +38,26 @@ export async function revalidateDomain(config,id){
 }
 export async function hydrateDomains(config){
  if(config.gateOnly)return config;checkManifest(config);if(pending.has(config))return pending.get(config);
- const job=Promise.allSettled(Object.keys(DOMAIN_FILES).map(async id=>[id,await loadDomain(config,id)])).then(results=>{const failed=results.find(r=>r.status==='rejected');if(failed)throw failed.reason;try{return assembleDomains(config,Object.fromEntries(results.map(r=>r.value)));}catch(error){recordsCache.delete(config);throw error;}});
- pending.set(config,job);try{return await job;}finally{pending.delete(config);}
+ const job=Promise.allSettled(Object.keys(DOMAIN_FILES).map(async id=>[id,await loadDomain(config,id)])).then(results=>{const failed=results.find(r=>r.status==='rejected');if(failed)throw failed.reason;return assembleDomains(config,Object.fromEntries(results.map(r=>r.value)));});
+ pending.set(config,job);try{return await job;}catch(error){recordsCache.delete(config);throw error;}finally{if(pending.get(config)===job)pending.delete(config);}
 }
 
 // A dokumentumkatalógus nem szükséges a normál navigációhoz.
 // A teljes validálás továbbra is rendelkezésre áll a kiadás előtti ellenőrzéshez.
+const startupPending=new WeakMap();
 export async function hydrateStartupDomains(config){
  if(config.gateOnly)return config;checkManifest(config);
- const ids=['news','calendar','media'];const records=Object.fromEntries(await Promise.all(ids.map(async id=>[id,await loadDomain(config,id)])));
+ if(startupPending.has(config))return startupPending.get(config);
+ const job=(async()=>{
+ const ids=['news','calendar','media'];const settled=await Promise.allSettled(ids.map(async id=>[id,await loadDomain(config,id)]));
+ const failed=settled.find(r=>r.status==='rejected');if(failed)throw failed.reason;
+ const records=Object.fromEntries(settled.map(r=>r.value));
+ validateNewsLifecycle(records.news.data);
  const full={...config,publicNews:records.news.data,home:{...config.home,calendar:records.calendar.data},mediaCenter:expandMediaCatalog(records.media.data)};
  checkedCalendar(full);checkedMediaCenter(full);return full;
+ })();
+ startupPending.set(config,job);
+ try{return await job;}catch(error){recordsCache.delete(config);throw error;}finally{if(startupPending.get(config)===job)startupPending.delete(config);}
 }
 const documentsPending=new WeakMap();
 export async function ensureDocuments(config){

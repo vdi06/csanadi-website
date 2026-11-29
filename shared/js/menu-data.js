@@ -1,12 +1,13 @@
-import { validatePersonalData } from "./personal-data.js?v=2.96";
-import { validateExpansion } from "./content-expansion.js?v=2.96";
-import { checkedFeatureCenters } from "./feature-centers-data.js?v=2.96";
-import { checkedDocumentCenter } from "./document-data.js?v=2.96";
-import { checkedAdmissions } from "./admission-data.js?v=2.96";
-import { checkedInformationCenter } from "./information-data.js?v=2.96";
-import { checkedMediaCenter } from "./media-data.js?v=2.96";
+import {newsVisible,validateNewsLifecycle} from "./data/news-lifecycle.js?v=3.0";
+import { validatePersonalData } from "./personal-data.js?v=3.0";
+import { validateExpansion } from "./content-expansion.js?v=3.0";
+import { checkedFeatureCenters } from "./feature-centers-data.js?v=3.0";
+import { checkedDocumentCenter } from "./document-data.js?v=3.0";
+import { checkedAdmissions } from "./admission-data.js?v=3.0";
+import { checkedInformationCenter } from "./information-data.js?v=3.0";
+import { checkedMediaCenter } from "./media-data.js?v=3.0";
 /** Kétszintű menü, 63 önálló oldal és közösen kezelt, JSON-alapú tartalom. */
-import { checkedCalendar } from "./calendar-data.js?v=2.96";
+import { checkedCalendar } from "./calendar-data.js?v=3.0";
 
 const validLabel = (value, max = 800) => typeof value === "string" &&
   !!value.trim() && value.length <= max;
@@ -77,7 +78,7 @@ function checkedCards(config, id) {
 }
 
 export function checkedNews(config) {
-  if (!Array.isArray(config.publicNews)) throw new Error("Hiányzó közös híradatok.");
+  validateNewsLifecycle(config.publicNews);
   const ids = new Set();
   for (const news of config.publicNews) {
     if (!news || !validId(news.id) || ids.has(news.id) ||
@@ -170,7 +171,7 @@ export function pagePreviewSearchText(cards) {
 function feedCard(config, feed) {
   const now = localToday();
   const matches = config.publicNews.filter((news) =>
-    news.verification === "verified" && !news.tags.includes("demo") && (feed.tags.includes("all") || feed.tags.some((tag) => news.tags.includes(tag))) &&
+    newsVisible(news,now) && news.verification === "verified" && !news.tags.includes("demo") && (feed.tags.includes("all") || feed.tags.some((tag) => news.tags.includes(tag))) &&
     (!feed.pastOnly || (news.endDate || news.date) < now) &&
     (!feed.futureOnly || (news.endDate || news.date) >= now))
     .sort((a,b) => b.date.localeCompare(a.date));
@@ -209,6 +210,9 @@ function resolvedItems(config, page) {
 }
 
 export function getMenuPage(config, id) {
+  const hub=Object.hasOwn(config.structure3?.primary||{},id)?config.structure3.primary[id]:null;
+  if(hub&&hub.topics.length>1&&!Object.hasOwn(config.structure3.aliases,id))return {id,title:hub.title,intro:'Válassz az alábbi témák közül a részletes tartalom megnyitásához.',items:[]};
+  if(id==='information-access'&&config.settings3?.access)return {id,title:config.settings3.access.title,intro:'Cím és útvonaltervezés.',items:[]};
   const local = config.pagePreview?.localPages?.find((item) => item.id === id);
   if (local) {
     const parent = config.pagePreview.pages[local.parentId] || config.pagePreview.catalog?.[local.parentId];

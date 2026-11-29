@@ -1,5 +1,7 @@
-import {dataSaving,layoutNow,preferences,updatePreference} from "./layout-controller.js?v=2.96";
-import { element, crest, schoolDisplayNames } from "./dom.js?v=2.96";
+import {createGateState,gateTransition,portableFamily} from "./state/gate-policy.js?v=3.0";
+import {trapTab} from "./focus.js?v=3.0";
+import {dataSaving,layoutNow,physicalDeviceFamily,updatePreference} from "./layout-controller.js?v=3.0";
+import { element, crest, schoolDisplayNames } from "./dom.js?v=3.0";
 
 const NS = "http://www.w3.org/2000/svg";
 const DOOR_SHAPE = "M 6 78 C 37 48 76 17 140 12 C 204 17 243 48 274 78 L 274 510 Q 274 514 269 514 L 11 514 Q 6 514 6 510 Z";
@@ -47,6 +49,7 @@ function makeOutline() {
 
 export function mountGate(root, config, platform, enter) {
   const settings = config.gate;
+  let state=createGateState(physicalDeviceFamily());
   const frames = [];
   let destroyed = false;
   let opening = false;
@@ -117,11 +120,25 @@ export function mountGate(root, config, platform, enter) {
   screen.style.setProperty("--opening-duration", `${duration}ms`);
   screen.style.setProperty("--finish-duration", `${settings.finishFadeMs}ms`);
   screen.style.setProperty("--finish-blur", `${settings.finishBlurPx}px`);
-  const chooser=element('div',{className:'gate-layout-choice',attributes:{'aria-label':'Megjelenítés kiválasztása',role:'group'}},element('span',{className:'gate-layout-label',text:'Megjelenítés'}));
-  const modes=[['auto','Automatikus'],['desktop','Asztali'],['tablet','Tablet'],['mobile','Telefon']];
-  const drawMode=()=>{const pref=preferences();for(const b of chooser.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.mode===pref.mode));const automatic=chooser.querySelector('[data-mode=auto]');automatic.textContent='Automatikus'+(pref.mode==='auto'?' · '+({mobile:'Telefon',tablet:'Tablet',desktop:'Asztali'}[layoutNow().family]||''):'');};
-  for(const [mode,label] of modes){const b=element('button',{text:label,attributes:{type:'button','data-mode':mode,'aria-pressed':'false'}});b.addEventListener('click',()=>{updatePreference({mode});drawMode();});chooser.append(b);}
-  screen.append(chooser);drawMode();root.replaceChildren(screen);
+  const choices=element('div',{className:'gate-choice-options',attributes:{role:'group','aria-label':'Megjelenítési mód'}});
+  const confirm=element('button',{className:'gate-confirm-choice',text:'Belépés a kiválasztott nézetben',attributes:{type:'button'}});
+  const status=element('p',{attributes:{role:'status'},text:'Válaszd ki, majd erősítsd meg a megjelenítést.'});
+  const chooser=element('dialog',{className:'gate-choice-dialog',attributes:{'aria-labelledby':'gate-choice-title','aria-modal':'true'}},element('h2',{text:'Megjelenítés kiválasztása',attributes:{id:'gate-choice-title'}}),status,choices,confirm);
+  const drawMode=()=>{for(const b of choices.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.mode===state.selected));};
+  for(const [mode,label] of [['tablet','Tablet'],['mobile','Telefon']]){const b=element('button',{text:label,attributes:{type:'button','data-mode':mode,'aria-pressed':'false'}});b.addEventListener('click',()=>{state=gateTransition(state,{type:'SELECT',mode});drawMode();});choices.append(b);}
+  chooser.addEventListener('cancel',e=>e.preventDefault());
+  chooser.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();return;}trapTab(e,[...choices.querySelectorAll('button'),confirm]);});
+  confirm.addEventListener('click',()=>{
+    const next=gateTransition(state,{type:'CONFIRM'});if(next===state||destroyed)return;state=next;updatePreference({mode:state.selected});
+    for(const b of chooser.querySelectorAll('button'))b.disabled=true;status.textContent='Megjelenítés beállítva. Belépés…';
+    screen.classList.add('is-finishing');chooser.classList.add('is-confirmed');finishTimer=setTimeout(navigate,layoutNow().motion==='reduced'?0:settings.finishFadeMs);
+  });
+  if(portableFamily(state.family))screen.append(chooser);drawMode();root.replaceChildren(screen);
+  function opened(){
+    if(destroyed||entered)return;state=gateTransition(state,{type:'OPENED'});
+    if(state.phase==='choice'){screen.classList.add('is-awaiting-choice');if(typeof chooser.showModal==='function')chooser.showModal();else{chooser.setAttribute('open','');stage.inert=true;}choices.querySelector('[aria-pressed=true]')?.focus();}
+    else if(state.phase==='confirmed'){screen.classList.add('is-finishing');finishTimer=setTimeout(navigate,layoutNow().motion==='reduced'?0:settings.finishFadeMs);}
+  }
 
   // 30 képfázis között is folyamatosan, a kijelző képfrissítéséhez igazodva
   // keverjük a két szomszédos fotót. Nincs opacity CSS-transition és képcsere.
@@ -151,18 +168,20 @@ export function mountGate(root, config, platform, enter) {
   }
   function navigate() {
     if (destroyed || entered) return;
+    const next=gateTransition(state,{type:"ENTER"});if(next===state)return;state=next;
     entered = true;
+    if(chooser.open&&typeof chooser.close==="function")chooser.close();
     enter();
   }
   function startOpening() {
     if (opening || destroyed) return;
-    opening = true;
-    button.disabled = true;for(const choice of chooser.querySelectorAll("button"))choice.disabled=true;
+    opening = true;state=gateTransition(state,{type:"OPEN"});
+    button.disabled = true;
     const reduced = layoutNow().motion==="reduced" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) { navigate(); return; }
+    if (reduced) { Promise.all(decoded).then(()=>{if(!destroyed){showProgress(settings.frames-1);screen.classList.add("is-opening");opened();}}); return; }
     Promise.all(decoded).then(() => {
       if (destroyed || entered) return;
-      if (!available.some(Boolean)) { navigate(); return; }
+      if (!available.some(Boolean)) { opened(); return; }
       showProgress(0);
       screen.classList.add("is-opening");
       let startedAt;
@@ -175,8 +194,7 @@ export function mountGate(root, config, platform, enter) {
         if (progress >= 1) {
           // Az utolsó, teljesen nyitott képet sötét háttérbe úsztatjuk,
           // majd ugyanebből a háttérből jelenik meg a külön kezdőlap.
-          screen.classList.add("is-finishing");
-          finishTimer = setTimeout(navigate, settings.finishFadeMs);
+          opened();
         } else animationFrame = requestAnimationFrame(step);
       };
       animationFrame = requestAnimationFrame(step);
@@ -184,7 +202,8 @@ export function mountGate(root, config, platform, enter) {
   }
   button.addEventListener("click", startOpening);
   return () => {
-    destroyed = true;
+    destroyed = true;state=gateTransition(state,{type:"DESTROY"});
+    if(chooser.open&&typeof chooser.close==="function")chooser.close();
     cancelAnimationFrame(animationFrame);
     clearTimeout(finishTimer);
   };

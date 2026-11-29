@@ -1,0 +1,43 @@
+import {fetchJSON} from './json-transport.js?v=3.0';
+const own=(o,k)=>Object.hasOwn(o||{},k);
+const validId=id=>typeof id==='string'&&/^[a-z0-9-]+$/.test(id);
+const root=new URL('../../../json/',import.meta.url);
+export function validateStructure(s,legacy){
+ if(s?.schema!=='csanadi-structure-3.0'||s.release!==legacy.release)throw Error('Érvénytelen navigációs kiadás.');
+ const old=legacy.menu.items.flatMap(g=>g.children.map(p=>p.id));
+ const locals=legacy.pagePreview.localPages.map(p=>p.id);
+ const ids=Object.keys(s.primary||{});if(ids.length!==28||Object.keys(s.aliases||{}).length!==63||old.length!==63||locals.length!==3||Object.keys(s.localPages||{}).length!==3)throw Error('Hiányos útvonaljegyzék.');
+ const seen=new Set();for(const id of ids){const p=s.primary[id];if(!validId(id)||p.id!==id||p.href!==`#/oldal/${id}`||typeof p.title!=='string'||!Array.isArray(p.topics)||p.defaultTopic!==(p.topics[0]??null))throw Error('Hibás központ: '+id);if(!p.topics.length&&id!=='information-access')throw Error('Üres központ.');for(const t of p.topics){if(!old.includes(t)||seen.has(t)||s.aliases[t]!==id)throw Error('Hibás témahivatkozás: '+t);seen.add(t);}}
+ if(seen.size!==63||!locals.every(id=>own(s.localPages,id)&&s.localPages[id].parent===legacy.pagePreview.localPages.find(x=>x.id===id).parentId))throw Error('Hiányos témalefedettség.');
+ if(!Array.isArray(s.groups)||s.groups.length!==6)throw Error('Hiányos főmenü.');
+ const primaryMenu=new Set();for(const [i,g] of s.groups.entries()){if(g.id!==legacy.menu.items[i].id||!Array.isArray(g.children)||g.children.length!==6)throw Error('Hibás főmenü.');const unique=new Set();for(const c of g.children){if(!validId(c.id)||unique.has(c.id)||c.href!==`#/oldal/${c.id}`||typeof c.label!=='string')throw Error('Hibás menücél.');unique.add(c.id);if(c.kind==='elsődleges'){if(!own(s.primary,c.id)||primaryMenu.has(c.id))throw Error('Hibás elsődleges cél.');primaryMenu.add(c.id);}else if(c.kind!=='témalink'||!own(s.aliases,c.id))throw Error('Hibás témalink.');}}
+ const secondary=s.secondary;if(!Array.isArray(secondary)||secondary.length!==1)throw Error('Hiányos másodlagos céljegyzék.');
+ for(const c of secondary){if(!own(s.primary,c.id)||primaryMenu.has(c.id)||!primaryMenu.has(c.parent)||c.href!==`#/oldal/${c.id}`||typeof c.label!=='string')throw Error('Hibás másodlagos menücél.');primaryMenu.add(c.id);}
+ if(primaryMenu.size!==28)throw Error('Hiányzó menücél.');
+ return s;
+}
+export async function readStructure(config,{refresh=false}={}){
+ if(config.gateOnly)return null;
+ const load=async path=>{const url=new URL(path,root);url.searchParams.set('v',config.release);return (await fetchJSON(url,{maxBytes:1000000,refresh})).data;};
+ const settings=config.navigation30;if(settings?.schema!=='csanadi-config-3.0'||settings.release!==config.release||settings.structure!=='structure.json'||settings.access?.id!=='information-access'||settings.access.addressRef!=='home.footer.address')throw Error('Érvénytelen 3.0 konfiguráció.');
+ return validateStructure(await load('structure.json'),config);
+}
+export async function attachStructure(config){
+ if(config.gateOnly)return config;
+ config.structure3=await readStructure(config);config.settings3=config.navigation30;return config;
+}
+export function resolveHub(s,id){
+ if(!s||!validId(id))return null;
+ if(own(s.aliases,id))return {primary:s.aliases[id],topic:id};
+ if(own(s.primary,id))return {primary:id,topic:id};
+ if(own(s.localPages,id))return {primary:s.aliases[s.localPages[id].parent],topic:id};
+ return null;
+}
+export function routeId(hash){return /^#\/oldal\/([a-z0-9-]+)(?:\/|$)/.exec(hash||'')?.[1]||null;}
+export function visibleMenu(config){return config.structure3?{...config.menu,items:config.structure3.groups}:config.menu;}
+export function visibleMenuLocation(config,hash){
+ const s=config.structure3,id=routeId(hash),r=resolveHub(s,id);if(!r)return null;
+ const displayed=s.groups.some(g=>g.children.some(c=>c.id===id))?id:s.secondary?.find(c=>c.id===r.primary)?.parent||r.primary;
+ const group=s.groups.find(g=>g.children.some(c=>c.id===displayed));if(!group)return null;
+ const item=group.children.find(c=>c.id===displayed);return {group,page:item,current:{id}};
+}

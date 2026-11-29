@@ -1,4 +1,5 @@
 /** Közös, adatvezérelt tanévnaptár. A newsRef a már meglévő hírt használja. */
+import {newsVisible,budapestDay} from "./data/news-lifecycle.js?v=3.0";
 const isoPattern = /^\d{4}-\d{2}-\d{2}$/;
 
 export function validDay(date) {
@@ -8,6 +9,37 @@ export function validDay(date) {
 }
 
 function dayNumber(date) { return Math.floor(Date.parse(`${date}T00:00:00Z`) / 86400000); }
+const fromNumber=n=>new Date(n*86400000).toISOString().slice(0,10);
+/** Bounded daily/weekly/monthly/yearly recurrence. Impossible month dates are skipped,
+ * rather than drifting (31 Jan -> 31 Mar, leap day -> next leap year).
+ * COUNT counts valid scheduled dates before exceptions, just like RFC 5545. */
+export function recurringEvents(event,lastDay){
+ const rule=event.recurrence;if(rule==null)return [event];
+ const allowed=['frequency','interval','count','until','exceptions'];
+ if(!validDay(event.date)||!validDay(lastDay)||event.endDate!=null&&(!validDay(event.endDate)||event.endDate<event.date)||typeof rule!=='object'||Array.isArray(rule)||Object.keys(rule).some(k=>!allowed.includes(k))||!['daily','weekly','monthly','yearly'].includes(rule.frequency)||!Number.isInteger(rule.interval??1)||(rule.interval??1)<1||(rule.interval??1)>366||(!rule.until&&rule.count==null)||rule.until&&(!validDay(rule.until)||rule.until<event.date)||rule.count!=null&&(!Number.isInteger(rule.count)||rule.count<1||rule.count>366)||rule.exceptions!=null&&(!Array.isArray(rule.exceptions)||rule.exceptions.length>366||rule.exceptions.some(d=>!validDay(d)||d<event.date)))throw Error('Érvénytelen ismétlődés: '+event.id);
+ const first=dayNumber(event.date),end=Math.min(dayNumber(lastDay),rule.until?dayNumber(rule.until):Infinity),duration=dayNumber(event.endDate??event.date)-first,interval=rule.interval??1,exceptions=new Set(rule.exceptions??[]),out=[];
+ const [year,month,day]=event.date.split('-').map(Number);
+ let scheduled=0;
+ for(let i=0;scheduled<(rule.count??366);i++){
+  let n;
+  if(rule.frequency==='daily'||rule.frequency==='weekly')n=first+i*interval*(rule.frequency==='weekly'?7:1);
+  else {
+   const offset=i*interval*(rule.frequency==='yearly'?12:1),monthStart=new Date(Date.UTC(year,month-1+offset,1));
+   if(!Number.isFinite(+monthStart)||Math.floor(+monthStart/86400000)>end)break;
+   const candidate=new Date(Date.UTC(year,month-1+offset,day));
+   if(candidate.getUTCMonth()!==monthStart.getUTCMonth())continue;
+   n=Math.floor(+candidate/86400000);
+  }
+  if(n>end)break;
+  const index=scheduled++,date=fromNumber(n);
+  if(exceptions.has(date)||n+duration>dayNumber(lastDay))continue;
+  const {recurrence,...base}=event;out.push({...base,id:index===0?event.id:`${event.id}-occ-${date}`,seriesId:event.id,date,...(event.endDate?{endDate:fromNumber(n+duration)}:{})});
+ }
+ return out;
+}
+export function eventState(event,today){return event.status==='cancelled'?'cancelled':event.date>today?'upcoming':(event.endDate??event.date)<today?'past':'ongoing';}
+function lastSchoolDay(calendar){const [y,m]=calendar.firstMonth.split('-').map(Number);return new Date(Date.UTC(y,m-1+calendar.monthCount,0)).toISOString().slice(0,10);}
+
 
 export function schoolMonths(calendar) {
   const [year, month] = calendar.firstMonth.split("-").map(Number);
@@ -39,32 +71,38 @@ export function checkedCalendar(config) {
   const months = schoolMonths(calendar);
   const ids = new Set();
   for (const event of calendar.events) {
-    if (!/^[a-z0-9-]+$/.test(event.id) || ids.has(event.id)) throw new Error("Ismétlődő vagy hibás eseményazonosító.");
+    if (!event || typeof event.id!=="string" || !/^[a-z0-9-]+$/.test(event.id) || ids.has(event.id)) throw new Error("Ismétlődő vagy hibás eseményazonosító.");
     ids.add(event.id);
     if (!validDay(event.date) || (event.endDate && (!validDay(event.endDate) || event.endDate < event.date)) ||
-        !calendar.categories[event.category] || !months.includes(event.date.slice(0, 7)) ||
+        !calendar.categories || typeof event.category!=="string" || !Object.hasOwn(calendar.categories,event.category) || !months.includes(event.date.slice(0, 7)) ||
         (event.endDate && !months.includes(event.endDate.slice(0, 7)))) {
       throw new Error(`Hibás naptári esemény: ${event.id}`);
     }
     if (event.newsRef && !config.publicNews.some((news) => news.id === event.newsRef)) {
       throw new Error(`Hiányzó közös hír: ${event.newsRef}`);
     }
-    if (!event.newsRef && !event.title) throw new Error(`Hiányzó eseménycím: ${event.id}`);
+    if (!event.newsRef && (typeof event.title!=="string" || !event.title.trim())) throw new Error(`Hiányzó eseménycím: ${event.id}`);
   }
   for (const note of (calendar.undated || [])) {
-    if (!/^[a-z0-9-]+$/.test(note.id) || ids.has(note.id) ||
-        !months.includes(note.month) || !note.title) throw new Error("Hibás, pontosítandó esemény.");
+    if (!note || typeof note.id!=="string" || !/^[a-z0-9-]+$/.test(note.id) || ids.has(note.id) ||
+        !months.includes(note.month) || typeof note.title!=="string" || !note.title.trim()) throw new Error("Hibás, pontosítandó esemény.");
     ids.add(note.id);
+  }
+  const occurrenceIds=new Set(ids);
+  for(const event of calendar.events){
+    if(event.status!==undefined&&!['cancelled','scheduled','confirmed','tentative'].includes(event.status))throw Error('Hibás eseményállapot: '+event.id);
+    for(const occurrence of recurringEvents(event,lastSchoolDay(calendar)))if(occurrence.id!==event.id){if(occurrenceIds.has(occurrence.id))throw Error('Ismétlődő eseményütközés: '+occurrence.id);occurrenceIds.add(occurrence.id);}
   }
   return calendar;
 }
 
 const cachedEntries = new WeakMap();
 export function calendarEntries(config) {
-  if (config.__staticContent === true && cachedEntries.has(config)) return cachedEntries.get(config);
+  const day=budapestDay();
+  if (config.__staticContent === true && cachedEntries.get(config)?.day===day) return cachedEntries.get(config).entries;
   const calendar = checkedCalendar(config);
   const news = new Map(config.publicNews.map((record) => [record.id, record]));
-  const entries = calendar.events.map((event) => {
+  const entries = calendar.events.flatMap(event=>recurringEvents(event,lastSchoolDay(calendar))).filter(event=>!event.newsRef||newsVisible(news.get(event.newsRef))).map((event) => {
     const record = event.newsRef ? news.get(event.newsRef) : null;
     return {
       ...event,
@@ -74,7 +112,7 @@ export function calendarEntries(config) {
       categoryLabel: calendar.categories[event.category]
     };
   });
-  if (config.__staticContent === true) cachedEntries.set(config, entries);
+  if (config.__staticContent === true) cachedEntries.set(config, {day,entries});
   return entries;
 }
 

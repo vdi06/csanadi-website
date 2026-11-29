@@ -1,11 +1,12 @@
-import {fetchJSON} from "./data/json-transport.js?v=2.96";
-import {fold} from "./components/search-text.js?v=2.96";
-import { checkedFeatureCenters } from "./feature-centers-data.js?v=2.96";
-import { getMenuPage, menuPageHref, pagePreviewSearchText } from "./menu-data.js?v=2.96";
-import { orderedSportSuccesses } from "./successes-data.js?v=2.96";
-import { calendarEntries } from "./calendar-data.js?v=2.96";
-import { newsStoryHref } from "./news-panel.js?v=2.96";
-import { checkedAdmissions } from "./admission-data.js?v=2.96";
+import {fetchJSON} from "./data/json-transport.js?v=3.0";
+import {fold} from "./components/search-text.js?v=3.0";
+import { checkedFeatureCenters } from "./feature-centers-data.js?v=3.0";
+import { getMenuPage, menuPageHref, pagePreviewSearchText } from "./menu-data.js?v=3.0";
+import { orderedSportSuccesses } from "./successes-data.js?v=3.0";
+import { calendarEntries } from "./calendar-data.js?v=3.0";
+import {newsVisible,budapestDay} from "./data/news-lifecycle.js?v=3.0";
+import { newsStoryHref } from "./news-panel.js?v=3.0";
+import { checkedAdmissions } from "./admission-data.js?v=3.0";
 
 /** A kereső az aktuálisan betöltött, ellenőrzött site.json-ból épít indexet.
  * A két külön kereső ugyanazt a találati sorrendet használja. */
@@ -17,12 +18,40 @@ export function normalizeSearchText(value) {
 const tokenize = (value) => normalizeSearchText(value).split(" ").filter(Boolean);
 const indexCache = new WeakMap();
 const resultCache = new WeakMap();
-const searchTerms=new WeakMap(), pendingSearch=new WeakMap();
-export function searchIndexReady(config){return config.pagePreview?.schema!=="split-1"||searchTerms.has(config);}
+const searchTerms=new WeakMap(), searchDetails=new WeakMap(), pendingSearch=new WeakMap();
+const livePageOverrides=new WeakMap();
+// Fresh, validated page text takes precedence over its older offline projection.
+export function invalidateLiveSearch(config,pageId){
+ if(pageId){if(!livePageOverrides.has(config))livePageOverrides.set(config,new Set());livePageOverrides.get(config).add(pageId);}
+ indexCache.delete(config);resultCache.delete(config);
+}
+function liveSections(config){
+ const ids=livePageOverrides.get(config)||new Set();const result=(searchDetails.get(config)?.sections||[]).filter(r=>!ids.has(r.page));
+ for(const id of ids){const page=config.pagePreview.pages[id];if(!page)continue;
+  for(const card of page.items)for(const item of [card,...card.groups])if(item.sectionId){
+   const text=item===card?pagePreviewSearchText([card]):[item.title,...item.points.flatMap(p=>[p.title,...p.details.map(d=>typeof d==='string'?d:'')])].join(' ');
+   result.push({page:id,key:item.sectionId,alias:item.sectionAlias,title:item.title,summary:item.summary||page.label||page.title,text:text.slice(0,16000)});
+  }
+ }return result;
+}
+export function searchIndexReady(config){return config.pagePreview?.schema!=="split-1"||searchTerms.has(config)&&(!config.structure3||searchDetails.has(config));}
+export function validateSearchDetails(data,config){
+ if(data?.schema!=='search-details-3.0'||data.release!==config.release||!Array.isArray(data.sections)||data.sections.length>10000||!data.documents||typeof data.documents!=='object'||Array.isArray(data.documents))throw Error('Hibás részletes keresőindex.');
+ const expected=config.structure3?.sections||{};const keys=new Set();const text=(v,max)=>typeof v==='string'&&v.trim()&&v.length<=max;
+ for(const row of data.sections){if(!Object.hasOwn(expected,row.page)||!Object.hasOwn(expected[row.page],row.key)||expected[row.page][row.key]!==row.alias||!text(row.title,500)||!text(row.summary,1500)||!text(row.text,16000)||keys.has(row.page+'/'+row.key))throw Error('Érvénytelen kereshető szakasz.');keys.add(row.page+'/'+row.key);}
+ if(keys.size!==Object.values(expected).reduce((n,v)=>n+Object.keys(v).length,0))throw Error('Hiányos szakaszindex.');
+ for(const [id,value] of Object.entries(data.documents))if(!/^[a-z0-9-]+$/.test(id)||!text(value,100000))throw Error('Hibás dokumentumszöveg.');
+ return data;
+}
 export async function prepareSearchIndex(config){
  if(searchIndexReady(config))return;
  if(pendingSearch.has(config))return pendingSearch.get(config);
- const task=(async()=>{const ctl=new AbortController();const timeout=setTimeout(()=>ctl.abort(),8000);try{const u=new URL("../data/search/page-terms.json",import.meta.url);u.searchParams.set("v",config.release);const {data}=await fetchJSON(u,{signal:ctl.signal,maxBytes:4000000});const ids=[...Object.keys(config.pagePreview.catalog),...config.pagePreview.localPages.map(p=>p.id)];if(data.release!==config.release||Object.keys(data.terms||{}).length!==ids.length||ids.some(id=>typeof data.terms[id]!=="string"||data.terms[id].length>100000))throw Error("Hibás keresőindex.");searchTerms.set(config,data.terms);indexCache.delete(config);resultCache.delete(config);}finally{clearTimeout(timeout);}})();pendingSearch.set(config,task);try{return await task;}finally{if(pendingSearch.get(config)===task)pendingSearch.delete(config);}
+ const task=(async()=>{const ctl=new AbortController();const timeout=setTimeout(()=>ctl.abort(),8000);try{
+ const load=async path=>{const u=new URL('../data/search/'+path,import.meta.url);u.searchParams.set('v',config.release);return (await fetchJSON(u,{signal:ctl.signal,maxBytes:4000000})).data;};
+ const [data,detail]=await Promise.all([load('page-terms.json'),config.structure3?load('details.json'):Promise.resolve(null)]);
+ const ids=[...Object.keys(config.pagePreview.catalog),...config.pagePreview.localPages.map(p=>p.id)];if(data.release!==config.release||Object.keys(data.terms||{}).length!==ids.length||ids.some(id=>typeof data.terms[id]!=="string"||data.terms[id].length>100000))throw Error("Hibás keresőindex.");
+ if(detail)searchDetails.set(config,validateSearchDetails(detail,config));searchTerms.set(config,data.terms);indexCache.delete(config);resultCache.delete(config);
+ }finally{clearTimeout(timeout);}})();pendingSearch.set(config,task);try{return await task;}finally{if(pendingSearch.get(config)===task)pendingSearch.delete(config);}
 }
 
 /** Elütéstűrő, sávosan korlátozott Damerau–Levenshtein (OSA).
@@ -74,13 +103,13 @@ export function tokenScore(queryToken, candidate) {
 function createIndex(config) {
   // A változásfigyelő lenyomat az azonos objektumon végzett JSON-adatfrissítést
   // is észreveszi. Ezzel az adatot szerkesztéskor sem kell kézzel újraindexelni.
-  const cached = indexCache.get(config);
+  const cached = indexCache.get(config), lifecycleDay=budapestDay();
   // A HTTPS-ről betöltött, validált kiadás a következő oldalfrissítésig változatlan.
   // Ennél minden billentyűleütésnél elhagyható a nagy JSON újraszerializálása.
   // Szerkesztési/teszt-konfigurációnál a lenyomat továbbra is észleli az adatváltozást.
-  if (cached && config.__staticContent === true && cached.documents===config.documentCenter) return cached.entries;
+  if (cached && config.__staticContent === true && cached.documents===config.documentCenter&&cached.media===config.mediaCenter&&cached.lifecycleDay===lifecycleDay) return cached.entries;
   const signature = JSON.stringify([config.site, config.home, config.menu,
-    config.pagePreview, config.publicNews, config.admissionCenter, config.featureCenters, config.contentExpansion,config.documentCenter]);
+    config.pagePreview, config.publicNews, config.admissionCenter, config.featureCenters, config.contentExpansion,config.documentCenter,config.structure3,config.mediaCenter,lifecycleDay]);
   if (cached?.signature === signature) return cached.entries;
   const entries = [];
   const uniqueEntries = new Set();
@@ -152,11 +181,12 @@ function createIndex(config) {
     }
     const page = getMenuPage(config, node.id);
     if (!page) return;
-    add({ label:page.title, category:categories.page, href:menuPageHref(node.id), aliases:config.home.search.routeAliases?.[node.id],
+    add({ label:page.title, category:categories.page, href:menuPageHref(node.id), aliases:[...(config.home.search.routeAliases?.[node.id]||[]),...Object.values(config.structure3?.primary||{}).filter(x=>x.defaultTopic===node.id&&x.id!==node.id).map(x=>x.title)],
       summary:parents.join(" · "),
-      details:`${page.intro} ${searchTerms.get(config)?.[node.id]||""} ${pagePreviewSearchText(page.items)} ${(config.pagePreview.catalog?.[node.id]||config.pagePreview.pages[node.id])?.practicalNote?.text||""} ${config.contentExpansion?.activities?.[node.id]?.search||""}` });
+      details:`${page.intro} ${livePageOverrides.get(config)?.has(node.id)?"":searchTerms.get(config)?.[node.id]||""} ${pagePreviewSearchText(page.items)} ${(config.pagePreview.catalog?.[node.id]||config.pagePreview.pages[node.id])?.practicalNote?.text||""} ${config.contentExpansion?.activities?.[node.id]?.search||""}` });
   }
   for (const root of config.menu.items) visit(root);
+  if(config.settings3?.access)add({label:config.settings3.access.title,category:categories.page,href:menuPageHref('information-access'),summary:footer.address,details:'megközelítés cím útvonaltervezés térkép'});
   // A menüből kivett, de saját oldalcímmel megtartott képzési témák is
   // kereshetők; a menüben ettől nem jelenik meg harmadik szint.
   for (const local of config.pagePreview.localPages || []) {
@@ -184,14 +214,17 @@ function createIndex(config) {
     details:`${success.summary} ${success.details.join(" ")} ${success.date} ${config.home.sportSuccesses.title}`
   });
   // Az egyedi JSON-hírek közvetlenül a megfelelő részletes oldalra vezetnek.
-  for (const news of config.publicNews) add({
+  for (const news of config.publicNews) if(newsVisible(news)) add({
     label:news.title, short:news.title, summary:news.summary,
     category:news.tags.includes("announcement") ? "Közlemény" : "Iskolai hír",
     href:newsStoryHref(config,news),
     details:`${news.details.join(" ")} ${news.tags.join(" ")} ${news.date}`
   });
+  // Section routes are canonical keys, never duplicate the alternative slug for the same section.
+  for(const section of liveSections(config))add({label:section.title,summary:section.summary,category:'Oldalszakasz',href:`#/oldal/${section.page}/szakasz/${section.key}`,details:section.text});
+  for(const media of config.mediaCenter?.items||[])if(media.publication!=='draft')add({label:media.title,summary:media.alt,category:'Média',href:`#/oldal/sports-gallery/kep/${media.id}`,details:[media.caption,media.sourceNote||'',media.category].join(' ')});
   // Loaded, validated records only; pending documents are marked, never treated as downloadable.
-  for(const doc of config.documentCenter?.items||[]) add({label:doc.title,short:doc.title,summary:(doc.status==='available'?'Megtekinthető · ':'Feltöltésre vár · ')+doc.summary,category:'Dokumentum',href:'#/oldal/information-documents/dokumentum/'+doc.id,details:[doc.category,...doc.tags,doc.date||''].join(' ')});
+  for(const doc of config.documentCenter?.items||[]) add({label:doc.title,short:doc.title,summary:(doc.status==='available'?'Megtekinthető · ':'Feltöltésre vár · ')+doc.summary,category:'Dokumentum',href:'#/oldal/information-documents/dokumentum/'+doc.id,details:[doc.category,...doc.tags,doc.date||'',doc.status==='available'?(searchDetails.get(config)?.documents[doc.id]||''):''].join(' ')});
   // Az események keresőtalálatai a saját napjukhoz és részleteikhez vezetnek.
   for (const event of calendarEntries(config)) add({
     label:event.title,
@@ -221,7 +254,7 @@ function createIndex(config) {
     category:categories.notice,
     href:`${config.routes.home}/tajekoztatas/${notice.id}`
   });
-  indexCache.set(config, { signature, entries, documents:config.documentCenter });
+  indexCache.set(config, { signature, entries, documents:config.documentCenter,media:config.mediaCenter,lifecycleDay });
   return entries;
 }
 
@@ -233,6 +266,7 @@ export const SEARCH_CATEGORIES = Object.freeze([
   { id:"documents", label:"Dokumentumok" },
   { id:"events", label:"Események" },
   { id:"sports", label:"Sport" },
+  { id:"media", label:"Média" },
   { id:"education", label:"Képzés és felvételi" },
   { id:"contact", label:"Elérhetőségek" },
   { id:"other", label:"További tartalmak" }
@@ -240,6 +274,7 @@ export const SEARCH_CATEGORIES = Object.freeze([
 
 function categoryId(entry) {
   const type = normalizeSearchText(entry.category);
+  if (/\/kep\//.test(entry.href)) return "media";
   if (/\/dokumentum\//.test(entry.href)) return "documents";
   if (/\/hir\//.test(entry.href) || /kozlemeny|iskolai hir/.test(type)) return "news";
   if (/\/esemeny\//.test(entry.href) || type.includes("esemeny")) return "events";
@@ -297,7 +332,7 @@ function matchingEntries(config, query, sportsOnly = false) {
  * A találati lista csak megjelenítéskor rövidül; az index nem vág le eredményeket. */
 export function searchSiteResults(config, query, { category = "all" } = {}) {
   const key=normalizeSearchText(query);let matches;
-  if(config.__staticContent===true){if(indexCache.get(config)?.documents!==config.documentCenter)resultCache.delete(config);let cache=resultCache.get(config);if(!cache){cache=new Map();resultCache.set(config,cache);}if(cache.has(key)){matches=cache.get(key);cache.delete(key);}else matches=matchingEntries(config,query);cache.set(key,matches);while(cache.size>8)cache.delete(cache.keys().next().value);}else matches=matchingEntries(config,query);
+  if(config.__staticContent===true){if(indexCache.get(config)?.documents!==config.documentCenter||indexCache.get(config)?.media!==config.mediaCenter||indexCache.get(config)?.lifecycleDay!==budapestDay())resultCache.delete(config);let cache=resultCache.get(config);if(!cache){cache=new Map();resultCache.set(config,cache);}if(cache.has(key)){matches=cache.get(key);cache.delete(key);}else matches=matchingEntries(config,query);cache.set(key,matches);while(cache.size>8)cache.delete(cache.keys().next().value);}else matches=matchingEntries(config,query);
   const counts = Object.fromEntries(SEARCH_CATEGORIES.map(item => [item.id, 0]));
   counts.all = matches.length;
   for (const entry of matches) counts[entry.group]++;

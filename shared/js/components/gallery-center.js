@@ -1,14 +1,14 @@
-import {registerAdaptiveState} from "../state/component-state.js?v=2.96";
-import { element } from "../dom.js?v=2.96";
-import { checkedMediaCenter, mediaResults } from "../media-data.js?v=2.96";
-import { createGalleryDialog } from "../gallery-dialog.js?v=2.96";
-import { createAlbumControls, groupedCards, cardImage, allowLocalMediaEditor, createPremiumAlbumShowcase } from "../gallery-ui.js?v=2.96";
-import { createMediaEditor } from "../media-editor.js?v=2.96";
+import {registerAdaptiveState} from "../state/component-state.js?v=3.0";
+import { element } from "../dom.js?v=3.0";
+import { checkedMediaCenter, mediaResults, hasDocumentedRights } from "../media-data.js?v=3.0";
+import { createGalleryDialog } from "../gallery-dialog.js?v=3.0";
+import { createAlbumControls, groupedCards, cardImage, allowLocalMediaEditor, createPremiumAlbumShowcase } from "../gallery-ui.js?v=3.0";
+import { createMediaEditor } from "../media-editor.js?v=3.0";
 const el=element;
 export function createMediaCenter(config,platform){
   const settings=checkedMediaCenter(config);
   let category="all",query="",limit=settings[platform+"InitialCount"];
-  const selections={sport:"all",schoolYear:"all",event:"all",groupBy:"none"};
+  const selections={sport:"all",schoolYear:"all",event:"all",groupBy:"none",rights:"all"};
   // Külső, előnézeti oldalról nyitott album engedélyezett azonosítóval indul.
   const incoming=new URLSearchParams(location.search).get("album")||"";
   const initial=/^(sport|schoolYear|event):([a-z0-9-]+)$/.exec(incoming);
@@ -22,10 +22,11 @@ export function createMediaCenter(config,platform){
   const categories=el("div",{className:`${platform}-media-filters`,attributes:{role:"group","aria-label":"Képkategóriák"}});
   const cards=el("div",{className:`${platform}-media-grid`});
   const more=el("button",{className:`${platform}-media-more btn`,text:"További képek",attributes:{type:"button"}});
+  const rightsFilter=el("select",{className:"media-rights-filter",attributes:{"aria-label":"Képek forrás- és jogállása"}},...[["all","Minden kép"],["documented","Dokumentált eredetű képek"],["unconfirmed","Jogállás ellenőrzendő"]].map(([value,text])=>el("option",{text,attributes:{value}})));
   const reset=()=>{limit=settings[platform+"InitialCount"];render();};
   const showcase=createPremiumAlbumShowcase(config,platform,selection=>{
     for(const key of Object.keys(selections))selections[key]=key==="groupBy"?"none":"all";
-    category="all";query="";search.value="";
+    category="all";query="";search.value="";rightsFilter.value="all";
     if(selection)selections[selection.dimension]=selection.id;
     for(const [key,field] of Object.entries(albums.fields))field.value=selections[key];
     const u=new URL(location.href);
@@ -34,7 +35,8 @@ export function createMediaCenter(config,platform){
     history.replaceState(history.state,"",u);reset();
     if(selection)cards.scrollIntoView?.({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",block:"nearest"});
   });
-  const albums=createAlbumControls(config,platform,(key,value)=>{if(key==="reset")for(const dim in selections)selections[dim]=dim==="groupBy"?"none":"all";else selections[key]=value;reset();});
+  rightsFilter.addEventListener("change",()=>{selections.rights=rightsFilter.value;reset();});
+  const albums=createAlbumControls(config,platform,(key,value)=>{if(key==="reset")for(const dim in selections)selections[dim]=dim==="groupBy"?"none":"all";else selections[key]=value;rightsFilter.value=selections.rights;reset();});
   for(const c of settings.categories) {
     const button=el("button",{className:`${platform}-media-filter`,text:c.label,attributes:{type:"button","data-category":c.id,"aria-pressed":String(category===c.id)}});
     button.addEventListener("click",()=>{category=c.id;reset();}); categories.append(button);
@@ -47,15 +49,17 @@ export function createMediaCenter(config,platform){
     cards.replaceChildren(...groupedCards(config,results,shown,selections.groupBy,(item,i)=>{
       const caption=desktop?el("span",{className:"desktop-media-card-caption"},el("strong",{text:item.title}),el("small",{text:settings.categories.find(c=>c.id===item.category)?.label||""})):el("span",{className:"mobile-media-tile-text",text:item.title});
       const button=el("button",{className:desktop?"desktop-media-card":"mobile-media-tile",attributes:{type:"button","aria-label":`Kép megnyitása: ${item.title}`}},cardImage(item),caption);
-      button.addEventListener("click",()=>gallery.show(results,i,button));return button;
+      const sourceLabel=hasDocumentedRights(item)?"Dokumentált eredetű kép":"Jogállás ellenőrzendő";button.append(el("span",{className:"media-provenance-label",text:sourceLabel}));button.addEventListener("click",()=>gallery.show(results,i,button));return button;
     }));
     if(!results.length)cards.append(el("p",{className:`${platform}-media-empty`,text:desktop?"Nincs a keresésnek megfelelő kép. Próbálj másik kifejezést vagy albumot.":"Nincs ilyen kép. Válassz másik kategóriát vagy albumot!"}));
     resultCount.textContent=`${shown.length} / ${results.length} kép`;more.hidden=shown.length>=results.length;
   }
   const controls=desktop?[el("div",{className:"desktop-media-toolbar"},el("label",{className:"visually-hidden",text:settings.searchLabel,attributes:{for:"desktop-media-search"}}),search,categories)]:[search,categories];
-  section.append(showcase.wrapper,el("section",{className:`${platform}-media-browser`,attributes:{"aria-label":"Képek keresése és szűrése"}},el("h2",{className:"media-browser-title",text:"Képek keresése és szűrése"}),...controls,albums.group,resultCount,cards,more));
+  section.append(showcase.wrapper,el("section",{className:`${platform}-media-browser`,attributes:{"aria-label":"Képek keresése és szűrése"}},el("h2",{className:"media-browser-title",text:"Képek keresése és szűrése"}),...controls,el("div",{className:"media-rights-toolbar"},rightsFilter,el("p",{className:"media-source-note",text:"Helyi fejlesztési galéria. Az eredetre vonatkozó címkék tájékoztató jellegűek; a képek helyben megtekinthetők és letölthetők."})),albums.group,resultCount,cards,more));
   const editor=allowLocalMediaEditor()?createMediaEditor(section,config,reset):null;
   render();if(initial)showcase.openById(initial[1],initial[2]);
-  registerAdaptiveState(section,'gallery',{canSwitch:()=>!section.querySelector('.media-editor-dialog[open]'),snapshot:()=>({category,query,limit,selections:{...selections},showcase:showcase.snapshot(),gallery:gallery.snapshot(),editor:editor?.snapshot()}),restore:state=>{category=state.category;query=state.query;limit=state.limit;Object.assign(selections,state.selections);search.value=query;for(const [k,field] of Object.entries(albums.fields))field.value=selections[k];showcase.restoreState(state.showcase);render();editor?.restore(state.editor);if(state.gallery){const data=mediaResults(config,{category,query,...selections});const item=data.find(i=>i.id===state.gallery.id);const trigger=[...section.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')==='Kép megnyitása: '+item?.title);gallery.restoreState(state.gallery,data,trigger);}}});
+  const direct=/^#\/oldal\/sports-gallery\/kep\/([a-z0-9-]+)$/.exec(location.hash)?.[1];
+  if(direct){const all=mediaResults(config),at=all.findIndex(i=>i.id===direct);if(at>=0)queueMicrotask(()=>{if(section.isConnected){const trigger=[...cards.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')==='Kép megnyitása: '+all[at].title);gallery.show(all,at,trigger);}});}
+  registerAdaptiveState(section,'gallery',{canSwitch:()=>!section.querySelector('.media-editor-dialog[open]'),snapshot:()=>({category,query,limit,selections:{...selections},showcase:showcase.snapshot(),gallery:gallery.snapshot(),editor:editor?.snapshot()}),restore:state=>{category=state.category;query=state.query;limit=state.limit;Object.assign(selections,state.selections);if(!["all","documented","unconfirmed"].includes(selections.rights))selections.rights="all";rightsFilter.value=selections.rights;search.value=query;for(const [k,field] of Object.entries(albums.fields))field.value=selections[k];showcase.restoreState(state.showcase);render();editor?.restore(state.editor);if(state.gallery){const data=mediaResults(config,{category,query,...selections});const item=data.find(i=>i.id===state.gallery.id);const trigger=[...section.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')==='Kép megnyitása: '+item?.title);gallery.restoreState(state.gallery,data,trigger);}}});
   return {section,destroy(){gallery.destroy();editor?.destroy();}};
 }

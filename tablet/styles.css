@@ -27,3 +27,9 @@ html[data-layout-family=tablet] .tablet-quick-nav a[aria-current]{outline:2px so
 
 html[data-renderer=tablet] :is(.mobile-document-list,.mobile-page-cards,.mobile-feature-event-list){grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:var(--panel-gap,12px);}
 html[data-renderer=tablet] :is(.calendar-agenda,.appearance-preview){max-width:100%;}
+
+/* 3.0 – bal oldali címer, a két soros név külön blokkban. */
+.tablet-app .tablet-brand-row{display:grid;grid-template-columns:clamp(54px,9vw,88px) minmax(0,1fr);align-items:center;gap:clamp(8px,2vw,20px);width:min(100%,840px);margin:0 auto 10px;}
+.tablet-app .tablet-brand-row .mobile-brand{margin:0;text-align:left;align-items:flex-start;max-width:none;min-width:0;}
+.tablet-app .tablet-brand-row .shell-crest-toggle{width:clamp(54px,9vw,88px);height:clamp(54px,9vw,88px);min-height:44px;padding:2px;justify-self:start;}
+.tablet-app .tablet-header .mobile-toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}

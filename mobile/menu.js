@@ -1,12 +1,12 @@
-import {currentMenuLocation} from '../shared/js/components/wayfinding.js?v=2.96';
-import { element } from "../shared/js/dom.js?v=2.96";
-import { trapTab } from "../shared/js/focus.js?v=2.96";
-import { isolateModal } from "../shared/js/modal.js?v=2.96";
-import { menuPageHref } from "../shared/js/menu-data.js?v=2.96";
+import {visibleMenu,visibleMenuLocation as currentMenuLocation} from '../shared/js/data/hub-router.js?v=3.0';
+import { element } from "../shared/js/dom.js?v=3.0";
+import { trapTab } from "../shared/js/focus.js?v=3.0";
+import { isolateModal } from "../shared/js/modal.js?v=3.0";
+import { menuPageHref } from "../shared/js/menu-data.js?v=3.0";
 
 /** Mobilos iránytű: kizárólag főpontok és egyetlen almenürács. */
 export function createMobileMenu(config, trigger, beforeOpen = () => {}) {
-  const data = config.menu;
+  const data = visibleMenu(config);
   const crest = element("img", { className:"mobile-compass-crest-image",
     attributes: { src:config.site.crest, alt:config.site.crestAlt, width:512, height:512 } });
   const centerButton = element("button", { className:"mobile-compass-center",
