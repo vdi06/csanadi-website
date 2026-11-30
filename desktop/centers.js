@@ -1,5 +1,5 @@
-import { element as el } from '../shared/js/dom.js?v=4.0-r11';
-import { checkedFeatureCenters, centerEvents, centerDateLabel, centerHref,centerEventHref,centerSportResults } from '../shared/js/feature-centers-data.js?v=4.0-r11';
+import { element as el } from '../shared/js/dom.js?v=4.0-r12';
+import { checkedFeatureCenters, centerEvents, centerDateLabel, centerHref,centerEventHref,centerSportResults } from '../shared/js/feature-centers-data.js?v=4.0-r12';
 const h=(tag,text,cl)=>el(tag,{text,className:cl||''});
 const link=(name,id)=>el('a',{className:'feature-link',text:name,attributes:{href:centerHref(id)}});
 function heading(data){return el('header',{className:'desktop-feature-head'},

@@ -1,7 +1,7 @@
-import { layoutNow } from "./layout-controller.js?v=4.0-r11";
-import { element } from "./dom.js?v=4.0-r11";
-import { eventsOnDay, fullDayLabel, monthLabel } from "./calendar-data.js?v=4.0-r11";
-import { newsStoryHref } from "./news-panel.js?v=4.0-r11";
+import { layoutNow } from "./layout-controller.js?v=4.0-r12";
+import { element } from "./dom.js?v=4.0-r12";
+import { eventsOnDay, fullDayLabel, monthLabel } from "./calendar-data.js?v=4.0-r12";
+import { newsStoryHref } from "./news-panel.js?v=4.0-r12";
 
 export function addCalendarDays(day, count) {
   const date = new Date(`${day}T12:00:00Z`);

@@ -1,15 +1,15 @@
-import {newsVisible} from "./data/news-lifecycle.js?v=4.0-r11";
-import {createDataTable} from './components/data-table30.js?v=4.0-r11';
-import {createMatrixExplorer} from './components/matrix-charts30.js?v=4.0-r11';
-import {selectFooterTimeline,budapestDay,timelineStatusLabel} from './components/footer-timeline-model.js?v=4.0-r11';
-import {ensureDocuments} from './data/domain-loader.js?v=4.0-r11';
-import {addTimelineControls} from './components/timeline-controls.js?v=4.0-r11';
-import {createHistoryExplorer} from './components/history-explorer.js?v=4.0-r11';
-import {createChartPanel,animateCounter} from './components/svg-charts.js?v=4.0-r11';
-import {getPersonal,patchPersonal} from './state/personal-preferences.js?v=4.0-r11';
-import {verifiedSports,filterSports,loadHistory,schoolYear} from "./components/number-model.js?v=4.0-r11";
-import { element as el } from './dom.js?v=4.0-r11';
-import { openContentDialog } from './content-expansion.js?v=4.0-r11';
+import {newsVisible} from "./data/news-lifecycle.js?v=4.0-r12";
+import {createDataTable} from './components/data-table30.js?v=4.0-r12';
+import {createMatrixExplorer} from './components/matrix-charts30.js?v=4.0-r12';
+import {selectFooterTimeline,budapestDay,timelineStatusLabel} from './components/footer-timeline-model.js?v=4.0-r12';
+import {ensureDocuments} from './data/domain-loader.js?v=4.0-r12';
+import {addTimelineControls} from './components/timeline-controls.js?v=4.0-r12';
+import {createHistoryExplorer} from './components/history-explorer.js?v=4.0-r12';
+import {createChartPanel,animateCounter} from './components/svg-charts.js?v=4.0-r12';
+import {getPersonal,patchPersonal} from './state/personal-preferences.js?v=4.0-r12';
+import {verifiedSports,filterSports,loadHistory,schoolYear} from "./components/number-model.js?v=4.0-r12";
+import { element as el } from './dom.js?v=4.0-r12';
+import { openContentDialog } from './content-expansion.js?v=4.0-r12';
 
 // Every number is derived from the current JSON, never from a decorative sample.
 export function homeDataMetrics(config) {

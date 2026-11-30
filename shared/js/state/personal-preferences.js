@@ -1,4 +1,4 @@
-import {cleanDashboard} from "./dashboard30.js?v=4.0-r11";
+import {cleanDashboard} from "./dashboard30.js?v=4.0-r12";
 const KEY='csanadi.personal-settings.v1';
 export const PROFILES=Object.freeze({visitor:'Látogató',student:'Tanuló',parent:'Szülő',teacher:'Pedagógus',athlete:'Sportoló',applicant:'Felvételiző',alumnus:'Öregdiák',custom:'Egyéni'});
 let memory=null;

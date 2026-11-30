@@ -1,8 +1,8 @@
-import {normalizeSearchText,tokenScore} from '../search-index.js?v=4.0-r11';
-import {element as el} from '../dom.js?v=4.0-r11';
-import {ensureDocuments} from '../data/domain-loader.js?v=4.0-r11';
-import {recommendationTopics,recommendationPreview,relatedRecords} from '../recommendations.js?v=4.0-r11';
-import {libraryRecords} from './page-library.js?v=4.0-r11';
+import {normalizeSearchText,tokenScore} from '../search-index.js?v=4.0-r12';
+import {element as el} from '../dom.js?v=4.0-r12';
+import {ensureDocuments} from '../data/domain-loader.js?v=4.0-r12';
+import {recommendationTopics,recommendationPreview,relatedRecords} from '../recommendations.js?v=4.0-r12';
+import {libraryRecords} from './page-library.js?v=4.0-r12';
 const indexes=new WeakMap();
 const viewState=new WeakMap();
 const NAV_KEY='csanadi.wayfinding.session.v1';
@@ -148,21 +148,11 @@ export function mountWayfinding(root,config,route){
  function open(origin,group='',target='map'){if(dialog.open)return;opener=origin;if(here)ui.closed.delete(here.group.id);switchMode(target);if(group){search.value='';filter.value=group;}else if(ui.filters.has(target)){const saved=ui.filters.get(target);search.value=saved.query;filter.value=saved.group;}draw();dialog.showModal();close.focus();}
  dialog.addEventListener('close',()=>{rememberFilter();saveView(ui);if(!destroyed&&opener?.isConnected)opener.focus({preventScroll:true});opener=null;});
  const handheld=document.documentElement.dataset.renderer!=='desktop';
- // The help icon is the single entry point for contextual navigation.
- // Preserve the home shortcut, but place it beside the brand rather than below the crest.
- let homeShortcut=null,brandWrap=null,brandRow=null,metaRow=null,clockNode=null,clockParent=null,mottoNode=null,restoreNarrowCrest=()=>{};
+ // The help icon retains contextual navigation; restore the original crest and home shortcut stack.
+ let homeShortcut=null,crestWrap=null;
  if(route!=='home'){
-  const brand=header.querySelector('.home-brand');
-  if(brand){brandRow=brand.parentElement;if(brandRow===header){brandWrap=el('div',{className:'page-brand-row'});brand.before(brandWrap);brandWrap.append(brand);brandRow=brandWrap;}brandRow.classList.add('page-brand-row');homeShortcut=link(config.menu.homeGlyph||'⌂',config.routes.home);homeShortcut.className='header-home-shortcut';homeShortcut.setAttribute('aria-label',config.menu.homeLabel||'Kezdőlap');homeShortcut.title=config.menu.homeLabel||'Kezdőlap';const house=document.createElementNS('http://www.w3.org/2000/svg','svg');house.setAttribute('viewBox','0 0 24 24');house.setAttribute('aria-hidden','true');house.setAttribute('focusable','false');const outline=document.createElementNS(house.namespaceURI,'path');outline.setAttribute('d','M3 11 12 3l9 8 M5.5 9.5V21h4.2v-6h4.6v6h4.2V9.5');outline.setAttribute('fill','none');outline.setAttribute('stroke','currentColor');outline.setAttribute('stroke-width','1.65');outline.setAttribute('stroke-linecap','round');outline.setAttribute('stroke-linejoin','round');house.append(outline);homeShortcut.replaceChildren(house);brandRow.append(homeShortcut);}
-  clockNode=header.querySelector('.school-header-clock');mottoNode=header.querySelector('.desktop-motto,.mobile-motto');if(clockNode&&mottoNode){clockParent=clockNode.parentElement;metaRow=el('div',{className:'page-header-meta'});mottoNode.before(metaRow);metaRow.append(clockNode,mottoNode);}
-  // On the narrowest phones the crest and six 44px targets cannot fit in one row.
-  // Move the existing crest to the name row instead of stacking three tool rows.
-  const narrowCrest=header.querySelector('.mobile-toolbar > .shell-crest-toggle');
-  if(narrowCrest&&brandRow&&typeof matchMedia==='function'){
-   const media=matchMedia('(max-width:369px)'),anchor=document.createComment('crest original position');narrowCrest.before(anchor);
-   const sync=()=>{const compact=media.matches;header.classList.toggle('page-header-narrow',compact);if(compact){if(narrowCrest.parentElement!==brandRow)brandRow.prepend(narrowCrest);}else if(anchor.parentNode&&narrowCrest.parentNode!==anchor.parentNode)anchor.after(narrowCrest);};
-   sync();media.addEventListener?.('change',sync);restoreNarrowCrest=()=>{media.removeEventListener?.('change',sync);if(anchor.parentNode)anchor.after(narrowCrest);anchor.remove();header.classList.remove('page-header-narrow');};
-  }
+  const crestToggle=header.querySelector('.shell-crest-toggle');
+  if(crestToggle){crestWrap=el('div',{className:'header-crest-stack'});crestToggle.before(crestWrap);crestWrap.append(crestToggle);homeShortcut=link(config.menu.homeGlyph||'⌂',config.routes.home);homeShortcut.className='header-home-shortcut';homeShortcut.setAttribute('aria-label',config.menu.homeLabel||'Kezdőlap');homeShortcut.title=config.menu.homeLabel||'Kezdőlap';const house=document.createElementNS('http://www.w3.org/2000/svg','svg');house.setAttribute('viewBox','0 0 24 24');house.setAttribute('aria-hidden','true');house.setAttribute('focusable','false');const outline=document.createElementNS(house.namespaceURI,'path');outline.setAttribute('d','M3 11 12 3l9 8 M5.5 9.5V21h4.2v-6h4.6v6h4.2V9.5');outline.setAttribute('fill','none');outline.setAttribute('stroke','currentColor');outline.setAttribute('stroke-width','1.65');outline.setAttribute('stroke-linecap','round');outline.setAttribute('stroke-linejoin','round');house.append(outline);homeShortcut.replaceChildren(house);crestWrap.append(homeShortcut);}
  }
  root.append(dialog);
  const openFromHelp=()=>open(header.querySelector('.desktop-help-toggle,.mobile-help-toggle'));document.addEventListener('csanadi:open-wayfinding',openFromHelp);
@@ -215,5 +205,5 @@ export function mountWayfinding(root,config,route){
  }
  const provideContext=e=>{if(!e.detail)return;const context=e.detail;currentHelpContext=context;context.views=[{id:'location',label:'Itt jársz',render:()=>locationPanel(context)},...(sectionPanel?[{id:'sections',label:'Szakaszok',filter:true,render:()=>sectionPanel}]:[]),...(here?[{id:'topic',label:'Témakör',filter:true,render:()=>el('section',{className:'context-topic'},el('h3',{text:'Szülőtémakör: '+here.group.title}),topicPanel())}]:[]),{id:'map',label:'Oldaltérkép',filter:true,render:mapPanel}];};
  document.addEventListener('csanadi:help-context',provideContext);
- return ()=>{document.removeEventListener('csanadi:help-context',provideContext);document.removeEventListener('csanadi:open-wayfinding',openFromHelp);persistPosition();window.removeEventListener('pagehide',persistPosition);if(entry!==null){positions.set(entry,lastY);if(positions.size>100)positions.delete(positions.keys().next().value);}window.removeEventListener('scroll',onPosition);window.removeEventListener('wheel',markReading);window.removeEventListener('touchmove',markReading);window.removeEventListener('keydown',keyReading);tocCleanup();destroyed=true;if(dialog.open)dialog.close();restoreNarrowCrest();homeShortcut?.remove();brandRow?.classList.remove('page-brand-row');if(brandWrap?.isConnected){const brand=brandWrap.querySelector('.home-brand');if(brand)brandWrap.before(brand);brandWrap.remove();}if(metaRow?.isConnected){clockParent?.append(clockNode);metaRow.before(mottoNode);metaRow.remove();}sectionWarning?.remove();dialog.remove();crumbs?.remove();end?.remove();notice?.remove();main.querySelector('.wayfinding-side')?.remove();main.querySelector('.wayfinding-toc')?.remove();};
+ return ()=>{document.removeEventListener('csanadi:help-context',provideContext);document.removeEventListener('csanadi:open-wayfinding',openFromHelp);persistPosition();window.removeEventListener('pagehide',persistPosition);if(entry!==null){positions.set(entry,lastY);if(positions.size>100)positions.delete(positions.keys().next().value);}window.removeEventListener('scroll',onPosition);window.removeEventListener('wheel',markReading);window.removeEventListener('touchmove',markReading);window.removeEventListener('keydown',keyReading);tocCleanup();destroyed=true;if(dialog.open)dialog.close();homeShortcut?.remove();if(crestWrap?.isConnected){const crest=crestWrap.querySelector('.shell-crest-toggle');if(crest)crestWrap.before(crest);crestWrap.remove();}sectionWarning?.remove();dialog.remove();crumbs?.remove();end?.remove();notice?.remove();main.querySelector('.wayfinding-side')?.remove();main.querySelector('.wayfinding-toc')?.remove();};
 }

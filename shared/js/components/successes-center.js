@@ -1,12 +1,12 @@
-import {registerAdaptiveState} from '../state/component-state.js?v=4.0-r11';
-import {createDataTable} from './data-table30.js?v=4.0-r11';
-import {downloadLocal} from "./local-files.js?v=4.0-r11";
-import { element } from "../dom.js?v=4.0-r11";
-import { trapTab } from "../focus.js?v=4.0-r11";
-import { isolateModal } from "../modal.js?v=4.0-r11";
+import {registerAdaptiveState} from '../state/component-state.js?v=4.0-r12';
+import {createDataTable} from './data-table30.js?v=4.0-r12';
+import {downloadLocal} from "./local-files.js?v=4.0-r12";
+import { element } from "../dom.js?v=4.0-r12";
+import { trapTab } from "../focus.js?v=4.0-r12";
+import { isolateModal } from "../modal.js?v=4.0-r12";
 import { checkedSportSuccesses, featuredSportSuccesses, orderedSportSuccesses,
-  successImageRoot, successDateText } from "../successes-data.js?v=4.0-r11";
-import { archiveView, readArchiveState, saveArchiveState, archiveCSV, archiveExport } from "../archive-data.js?v=4.0-r11";
+  successImageRoot, successDateText } from "../successes-data.js?v=4.0-r12";
+import { archiveView, readArchiveState, saveArchiveState, archiveCSV, archiveExport } from "../archive-data.js?v=4.0-r12";
 
 /** Közös sportsiker- és archívummotor. A platform csak a CSS-osztályokat, a mobil szűrőt és a lapozó nézetét határozza meg. */
 export function createSuccesses(config, { archive = false } = {}, platform="desktop") {

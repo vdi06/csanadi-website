@@ -1,6 +1,6 @@
-import {attachWindowTools} from "./components/window-tools30.js?v=4.0-r11";
-import { element } from "./dom.js?v=4.0-r11";
-import { responsiveImageAttributes, canDownloadMedia } from "./media-data.js?v=4.0-r11";
+import {attachWindowTools} from "./components/window-tools30.js?v=4.0-r12";
+import { element } from "./dom.js?v=4.0-r12";
+import { responsiveImageAttributes, canDownloadMedia } from "./media-data.js?v=4.0-r12";
 /** Natív képnéző: billentyűzet, simítás, valódi kétujjas nagyítás és egyujjas panorámázás. */
 export function createGalleryDialog(scope, platform) {
   const el=element;
