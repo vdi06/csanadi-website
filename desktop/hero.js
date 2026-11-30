@@ -1,7 +1,7 @@
-import { assignHeroImage } from "../shared/js/responsive-media.js?v=4.0-r6";
-import { reducedMotion } from "../shared/js/layout-controller.js?v=4.0-r6";
-import { crest, element } from "../shared/js/dom.js?v=4.0-r6";
-import { getMenuPage, menuPageHref } from "../shared/js/menu-data.js?v=4.0-r6";
+import { assignHeroImage } from "../shared/js/responsive-media.js?v=4.0-r11";
+import { reducedMotion } from "../shared/js/layout-controller.js?v=4.0-r11";
+import { crest, element } from "../shared/js/dom.js?v=4.0-r11";
+import { getMenuPage, menuPageHref } from "../shared/js/menu-data.js?v=4.0-r11";
 
 const clamp = (value) => Math.max(0, Math.min(1, value));
 const mediaRoot = "./shared/assets/media/web/desktop-hero/";
@@ -35,8 +35,7 @@ export function createDesktopHero(config, { openMenu, headerCrest, setCompact })
   const storyTitle = element("strong", { className: "desktop-hero-story-title" });
   const story = element("a", { className: "desktop-hero-story" },
     element("span", { className: "desktop-hero-story-channel", text: data.newsLabel }),
-    eyebrow, storyTitle,
-    element("span", { className: "desktop-hero-story-action", text: data.openStoryLabel }));
+    eyebrow, storyTitle);
   const previous = element("button", { className: "desktop-hero-arrow desktop-hero-arrow--prev", text: "‹",
     attributes: { type: "button", "aria-label": data.previousLabel } });
   const next = element("button", { className: "desktop-hero-arrow desktop-hero-arrow--next", text: "›",
@@ -64,16 +63,18 @@ export function createDesktopHero(config, { openMenu, headerCrest, setCompact })
   let sequence = shuffledHeroOrder(data.slides.length);
   let position = 0;
   let activeIndex = sequence[position];
-  let lastFolded = false;
+  let lastFolded = null;
+  let lastCrestHidden = null;
   let scrollRatio = 0;
   let scheduled = false;
   let disposed = false;
   const failed = new Set();
-  const allControls = [heroCrest, previous, next, story];
+  const foldingControls = [heroCrest, previous, next];
 
   function showSlide() {
     activeIndex = sequence[position];
     const slide = data.slides[activeIndex];
+    photo.hidden = false;
     assignHeroImage(photo,mediaRoot,slide.file);
     eyebrow.textContent = slide.eyebrow;
     storyTitle.textContent = slide.title;
@@ -94,9 +95,12 @@ export function createDesktopHero(config, { openMenu, headerCrest, setCompact })
   photo.addEventListener("error", () => {
     if(photo.getAttribute("srcset")) return;
     failed.add(activeIndex);
-    const remaining = data.slides.some((_, index) => !failed.has(index));
-    if (remaining) changeSlide(1);
-    else photo.hidden = true;
+    // Egy hibás képfájl miatt ne válasszunk újra már sikertelen képet.
+    for (let step = 1; step < sequence.length; step++) {
+      const candidate = (position + step) % sequence.length;
+      if (!failed.has(sequence[candidate])) { position = candidate; showSlide(); return; }
+    }
+    photo.hidden = true;
   });
   previous.addEventListener("click", () => changeSlide(-1));
   next.addEventListener("click", () => changeSlide(1));
@@ -111,12 +115,18 @@ export function createDesktopHero(config, { openMenu, headerCrest, setCompact })
   const controls=stage.querySelector(".desktop-hero-controls");
   const measure=()=>{stage.style.setProperty("--news-strip-height",`${controls.getBoundingClientRect().height}px`);};
   const observer=typeof ResizeObserver==="function"?new ResizeObserver(measure):null;observer?.observe(controls);
-  const foldLength = () => Math.max(1, (track.offsetHeight || window.innerHeight * 1.6 || 1200) -
-    (window.innerHeight || 800));
+  // A valódi ragadós szakasz magasságát mérjük, nem a teljes képernyőt.
+  // Keskeny vagy alacsony nézetben a fejléc címerének eleve látszania kell,
+  // de ettől a képlapozók és a hírsáv nem válhatnak inaktívvá.
+  const foldLength = () => Math.max(0, track.offsetHeight - stage.offsetHeight);
   function updateScroll() {
     scheduled = false;
     if (disposed) return;
-    measure();scrollRatio = clamp((window.scrollY || 0) / foldLength());
+    measure();
+    const length = foldLength();
+    const hasFold = getComputedStyle(stage).position === "sticky" && length > 0;
+    const trackTop = track.getBoundingClientRect().top + (window.scrollY || 0);
+    scrollRatio = hasFold ? clamp(((window.scrollY || 0) - trackTop) / length) : 0;
     // A felfelé mozgás eleinte lassú, és pontosan a ragadós szakasz végén ér célba.
     const progress = reducedMotion() ? (scrollRatio >= 1 ? 1 : 0)
       : scrollRatio * scrollRatio * scrollRatio;
@@ -138,11 +148,21 @@ export function createDesktopHero(config, { openMenu, headerCrest, setCompact })
     stage.style.setProperty("--hero-crest-scale", String(1 + (endScale - 1) * progress));
     stage.style.setProperty("--hero-crest-opacity", String(clamp((1 - progress) / .045)));
     stage.style.setProperty("--hero-fold-opacity", String(clamp((1 - scrollRatio) / .35)));
-    const compact = scrollRatio >= .995;
-    setCompact(compact);
-    const folded = scrollRatio >= .995;
-    if (folded !== lastFolded) {
-      for (const control of allControls) control.setAttribute("tabindex", folded ? "-1" : "0");
+    const folded = hasFold && scrollRatio >= .995;
+    setCompact(!hasFold || folded);
+    const crestHidden = !hasFold || folded;
+    if (crestHidden !== lastCrestHidden || folded !== lastFolded) {
+      const active = document.activeElement;
+      if ((crestHidden && active === heroCrest) || (folded && (active === previous || active === next))) {
+        headerCrest?.focus?.({preventScroll:true});
+      }
+      for (const control of foldingControls) {
+        const hidden = control === heroCrest ? crestHidden : folded;
+        control.setAttribute("tabindex", hidden ? "-1" : "0");
+        control.setAttribute("aria-hidden", String(hidden));
+      }
+      // A hírsáv a nyitókép része marad, nem halványodik vagy tiltódik le.
+      lastCrestHidden = crestHidden;
       lastFolded = folded;
     }
   }

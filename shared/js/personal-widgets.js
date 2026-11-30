@@ -1,12 +1,12 @@
-import {createPersonalDashboard} from "./components/personal-dashboard30.js?v=4.0-r6";
-import {getPersonal,patchPersonal} from './state/personal-preferences.js?v=4.0-r6';
-import {fold as norm} from "./components/search-text.js?v=4.0-r6";
-import {downloadLocal,importLocalJSON} from "./components/local-files.js?v=4.0-r6";
-import { reservedWidgetPages } from "./carousel-data.js?v=4.0-r6";
-import { element as el } from './dom.js?v=4.0-r6';
-import { recommendationPreview } from './recommendations.js?v=4.0-r6';
-import { menuPageHref } from './menu-data.js?v=4.0-r6';
-import { openContentDialog } from './content-expansion.js?v=4.0-r6';
+import {createPersonalDashboard} from "./components/personal-dashboard30.js?v=4.0-r11";
+import {getPersonal,patchPersonal} from './state/personal-preferences.js?v=4.0-r11';
+import {fold as norm} from "./components/search-text.js?v=4.0-r11";
+import {downloadLocal,importLocalJSON} from "./components/local-files.js?v=4.0-r11";
+import { reservedWidgetPages } from "./carousel-data.js?v=4.0-r11";
+import { element as el } from './dom.js?v=4.0-r11';
+import { recommendationPreview } from './recommendations.js?v=4.0-r11';
+import { menuPageHref } from './menu-data.js?v=4.0-r11';
+import { openContentDialog } from './content-expansion.js?v=4.0-r11';
 
 const storageKey='csanadi.personal-widgets.v1';
 let memorySelection=null, memorySizes=null, memoryGrouped=null, unsaved=false;

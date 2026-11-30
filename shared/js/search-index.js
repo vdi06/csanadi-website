@@ -1,13 +1,13 @@
-import {ASSET_REVISION} from "./data/release-check.js?v=4.0-r6";
-import {fetchJSON} from "./data/json-transport.js?v=4.0-r6";
-import {fold} from "./components/search-text.js?v=4.0-r6";
-import { checkedFeatureCenters } from "./feature-centers-data.js?v=4.0-r6";
-import { getMenuPage, menuPageHref, pagePreviewSearchText } from "./menu-data.js?v=4.0-r6";
-import { orderedSportSuccesses } from "./successes-data.js?v=4.0-r6";
-import { calendarEntries } from "./calendar-data.js?v=4.0-r6";
-import {newsVisible,budapestDay} from "./data/news-lifecycle.js?v=4.0-r6";
-import { newsStoryHref } from "./news-panel.js?v=4.0-r6";
-import { checkedAdmissions } from "./admission-data.js?v=4.0-r6";
+import {ASSET_REVISION} from "./data/release-check.js?v=4.0-r11";
+import {fetchJSON} from "./data/json-transport.js?v=4.0-r11";
+import {fold} from "./components/search-text.js?v=4.0-r11";
+import { checkedFeatureCenters } from "./feature-centers-data.js?v=4.0-r11";
+import { getMenuPage, menuPageHref, pagePreviewSearchText } from "./menu-data.js?v=4.0-r11";
+import { orderedSportSuccesses } from "./successes-data.js?v=4.0-r11";
+import { calendarEntries } from "./calendar-data.js?v=4.0-r11";
+import {newsVisible,budapestDay} from "./data/news-lifecycle.js?v=4.0-r11";
+import { newsStoryHref } from "./news-panel.js?v=4.0-r11";
+import { checkedAdmissions } from "./admission-data.js?v=4.0-r11";
 
 /** A kereső az aktuálisan betöltött, ellenőrzött site.json-ból épít indexet.
  * A két külön kereső ugyanazt a találati sorrendet használja. */

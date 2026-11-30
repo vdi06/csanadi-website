@@ -160,7 +160,6 @@ html[data-layout-family] body .desktop-home[data-theme=light] .desktop-hero-shad
 html[data-layout-family] body .desktop-home[data-hero-home=true] :is(.desktop-hero-story,.desktop-hero-arrow){background:linear-gradient(90deg,var(--surface),var(--surfaceSecondary))!important;color:var(--text)!important;border-color:var(--borderStrong)!important;text-shadow:none!important;}
 html[data-layout-family] body .desktop-home[data-hero-home=true] .desktop-hero-story:hover{background:linear-gradient(90deg,var(--hoverSurface),var(--surfaceFeatured))!important;}
 html[data-layout-family] body .desktop-home[data-hero-home=true] .desktop-hero-story-eyebrow{color:var(--goldText)!important;text-shadow:none!important;}
-html[data-layout-family] body .desktop-home[data-hero-home=true] .desktop-hero-story-action{color:var(--text)!important;border-color:var(--borderStrong)!important;}
 html[data-layout-family] body :is(.mobile-story-track,.mobile-story-stage,.mobile-story-visual){background-color:var(--background)!important;}
 /* A meglévő képek, szöveg és logó eredeti elrendezése nem változik. */
 /* Csak a ténylegesen létező szakaszok kapnak dekorációt. A 3.8-as minta a footerben is visszatér. */
@@ -205,3 +204,83 @@ html[data-layout-contrast=high] body :is(.desktop-page-card,.mobile-page-card,.h
    html body .gate-door-button:enabled:focus-visible {forced-color-adjust:none;box-shadow:inset 0 0 0 4px Highlight!important;}
  }
 }
+
+/* 4.0 – kezdőlapi finomhangolás: átlátszó fejléc a fotón, látható hírsáv és sportmintás térköz. */
+@media screen {
+ html[data-layout-family=desktop]:not([data-layout-low=true]):not([data-layout-contrast=high]) body .desktop-home[data-hero-home=true][data-hero-compact=false] .desktop-header {
+   background:transparent!important;box-shadow:none!important;border-bottom:0!important;
+   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+ html[data-layout-family=desktop]:not([data-layout-low=true]):not([data-layout-contrast=high]) body .desktop-home[data-hero-home=true][data-hero-compact=false] .desktop-header :is(.desktop-brand,.desktop-brand strong,.desktop-brand small,.desktop-motto,.shell-tool,.school-header-clock,.header-home-shortcut) {
+   color:#F0F5FA!important;text-shadow:0 1px 3px #151D27!important;
+ }
+ /* Olvashatóság a fotó árnyékolásával, nem fedő fejlécdobozzal. */
+ html[data-layout-family=desktop]:not([data-layout-low=true]):not([data-layout-contrast=high]) body .desktop-home[data-hero-home=true] .desktop-hero-shade {
+   background:linear-gradient(180deg,rgba(21,29,39,.73) 0%,rgba(21,29,39,.64) var(--school-header-height,200px),transparent calc(var(--school-header-height,200px) + 100px)),linear-gradient(180deg,transparent 50%,rgba(3,26,46,.71) 100%)!important;
+ }
+ html[data-layout-family] body .desktop-home[data-hero-home=true] .desktop-hero-controls {opacity:1!important;visibility:visible!important;pointer-events:auto!important;}
+ html body .desktop-hero-stage :is(.desktop-hero-crest,.desktop-hero-arrow)[aria-hidden=true] {pointer-events:none;visibility:hidden;}
+ html[data-route=home] body .desktop-hero-track + .home-feature-carousel {margin-block-start:clamp(104px,15dvh,168px)!important;}
+ html[data-route=home] body .mobile-story-track + .home-feature-carousel {margin-block-start:clamp(40px,8dvh,80px)!important;}
+ html[data-layout-low=true][data-route=home] body :is(.desktop-hero-track,.mobile-story-track) + .home-feature-carousel {margin-block-start:44px!important;}
+ html:not([data-layout-family=desktop]) body .desktop-home[data-hero-home=true] .desktop-header,
+ html[data-layout-low=true] body .desktop-home[data-hero-home=true] .desktop-header {background:linear-gradient(125deg,var(--headerScrolled),var(--headerSecondary))!important;}
+ @media (forced-colors:active),(prefers-reduced-transparency:reduce) {
+   html[data-layout-family=desktop]:not([data-layout-low=true]):not([data-layout-contrast=high]) body .desktop-home[data-hero-home=true][data-hero-compact=false] .desktop-header {background:var(--header)!important;}
+   html[data-layout-family=desktop]:not([data-layout-low=true]):not([data-layout-contrast=high]) body .desktop-home[data-hero-home=true][data-hero-compact=false] .desktop-header :is(.desktop-brand,.desktop-brand strong,.desktop-brand small,.desktop-motto,.shell-tool,.school-header-clock,.header-home-shortcut){color:var(--text)!important;text-shadow:none!important;}
+ }
+}
+
+/* 4.0: compact inner-page header; navigation context belongs to the help dialog. */
+html[data-route=page][data-layout-family] body :is(.desktop-header,.mobile-header){padding-block-start:max(5px,env(safe-area-inset-top,0px));padding-block-end:5px;}
+html[data-route=page] body .page-brand-row{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;margin-block-end:4px;min-width:0;}
+html[data-route=page] body .page-brand-row :is(.desktop-brand,.mobile-brand){margin:0;min-width:0;max-width:calc(100% - 52px);}
+html[data-route=page] body .page-brand-row .header-home-shortcut{flex:0 0 44px;width:44px;height:44px;margin:0;}
+html[data-route=page] body .page-brand-row .header-home-shortcut svg{width:24px;height:24px;}
+html[data-route=page] body :is(.desktop-motto,.mobile-motto){margin-block-start:3px;line-height:1.2;}
+html[data-route=page] body :is(.desktop-toolbar,.mobile-toolbar){row-gap:2px;}
+html[data-route=page] body .school-header-clock{margin-block:0;gap:0;}
+html[data-route=page] body .school-header-clock svg{height:20px;}
+html[data-route=page] body .desktop-toolbar .shell-crest-toggle{width:64px;height:64px;min-height:64px;}
+html[data-route=page] body .desktop-toolbar .shell-tool{height:44px;min-height:44px;}
+html[data-route=page] body .tablet-brand-row .shell-crest-toggle{width:56px;height:56px;min-height:56px;}
+@media(max-width:600px){html[data-route=page] body .desktop-toolbar .shell-crest-toggle{width:48px;height:48px;min-height:48px;}html[data-route=page] body .page-brand-row{gap:4px;}}
+.context-location,.context-map,.context-topic{display:grid;gap:12px;min-width:0;text-align:left;}
+.context-location-current{background:var(--surfaceSecondary);border:1px solid var(--border);border-radius:12px;padding:12px;}
+.context-location-current small{color:var(--muted);}.context-location-current h3{margin:4px 0 0;font-size:clamp(1.05rem,2vw,1.35rem);}
+.context-location-path ol{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;list-style:none;padding:0;margin:0;}
+.context-location-path li{display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere;}
+.context-location-path li+li::before{content:'›';color:var(--goldText);}
+.context-location-path [aria-current=page]{font-weight:750;}
+.context-location-actions{display:flex;flex-wrap:wrap;gap:8px;}
+.context-location-actions>*{flex:1 1 200px;}
+.context-location-actions :is(a,button),.context-location-path :is(a,button),.context-map-home a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);text-decoration:none;overflow-wrap:anywhere;white-space:normal;}
+.context-map-group{border:1px solid var(--border);border-radius:10px;padding:8px 12px;background:var(--surface);}
+.context-map-group summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:750;}
+.context-map-group[hidden]{display:none!important;}
+.context-help-body :is(.context-location,.context-topic,.context-map) .wayfinding-list{list-style:none;padding:0;margin:0;display:grid;gap:6px;}
+.context-help-body :is(.context-location,.context-topic,.context-map) .wayfinding-list li a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surfaceSecondary);color:var(--text);text-decoration:none;overflow-wrap:anywhere;}
+.context-help-body .context-map-child{margin-inline-start:18px;}
+.context-help-body :is(.context-location,.context-topic,.context-map) a[aria-current=page]{font-weight:750;border:2px solid var(--borderStrong);box-shadow:inset 0 -3px 0 var(--focus);}
+.context-help-body :is(a,button,summary):focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+.context-help-body :is(a,button):hover{text-decoration:underline;}
+
+/* Keep the real crest inside its target, and share the clock/motto line on inner pages. */
+html[data-route=page] body :is(.desktop-header,.mobile-header) .shell-crest-toggle{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);}
+html[data-route=page] body :is(.desktop-header,.mobile-header) .shell-crest-toggle .shell-crest{width:100%;height:100%;max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain;}
+html[data-route=page] body .page-header-meta{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 16px;margin-block-start:4px;}
+html[data-route=page] body .page-header-meta :is(.desktop-motto,.mobile-motto){margin:0;}
+html[data-route=page] body .page-header-meta .school-header-clock{margin:0;}
+.context-help-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;}
+.context-help-tabs .content-action{min-height:44px;width:100%;min-width:0;font-size:.92rem;padding:6px 8px;line-height:1.25;overflow-wrap:normal;word-break:normal;white-space:normal;}
+.context-help>.content-action[hidden]{display:none!important;}
+@media(max-width:600px){.context-help-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}.context-help-tabs .content-action{font-size:.84rem;padding:5px 4px;}.context-help-tabs .content-action[data-context-view=guide]{grid-column:1/-1;}.context-location-actions>*{flex-basis:100%;}}
+
+/* Very narrow phones: the original crest stays visible in the name row; six tools fit in a single row. */
+html[data-route=page] body .mobile-header.page-header-narrow .page-brand-row{gap:4px;}
+html[data-route=page] body .mobile-header.page-header-narrow .page-brand-row .shell-crest-toggle{flex:0 0 46px;width:46px;height:46px;min-height:46px;}
+html[data-route=page] body .mobile-header.page-header-narrow .page-brand-row .mobile-brand{flex:1 1 auto;min-width:0;max-width:none;}
+html[data-route=page] body .mobile-header.page-header-narrow .mobile-toolbar{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;}
+html[data-route=page] body .mobile-header.page-header-narrow :is(.mobile-links-left,.mobile-links-right){grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;}
+html[data-route=page] body .mobile-header.page-header-narrow .mobile-toolbar .shell-tool{min-height:44px;}
+@media(max-width:300px){html[data-route=page] body .mobile-header.page-header-narrow :is(.mobile-links-left,.mobile-links-right){grid-template-columns:repeat(2,minmax(0,1fr));}}

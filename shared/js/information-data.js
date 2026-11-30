@@ -1,6 +1,6 @@
-import {newsVisible} from "./data/news-lifecycle.js?v=4.0-r6";
-import { calendarEntries } from "./calendar-data.js?v=4.0-r6";
-import { newsStoryHref } from "./news-panel.js?v=4.0-r6";
+import {newsVisible} from "./data/news-lifecycle.js?v=4.0-r11";
+import { calendarEntries } from "./calendar-data.js?v=4.0-r11";
+import { newsStoryHref } from "./news-panel.js?v=4.0-r11";
 
 const validText = (v, length=200) => typeof v === "string" && v.trim().length > 0 && v.length <= length;
 const validHref = (v) => typeof v === "string" && /^#\/oldal\/[a-z0-9-]+$/.test(v);

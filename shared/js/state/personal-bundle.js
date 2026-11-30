@@ -1,10 +1,10 @@
-import {cleanDashboard} from "./dashboard30.js?v=4.0-r6";
-import {cleanDocumentPosition} from "./document-bookmarks.js?v=4.0-r6";
-import {calendarEntries} from "../calendar-data.js?v=4.0-r6";
-import {allowedPages,getPersonal,sanitizePersonal,cleanIds} from './personal-preferences.js?v=4.0-r6';
-import {widgetCatalog,cleanWidgetSizes} from '../personal-widgets.js?v=4.0-r6';
-import {preferences,normalizePreference,importedViewPreference} from '../layout-controller.js?v=4.0-r6';
-import {currentAppearanceMode} from '../appearance.js?v=4.0-r6';
+import {cleanDashboard} from "./dashboard30.js?v=4.0-r11";
+import {cleanDocumentPosition} from "./document-bookmarks.js?v=4.0-r11";
+import {calendarEntries} from "../calendar-data.js?v=4.0-r11";
+import {allowedPages,getPersonal,sanitizePersonal,cleanIds} from './personal-preferences.js?v=4.0-r11';
+import {widgetCatalog,cleanWidgetSizes} from '../personal-widgets.js?v=4.0-r11';
+import {preferences,normalizePreference,importedViewPreference} from '../layout-controller.js?v=4.0-r11';
+import {currentAppearanceMode} from '../appearance.js?v=4.0-r11';
 const keys={personal:'csanadi.personal-settings.v1',favorites:'csanadi.page-favorites.v1',history:'csanadi.page-history.v1',historyEnabled:'csanadi.page-history.enabled.v1',widgets:'csanadi.personal-widgets.v1',sizes:'csanadi.personal-widget-sizes.v1',grouped:'csanadi.widget-grouped.v1',documents:'csanadi.document-favorites.v1',events:'csanadi-calendar-saved-v1',news:'csanadi.news-saved.v1',layout:'csanadi-adaptive-preferences-v1',bookmarks:'csanadi.document-bookmarks.v1'};
 const newsIds=config=>new Set((config.publicNews||[]).map(x=>x.id));
 const eventIds=config=>new Set(calendarEntries(config).map(x=>x.id));

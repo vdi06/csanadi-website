@@ -1,5 +1,5 @@
-import {newsVisible,validateNewsLifecycle,budapestDay,isISODate} from './news-lifecycle.js?v=4.0-r6';
-import {newsDetailHref} from '../news-panel.js?v=4.0-r6';
+import {newsVisible,validateNewsLifecycle,budapestDay,isISODate} from './news-lifecycle.js?v=4.0-r11';
+import {newsDetailHref} from '../news-panel.js?v=4.0-r11';
 // Use an explicit base URL. A local preview is never a claim of public publication.
 export function feedBase(value){
  const u=new URL(value);if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.search||u.hash)throw Error('A hírcsatornához HTTP(S) alapcím kell, lekérdezés és belépési adatok nélkül.');

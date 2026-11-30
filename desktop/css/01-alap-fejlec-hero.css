@@ -248,15 +248,15 @@
 .desktop-hero-controls {
   position:absolute; z-index:5; bottom:0; left:0; right:0;
   display:block; width:100%;
-  opacity:var(--hero-fold-opacity);
+  opacity:1;
 }
 .desktop-hero-story {
-  display:grid; grid-template-columns:auto auto minmax(0,1fr) auto;
+  display:grid; grid-template-columns:auto auto minmax(0,1fr);
   align-items:center; column-gap:clamp(11px,1.8vw,28px);
   width:100%; min-height:73px; padding:11px clamp(16px,4.5vw,70px);
   border:0; border-top:2px solid rgba(236,198,119,.92); border-radius:0;
   background:linear-gradient(90deg,rgba(3,18,33,.97),rgba(9,39,62,.91));
-  color:#fff6e4; text-decoration:none;
+  color:#fff6e4; text-decoration:none; cursor:pointer;
   box-shadow:0 -12px 34px rgba(0,12,24,.3);
   -webkit-backdrop-filter:blur(15px); backdrop-filter:blur(15px);
 }
@@ -275,18 +275,14 @@
   min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   color:inherit; font-size:clamp(14px,1.35vw,19px); line-height:1.3; font-weight:850;
 }
-.desktop-hero-story-action {
-  padding:10px 16px; border:1px solid rgba(246,211,145,.7);
-  border-radius:999px; color:#ffe4ab; font-size:12px; font-weight:900;
-  letter-spacing:.08em; white-space:nowrap;
-}
 .desktop-hero-story:hover { background:linear-gradient(90deg,rgba(7,33,53,.98),rgba(16,62,88,.94)); }
-.desktop-hero-story:hover .desktop-hero-story-action { background:rgba(247,202,115,.15); }
+.desktop-hero-story:hover .desktop-hero-story-title,
+.desktop-hero-story:focus-visible .desktop-hero-story-title { text-decoration:underline; text-underline-offset:.18em; }
 .desktop-hero-story:focus-visible { outline:3px solid #ffdc91; outline-offset:-4px; }
 @media (min-width:768px) and (max-width:980px) {
   .desktop-hero-story { column-gap:11px; min-height:64px; padding:9px 17px; }
   .desktop-hero-story-channel { padding:0 11px; font-size:11px; }
-  .desktop-hero-story-action { padding:8px 10px; font-size:11px; }
+
 }
 @media (max-height:700px) and (min-width:768px) {
   .desktop-hero-crest { width:clamp(280px,28vw,368px); height:clamp(312px,31vw,412px); }
@@ -325,9 +321,6 @@
 }
 .desktop-home[data-hero-home="true"][data-theme="light"] .desktop-hero-story-eyebrow {
   color:#84601c; text-shadow:none;
-}
-.desktop-home[data-hero-home="true"][data-theme="light"] .desktop-hero-story-action {
-  color:#17374f; border-color:#9b783d;
 }
 @media (prefers-reduced-motion:reduce) {
   .desktop-home[data-hero-home="true"] .desktop-header,
