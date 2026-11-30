@@ -1,8 +1,8 @@
-import {element as el} from '../dom.js?v=4.0-r20';
-import {eventUTCInterval,calendarEntries,addDayForExport,validDay,eventState} from '../calendar-data.js?v=4.0-r20';
-import {downloadLocal} from './local-files.js?v=4.0-r20';
-import {registerAdaptiveState} from '../state/component-state.js?v=4.0-r20';
-import {fold} from './search-text.js?v=4.0-r20';
+import {element as el} from '../dom.js?v=4.0';
+import {eventUTCInterval,calendarEntries,addDayForExport,validDay,eventState} from '../calendar-data.js?v=4.0';
+import {downloadLocal} from './local-files.js?v=4.0';
+import {registerAdaptiveState} from '../state/component-state.js?v=4.0';
+import {fold} from './search-text.js?v=4.0';
 const escapeICS=s=>String(s??'').replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g,'').replace(/,/g,'\\,').replace(/;/g,'\\;');
 const day=s=>s.replace(/-/g,'');
 const pageSize=6;
@@ -34,7 +34,7 @@ export function agendaResults(entries,{query='',category='',from='',to='',mode='
  return entries.filter(e=>(!category||e.category===category)&&e.date<=upper&&(e.endDate||e.date)>=lower&&(mode!=='personal'||ids.has(e.id))&&terms.every(t=>fold(`${e.title} ${e.summary||''} ${e.categoryLabel||''}`).includes(t))).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
 }
 export function agendaPage(entries,page=0,append=false){const pages=Math.max(1,Math.ceil(entries.length/pageSize));page=Math.max(0,Math.min(pages-1,Number.isInteger(page)?page:0));return {page,pages,start:append?0:page*pageSize,items:entries.slice(append?0:page*pageSize,(page+1)*pageSize)};}
-export {budapestUTC} from '../calendar-data.js?v=4.0-r20';
+export {budapestUTC} from '../calendar-data.js?v=4.0';
 export function eventTimeLines(e){
  const match=eventUTCInterval(e);
  if(!match)return ['DTSTART;VALUE=DATE:'+day(e.date),'DTEND;VALUE=DATE:'+day(addDayForExport(e.endDate||e.date))];

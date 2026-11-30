@@ -1,5 +1,5 @@
-import {GALLERY_WIDTHS, galleryVariants} from "./data/media-catalog.js?v=4.0-r20";
-import {dataSaving, adaptiveBreakpoints} from "./layout-controller.js?v=4.0-r20";
+import {GALLERY_WIDTHS, galleryVariants} from "./data/media-catalog.js?v=4.0";
+import {dataSaving, adaptiveBreakpoints} from "./layout-controller.js?v=4.0";
 const validText=(s,max=350)=>typeof s==="string"&&s.trim().length>0&&s.length<=max;
 const id=v=>typeof v==="string"&&/^[a-z0-9-]{1,120}$/.test(v);
 const validDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;

@@ -1,4 +1,4 @@
-import {validDay} from '../calendar-data.js?v=4.0-r20';
+import {validDay} from '../calendar-data.js?v=4.0';
 
 export function budapestDay(now=new Date()){
  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Budapest',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);

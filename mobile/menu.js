@@ -1,9 +1,9 @@
-import {tabletPanorama} from "../tablet/components/navigation.js?v=4.0-r20";
-import {visibleMenu,menuRouteState,markMenuRoute} from '../shared/js/data/hub-router.js?v=4.0-r20';
-import { element } from "../shared/js/dom.js?v=4.0-r20";
-import { trapTab } from "../shared/js/focus.js?v=4.0-r20";
-import { isolateModal } from "../shared/js/modal.js?v=4.0-r20";
-import { menuPageHref } from "../shared/js/menu-data.js?v=4.0-r20";
+import {tabletPanorama} from "../tablet/components/navigation.js?v=4.0";
+import {visibleMenu,menuRouteState,markMenuRoute} from '../shared/js/data/hub-router.js?v=4.0';
+import { element } from "../shared/js/dom.js?v=4.0";
+import { trapTab } from "../shared/js/focus.js?v=4.0";
+import { isolateModal } from "../shared/js/modal.js?v=4.0";
+import { menuPageHref } from "../shared/js/menu-data.js?v=4.0";
 
 /** Mobilos iránytű: kizárólag főpontok és egyetlen almenürács. */
 export function createMobileMenu(config, trigger, beforeOpen = () => {}, presentation = "mobile") {

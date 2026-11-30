@@ -1,10 +1,10 @@
-import {ensureDocuments} from './data/domain-loader.js?v=4.0-r20';
-import {element as el} from './dom.js?v=4.0-r20';
-import {openContentDialog} from './content-expansion.js?v=4.0-r20';
-import {recommendationPreview} from './recommendations.js?v=4.0-r20';
-import {menuPageHref} from './menu-data.js?v=4.0-r20';
-import {documentResults} from './document-data.js?v=4.0-r20';
-import {loadActivity} from './page-activities.js?v=4.0-r20';
+import {ensureDocuments} from './data/domain-loader.js?v=4.0';
+import {element as el} from './dom.js?v=4.0';
+import {openContentDialog} from './content-expansion.js?v=4.0';
+import {recommendationPreview} from './recommendations.js?v=4.0';
+import {menuPageHref} from './menu-data.js?v=4.0';
+import {documentResults} from './document-data.js?v=4.0';
+import {loadActivity} from './page-activities.js?v=4.0';
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu-HU');
 const button=(text,action,attrs={})=>el('button',{className:'center-button',text,attributes:{type:'button','data-center-action':action,...attrs}});
 const link=(id,text)=>el('a',{className:'center-button',text,attributes:{href:menuPageHref(id)}});

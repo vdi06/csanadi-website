@@ -1,10 +1,10 @@
-import { reducedMotion } from "./layout-controller.js?v=4.0-r20";
-import { createHomeCenter } from "./home-centers.js?v=4.0-r20";
-import { createPersonalWidgets } from "./personal-widgets.js?v=4.0-r20";
-import { element } from "./dom.js?v=4.0-r20";
-import { checkedHomeCarousel } from "./carousel-data.js?v=4.0-r20";
-import { createNewsPanel } from "./news-panel.js?v=4.0-r20";
-import { menuPageHref } from "./menu-data.js?v=4.0-r20";
+import { reducedMotion } from "./layout-controller.js?v=4.0";
+import { createHomeCenter } from "./home-centers.js?v=4.0";
+import { createPersonalWidgets } from "./personal-widgets.js?v=4.0";
+import { element } from "./dom.js?v=4.0";
+import { checkedHomeCarousel } from "./carousel-data.js?v=4.0";
+import { createNewsPanel } from "./news-panel.js?v=4.0";
+import { menuPageHref } from "./menu-data.js?v=4.0";
 
 /** JSON-ból felépített, bővíthető Bootstrap 5 Carousel: nem igényel
  * nyilakat vagy külön szüneteltető gombot. CDN-kiesésnél osztályváltásos tartalék.
