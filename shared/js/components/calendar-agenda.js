@@ -1,8 +1,8 @@
-import {element as el} from '../dom.js?v=4.0-r14';
-import {parseEventTime,calendarEntries,addDayForExport,validDay,eventState} from '../calendar-data.js?v=4.0-r14';
-import {downloadLocal} from './local-files.js?v=4.0-r14';
-import {registerAdaptiveState} from '../state/component-state.js?v=4.0-r14';
-import {fold} from './search-text.js?v=4.0-r14';
+import {element as el} from '../dom.js?v=4.0-r20';
+import {eventUTCInterval,calendarEntries,addDayForExport,validDay,eventState} from '../calendar-data.js?v=4.0-r20';
+import {downloadLocal} from './local-files.js?v=4.0-r20';
+import {registerAdaptiveState} from '../state/component-state.js?v=4.0-r20';
+import {fold} from './search-text.js?v=4.0-r20';
 const escapeICS=s=>String(s??'').replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g,'').replace(/,/g,'\\,').replace(/;/g,'\\;');
 const day=s=>s.replace(/-/g,'');
 const pageSize=6;
@@ -34,22 +34,11 @@ export function agendaResults(entries,{query='',category='',from='',to='',mode='
  return entries.filter(e=>(!category||e.category===category)&&e.date<=upper&&(e.endDate||e.date)>=lower&&(mode!=='personal'||ids.has(e.id))&&terms.every(t=>fold(`${e.title} ${e.summary||''} ${e.categoryLabel||''}`).includes(t))).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
 }
 export function agendaPage(entries,page=0,append=false){const pages=Math.max(1,Math.ceil(entries.length/pageSize));page=Math.max(0,Math.min(pages-1,Number.isInteger(page)?page:0));return {page,pages,start:append?0:page*pageSize,items:entries.slice(append?0:page*pageSize,(page+1)*pageSize)};}
-const budapestClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Budapest',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
-function clockParts(epoch){const parts=Object.fromEntries(budapestClock.formatToParts(new Date(epoch)).map(p=>[p.type,p.value]));return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}`;}
-export function budapestUTC(date,time){
- if(!validDay(date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))throw Error('Érvénytelen helyi időpont.');
- const target=date+'T'+time+':00',naive=Date.parse(target+'Z');
- // Probe offsets around the date; match the full wall clock to reject spring-forward gaps.
- const offsets=new Set([-86400000,0,86400000].map(delta=>{const t=naive+delta;return Date.parse(clockParts(t)+'Z')-t;}));
- const matches=[...offsets].map(o=>naive-o).filter(t=>clockParts(t)===target).sort((a,b)=>a-b);
- if(!matches.length)throw Error('Nem létező helyi időpont (óraátállítás).');
- return new Date(matches[0]).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
-}
+export {budapestUTC} from '../calendar-data.js?v=4.0-r20';
 export function eventTimeLines(e){
- const match=parseEventTime(e.time);
+ const match=eventUTCInterval(e);
  if(!match)return ['DTSTART;VALUE=DATE:'+day(e.date),'DTEND;VALUE=DATE:'+day(addDayForExport(e.endDate||e.date))];
- const start=budapestUTC(e.date,match.start);const out=['DTSTART:'+start];
- if(match.end){const finishDate=e.endDate|| (match.end<match.start?addDayForExport(e.date):e.date);const end=budapestUTC(finishDate,match.end);if(end<=start)throw Error('Az esemény vége nem későbbi a kezdésénél.');out.push('DTEND:'+end);}
+ const out=['DTSTART:'+match.start];if(match.end)out.push('DTEND:'+match.end);
  // If only a start time is known, do not invent duration.
  return out;
 }

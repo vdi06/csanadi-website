@@ -15,7 +15,7 @@ export function checkedHomeCarousel(config) {
   const ids = new Set();
   const singletonTypes = new Set();
   for (const panel of data.panels) {
-    if (!panel || !/^[a-z][a-z0-9-]{1,31}$/.test(panel.id ?? "") ||
+    if (!panel || typeof panel.id !== 'string' || !/^[a-z][a-z0-9-]{1,31}$/.test(panel.id ?? "") ||
         ids.has(panel.id) || !supportedTypes.has(panel.type) ||
         (!["news","center"].includes(panel.type) && singletonTypes.has(panel.type)) ||
         typeof panel.enabled !== "boolean" || typeof panel.label !== "string" ||
@@ -26,14 +26,14 @@ export function checkedHomeCarousel(config) {
     if (panel.type === "news" && panel.tags !== undefined &&
         (!Array.isArray(panel.tags) || panel.tags.length < 1 || panel.tags.length > 10 ||
          new Set(panel.tags).size !== panel.tags.length ||
-         panel.tags.some((tag) => !/^[a-z][a-z0-9-]{1,31}$/.test(tag)))) {
+         panel.tags.some((tag) => typeof tag !== 'string' || !/^[a-z][a-z0-9-]{1,31}$/.test(tag)))) {
       throw new Error("Hibás hírcsoport-szűrő.");
     }
     if (typeof panel.icon !== "string" || !panel.icon.trim() || panel.icon.length>12 ||
       (panel.type !== "widgets" && (!Array.isArray(panel.pages)||!panel.pages.length||new Set(panel.pages).size!==panel.pages.length||panel.pages.some(id=>!routes.has(id))))) throw new Error("Hibás főfül-oldalkapcsolat.");
     if (panel.type === "center") {
       if (!["learning","documents","services","heritage"].includes(panel.mode)||typeof panel.intro!=="string"||!panel.intro.trim()) throw new Error("Hibás központ konfiguráció.");
-      if (panel.mode!=="documents" && (!Array.isArray(panel.collections)||!panel.collections.length||new Set(panel.collections).size!==panel.collections.length||panel.collections.some(k=>!config.contentExpansion.collections[k]||config.contentExpansion.collections[k].items.some(i=>!panel.pages.includes(i.relatedPage))))) throw new Error("Hibás központi gyűjteménykapcsolat.");
+      if (panel.mode!=="documents" && (!Array.isArray(panel.collections)||!panel.collections.length||new Set(panel.collections).size!==panel.collections.length||panel.collections.some(k=>typeof k!=='string'||!Object.hasOwn(config.contentExpansion.collections,k)||!config.contentExpansion.collections[k]||config.contentExpansion.collections[k].items.some(i=>!panel.pages.includes(i.relatedPage))))) throw new Error("Hibás központi gyűjteménykapcsolat.");
       if (panel.mode==="heritage" && (!panel.pages.includes(panel.timelinePage)||config.contentExpansion.activities[panel.timelinePage]?.kind!=="timeline")) throw new Error("Hibás idővonal.");
     }
     ids.add(panel.id);

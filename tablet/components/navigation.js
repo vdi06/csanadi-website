@@ -1,4 +1,4 @@
-import {element as el, schoolDisplayNames} from '../../shared/js/dom.js?v=4.0-r14';
+import {element as el, schoolDisplayNames} from '../../shared/js/dom.js?v=4.0-r20';
 /** Native HTML buttons on a semicircular path; shared overlay lifecycle stays in mobile/menu.js. */
 export function tabletPanorama(config,data,close,home){
  const name=schoolDisplayNames(config.site.fullName);

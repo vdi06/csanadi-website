@@ -1,5 +1,5 @@
-import {element as el} from '../shared/js/dom.js?v=4.0-r14';
-import {checkedAdmissions,admissionMilestones,milestoneStatus,statusLabel,admissionDateLabel,nextAdmissionMilestone,budapestToday} from '../shared/js/admission-data.js?v=4.0-r14';
+import {element as el} from '../shared/js/dom.js?v=4.0-r20';
+import {checkedAdmissions,admissionMilestones,milestoneStatus,statusLabel,admissionDateLabel,nextAdmissionMilestone,budapestToday} from '../shared/js/admission-data.js?v=4.0-r20';
 const href=(id)=>`#/oldal/${id}`;
 const link=(name,id)=>el('a',{className:'admission-mobile-link',text:name,attributes:{href:href(id)}});
 export function createMobileAdmissionLinks(config){

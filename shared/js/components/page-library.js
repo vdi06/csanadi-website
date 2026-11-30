@@ -1,8 +1,8 @@
-import {ensureDocuments} from '../data/domain-loader.js?v=4.0-r14';
-import {bundleSnapshot,validateBundle,writeBundle,deletePersonalBundle} from '../state/personal-bundle.js?v=4.0-r14';
-import {getPersonal,setPersonal,patchPersonal,PROFILES,personalRecommendations,cleanIds,HOME_ORDERS} from '../state/personal-preferences.js?v=4.0-r14';
-import {element as el} from '../dom.js?v=4.0-r14';
-import {downloadLocal,importLocalJSON,readLocalList,saveLocalList} from './local-files.js?v=4.0-r14';
+import {ensureDocuments} from '../data/domain-loader.js?v=4.0-r20';
+import {bundleSnapshot,validateBundle,writeBundle,deletePersonalBundle} from '../state/personal-bundle.js?v=4.0-r20';
+import {getPersonal,setPersonal,patchPersonal,PROFILES,personalRecommendations,cleanIds,HOME_ORDERS} from '../state/personal-preferences.js?v=4.0-r20';
+import {element as el} from '../dom.js?v=4.0-r20';
+import {downloadLocal,importLocalJSON,readLocalList,saveLocalList} from './local-files.js?v=4.0-r20';
 const favKey='csanadi.page-favorites.v1',histKey='csanadi.page-history.v1',optKey='csanadi.page-history.enabled.v1';
 let fallbackFavorites=null,fallbackHistory=null,historyEnabled=true;
 function historyPreference(){try{const val=localStorage.getItem(optKey);if(val!==null)historyEnabled=val==='true';}catch{}return historyEnabled;}

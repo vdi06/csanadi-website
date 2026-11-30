@@ -1,13 +1,13 @@
-import {ASSET_REVISION} from "./data/release-check.js?v=4.0-r14";
-import {fetchJSON} from "./data/json-transport.js?v=4.0-r14";
-import {fold} from "./components/search-text.js?v=4.0-r14";
-import { checkedFeatureCenters } from "./feature-centers-data.js?v=4.0-r14";
-import { getMenuPage, menuPageHref, pagePreviewSearchText } from "./menu-data.js?v=4.0-r14";
-import { orderedSportSuccesses } from "./successes-data.js?v=4.0-r14";
-import { calendarEntries } from "./calendar-data.js?v=4.0-r14";
-import {newsVisible,budapestDay} from "./data/news-lifecycle.js?v=4.0-r14";
-import { newsStoryHref } from "./news-panel.js?v=4.0-r14";
-import { checkedAdmissions } from "./admission-data.js?v=4.0-r14";
+import {ASSET_REVISION} from "./data/release-check.js?v=4.0-r20";
+import {fetchJSON} from "./data/json-transport.js?v=4.0-r20";
+import {fold} from "./components/search-text.js?v=4.0-r20";
+import { checkedFeatureCenters } from "./feature-centers-data.js?v=4.0-r20";
+import { getMenuPage, menuPageHref, pagePreviewSearchText } from "./menu-data.js?v=4.0-r20";
+import { orderedSportSuccesses } from "./successes-data.js?v=4.0-r20";
+import { calendarEntries } from "./calendar-data.js?v=4.0-r20";
+import {newsVisible,budapestDay} from "./data/news-lifecycle.js?v=4.0-r20";
+import { newsStoryHref } from "./news-panel.js?v=4.0-r20";
+import { checkedAdmissions } from "./admission-data.js?v=4.0-r20";
 
 /** A kereső az aktuálisan betöltött, ellenőrzött site.json-ból épít indexet.
  * A két külön kereső ugyanazt a találati sorrendet használja. */
@@ -39,7 +39,7 @@ export function searchIndexReady(config){return config.pagePreview?.schema!=="sp
 export function validateSearchDetails(data,config){
  if(data?.schema!=='search-details-3.0'||data.release!==config.release||!Array.isArray(data.sections)||data.sections.length>10000||!data.documents||typeof data.documents!=='object'||Array.isArray(data.documents))throw Error('Hibás részletes keresőindex.');
  const expected=config.structure3?.sections||{};const keys=new Set();const text=(v,max)=>typeof v==='string'&&v.trim()&&v.length<=max;
- for(const row of data.sections){if(!Object.hasOwn(expected,row.page)||!Object.hasOwn(expected[row.page],row.key)||expected[row.page][row.key]!==row.alias||!text(row.title,500)||!text(row.summary,1500)||!text(row.text,16000)||keys.has(row.page+'/'+row.key))throw Error('Érvénytelen kereshető szakasz.');keys.add(row.page+'/'+row.key);}
+ for(const row of data.sections){if(!row||typeof row.page!=='string'||typeof row.key!=='string'||!Object.hasOwn(expected,row.page)||!Object.hasOwn(expected[row.page],row.key)||expected[row.page][row.key]!==row.alias||!text(row.title,500)||!text(row.summary,1500)||!text(row.text,16000)||keys.has(row.page+'/'+row.key))throw Error('Érvénytelen kereshető szakasz.');keys.add(row.page+'/'+row.key);}
  if(keys.size!==Object.values(expected).reduce((n,v)=>n+Object.keys(v).length,0))throw Error('Hiányos szakaszindex.');
  for(const [id,value] of Object.entries(data.documents))if(!/^[a-z0-9-]+$/.test(id)||!text(value,100000))throw Error('Hibás dokumentumszöveg.');
  return data;

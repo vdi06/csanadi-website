@@ -1,5 +1,5 @@
-import {GALLERY_WIDTHS, galleryVariants} from "./data/media-catalog.js?v=4.0-r14";
-import {dataSaving, adaptiveBreakpoints} from "./layout-controller.js?v=4.0-r14";
+import {GALLERY_WIDTHS, galleryVariants} from "./data/media-catalog.js?v=4.0-r20";
+import {dataSaving, adaptiveBreakpoints} from "./layout-controller.js?v=4.0-r20";
 const validText=(s,max=350)=>typeof s==="string"&&s.trim().length>0&&s.length<=max;
 const id=v=>typeof v==="string"&&/^[a-z0-9-]{1,120}$/.test(v);
 const validDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
@@ -57,9 +57,8 @@ export function checkedMediaCenter(config) {
         galleryVariants(item.id)[String(w)])) {
       throw new Error(`Érvénytelen médiabejegyzés: ${item?.id||"ismeretlen"}`);
     }
-    if(item.provenance==="verified"&&item.publication==="published"&&
-      (!validText(item.sourceNote,500)||item.rightsConfirmed!==true||
-       !validDate(item.verifiedAt)))
+    // A hiányzó publication mező a megjelenítésben is publikált állapotot jelent.
+    if(item.provenance==="verified"&&item.publication!=="draft"&&!hasDocumentedRights(item))
       throw new Error(`A kép publikálásához forrás- és jogellenőrzés szükséges: ${item.id}`);
     if(item.rightsConfirmed===true&&(!validText(item.license,500)||!validText(item.sourceNote,500)||!validDate(item.verifiedAt))&&item.provenance==='illustration')throw new Error(`Hiányzó illusztrációs forrásadat: ${item.id}`);
     ids.add(item.id);

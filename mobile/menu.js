@@ -1,9 +1,9 @@
-import {tabletPanorama} from "../tablet/components/navigation.js?v=4.0-r14";
-import {visibleMenu,menuRouteState,markMenuRoute} from '../shared/js/data/hub-router.js?v=4.0-r14';
-import { element } from "../shared/js/dom.js?v=4.0-r14";
-import { trapTab } from "../shared/js/focus.js?v=4.0-r14";
-import { isolateModal } from "../shared/js/modal.js?v=4.0-r14";
-import { menuPageHref } from "../shared/js/menu-data.js?v=4.0-r14";
+import {tabletPanorama} from "../tablet/components/navigation.js?v=4.0-r20";
+import {visibleMenu,menuRouteState,markMenuRoute} from '../shared/js/data/hub-router.js?v=4.0-r20';
+import { element } from "../shared/js/dom.js?v=4.0-r20";
+import { trapTab } from "../shared/js/focus.js?v=4.0-r20";
+import { isolateModal } from "../shared/js/modal.js?v=4.0-r20";
+import { menuPageHref } from "../shared/js/menu-data.js?v=4.0-r20";
 
 /** Mobilos iránytű: kizárólag főpontok és egyetlen almenürács. */
 export function createMobileMenu(config, trigger, beforeOpen = () => {}, presentation = "mobile") {
@@ -138,6 +138,8 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}, present
     trigger.setAttribute("aria-expanded", "true");
     trigger.setAttribute("aria-label", config.home.header.menuCloseLabel);
     syncCurrentRoute();
+    // Újranyitáskor az aktuális oldal jelzése legyen a látható területen.
+    dialog.scrollTop = 0;
     window.addEventListener("hashchange",syncCurrentRoute);
     centerButton.focus({ preventScroll:true });
   }

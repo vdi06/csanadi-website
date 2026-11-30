@@ -24,6 +24,6 @@ export async function fetchText(url,{timeout=8000,maxBytes=4000000,refresh=false
 }
 export async function fetchJSON(url,options={}){
  const {text,bytes,elapsed:fetchMs}=await fetchText(url,options),start=performance.now();
- const data=JSON.parse(text,(key,value)=>{if(['__proto__','constructor','prototype'].includes(key))throw Error('Tiltott JSON-kulcs.');return value;});
+ const data=JSON.parse(text,(key,value)=>{if(['__proto__','constructor','prototype'].includes(key))throw Error('Tiltott JSON-kulcs.');if(typeof value==='number'&&!Number.isFinite(value))throw Error('Nem véges JSON-szám.');return value;});
  const parseMs=performance.now()-start;return {data,bytes,fetchMs,parseMs,elapsed:fetchMs+parseMs};
 }

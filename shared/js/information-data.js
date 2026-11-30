@@ -1,6 +1,6 @@
-import {newsVisible} from "./data/news-lifecycle.js?v=4.0-r14";
-import { calendarEntries } from "./calendar-data.js?v=4.0-r14";
-import { newsStoryHref } from "./news-panel.js?v=4.0-r14";
+import {newsVisible,isISODate} from "./data/news-lifecycle.js?v=4.0-r20";
+import { calendarEntries } from "./calendar-data.js?v=4.0-r20";
+import { newsStoryHref } from "./news-panel.js?v=4.0-r20";
 
 const validText = (v, length=200) => typeof v === "string" && v.trim().length > 0 && v.length <= length;
 const validHref = (v) => typeof v === "string" && /^#\/oldal\/[a-z0-9-]+$/.test(v);
@@ -37,7 +37,7 @@ export function checkedInformationCenter(config) {
   const validPages = new Set(config.menu.items.flatMap((root)=>root.children?.map((p)=>`#/oldal/${p.id}`)||[]));
   const ids = new Set();
   for (const link of info.quickLinks) {
-    if (!link || !/^[a-z0-9-]+$/.test(link.id || "") || ids.has(link.id) ||
+    if (!link || typeof link.id!=="string" || !/^[a-z0-9-]+$/.test(link.id) || ids.has(link.id) ||
       !validText(link.title,90) || !validText(link.subtitle,140) ||
       !validText(link.icon,4) || !validHref(link.href) || !validPages.has(link.href)) {
       throw new Error("Érvénytelen gyorselérési hivatkozás.");
@@ -57,7 +57,7 @@ export function todayBudapest(now = new Date()) {
 
 export function informationView(config, date=todayBudapest()) {
   const info=checkedInformationCenter(config);
-  if (!/^\d{4}-\d\d-\d\d$/.test(date)) throw new Error("Érvénytelen vizsgált nap.");
+  if (!isISODate(date)) throw new Error("Érvénytelen vizsgált nap.");
   const events=calendarEntries(config).filter((e)=>(e.endDate||e.date)>=date)
     .sort((a,b)=>a.date.localeCompare(b.date)||a.title.localeCompare(b.title,"hu"))
     .slice(0,info.eventsLimit);

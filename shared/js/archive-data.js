@@ -1,5 +1,5 @@
-import { orderedSportSuccesses, featuredSportSuccesses } from "./successes-data.js?v=4.0-r14";
-import { searchSportSuccessIds } from "./search-index.js?v=4.0-r14";
+import { orderedSportSuccesses, featuredSportSuccesses } from "./successes-data.js?v=4.0-r20";
+import { searchSportSuccessIds } from "./search-index.js?v=4.0-r20";
 
 const KEY = "csanadi-sports-archive-2.25";
 const defaults = Object.freeze({ query:"", sport:"", year:"", order:"newest", page:1, size:6 });
@@ -10,7 +10,7 @@ function normalizeState(raw) {
   return {
     query:typeof input.query === "string" ? input.query.slice(0, 120) : "",
     sport:typeof input.sport === "string" ? input.sport.slice(0, 120) : "",
-    year:/^\d{4}$/.test(input.year || "") ? input.year : "",
+    year:typeof input.year === "string" && /^\d{4}$/.test(input.year) ? input.year : "",
     order:input.order === "oldest" ? "oldest" : "newest",
     page:Number.isSafeInteger(input.page) && input.page > 0 ? input.page : 1,
     size:[6,12,24,48].includes(input.size) ? input.size : 6

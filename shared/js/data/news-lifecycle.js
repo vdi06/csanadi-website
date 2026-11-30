@@ -6,6 +6,7 @@ export function validateNewsLifecycle(records){
  const ids=new Set();const text=v=>typeof v==='string'&&v.trim().length>0;for(const r of records){
   if(!r||typeof r.id!=='string'||!/^[a-z0-9-]+$/.test(r.id)||ids.has(r.id))throw Error('Hibás vagy ismételt hírazonosító.');ids.add(r.id);
   if(!text(r.title)||!text(r.summary)||!isISODate(r.date)||r.endDate!=null&&(!isISODate(r.endDate)||r.endDate<r.date)||!Array.isArray(r.tags)||!r.tags.length||r.tags.some(t=>!text(t))||!Array.isArray(r.details)||r.details.some(t=>!text(t))||r.featured!==undefined&&typeof r.featured!=='boolean')throw Error('Hiányos vagy hibás hírrekord: '+r.id);
+  if(r.verification!==undefined&&(!['verified','pending','demo'].includes(r.verification)||(r.verification==='demo')!==r.tags.includes('demo')))throw Error('Hibás hírellenőrzési állapot: '+r.id);
   if(r.publication!==undefined&&!['published','draft','withdrawn','archived'].includes(r.publication))throw Error('Hibás hírközzétételi állapot: '+r.id);
   for(const key of ['publishFrom','archiveFrom'])if(r[key]!=null&&!isISODate(r[key]))throw Error('Hibás közzétételi dátum: '+r.id);
   if(r.publishFrom&&r.archiveFrom&&r.archiveFrom<r.publishFrom)throw Error('Hibás hír-életciklus: '+r.id);

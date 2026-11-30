@@ -1,4 +1,4 @@
-import {fold} from "./components/search-text.js?v=4.0-r14";
+import {fold} from "./components/search-text.js?v=4.0-r20";
 /** Kiadás előtt ellenőrzött helyi dokumentumregiszter, nem külső dokumentumlinkek. */
 const label=(v,max=500)=>typeof v==="string"&&v.trim().length>0&&v.length<=max;
 const id=v=>typeof v==="string"&&/^[a-z0-9-]{1,120}$/.test(v);
@@ -40,8 +40,9 @@ export function checkedDocumentCenter(config) {
   return src;
 }
 export const normalizedDocumentText=(s)=>fold(s).trim();
-export function documentResults(config,{query="",category="all",status="all",sort="title"}={}){
+export function documentResults(config,{query="",category="all",status="all",sort}={}){
   const data=checkedDocumentCenter(config);
+  if(!["title","date"].includes(sort))sort=data.defaultSort;
   if(!data.categories.some((c)=>c.id===category))category="all";
   if(!["all","available","pending"].includes(status))status="all";
   const terms=normalizedDocumentText(query).split(/\s+/).filter(Boolean).slice(0,12);

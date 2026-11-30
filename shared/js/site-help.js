@@ -1,7 +1,7 @@
-import {optionalData} from "./data/optional-data.js?v=4.0-r14";
-import { element as el } from './dom.js?v=4.0-r14';
-import { openContentDialog, closeContentDialog } from './content-expansion.js?v=4.0-r14';
-import { menuPageHref } from './menu-data.js?v=4.0-r14';
+import {optionalData} from "./data/optional-data.js?v=4.0-r20";
+import { element as el } from './dom.js?v=4.0-r20';
+import { openContentDialog, closeContentDialog } from './content-expansion.js?v=4.0-r20';
+import { menuPageHref } from './menu-data.js?v=4.0-r20';
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu-HU');
 export function bindSiteHelp(config,toggle,beforeOpen){
  const data=config.home.help;

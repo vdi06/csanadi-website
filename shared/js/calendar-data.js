@@ -1,5 +1,5 @@
 /** Közös, adatvezérelt tanévnaptár. A newsRef a már meglévő hírt használja. */
-import {newsVisible,budapestDay} from "./data/news-lifecycle.js?v=4.0-r14";
+import {newsVisible,budapestDay} from "./data/news-lifecycle.js?v=4.0-r20";
 const isoPattern = /^\d{4}-\d{2}-\d{2}$/;
 
 export function validDay(date) {
@@ -9,6 +9,8 @@ export function validDay(date) {
 }
 
 function dayNumber(date) { return Math.floor(Date.parse(`${date}T00:00:00Z`) / 86400000); }
+// Date.UTC a 0–99 közötti éveket 1900–1999-re értelmezné.
+const utcDate=(year,month,day)=>{const d=new Date(0);d.setUTCFullYear(year,month,day);return d;};
 const fromNumber=n=>new Date(n*86400000).toISOString().slice(0,10);
 /** Bounded daily/weekly/monthly/yearly recurrence. Impossible month dates are skipped,
  * rather than drifting (31 Jan -> 31 Mar, leap day -> next leap year).
@@ -16,7 +18,7 @@ const fromNumber=n=>new Date(n*86400000).toISOString().slice(0,10);
 export function recurringEvents(event,lastDay){
  const rule=event.recurrence;if(rule==null)return [event];
  const allowed=['frequency','interval','count','until','exceptions'];
- if(!validDay(event.date)||!validDay(lastDay)||event.endDate!=null&&(!validDay(event.endDate)||event.endDate<event.date)||typeof rule!=='object'||Array.isArray(rule)||Object.keys(rule).some(k=>!allowed.includes(k))||!['daily','weekly','monthly','yearly'].includes(rule.frequency)||!Number.isInteger(rule.interval??1)||(rule.interval??1)<1||(rule.interval??1)>366||(!rule.until&&rule.count==null)||rule.until&&(!validDay(rule.until)||rule.until<event.date)||rule.count!=null&&(!Number.isInteger(rule.count)||rule.count<1||rule.count>366)||rule.exceptions!=null&&(!Array.isArray(rule.exceptions)||rule.exceptions.length>366||rule.exceptions.some(d=>!validDay(d)||d<event.date)))throw Error('Érvénytelen ismétlődés: '+event.id);
+ if(!validDay(event.date)||!validDay(lastDay)||event.endDate!=null&&(!validDay(event.endDate)||event.endDate<event.date)||typeof rule!=='object'||Array.isArray(rule)||Object.keys(rule).some(k=>!allowed.includes(k))||!['daily','weekly','monthly','yearly'].includes(rule.frequency)||!Number.isInteger(rule.interval??1)||(rule.interval??1)<1||(rule.interval??1)>366||(!rule.until&&rule.count==null)||rule.until!=null&&(!validDay(rule.until)||rule.until<event.date)||rule.count!=null&&(!Number.isInteger(rule.count)||rule.count<1||rule.count>366)||rule.exceptions!=null&&(!Array.isArray(rule.exceptions)||rule.exceptions.length>366||rule.exceptions.some(d=>!validDay(d)||d<event.date)))throw Error('Érvénytelen ismétlődés: '+event.id);
  const first=dayNumber(event.date),end=Math.min(dayNumber(lastDay),rule.until?dayNumber(rule.until):Infinity),duration=dayNumber(event.endDate??event.date)-first,interval=rule.interval??1,exceptions=new Set(rule.exceptions??[]),out=[];
  const [year,month,day]=event.date.split('-').map(Number);
  let scheduled=0;
@@ -24,9 +26,9 @@ export function recurringEvents(event,lastDay){
   let n;
   if(rule.frequency==='daily'||rule.frequency==='weekly')n=first+i*interval*(rule.frequency==='weekly'?7:1);
   else {
-   const offset=i*interval*(rule.frequency==='yearly'?12:1),monthStart=new Date(Date.UTC(year,month-1+offset,1));
+   const offset=i*interval*(rule.frequency==='yearly'?12:1),monthStart=utcDate(year,month-1+offset,1);
    if(!Number.isFinite(+monthStart)||Math.floor(+monthStart/86400000)>end)break;
-   const candidate=new Date(Date.UTC(year,month-1+offset,day));
+   const candidate=utcDate(year,month-1+offset,day);
    if(candidate.getUTCMonth()!==monthStart.getUTCMonth())continue;
    n=Math.floor(+candidate/86400000);
   }
@@ -38,13 +40,13 @@ export function recurringEvents(event,lastDay){
  return out;
 }
 export function eventState(event,today){return event.status==='cancelled'?'cancelled':event.date>today?'upcoming':(event.endDate??event.date)<today?'past':'ongoing';}
-function lastSchoolDay(calendar){const [y,m]=calendar.firstMonth.split('-').map(Number);return new Date(Date.UTC(y,m-1+calendar.monthCount,0)).toISOString().slice(0,10);}
+function lastSchoolDay(calendar){const [y,m]=calendar.firstMonth.split('-').map(Number);return utcDate(y,m-1+calendar.monthCount,0).toISOString().slice(0,10);}
 
 
 export function schoolMonths(calendar) {
   const [year, month] = calendar.firstMonth.split("-").map(Number);
   return Array.from({ length: calendar.monthCount }, (_, i) => {
-    const date = new Date(Date.UTC(year, month - 1 + i, 1));
+    const date = utcDate(year, month - 1 + i, 1);
     return date.toISOString().slice(0, 7);
   });
 }
@@ -67,6 +69,24 @@ export function parseEventTime(value){
   const match=clockPattern.exec(value.trim());
   if(!match)throw Error('Érvénytelen eseményidő.');
   return {start:match[1],end:match[2]??null};
+}
+const budapestClock=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Budapest',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function clockParts(epoch){const parts=Object.fromEntries(budapestClock.formatToParts(new Date(epoch)).map(p=>[p.type,p.value]));return `${parts.year.padStart(4,'0')}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}`;}
+export function budapestUTC(date,time){
+ if(!validDay(date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))throw Error('Érvénytelen helyi időpont.');
+ const target=date+'T'+time+':00',naive=Date.parse(target+'Z');
+ // Probe offsets around the date; match the full wall clock to reject spring-forward gaps.
+ const offsets=new Set([-86400000,0,86400000].map(delta=>{const t=naive+delta;return Date.parse(clockParts(t)+'Z')-t;}));
+ const matches=[...offsets].map(o=>naive-o).filter(t=>clockParts(t)===target).sort((a,b)=>a-b);
+ if(!matches.length)throw Error('Nem létező helyi időpont (óraátállítás).');
+ return new Date(matches[0]).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
+}
+/** A validált naptár és az ICS ugyanazt az időintervallumot számolja. */
+export function eventUTCInterval(event){
+ const match=parseEventTime(event.time);if(!match)return null;
+ const start=budapestUTC(event.date,match.start);let end=null;
+ if(match.end){const finishDate=event.endDate||(match.end<match.start?addDayForExport(event.date):event.date);end=budapestUTC(finishDate,match.end);if(end<=start)throw Error('Az esemény vége nem későbbi a kezdésénél.');}
+ return {start,end};
 }
 const nonemptyText=value=>typeof value==='string'&&value.trim().length>0;
 const labelArray=(value,size)=>Array.isArray(value)&&value.length===size&&value.every(nonemptyText);
@@ -106,7 +126,7 @@ export function checkedCalendar(config) {
   const occurrenceIds=new Set(ids);
   for(const event of calendar.events){
     if(event.status!==undefined&&!['cancelled','scheduled','confirmed','tentative'].includes(event.status))throw Error('Hibás eseményállapot: '+event.id);
-    for(const occurrence of recurringEvents(event,lastSchoolDay(calendar)))if(occurrence.id!==event.id){if(occurrenceIds.has(occurrence.id))throw Error('Ismétlődő eseményütközés: '+occurrence.id);occurrenceIds.add(occurrence.id);}
+    for(const occurrence of recurringEvents(event,lastSchoolDay(calendar))){eventUTCInterval(occurrence);if(occurrence.id!==event.id){if(occurrenceIds.has(occurrence.id))throw Error('Ismétlődő eseményütközés: '+occurrence.id);occurrenceIds.add(occurrence.id);}}
   }
   return calendar;
 }
@@ -116,7 +136,7 @@ export function calendarEntries(config) {
   const day=budapestDay();
   if (config.__staticContent === true && cachedEntries.get(config)?.day===day) return cachedEntries.get(config).entries;
   const calendar = checkedCalendar(config);
-  const news = new Map(config.publicNews.map((record) => [record.id, record]));
+  const news = new Map((Array.isArray(config.publicNews)?config.publicNews:[]).map((record) => [record.id, record]));
   const entries = calendar.events.flatMap(event=>recurringEvents(event,lastSchoolDay(calendar))).filter(event=>!event.newsRef||newsVisible(news.get(event.newsRef))).map((event) => {
     const record = event.newsRef ? news.get(event.newsRef) : null;
     return {

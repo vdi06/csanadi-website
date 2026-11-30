@@ -1,5 +1,5 @@
-import {validDay} from "./calendar-data.js?v=4.0-r14";
-import { getMenuPage } from "./menu-data.js?v=4.0-r14";
+import {validDay} from "./calendar-data.js?v=4.0-r20";
+import { getMenuPage } from "./menu-data.js?v=4.0-r20";
 
 /** Közös tartalmi szabályok, eltérő mobilos és asztali megjelenítéshez. */
 export const successImageRoot = "./shared/assets/media/web/sport-successes/";
@@ -23,15 +23,15 @@ export function checkedSportSuccesses(config) {
   }
   const ids = new Set();
   for (const item of data.items) {
-    if (!item || !/^[a-z0-9-]{3,64}$/.test(item.id || "") || ids.has(item.id) ||
-      (item.image != null && item.image !== "" && !/^[a-z0-9-]+\.webp$/.test(item.image)) ||
+    if (!item || typeof item.id !== "string" || !/^[a-z0-9-]{3,64}$/.test(item.id) || ids.has(item.id) ||
+      (item.image != null && item.image !== "" && (typeof item.image !== "string" || !/^[a-z0-9-]+\.webp$/.test(item.image))) ||
       !validDay(item.date) ||
       !["name", "sport", "result", "competition", "summary"].every((field) =>
         typeof item[field] === "string" && item[field].trim().length >= 2 && item[field].length < 350) ||
       typeof item.verified !== "boolean" ||
       !Array.isArray(item.details) || item.details.length < 1 || item.details.length > 4 ||
       item.details.some((detail) => typeof detail !== "string" || !detail.trim() || detail.length > 600) ||
-      !/^#\/oldal\/[a-z0-9-]+$/.test(item.href || "") ||
+      typeof item.href !== "string" || !/^#\/oldal\/[a-z0-9-]+$/.test(item.href) ||
       !getMenuPage(config, item.href.slice("#/oldal/".length))) {
       throw new Error(`Érvénytelen sportsiker-bejegyzés: ${item?.id || "ismeretlen"}.`);
     }

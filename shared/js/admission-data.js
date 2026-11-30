@@ -1,37 +1,41 @@
 /** 2.41 — hiteles országos határidők + külön ellenőrzendő helyi információk. */
 const idPattern=/^[a-z0-9-]+$/;
+const validId=value=>typeof value==='string'&&idPattern.test(value);
 const datePattern=/^\d{4}-\d{2}-\d{2}$/;
 const text=(v,max=1100)=>typeof v==='string' && !!v.trim() && v.length<=max;
-export const validIsoDate=(value)=> datePattern.test(value||'') &&
+export const validIsoDate=(value)=> typeof value==='string' && datePattern.test(value) &&
   !Number.isNaN(Date.parse(`${value}T12:00:00Z`)) &&
   new Date(`${value}T12:00:00Z`).toISOString().slice(0,10)===value;
-const validHref=(value)=>/^https:\/\/[a-z0-9.-]+(?:\/[\w./?=&%+-]*)?$/i.test(value||'');
-const validPage=(value)=>/^admission-[a-z-]+$/.test(value||'');
+const validHref=(value)=>typeof value==='string'&&/^https:\/\/[a-z0-9.-]+(?:\/[\w./?=&%+-]*)?$/i.test(value||'');
+const validPage=(value)=>typeof value==='string'&&/^admission-[a-z-]+$/.test(value);
+const validYear=value=>typeof value==='string'&&/^20\d{2}\/20\d{2}$/.test(value)&&Number(value.slice(5))===Number(value.slice(0,4))+1;
 export function checkedAdmissions(config){
   const a=config?.admissionCenter;
-  if(!a||!/^20\d{2}\/20\d{2}$/.test(a.year||'')||!text(a.intro,1500)||!text(a.notice,1200)||
+  if(!a||!validYear(a.year)||!text(a.intro,1500)||!text(a.notice,1200)||
     !validIsoDate(a.checkedAt)||!Array.isArray(a.sources)||!Array.isArray(a.programs)||
     !Array.isArray(a.milestones)||!Array.isArray(a.relatedPages)||!Array.isArray(a.schoolPending)||
-    typeof a.steps!=='object'||!a.steps)throw Error('Hibás felvételi központ metaadat.');
+    typeof a.steps!=='object'||!a.steps||Array.isArray(a.steps))throw Error('Hibás felvételi központ metaadat.');
+  const routeIds=config.menu?.items?new Set([...config.menu.items.flatMap(g=>g.children.map(p=>p.id)),...(config.pagePreview?.localPages||[]).map(p=>p.id)]):null;
+  const pageExists=id=>!routeIds||routeIds.has(id);
   const sources=new Set();
   for(const s of a.sources){
-    if(!s||!idPattern.test(s.id||'')||sources.has(s.id)||!text(s.title,250)||!validHref(s.url)||
+    if(!s||!validId(s.id)||sources.has(s.id)||!text(s.title,250)||!validHref(s.url)||
       !['national','school'].includes(s.kind)||!validIsoDate(s.checkedAt))throw Error('Hibás felvételi forrás.');
     sources.add(s.id);
   }
   const programs=new Set();
   for(const p of a.programs){
-    if(!p||!idPattern.test(p.id||'')||programs.has(p.id)||!text(p.label,100)||!text(p.summary)||
-      !validPage(p.pageId))throw Error('Érvénytelen felvételi képzés.');
+    if(!p||!validId(p.id)||programs.has(p.id)||!text(p.label,100)||!text(p.summary)||
+      (!validPage(p.pageId)||!pageExists(p.pageId)))throw Error('Érvénytelen felvételi képzés.');
     programs.add(p.id);
   }
   if(programs.size!==2||!programs.has('primary')||!programs.has('secondary'))throw Error('Hiányzó felvételi eljárás.');
   const ids=new Set();
   for(const m of a.milestones){
-    if(!m||!idPattern.test(m.id||'')||ids.has(m.id)||!programs.has(m.program)||!text(m.title,180)||
+    if(!m||!validId(m.id)||ids.has(m.id)||!programs.has(m.program)||!text(m.title,180)||
       !text(m.detail,1100)||!validIsoDate(m.start)||!validIsoDate(m.end)||m.end<m.start||
-      !sources.has(m.sourceId)||!validPage(m.link)||
-      (m.time!==undefined&&!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(m.time)))throw Error(`Érvénytelen felvételi dátum: ${m?.id||'?'}`);
+      !sources.has(m.sourceId)||(!validPage(m.link)||!pageExists(m.link))||
+      (m.time!==undefined&&(typeof m.time!=='string'||!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(m.time))))throw Error(`Érvénytelen felvételi dátum: ${m?.id||'?'}`);
     ids.add(m.id);
   }
   if(!a.milestones.length)throw Error('Nincsenek felvételi határidők.');
@@ -39,12 +43,12 @@ export function checkedAdmissions(config){
     if(!Array.isArray(a.steps[program])||!a.steps[program].length)throw Error('Hiányzó felvételi lépések.');
     const stepIds=new Set();
     for(const s of a.steps[program]){
-      if(!s||!idPattern.test(s.id||'')||stepIds.has(s.id)||!text(s.title,180)||!text(s.detail)||
-        !validPage(s.pageId))throw Error('Hibás felvételi folyamatlépés.');
+      if(!s||!validId(s.id)||stepIds.has(s.id)||!text(s.title,180)||!text(s.detail)||
+        (!validPage(s.pageId)||!pageExists(s.pageId)))throw Error('Hibás felvételi folyamatlépés.');
       stepIds.add(s.id);
     }
   }
-  if(a.relatedPages.some(p=>!/^([a-z]+-)+[a-z]+$/.test(p)))throw Error('Hibás kapcsolódó oldal.');
+  if(a.relatedPages.some(p=>typeof p!=='string'||!/^([a-z]+-)+[a-z]+$/.test(p)||!pageExists(p)))throw Error('Hibás kapcsolódó oldal.');
   if(a.schoolPending.some(p=>!text(p,280)))throw Error('Hibás helyi ellenőrzési tétel.');
   return a;
 }

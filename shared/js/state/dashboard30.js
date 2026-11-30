@@ -3,7 +3,7 @@ const modes=['desktop','tablet','mobile'];
 const profiles=['visitor','student','parent','teacher','athlete','applicant','alumnus','custom'];
 const defaults={visitor:['recommended','upcoming','favorites','sports'],student:['upcoming','savedEvents','favorites','resume'],parent:['savedNews','upcoming','savedDocuments','admission'],teacher:['upcoming','savedDocuments','bookmarks','favorites'],athlete:['sports','charts','savedEvents','media'],applicant:['admission','upcoming','savedNews','recommended'],alumnus:['savedNews','media','sports','history'],custom:['favorites','recommended']};
 const sizes=['compact','normal','wide'];
-const own=(o,k)=>o&&Object.hasOwn(o,k);
+const own=(o,k)=>typeof k==='string'&&o&&Object.hasOwn(o,k);
 function name(s){return typeof s==='string'?s.replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,40):'';}
 export function cleanDashboard(raw,{strict=false}={}){
  const result={version:1,profiles:{}};if(raw==null)return result;

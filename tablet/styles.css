@@ -39,7 +39,7 @@ html body .tablet-panorama-dialog{width:min(100%,960px);max-width:960px!importan
 .tablet-panorama-brand{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 auto 8px;}
 .tablet-panorama-brand .mobile-compass-center{width:68px;height:68px;border:0;background:transparent;box-shadow:none;border-radius:0;}
 .tablet-panorama-brand .mobile-compass-crest-image{width:100%;height:100%;}
-.tablet-panorama-brand .mobile-compass-home{position:static;transform:none;width:44px;height:44px;background:transparent;box-shadow:none;border:1px solid var(--borderStrong);}
+.tablet-panorama-brand .mobile-compass-home{position:relative;inset:auto;transform:none;width:44px;height:44px;background:transparent;box-shadow:none;border:1px solid var(--borderStrong);}
 .tablet-panorama-name{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;color:var(--text);font-size:clamp(.85rem,2vw,1.15rem);}
 .tablet-panorama-name span{font-size:.85em;}
 .tablet-panorama-stage{position:relative;isolation:isolate;width:min(100%,840px);height:clamp(208px,32vw,290px);margin:0 auto 8px;}

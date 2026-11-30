@@ -1,8 +1,8 @@
-import {visibleMenu,menuRouteState,markMenuRoute} from '../shared/js/data/hub-router.js?v=4.0-r14';
-import { element } from "../shared/js/dom.js?v=4.0-r14";
-import { trapTab } from "../shared/js/focus.js?v=4.0-r14";
-import { isolateModal } from "../shared/js/modal.js?v=4.0-r14";
-import { menuPageHref } from "../shared/js/menu-data.js?v=4.0-r14";
+import {visibleMenu,menuRouteState,markMenuRoute} from '../shared/js/data/hub-router.js?v=4.0-r20';
+import { element } from "../shared/js/dom.js?v=4.0-r20";
+import { trapTab } from "../shared/js/focus.js?v=4.0-r20";
+import { isolateModal } from "../shared/js/modal.js?v=4.0-r20";
+import { menuPageHref } from "../shared/js/menu-data.js?v=4.0-r20";
 
 /** Asztali kétgyűrűs menü: az almenük valós, JSON-vázlatos belső oldalakra visznek. */
 export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
@@ -132,6 +132,8 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
     trigger.setAttribute("aria-label", config.home.header.menuCloseLabel);
     if (openOrigin !== trigger) openOrigin.setAttribute("aria-expanded", "true");
     syncCurrentRoute();
+    // Újranyitáskor az aktuális oldal jelzése legyen a látható területen.
+    dialog.scrollTop = 0;
     window.addEventListener("hashchange",syncCurrentRoute);
     rootButtons[Math.max(0, rootIndex)].focus({ preventScroll: true });
   }
