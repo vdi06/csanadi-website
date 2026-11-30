@@ -1,5 +1,5 @@
-import {ASSET_REVISION} from "./release-check.js?v=4.0-r12";
-import {fetchJSON} from './json-transport.js?v=4.0-r12';
+import {ASSET_REVISION} from "./release-check.js?v=4.0-r14";
+import {fetchJSON} from './json-transport.js?v=4.0-r14';
 const own=(o,k)=>Object.hasOwn(o||{},k);
 const validId=id=>typeof id==='string'&&/^[a-z0-9-]+$/.test(id);
 const label=value=>typeof value==='string'&&value.trim().length>0;
@@ -48,8 +48,25 @@ export function resolveHub(s,id){
 export function routeId(hash){return /^#\/oldal\/([a-z0-9-]+)(?:\/|$)/.exec(hash||'')?.[1]||null;}
 export function visibleMenu(config){return config.structure3?{...config.menu,items:config.structure3.groups}:config.menu;}
 export function visibleMenuLocation(config,hash){
- const s=config.structure3,id=routeId(hash),r=resolveHub(s,id);if(!r)return null;
- const displayed=s.groups.some(g=>g.children.some(c=>c.id===id))?id:s.secondary?.find(c=>c.id===r.primary)?.parent||r.primary;
- const group=s.groups.find(g=>g.children.some(c=>c.id===displayed));if(!group)return null;
- const item=group.children.find(c=>c.id===displayed);return {group,page:item,current:{id}};
+ const s=config.structure3,id=routeId(hash);if(!id)return null;
+ const groups=visibleMenu(config).items;
+ const legacy=config.menu.items.flatMap(g=>g.children||[]).find(c=>c.id===id);
+ const local=config.pagePreview?.localPages?.find(c=>c.id===id);
+ const r=resolveHub(s,id);if(s&&!r)return null;
+ const candidates=[id,local?.parentId,s?.secondary?.find(c=>c.id===r?.primary)?.parent,r?.primary];
+ const displayed=candidates.find(key=>key&&groups.some(g=>g.children.some(c=>c.id===key)));
+ const group=groups.find(g=>g.children.some(c=>c.id===displayed));if(!group)return null;
+ const item=group.children.find(c=>c.id===displayed);
+ const title=s?.localPages?.[id]?.title||s?.primary?.[id]?.title||legacy?.label||local?.title||item.label;
+ return {group,page:item,current:{id,title}};
+}
+/** The current route is independent from the category being explored. */
+export function menuRouteState(config,hash){
+ const here=visibleMenuLocation(config,hash);
+ const home=hash===config.routes.home||hash?.startsWith(config.routes.home+'/');
+ return {here,home,label:here?`Itt jársz: ${here.group.label} › ${here.current.title}`:home?`Itt jársz: ${config.menu.homeLabel}`:''};
+}
+export function markMenuRoute(node,value){
+ node.classList.toggle('is-current-route',Boolean(value));
+ if(value)node.setAttribute('aria-current',value);else node.removeAttribute('aria-current');
 }

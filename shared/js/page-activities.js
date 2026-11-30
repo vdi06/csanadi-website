@@ -1,7 +1,7 @@
-import {ASSET_REVISION} from "./data/release-check.js?v=4.0-r12";
-import {fetchJSON} from "./data/json-transport.js?v=4.0-r12";
-import { element as el } from './dom.js?v=4.0-r12';
-import { openContentDialog } from './content-expansion.js?v=4.0-r12';
+import {ASSET_REVISION} from "./data/release-check.js?v=4.0-r14";
+import {fetchJSON} from "./data/json-transport.js?v=4.0-r14";
+import { element as el } from './dom.js?v=4.0-r14';
+import { openContentDialog } from './content-expansion.js?v=4.0-r14';
 const kindLabels={tiles:'Felfedezőpanel',steps:'Lépésenkénti útmutató',timeline:'Idővonal',quiz:'Interaktív tudáspróba',checklist:'Saját ellenőrzőlista',calculator:'Szemléltető kalkulátor'};
 const button=(text)=>el('button',{text,className:'btn activity-button',attributes:{type:'button'}});
 const cache=new WeakMap();

@@ -1,7 +1,7 @@
 /** Read-only staging for same-release updates. No mutation before validated commit. */
-import {storedPageId,readPage} from './page-loader.js?v=4.0-r12';
-import {readStructure} from './hub-router.js?v=4.0-r12';
-import {invalidateLiveSearch} from '../search-index.js?v=4.0-r12';
+import {storedPageId,readPage} from './page-loader.js?v=4.0-r14';
+import {readStructure} from './hub-router.js?v=4.0-r14';
+import {invalidateLiveSearch} from '../search-index.js?v=4.0-r14';
 export function refreshIntervals(config){
  const value=config?.navigation30?.refresh||{};
  const seconds=x=>Number.isSafeInteger(x)&&x>=10&&x<=3600?x:60;

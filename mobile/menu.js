@@ -1,9 +1,9 @@
-import {tabletPanorama} from "../tablet/components/navigation.js?v=4.0-r12";
-import {visibleMenu,visibleMenuLocation as currentMenuLocation} from '../shared/js/data/hub-router.js?v=4.0-r12';
-import { element } from "../shared/js/dom.js?v=4.0-r12";
-import { trapTab } from "../shared/js/focus.js?v=4.0-r12";
-import { isolateModal } from "../shared/js/modal.js?v=4.0-r12";
-import { menuPageHref } from "../shared/js/menu-data.js?v=4.0-r12";
+import {tabletPanorama} from "../tablet/components/navigation.js?v=4.0-r14";
+import {visibleMenu,menuRouteState,markMenuRoute} from '../shared/js/data/hub-router.js?v=4.0-r14';
+import { element } from "../shared/js/dom.js?v=4.0-r14";
+import { trapTab } from "../shared/js/focus.js?v=4.0-r14";
+import { isolateModal } from "../shared/js/modal.js?v=4.0-r14";
+import { menuPageHref } from "../shared/js/menu-data.js?v=4.0-r14";
 
 /** Mobilos iránytű: kizárólag főpontok és egyetlen almenürács. */
 export function createMobileMenu(config, trigger, beforeOpen = () => {}, presentation = "mobile") {
@@ -60,11 +60,12 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}, present
     secondControls = (selected.children || []).map((child) =>
       element("a", { className:"mobile-compass-grid-item mobile-compass-grid-target",
         text:child.label, attributes: { href:child.href || menuPageHref(child.id) } }));
-    const here=currentMenuLocation(config,location.hash);for(const node of secondControls)if(here&&node.getAttribute('href')===menuPageHref(here.page.id)){node.setAttribute('aria-current',here.current.id===here.page.id?'page':'location');node.classList.add('is-current-route');}
+    const here=menuRouteState(config,location.hash).here;
+    for(const [i,node] of secondControls.entries()){const id=selected.children[i].id;markMenuRoute(node,here?.page.id===id?(here.current.id===id?"page":"location"):null);}
     subGrid.replaceChildren(...secondControls);
     if(tablet)subGrid.getAnimations?.().forEach(a=>a.cancel());
-    if(tablet&&document.documentElement.dataset.layoutMotion!=="reduced"&&!matchMedia("(prefers-reduced-motion: reduce)").matches)subGrid.animate?.([{opacity:0,transform:"translateY(8px) rotate(-1.5deg)"},{opacity:1,transform:"none"}],{duration:240,easing:"cubic-bezier(.2,.8,.2,1)"});
     subSection.hidden = secondControls.length === 0;
+    if(tablet&&!subSection.hidden&&document.documentElement.dataset.layoutMotion!=="reduced"&&!matchMedia("(prefers-reduced-motion: reduce)").matches)subGrid.animate?.([{opacity:0.65},{opacity:1}],{duration:180,easing:"ease-out"});
   }
 
   const rootButtons = data.items.map((item, index) => {
@@ -90,19 +91,34 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}, present
     stage.addEventListener('click',e=>{if(e.detail!==0&&performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();suppressUntil=0;}},true);
   }
 
+  const routeStatus = element("p", { className:"menu-current-location", attributes:{"role":"status"} });
   const dialog = element("section", { className:tablet?"mobile-menu-dialog tablet-panorama-dialog":"mobile-menu-dialog", attributes: {
     role:"dialog", "aria-modal":"true", "aria-label":data.title
   } }, element("h2", { className:"mobile-menu-title", text:data.title }),
-  panorama?.top, stage, subSection);
+  routeStatus, panorama?.top, stage, subSection);
   const backdrop = element("div", { className:"mobile-menu-backdrop",
     attributes: { "aria-hidden":"true" } });
   const overlay = element("div", { className:"mobile-menu-overlay",
     attributes: { id:"mobile-main-menu" } }, backdrop, dialog);
   overlay.hidden = true;
 
+  function syncCurrentRoute() {
+    const state=menuRouteState(config,location.hash),here=state.here;
+    routeStatus.textContent=state.label;
+    routeStatus.hidden=!state.label;
+    markMenuRoute(homeLink,state.home?"page":null);
+    const active=data.items.findIndex(g=>g.id===here?.group.id);
+    rootButtons.forEach((button,index)=>markMenuRoute(button,index===active?"location":null));
+    if(currentRoot!==active){clearRoot();if(active>=0)selectRoot(active);}
+    else if(active>=0){
+      for(const [i,node] of secondControls.entries()){const id=data.items[active].children[i].id;markMenuRoute(node,here?.page.id===id?(here.current.id===id?"page":"location"):null);}
+    }
+  }
+
   function close(restoreFocus = true) {
     if (overlay.hidden) return;
     overlay.hidden = true;
+    window.removeEventListener("hashchange",syncCurrentRoute);
     releaseIsolation();
     releaseIsolation = () => {};
     clearRoot();
@@ -121,8 +137,8 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}, present
     clearRoot();
     trigger.setAttribute("aria-expanded", "true");
     trigger.setAttribute("aria-label", config.home.header.menuCloseLabel);
-    const here=currentMenuLocation(config,location.hash);const active=data.items.findIndex(g=>g.id===here?.group.id);
-    if(active>=0)selectRoot(active);
+    syncCurrentRoute();
+    window.addEventListener("hashchange",syncCurrentRoute);
     centerButton.focus({ preventScroll:true });
   }
   trigger.addEventListener("click", () => overlay.hidden ? open() : close());

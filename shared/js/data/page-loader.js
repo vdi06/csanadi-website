@@ -1,7 +1,7 @@
-import {ASSET_REVISION} from "./release-check.js?v=4.0-r12";
-import {fetchJSON} from "./json-transport.js?v=4.0-r12";
-import {validatePageContent} from "../menu-data.js?v=4.0-r12";
-import {recordDataLoad} from "../layout-health.js?v=4.0-r12";
+import {ASSET_REVISION} from "./release-check.js?v=4.0-r14";
+import {fetchJSON} from "./json-transport.js?v=4.0-r14";
+import {validatePageContent} from "../menu-data.js?v=4.0-r14";
+import {recordDataLoad} from "../layout-health.js?v=4.0-r14";
 const pending=new WeakMap();
 const base=new URL("../../data/",import.meta.url);
 export function storedPageId(config,routeId){

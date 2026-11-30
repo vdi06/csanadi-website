@@ -1,2 +1,2 @@
-import {createMediaCenter} from "../shared/js/components/gallery-center.js?v=4.0-r12";
+import {createMediaCenter} from "../shared/js/components/gallery-center.js?v=4.0-r14";
 export const createMobileMedia=config=>createMediaCenter(config,"mobile");

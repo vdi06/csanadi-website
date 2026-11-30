@@ -1,8 +1,8 @@
-import {visibleMenu,visibleMenuLocation as currentMenuLocation} from '../shared/js/data/hub-router.js?v=4.0-r12';
-import { element } from "../shared/js/dom.js?v=4.0-r12";
-import { trapTab } from "../shared/js/focus.js?v=4.0-r12";
-import { isolateModal } from "../shared/js/modal.js?v=4.0-r12";
-import { menuPageHref } from "../shared/js/menu-data.js?v=4.0-r12";
+import {visibleMenu,menuRouteState,markMenuRoute} from '../shared/js/data/hub-router.js?v=4.0-r14';
+import { element } from "../shared/js/dom.js?v=4.0-r14";
+import { trapTab } from "../shared/js/focus.js?v=4.0-r14";
+import { isolateModal } from "../shared/js/modal.js?v=4.0-r14";
+import { menuPageHref } from "../shared/js/menu-data.js?v=4.0-r14";
 
 /** Asztali kétgyűrűs menü: az almenük valós, JSON-vázlatos belső oldalakra visznek. */
 export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
@@ -22,9 +22,10 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
   const stage = element("div", { className: "desktop-wheel-stage" },
     element("div", { className: "desktop-wheel-center-group" }, centerButton, homeLink),
     innerRing, outerRing);
+  const routeStatus = element("p", { className:"menu-current-location", attributes:{"role":"status"} });
   const dialog = element("section", { className: "desktop-wheel-dialog", attributes: {
     role: "dialog", "aria-modal": "true", "aria-label": data.title
-  } }, stage);
+  } }, routeStatus, stage);
   const backdrop = element("div", { className: "desktop-wheel-backdrop", attributes: { "aria-hidden": "true" } });
   const overlay = element("div", { className: "desktop-wheel-overlay", attributes: {
     id: "desktop-main-menu"
@@ -67,7 +68,7 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
     outerRing.replaceChildren(...(selected.children || []).map((item, i, items) => {
       const node = itemNode(item, "desktop-wheel-sub-node");
       secondControls.push(node);
-      const here=currentMenuLocation(config,location.hash);if(here?.page.id===item.id){node.setAttribute('aria-current',here.current.id===item.id?'page':'location');node.classList.add('is-current-route');}
+      const here=menuRouteState(config,location.hash).here;markMenuRoute(node,here?.page.id===item.id?(here.current.id===item.id?"page":"location"):null);
       // Minden külső gyűrűn pontosan 360/n szögköz: nincs aszimmetrikus ív.
       const angle = -90 + i * 360 / items.length;
       const radians = angle * Math.PI / 180;
@@ -91,9 +92,23 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
     return button;
   });
 
+  function syncCurrentRoute() {
+    const state=menuRouteState(config,location.hash),here=state.here;
+    routeStatus.textContent=state.label;
+    routeStatus.hidden=!state.label;
+    markMenuRoute(homeLink,state.home?"page":null);
+    const active=data.items.findIndex(g=>g.id===here?.group.id);
+    rootButtons.forEach((button,index)=>markMenuRoute(button,index===active?"location":null));
+    if(rootIndex!==active){clearSelection();if(active>=0)selectRoot(active);}
+    else if(active>=0){
+      for(const [i,node] of secondControls.entries()){const id=data.items[active].children[i].id;markMenuRoute(node,here?.page.id===id?(here.current.id===id?"page":"location"):null);}
+    }
+  }
+
   function close(restoreFocus = true) {
     if (overlay.hidden) return;
     overlay.hidden = true;
+    window.removeEventListener("hashchange",syncCurrentRoute);
     releaseIsolation();
     releaseIsolation = () => {};
     clearSelection();
@@ -116,8 +131,8 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
     trigger.setAttribute("aria-expanded", "true");
     trigger.setAttribute("aria-label", config.home.header.menuCloseLabel);
     if (openOrigin !== trigger) openOrigin.setAttribute("aria-expanded", "true");
-    const here=currentMenuLocation(config,location.hash);const active=data.items.findIndex(g=>g.id===here?.group.id);
-    if(active>=0)selectRoot(active);
+    syncCurrentRoute();
+    window.addEventListener("hashchange",syncCurrentRoute);
     rootButtons[Math.max(0, rootIndex)].focus({ preventScroll: true });
   }
   trigger.addEventListener("click", () => overlay.hidden ? open() : close());

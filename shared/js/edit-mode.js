@@ -1,4 +1,4 @@
-import { element } from "./dom.js?v=4.0-r12";
+import { element } from "./dom.js?v=4.0-r14";
 
 /** Közös állapotkezelés, de platformonként külön fejléc és megjelenítés.
  * Jelenleg nincsenek engedélyezett szerkeszthető tartalmi elemek, így
