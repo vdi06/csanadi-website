@@ -1,5 +1,5 @@
 import {newsVisible,isISODate} from "./data/news-lifecycle.js?v=4.0";
-import { calendarEntries } from "./calendar-data.js?v=4.0";
+import { calendarEntries, eventLastDay, compareEventStart } from "./calendar-data.js?v=4.0";
 import { newsStoryHref } from "./news-panel.js?v=4.0";
 
 const validText = (v, length=200) => typeof v === "string" && v.trim().length > 0 && v.length <= length;
@@ -11,8 +11,8 @@ export function schoolBellSchedule(config) {
   const groups = config.pagePreview?.pages?.["information-timetable"]?.items?.[0]?.groups;
   const points = groups?.flatMap((g) => g.points || []) || [];
   const intervals = points.map((point,i) => {
-    const value = point.details?.[0];
-    const match = /^\s*(\d{1,2}:\d\d)\s*[–-]\s*(\d{1,2}:\d\d)\s*$/.exec(value || "");
+    const value = point?.details?.[0];
+    const match = typeof value==="string" ? /^\s*(\d{1,2}:\d\d)\s*[–-]\s*(\d{1,2}:\d\d)\s*$/.exec(value) : null;
     if (!match || !validText(point.title,50) || !hhmm.test(match[1].padStart(5,"0")) ||
       !hhmm.test(match[2].padStart(5,"0"))) throw new Error(`Hibás csengetési adat: ${i+1}`);
     const from = match[1].padStart(5,"0"), to = match[2].padStart(5,"0");
@@ -58,10 +58,10 @@ export function todayBudapest(now = new Date()) {
 export function informationView(config, date=todayBudapest()) {
   const info=checkedInformationCenter(config);
   if (!isISODate(date)) throw new Error("Érvénytelen vizsgált nap.");
-  const events=calendarEntries(config).filter((e)=>(e.endDate||e.date)>=date)
-    .sort((a,b)=>a.date.localeCompare(b.date)||a.title.localeCompare(b.title,"hu"))
+  const events=calendarEntries(config,date).filter((e)=>eventLastDay(e)>=date)
+    .sort((a,b)=>compareEventStart(a,b)||a.title.localeCompare(b.title,"hu"))
     .slice(0,info.eventsLimit);
   const news=config.publicNews.filter(n=>newsVisible(n,date)).sort((a,b)=>b.date.localeCompare(a.date))
-    .slice(0,info.newsLimit).map((n)=>({ ...n, href:newsStoryHref(config,n) }));
+    .slice(0,info.newsLimit).map((n)=>({ ...n, href:newsStoryHref(config,n,date) }));
   return {info,date,events,news,schedule:schoolBellSchedule(config),quickLinks:info.quickLinks};
 }

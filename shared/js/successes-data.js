@@ -59,3 +59,12 @@ export function successDateText(date) {
     timeZone: "Europe/Budapest", year: "numeric", month: "long", day: "numeric"
   }).format(new Date(`${date}T12:00:00Z`));
 }
+
+/** A megosztott részletből kilépve a befogadó oldalra térünk vissza,
+ * akkor is, ha a részletnézetben közben másik eredményre léptünk. */
+export function sportDetailReturnHash(hash,baseRoute){
+  if(typeof hash!=="string")return null;
+  if(baseRoute==="#/oldal/sports-results"&&/^#\/(?:oldal\/sports-results|kezdolap)\/sportsiker\/[a-z0-9-]+$/.test(hash))return baseRoute;
+  if(baseRoute==="#/kezdolap"&&/^#\/kezdolap\/sportsiker\/[a-z0-9-]+$/.test(hash))return baseRoute;
+  return null;
+}

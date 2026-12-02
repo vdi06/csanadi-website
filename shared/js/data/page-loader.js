@@ -4,6 +4,12 @@ import {validatePageContent} from "../menu-data.js?v=4.0";
 import {recordDataLoad} from "../layout-health.js?v=4.0";
 const pending=new WeakMap();
 const base=new URL("../../data/",import.meta.url);
+// Az aszinkron olvasás ugyanahhoz a kiadáshoz és forrásjegyzékhez tartozzon.
+export class ObsoletePageReadError extends Error {
+ constructor(){super('Elavult oldalbetöltés – a forrásállapot megváltozott.');this.name='ObsoletePageReadError';}
+}
+const pageContext=(config,id)=>[config.release,config.pagePreview,config.pagePreview?.catalog,config.pagePreview?.catalog?.[id],config.structure3];
+const sameContext=(a,b)=>a.length===b.length&&a.every((value,i)=>value===b[i]);
 export function storedPageId(config,routeId){
  if(typeof routeId!=='string'||!/^[a-z0-9-]+$/.test(routeId))throw Error('Érvénytelen oldalazonosító.');
  if(config.pagePreview?.schema!=="split-1"||routeId==="information-access"&&config.settings3?.access)return;
@@ -15,20 +21,30 @@ export function storedPageId(config,routeId){
 }
 export async function ensurePage(config,routeId){
  const id=storedPageId(config,routeId);if(!id)return;
- if(Object.hasOwn(config.pagePreview.pages,id))return config.pagePreview.pages[id];
+ const pages=config.pagePreview.pages;
+ if(Object.hasOwn(pages,id))return pages[id];
+ const context=[...pageContext(config,id),pages];
+ const current=()=>sameContext(context,[...pageContext(config,id),config.pagePreview?.pages]);
  let cache=pending.get(config);if(!cache){cache=new Map();pending.set(config,cache);}
- if(cache.has(id))return cache.get(id);
- const task=(async()=>{
- try{const page=await readPage(config,id);config.pagePreview.pages[id]=page;return page;
+ const previous=cache.get(id);if(previous&&sameContext(previous.context,context))return previous.task;
+ const entry={context};
+ entry.task=(async()=>{
+ try{const page=await readPage(config,id);
+  if(!current()||cache.get(id)!==entry)throw new ObsoletePageReadError();
+  // Közben más művelet már létrehozhatta az aktuális, érvényesített oldalt.
+  if(Object.hasOwn(pages,id))return validatePageContent(config,id,pages[id]);
+  pages[id]=page;return page;
  }catch(error){recordDataLoad("page",id,0,0,false);throw error;}})();
- cache.set(id,task);try{return await task;}finally{if(cache.get(id)===task)cache.delete(id);}
+ cache.set(id,entry);try{return await entry.task;}finally{if(cache.get(id)===entry)cache.delete(id);}
 }
 
 // Separate fresh read; validate before replacing the active, cached page.
 export async function readPage(config,id,{refresh=false}={}){
  if(typeof id!=='string'||!/^[a-z0-9-]+$/.test(id))throw Error('Érvénytelen oldalazonosító.');
  const meta=config.pagePreview?.catalog?.[id];if(!meta||!Object.hasOwn(config.pagePreview.catalog,id)||!/^[a-z0-9-]+$/.test(id))throw Error("Ismeretlen oldalazonosító.");
+ const context=pageContext(config,id);
  const u=new URL(`pages/${id}.json`,base);u.searchParams.set("v",ASSET_REVISION);const {data,bytes,elapsed}=await fetchJSON(u,{maxBytes:1000000,refresh});
+ if(!sameContext(context,pageContext(config,id)))throw new ObsoletePageReadError();
  if(data.release!==config.release||data.id!==id||!Array.isArray(data.items)||data.items.length!==meta.cardCount)throw Error("Oldalverzió vagy tartalom eltér.");
  const {cardCount,highlights,...fields}=meta;const page={...fields,items:data.items};validatePageContent(config,id,page);
  validateSectionInventory(config,id,page);

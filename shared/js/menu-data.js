@@ -1,3 +1,4 @@
+import {newsStoryHref} from "./news-panel.js?v=4.0";
 import {newsVisible,validateNewsLifecycle} from "./data/news-lifecycle.js?v=4.0";
 import { validatePersonalData } from "./personal-data.js?v=4.0";
 import { validateExpansion } from "./content-expansion.js?v=4.0";
@@ -182,7 +183,7 @@ function feedCard(config, feed) {
     groups: [{ title: feed.groupTitle,
       points: matches.map((news) => ({
         title: news.title,
-        href:`${menuPageHref(news.tags.includes("announcement") ? "news-announcements" : "news-latest")}/hir/${news.id}`,
+        href:newsStoryHref(config,news,now),
         details: [news.date + (news.endDate ? ` – ${news.endDate}` : ""),
           news.summary, ...news.details]
       }))

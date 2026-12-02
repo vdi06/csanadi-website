@@ -1,7 +1,8 @@
 import {element as el} from '../dom.js?v=4.0';
-import {eventUTCInterval,calendarEntries,addDayForExport,validDay,eventState} from '../calendar-data.js?v=4.0';
+import {eventUTCInterval,calendarEntries,addDayForExport,validDay,eventState,eventLastDay,compareEventStart} from '../calendar-data.js?v=4.0';
 import {downloadLocal} from './local-files.js?v=4.0';
 import {registerAdaptiveState} from '../state/component-state.js?v=4.0';
+import {todayBudapest} from '../information-data.js?v=4.0';
 import {fold} from './search-text.js?v=4.0';
 const escapeICS=s=>String(s??'').replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g,'').replace(/,/g,'\\,').replace(/;/g,'\\;');
 const day=s=>s.replace(/-/g,'');
@@ -10,10 +11,12 @@ export const agendaModes=Object.freeze({year:'Éves lista',semester:'Féléves l
 const savedKey='csanadi-calendar-saved-v1';
 const offsetDay=(date,delta)=>{const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+delta);return d.toISOString().slice(0,10);};
 export function agendaBounds({mode='year',anchor='',semester='1',calendar,entries=[]}={}){
+ if(typeof mode!=='string'||!Object.hasOwn(agendaModes,mode)||typeof calendar?.firstMonth!=='string'||!validDay(calendar.firstMonth+'-01')||!Number.isInteger(calendar.monthCount)||calendar.monthCount<1||calendar.monthCount>12||!Array.isArray(entries))return null;
  const start=calendar.firstMonth+'-01',d=new Date(start+'T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+calendar.monthCount);const end=offsetDay(d.toISOString().slice(0,10),-1);
  if(mode==='semester'){
   // Use the explicitly stored end-of-semester event; do not assume a date.
-  const boundary=entries.find(x=>x.id==='magyar-kultura'&&validDay(x.date))?.date;
+  if(!['1','2'].includes(semester))return null;
+  const boundary=entries.find(x=>x?.id==='magyar-kultura'&&validDay(x.date))?.date;
   if(!boundary||boundary<start||boundary>=end)return null;
   return semester==='2'?[offsetDay(boundary,1),end]:[start,boundary];
  }
@@ -26,12 +29,13 @@ export function agendaBounds({mode='year',anchor='',semester='1',calendar,entrie
  return [start,end];
 }
 export function agendaResults(entries,{query='',category='',from='',to='',mode='year',anchor='',semester='1',calendar,saved=[]}={}){
- if(!Object.hasOwn(agendaModes,mode)||from&&!validDay(from)||to&&!validDay(to)||from&&to&&from>to)return [];
+ if(!Array.isArray(entries)||typeof mode!=='string'||!Object.hasOwn(agendaModes,mode)||typeof query!=='string'||typeof category!=='string'||!Array.isArray(saved)||typeof from!=='string'||typeof to!=='string'||from&&!validDay(from)||to&&!validDay(to)||from&&to&&from>to)return [];
  const bounds=agendaBounds({mode,anchor,semester,calendar,entries});if(!bounds)return [];
  const [a,b]=bounds,lower=from&&from>a?from:a,upper=to&&to<b?to:b;
  if(lower>upper)return [];
  const terms=fold(query).trim().split(/\s+/).filter(Boolean).slice(0,10),ids=new Set(saved);
- return entries.filter(e=>(!category||e.category===category)&&e.date<=upper&&(e.endDate||e.date)>=lower&&(mode!=='personal'||ids.has(e.id))&&terms.every(t=>fold(`${e.title} ${e.summary||''} ${e.categoryLabel||''}`).includes(t))).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+ const overlaps=e=>{try{return eventLastDay(e)>=lower;}catch{return false;}};
+ return entries.filter(e=>e&&typeof e.id==='string'&&validDay(e.date)&&(e.endDate==null||validDay(e.endDate)&&e.endDate>=e.date)&&(!category||e.category===category)&&e.date<=upper&&overlaps(e)&&(mode!=='personal'||ids.has(e.id))&&terms.every(t=>fold(`${e.title} ${e.summary||''} ${e.categoryLabel||''}`).includes(t))).sort((a,b)=>compareEventStart(a,b)||a.id.localeCompare(b.id));
 }
 export function agendaPage(entries,page=0,append=false){const pages=Math.max(1,Math.ceil(entries.length/pageSize));page=Math.max(0,Math.min(pages-1,Number.isInteger(page)?page:0));return {page,pages,start:append?0:page*pageSize,items:entries.slice(append?0:page*pageSize,(page+1)*pageSize)};}
 export {budapestUTC} from '../calendar-data.js?v=4.0';
@@ -44,19 +48,23 @@ export function eventTimeLines(e){
 }
 export function calendarICS(entries){
  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Csanadi//Tanev//HU','CALSCALE:GREGORIAN'];
- for(const e of entries){if(!validDay(e.date)||e.endDate&&(!validDay(e.endDate)||e.endDate<e.date)||typeof e.id!=='string'||!/^[a-z0-9-]+$/.test(e.id))throw Error('Érvénytelen esemény.');
-  lines.push('BEGIN:VEVENT','UID:'+e.id+'@csanadi.local','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z'),...eventTimeLines(e),'SUMMARY:'+escapeICS(e.title),'DESCRIPTION:'+escapeICS('Tájékoztató jellegű, intézményi ellenőrzés szükséges. '+(e.time?'Nyilvántartott helyi idő (Europe/Budapest): '+e.time+'. ':'')+(e.summary||'')),'STATUS:'+(e.status==='cancelled'?'CANCELLED':'TENTATIVE'),'END:VEVENT');
+ if(!Array.isArray(entries))throw Error('Érvénytelen eseménylista.');
+ const ids=new Set();
+ for(const e of entries){if(!e||!validDay(e.date)||e.endDate!=null&&(!validDay(e.endDate)||e.endDate<e.date)||typeof e.id!=='string'||!/^[a-z0-9-]+$/.test(e.id)||ids.has(e.id)||e.status!==undefined&&!['cancelled','scheduled','confirmed','tentative'].includes(e.status))throw Error('Érvénytelen vagy ismételt esemény.');
+  ids.add(e.id);
+  lines.push('BEGIN:VEVENT','UID:'+e.id+'@csanadi.local','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z'),...eventTimeLines(e),'SUMMARY:'+escapeICS(e.title),'DESCRIPTION:'+escapeICS('Tájékoztató jellegű, intézményi ellenőrzés szükséges. '+(e.time?'Nyilvántartott helyi idő (Europe/Budapest): '+e.time+'. ':'')+(e.summary||'')),'STATUS:'+(e.status==='cancelled'?'CANCELLED':e.status==='confirmed'?'CONFIRMED':'TENTATIVE'),'END:VEVENT');
  }
  lines.push('END:VCALENDAR');return lines.flatMap(line=>{const out=[];let part='';for(const ch of line){if(new TextEncoder().encode(part+ch).length>75){out.push(part);part=' ';}part+=ch;}out.push(part);return out;}).join('\r\n')+'\r\n';
 }
 function readSaved(entries){try{const raw=JSON.parse(localStorage.getItem(savedKey)||'[]'),allowed=new Set(entries.map(e=>e.id));return Array.isArray(raw)?[...new Set(raw.filter(x=>allowed.has(x)))]:[];}catch{return [];}}
+export function agendaStartDay(now=new Date()){return todayBudapest(now);}
 export function makeCalendarAgenda(config,onInteract=()=>{},platform='desktop'){
  const data=config.home.calendar,entries=calendarEntries(config),root=el('details',{className:'calendar-agenda'}),filter=el('select',{attributes:{'aria-label':'Eseménykategória'}},el('option',{text:'Minden kategória',attributes:{value:''}}),...Object.entries(data.categories).map(([value,text])=>el('option',{text,attributes:{value}}))),input=el('input',{attributes:{type:'search',placeholder:'Esemény keresése','aria-label':'Esemény keresése',maxlength:120}}),count=el('p',{attributes:{role:'status','aria-live':'polite'}}),list=el('ol',{className:'agenda-event-list'}),exp=el('button',{text:'Szűrt események exportálása (ICS)',attributes:{type:'button'}});
  const modeSelect=el('select',{attributes:{'aria-label':'Eseménylista nézete'}},...Object.entries(agendaModes).map(([value,text])=>el('option',{text,attributes:{value}}))),semesterSelect=el('select',{attributes:{'aria-label':'Félév'}},el('option',{text:'Első félév',attributes:{value:'1'}}),el('option',{text:'Második félév',attributes:{value:'2'}}));
  const anchor=el('input',{attributes:{type:'date','aria-label':'Kiválasztott nap'}}),from=el('input',{attributes:{type:'date','aria-label':'Események ettől a dátumtól'}}),to=el('input',{attributes:{type:'date','aria-label':'Események eddig a dátumig'}}),anchorLabel=el('label',{text:'Kiválasztott nap'},anchor),semesterLabel=el('label',{text:'Félév'},semesterSelect),prev=el('button',{text:'Előző 6',attributes:{type:'button'}}),next=el('button',{text:platform==='mobile'?'További 6 esemény':'Következő 6',attributes:{type:'button'}}),note=el('p',{attributes:{role:'status'}});
- const now=new Date(),date=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;anchor.value=date;
+ const date=agendaStartDay();anchor.value=date;
  let selected=[],saved=readSaved(entries),page=0;const append=platform==='mobile';
- function row(e){const save=el('button',{text:saved.includes(e.id)?'Mentés törlése':'Esemény mentése',attributes:{type:'button','aria-pressed':String(saved.includes(e.id)),'aria-label':'Mentés: '+e.title,'data-event-save':e.id}});save.addEventListener('click',()=>{saved=saved.includes(e.id)?saved.filter(id=>id!==e.id):[...saved,e.id];try{localStorage.setItem(savedKey,JSON.stringify(saved));note.textContent='';}catch{note.textContent='A mentés csak ebben a nézetben marad meg.';}render();(list.querySelector(`[data-event-save="${e.id}"]`)||modeSelect).focus();});return el('li',{className:'agenda-event-card',attributes:{'data-event-id':e.id}},el('strong',{text:e.date+(e.endDate?' – '+e.endDate:'')+' · '+e.title}),el('p',{text:[e.categoryLabel,e.time,({cancelled:'Elmarad',upcoming:'Közelgő',ongoing:'Folyamatban',past:'Lezárult'})[eventState(e,new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Budapest',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()))],e.summary].filter(Boolean).join(' · ')}),el('a',{text:'Esemény részletei',attributes:{href:'#/oldal/news-calendar/esemeny/'+encodeURIComponent(e.id),'data-calendar-detail':''}}),save);}
+ function row(e){const save=el('button',{text:saved.includes(e.id)?'Mentés törlése':'Esemény mentése',attributes:{type:'button','aria-pressed':String(saved.includes(e.id)),'aria-label':'Mentés: '+e.title,'data-event-save':e.id}});save.addEventListener('click',()=>{saved=saved.includes(e.id)?saved.filter(id=>id!==e.id):[...saved,e.id];try{localStorage.setItem(savedKey,JSON.stringify(saved));note.textContent='';}catch{note.textContent='A mentés csak ebben a nézetben marad meg.';}render();(list.querySelector(`[data-event-save="${e.id}"]`)||modeSelect).focus();});return el('li',{className:'agenda-event-card',attributes:{'data-event-id':e.id}},el('strong',{text:e.date+(e.endDate?' – '+e.endDate:'')+' · '+e.title}),el('p',{text:[e.categoryLabel,e.time,({cancelled:'Elmarad',upcoming:'Közelgő',ongoing:'Folyamatban',past:'Lezárult'})[eventState(e,todayBudapest())],e.summary].filter(Boolean).join(' · ')}),el('a',{text:'Esemény részletei',attributes:{href:'#/oldal/news-calendar/esemeny/'+encodeURIComponent(e.id),'data-calendar-detail':''}}),save);}
  function render(keep=false){const mode=modeSelect.value;anchorLabel.hidden=!['month','week','day'].includes(mode);semesterLabel.hidden=mode!=='semester';selected=agendaResults(entries,{mode,anchor:anchor.value,semester:semesterSelect.value,query:input.value,category:filter.value,from:from.value,to:to.value,calendar:data,saved});const p=agendaPage(selected,page,append);page=p.page;count.textContent=selected.length?`${p.start+1}–${p.start+p.items.length} / ${selected.length} esemény (tájékoztató jellegű)`:'Nincs megfelelő esemény. Ellenőrizd a dátumokat és a szűrőket.';list.dataset.agendaMode=mode;const previousIds=[...list.children].map(c=>c.dataset.eventId);if(keep&&append&&previousIds.every((id,i)=>p.items[i]?.id===id))list.append(...p.items.slice(previousIds.length).map(row));else list.replaceChildren(...p.items.map(row));exp.disabled=!selected.length;prev.hidden=append;prev.disabled=page===0;next.disabled=page>=p.pages-1;}
  function reset(){page=0;onInteract();render();}
  root.addEventListener('click',event=>{const link=event.target.closest('a[data-calendar-detail]');if(link&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&event.button===0){event.preventDefault();location.hash=link.getAttribute('href');}});

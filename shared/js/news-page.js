@@ -1,5 +1,5 @@
 import {generateNewsFeeds} from "./data/news-feeds30.js?v=4.0";
-import {newsVisible} from "./data/news-lifecycle.js?v=4.0";
+import {newsVisible,newsTagSearchText} from "./data/news-lifecycle.js?v=4.0";
 import {readLocalList,saveLocalList,downloadLocal} from "./components/local-files.js?v=4.0";
 import { element } from "./dom.js?v=4.0";
 import { menuPageHref } from "./menu-data.js?v=4.0";
@@ -10,6 +10,16 @@ import { calendarEntries } from "./calendar-data.js?v=4.0";
 export function normalizeNewsView(state,{categories=[],step=12,total=0,announcements=false}={}){
  const s=state&&typeof state==='object'?state:{};
  return {query:typeof s.query==='string'?s.query.slice(0,500):'',category:categories.includes(s.category)?s.category:'all',sort:['new','old','title'].includes(s.sort)?s.sort:'new',provenance:['verified','pending','demo','all'].includes(s.provenance)?s.provenance:'verified',limit:Math.max(step,Math.min(Math.max(step,total),Number.isSafeInteger(s.limit)?s.limit:step)),savedOnly:!announcements&&s.savedOnly===true,open:Array.isArray(s.open)?[...new Set(s.open.filter(id=>typeof id==='string'&&/^[a-z0-9-]+$/.test(id)))]:[]};
+}
+
+/** Shared data-only filtering for the news listing. */
+export function newsResults(records,{query='',category='all',sort='new',provenance='verified',savedOnly=false,saved=new Set(),announcements=false,tagLabels={}}={}){
+ const norm=x=>String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+ const q=norm(query).split(/\s+/).filter(Boolean);
+ const hits=records.filter(r=>(!savedOnly||announcements||saved.has(r.id))&&(provenance==="all"||newsProvenance(r)===provenance)&&(category==="all"||r.tags.includes(category))&&q.every(w=>norm([r.title,r.summary,...r.details,newsTagSearchText(r,tagLabels)].join(" ")).includes(w)));
+ if(sort==="old")hits.sort((a,b)=>a.date.localeCompare(b.date));
+ if(sort==="title")hits.sort((a,b)=>a.title.localeCompare(b.title,"hu"));
+ return hits;
 }
 
 /** Ugyanazok a központi, ellenőrzött JSON-hírek jelennek meg a kezdőlapon és
@@ -87,9 +97,8 @@ export function createNewsArchivePage(config, pageId, platform, selectedId = nul
   const count=element("p",{className:"content-count",attributes:{role:"status"}}),more=element("button",{className:"content-action",text:"További hírek",attributes:{type:"button"}});
   const savedToggle=element("button",{className:"adaptive-control",text:"Mentett hírek",attributes:{type:"button","aria-pressed":"false"}});
   savedToggle.hidden=pageId==="news-announcements";savedToggle.addEventListener("click",()=>{savedOnly=!savedOnly;savedToggle.setAttribute("aria-pressed",String(savedOnly));limit=step;draw();});
-  const norm=x=>String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
   const step=platform==="mobile"?8:12;let limit=step;
-  function draw(){const q=norm(search.value).split(/\s+/).filter(Boolean);const hits=records.filter(r=>(!savedOnly||pageId==="news-announcements"||saved.has(r.id))&&(provenance.value==="all"||newsProvenance(r)===provenance.value)&&(categoryFilter.value==="all"||r.tags.includes(categoryFilter.value))&&q.every(w=>norm([r.title,r.summary,...r.details].join(" ")).includes(w)));if(sort.value==="old")hits.sort((a,b)=>a.date.localeCompare(b.date));if(sort.value==="title")hits.sort((a,b)=>a.title.localeCompare(b.title,"hu"));list.replaceChildren(...hits.slice(0,limit).map(cardFor));count.textContent=`${hits.length} találat · ${Math.min(hits.length,limit)} megjelenítve`;more.hidden=hits.length<=limit;if(!hits.length)list.append(element("p",{className:"school-news-empty",text:"Nincs találat a megadott szűrőkkel."}));}
+  function draw(){const hits=newsResults(records,{query:search.value,category:categoryFilter.value,sort:sort.value,provenance:provenance.value,savedOnly,saved,announcements:pageId==="news-announcements",tagLabels:spot.tagLabels});list.replaceChildren(...hits.slice(0,limit).map(cardFor));count.textContent=`${hits.length} találat · ${Math.min(hits.length,limit)} megjelenítve`;more.hidden=hits.length<=limit;if(!hits.length)list.append(element("p",{className:"school-news-empty",text:"Nincs találat a megadott szűrőkkel."}));}
   for(const el of [search,categoryFilter,sort,provenance])el.addEventListener(el===search?"input":"change",()=>{limit=step;draw();});more.addEventListener("click",()=>{limit+=step;draw();});
   const feedTools=element("div",{className:"utility-actions"});
   for(const kind of ["rss","atom"]){const b=element("button",{className:"adaptive-control",text:kind.toUpperCase()+" letöltése",attributes:{type:"button"}});b.addEventListener("click",()=>{try{const base=new URL(location.href);base.hash="";base.search="";const feeds=generateNewsFeeds(config,{base:base.href});downloadLocal(kind+".xml",feeds[kind],"application/"+kind+"+xml;charset=utf-8");savedNotice.textContent=feeds.count+" hír a helyi hírcsatornában.";}catch(error){savedNotice.textContent="Hírcsatorna-hiba: "+error.message;}});feedTools.append(b);}

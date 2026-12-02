@@ -6,15 +6,26 @@ const numeric=new Intl.NumberFormat('hu-HU',{maximumFractionDigits:4});
 export const missing=v=>v==null||v===''||typeof v==='number'&&!Number.isFinite(v);
 export function typedValue(v,type){if(missing(v))return null;if(type==='number')return typeof v==='number'&&Number.isFinite(v)?v:null;if(type==='boolean')return typeof v==='boolean'?v:null;if(type==='date'){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return null;const t=Date.parse(v+'T00:00:00Z');return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===v?v:null;}return typeof v==='string'?v:null;}
 // A szűrés és az export azonos típusellenőrzött értékeket használ.
+// A véges IEEE-754 számokat a legkisebb pozitív double egységében adjuk össze.
+// Így a közbenső túlcsordulás és a kis tagok elvesztése sem torzítja az eredményt.
 function aggregateNumbers(values,total){
  const count=values.length,missing=total-count;if(!count)return {count,missing,sum:null,mean:null};
- let sum=values.reduce((a,b)=>a+b,0),mean=sum/count;
- if(!Number.isFinite(sum)){
-  const scale=values.reduce((m,v)=>Math.max(m,Math.abs(v)),0);
-  const scaled=values.reduce((a,b)=>a+b/scale,0);
-  sum=scaled*scale;mean=(scaled/count)*scale;
+ const bits=new DataView(new ArrayBuffer(8));let exact=0n;
+ for(const value of values){
+  bits.setFloat64(0,value);const word=bits.getBigUint64(0),exponent=Number((word>>52n)&2047n),fraction=word&((1n<<52n)-1n);
+  const units=exponent===0?fraction:((1n<<52n)|fraction)<<BigInt(exponent-1);
+  exact+=(word>>63n)?-units:units;
  }
- return {count,missing,sum:Number.isFinite(sum)?sum:null,mean:Number.isFinite(mean)?mean:null};
+ // A teljes összeg, illetve az átlag egyszer, a végén kerekül double értékre.
+ function rounded(divisor){
+  if(exact===0n)return 0;const negative=exact<0n,n=negative?-exact:exact,d=BigInt(divisor);
+  let e=n.toString(2).length-d.toString(2).length;
+  if(e>=0?n<(d<<BigInt(e)):(n<<BigInt(-e))<d)e--;
+  const shift=Math.max(0,e-52),den=d<<BigInt(shift);let q=n/den;const rem=n%den;
+  if(rem*2n>den||(rem*2n===den&&(q&1n)))q++;
+  const value=Number(q)*2**(shift-1074);return Number.isFinite(value)?(negative?-value:value):null;
+ }
+ return {count,missing,sum:rounded(1),mean:rounded(count)};
 }
 export function tableView(rows,columns,state={}){const by=new Map(columns.map(c=>[c.key,c]));const query=fold(state.query).trim().split(/\s+/).filter(Boolean);const filters=Object.entries(state.filters||{}).filter(([k,v])=>by.has(k)&&typeof v==='string'&&v!=='');let filtered=rows.filter(row=>query.every(t=>columns.some(c=>fold(typedValue(row[c.key],c.type)).includes(t)))&&filters.every(([k,v])=>fold(typedValue(row[k],by.get(k).type)).includes(fold(v))));const sort=by.get(state.sort);if(sort)filtered=filtered.map((row,i)=>({row,i})).sort((a,b)=>{const x=typedValue(a.row[sort.key],sort.type),y=typedValue(b.row[sort.key],sort.type);if(x===null||y===null)return x===y?a.i-b.i:x===null?1:-1;const d=typeof x==='number'||typeof x==='boolean'?Number(x)-Number(y):collator.compare(x,y);return (state.desc?-d:d)||a.i-b.i;}).map(x=>x.row);const size=[6,12,24,48].includes(state.size)?state.size:12;const pages=Math.max(1,Math.ceil(filtered.length/size)),page=Math.min(pages,Math.max(1,Number.isInteger(state.page)?state.page:1));const visible=columns.filter(c=>!Array.isArray(state.hidden)||!state.hidden.includes(c.key));const aggregates=Object.fromEntries(columns.filter(c=>c.type==='number'&&c.aggregate).map(c=>{const values=filtered.map(r=>typedValue(r[c.key],c.type)).filter(v=>v!==null);return [c.key,aggregateNumbers(values,filtered.length)]}));return {rows:filtered,pageRows:filtered.slice((page-1)*size,page*size),page,pages,size,visible:visible.length?visible:columns.slice(0,1),aggregates};}
 export function tableCSV(view){const quote=v=>'"'+(typeof v==='number'&&Number.isFinite(v)?String(v):String(v??'').replace(/^[\s\u0000-\u001f]*[=+@-]/,m=>"'"+m)).replace(/"/g,'""')+'"';return '\ufeff'+[view.visible.map(c=>quote(c.label)).join(';'),...view.rows.map(row=>view.visible.map(c=>quote(typedValue(row[c.key],c.type))).join(';'))].join('\r\n')+'\r\n';}

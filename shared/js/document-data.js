@@ -46,9 +46,10 @@ export function documentResults(config,{query="",category="all",status="all",sor
   if(!data.categories.some((c)=>c.id===category))category="all";
   if(!["all","available","pending"].includes(status))status="all";
   const terms=normalizedDocumentText(query).split(/\s+/).filter(Boolean).slice(0,12);
+  const categoryLabels=new Map(data.categories.map(c=>[c.id,c.label]));
   return data.items.filter((d)=>(category==="all"||d.category===category)&&
     (status==="all"||status===d.status)&&
-    terms.every((t)=>normalizedDocumentText([d.title,d.summary,...d.tags].join(" ")).includes(t)))
+    terms.every((t)=>normalizedDocumentText([d.title,d.summary,d.category,categoryLabels.get(d.category),...d.tags].join(" ")).includes(t)))
     .sort((a,b)=>sort==="date" ?
       (b.date||"").localeCompare(a.date||"")||a.title.localeCompare(b.title,"hu") :
       a.title.localeCompare(b.title,"hu"));

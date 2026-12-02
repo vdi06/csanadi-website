@@ -1,7 +1,9 @@
 import {makeCalendarAgenda} from "../shared/js/components/calendar-agenda.js?v=4.0";
 import { element } from "../shared/js/dom.js?v=4.0";
 import { checkedCalendar, calendarEntries, schoolMonths, monthLabel } from "../shared/js/calendar-data.js?v=4.0";
-import { makeCalendarMonth, makeCalendarWeek, createCalendarPopover, schoolWeeks, weekLabel } from "../shared/js/calendar-view.js?v=4.0";
+import { makeCalendarMonth, makeCalendarWeek, createCalendarPopover, schoolWeeks, weekLabel, calendarStart } from "../shared/js/calendar-view.js?v=4.0";
+
+export {calendarStart};
 
 /** Telefonon kizárólag heti és havi mód, jól olvasható, kattintható napokkal. */
 export function createMobileCalendar(config,onInteract=()=>{}) {
@@ -10,12 +12,7 @@ export function createMobileCalendar(config,onInteract=()=>{}) {
   const months=schoolMonths(calendar);
   const weeks=schoolWeeks(calendar);
   const popover=createCalendarPopover(config,"mobile",onInteract);
-  const today=new Date();
-  const currentDay=today.toISOString().slice(0,10);
-  const todayMonth=currentDay.slice(0,7);
-  let monthIndex=Math.max(0,months.indexOf(todayMonth));
-  let weekIndex=Math.max(0,weeks.findIndex((week,i)=>week<=currentDay &&
-    (!weeks[i+1]||weeks[i+1]>currentDay)));
+  let {monthIndex,weekIndex}=calendarStart(calendar);
   let mode="month";
   let view=null;
   const monthCards = new Map();

@@ -2,6 +2,7 @@ import {newsVisible,validateNewsLifecycle,budapestDay,isISODate} from './news-li
 import {newsDetailHref} from '../news-panel.js?v=4.0';
 // Use an explicit base URL. A local preview is never a claim of public publication.
 export function feedBase(value){
+ if(typeof value!=='string'&&!(value instanceof URL))throw Error('Érvénytelen hírcsatorna-alapcím.');
  const u=new URL(value);if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.search||u.hash)throw Error('A hírcsatornához HTTP(S) alapcím kell, lekérdezés és belépési adatok nélkül.');
  if(u.pathname.endsWith('/index.html'))u.pathname=u.pathname.slice(0,-10);
  if(!u.pathname.endsWith('/'))u.pathname+='/';return u;
@@ -10,6 +11,7 @@ export function xmlText(value){return String(value??'').replace(/[^\u0009\u000A\
 const stamp=day=>day+'T00:00:00Z';
 const header='<?xml version="1.0" encoding="UTF-8"?>\n';
 export function generateNewsFeeds(config,{base,today=budapestDay(),includeDemo=true}={}){
+ if(typeof includeDemo!=='boolean')throw Error('Érvénytelen bemutatóadat-beállítás.');
  const site=feedBase(base);if(!isISODate(today))throw Error('Érvénytelen hírcsatorna-dátum.');
  const source=validateNewsLifecycle(config.publicNews);const title=(config.site?.fullName||'Csanádi Sportiskola')+(includeDemo?' – helyi fejlesztési hírcsatorna':' – hírcsatorna');
  const description=includeDemo?'Helyi próba, mintabejegyzésekkel. Nem hivatalos intézményi közlemény.':'A közzétételre kiválasztott hírek és közlemények.';

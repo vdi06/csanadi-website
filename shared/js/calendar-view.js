@@ -1,6 +1,7 @@
 import { layoutNow } from "./layout-controller.js?v=4.0";
 import { element } from "./dom.js?v=4.0";
-import { eventsOnDay, fullDayLabel, monthLabel } from "./calendar-data.js?v=4.0";
+import { eventsOnDay, fullDayLabel, monthLabel, eventLastDay, validDay, isCalendarPeriod, schoolMonths } from "./calendar-data.js?v=4.0";
+import { todayBudapest } from "./information-data.js?v=4.0";
 import { newsStoryHref } from "./news-panel.js?v=4.0";
 
 export function addCalendarDays(day, count) {
@@ -20,6 +21,15 @@ export function schoolWeeks(calendar) {
   const weeks=[];
   for (let day=first;day<=last;day=addCalendarDays(day,7)) weeks.push(day);
   return weeks;
+}
+/** The school calendar uses the institution's local day, independent of the device zone.
+ * Outside the configured year, both views stop at the nearest boundary. */
+export function calendarStart(calendar,now=new Date()) {
+  const day=todayBudapest(now),month=day.slice(0,7);
+  const months=schoolMonths(calendar),weeks=schoolWeeks(calendar);
+  const monthIndex=month<months[0]?0:month>months.at(-1)?months.length-1:months.indexOf(month);
+  const weekIndex=Math.max(0,weeks.findIndex((week,i)=>week<=day&&(!weeks[i+1]||weeks[i+1]>day)));
+  return {monthIndex,weekIndex};
 }
 export function weekLabel(calendar,week) {
   return `${fullDayLabel(calendar,week)} – ${fullDayLabel(calendar,addCalendarDays(week,6))}`;
@@ -206,6 +216,27 @@ function makeDayButton(config,entries,day,mode,popover,{labelDay=true}={}) {
   return button;
 }
 
+// A részlethivatkozás naptári célnapja, a nézet DOM-jától függetlenül.
+function eventDayInRange(event,first,last){
+  if(!event||!validDay(event.date)||!validDay(first)||!validDay(last)||first>last)return null;
+  const end=eventLastDay(event);
+  if(event.date>last||end<first)return null;
+  // Hosszú, nem szünet jellegű időszakoknál csak a két jelölt végpont nyitható meg.
+  if(isCalendarPeriod(event))return event.date>=first?event.date:end<=last?end:null;
+  return event.date<first?first:event.date;
+}
+export function calendarMonthEventDay(event,month){
+  const first=typeof month==='string'?`${month}-01`:null;
+  if(!validDay(first))return null;
+  const end=new Date(`${first}T12:00:00Z`);
+  end.setUTCMonth(end.getUTCMonth()+1,0);
+  return eventDayInRange(event,first,end.toISOString().slice(0,10));
+}
+export function calendarWeekEventDay(event,weekStart){
+  if(!validDay(weekStart))return null;
+  return eventDayInRange(event,weekStart,addCalendarDays(weekStart,6));
+}
+
 /** Egy hónap pontosan 6×7 cella: egyetlen eseményablak sem része a kártyának. */
 export function makeCalendarMonth(config, entries, month, mode, popover) {
   const calendar = config.home.calendar;
@@ -228,8 +259,7 @@ export function makeCalendarMonth(config, entries, month, mode, popover) {
   card.append(heading,grid);
   return {card,close:popover.close,openEvent(id) {
     const event=entries.find((entry)=>entry.id===id);
-    if (!event || (event.date.slice(0,7)!==month && event.endDate?.slice(0,7)!==month)) return false;
-    const date=event.date.slice(0,7)===month ? event.date : event.endDate;
+    const date=calendarMonthEventDay(event,month);
     const button=buttons.get(date);
     if (!button) return false;
     return popover.open(date,button,entries);
@@ -265,8 +295,7 @@ export function makeCalendarWeek(config, entries, weekStart, mode, popover) {
   card.append(heading,grid);
   return {card,close:popover.close,openEvent(id) {
     const event=entries.find((entry)=>entry.id===id);
-    if (!event) return false;
-    const date=event.date>=weekStart && event.date<=weekEnd ? event.date : event.endDate;
+    const date=calendarWeekEventDay(event,weekStart);
     const button=buttons.get(date);
     return button ? popover.open(date,button,entries) : false;
   }};

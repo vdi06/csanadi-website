@@ -13,6 +13,11 @@ export function validateNewsLifecycle(records){
   if(r.priority!==undefined&&(!Number.isInteger(r.priority)||r.priority<0||r.priority>100))throw Error('Hibás hírprioritás: '+r.id);
  }return records;
 }
-export function newsVisible(r,today=budapestDay()){return !!r&&!['draft','withdrawn'].includes(r.publication)&&(!r.publishFrom||r.publishFrom<=today);}
+export function newsVisible(r,today=budapestDay()){return !!r&&isISODate(today)&&isISODate(r.date)&&(r.publication===undefined||['published','archived'].includes(r.publication))&&(r.publishFrom==null||isISODate(r.publishFrom)&&r.publishFrom<=today);}
 export function newsArchived(r,today,ageDays){if(r.publication==='archived'||r.archiveFrom&&r.archiveFrom<=today)return true;const d=new Date(today+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-ageDays);return (r.endDate??r.date)<d.toISOString().slice(0,10);}
 export function newsRank(a,b){return Number(Boolean(b.featured))-Number(Boolean(a.featured))||(b.priority??0)-(a.priority??0)||b.date.localeCompare(a.date)||a.id.localeCompare(b.id,'hu');}
+
+/** Search both stable news tag IDs and their configured display labels. */
+export function newsTagSearchText(record,labels={}){
+ return record.tags.flatMap(tag=>[tag,labels&&Object.hasOwn(labels,tag)&&typeof labels[tag]==='string'?labels[tag]:'']).join(' ');
+}

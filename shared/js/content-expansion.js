@@ -3,23 +3,27 @@ import { element as el } from './dom.js?v=4.0';
 const norm = x => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu-HU');
 const btn = (text,cl='content-action')=>el('button',{text,className:cl,attributes:{type:'button'}});
 import { validateRecommendations, recommendPages, recommendationPreview, recommendationRoutes } from './recommendations.js?v=4.0';
+const expansionRecord=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const expansionText=v=>typeof v==='string'&&v.trim().length>0;
+const expansionId=v=>typeof v==='string'&&/^[a-z0-9-]+$/.test(v);
+const known=(records,id)=>expansionId(id)&&Object.hasOwn(records,id);
 export function validateExpansion(config){
- const e=config.contentExpansion;if(!e||e.schema!=='1.0')throw new Error('Hiányzó tartalombővítési adatok.');
+ const e=config.contentExpansion;if(!e||e.schema!=='1.0'||!['sources','collections','pageManifest'].every(k=>expansionRecord(e[k])))throw new Error('Hiányzó tartalombővítési adatok.');
  const ids=new Set(config.menu.items.flatMap(g=>g.children.map(p=>p.id)));
  const used=new Set();
  const routes=new Set(recommendationRoutes(config));
  validateRecommendations(config);
  if(e.pageCount!==ids.size||Object.keys(e.pageManifest).length!==ids.size)throw new Error('Hibás oldaljegyzék.');
  for(const id of ids){
-  const p=config.pagePreview.catalog?.[id]||config.pagePreview.pages[id],m=p.contentMeta;
-  if(e.pageManifest[id]!==`pages/${id}.json`||!m||!m.sources.length||m.sources.some(s=>!e.sources[s])||!Array.isArray(m.related)||m.related.some(r=>!routes.has(r))||p.collectionId&&!e.collections[p.collectionId])throw new Error('Hibás tartalomkapcsolat: '+id);
+  const p=config.pagePreview.catalog?.[id]||config.pagePreview.pages[id],m=p?.contentMeta;
+  if(!Object.hasOwn(e.pageManifest,id)||e.pageManifest[id]!==`pages/${id}.json`||!m||!Array.isArray(m.sources)||!m.sources.length||m.sources.some(s=>!known(e.sources,s))||!Array.isArray(m.related)||m.related.some(r=>!routes.has(r))||p.collectionId!=null&&!known(e.collections,p.collectionId))throw new Error('Hibás tartalomkapcsolat: '+id);
  }
  for(const [key,coll] of Object.entries(e.collections)){
-  if(!['articles','quiz','stats'].includes(coll.kind)||!coll.title||!Array.isArray(coll.items)||!coll.items.length)throw new Error('Hibás gyűjtemény: '+key);
+  if(!expansionId(key)||!expansionRecord(coll)||!['articles','quiz','stats'].includes(coll.kind)||!expansionText(coll.title)||!Array.isArray(coll.items)||!coll.items.length)throw new Error('Hibás gyűjtemény: '+key);
   for(const item of coll.items){
-   if(!/^[a-z0-9-]+$/.test(item.id)||used.has(item.id)||!item.title||!item.summary||!item.category||!e.sources[item.source]||!ids.has(item.relatedPage))throw new Error('Hibás gyűjteményi elem: '+item.id);
-   if(coll.kind==='quiz'&&(!Array.isArray(item.options)||item.options.length!==3||new Set(item.options).size!==3||!Number.isInteger(item.correct)||item.correct<0||item.correct>=3||!item.explanation))throw new Error('Hibás tudáspróba: '+item.id);
-   if(coll.kind==='stats'&&(!Number.isFinite(item.minutes)||!Number.isFinite(item.sessions)||item.source!=='demo'))throw new Error('Hibás mintaadatsor: '+item.id);
+   if(!expansionRecord(item)||!expansionId(item.id)||used.has(item.id)||!['title','summary','category'].every(k=>expansionText(item[k]))||!known(e.sources,item.source)||!ids.has(item.relatedPage))throw new Error('Hibás gyűjteményi elem: '+item?.id);
+   if(coll.kind==='quiz'&&(!Array.isArray(item.options)||item.options.length!==3||!item.options.every(expansionText)||new Set(item.options).size!==3||!Number.isInteger(item.correct)||item.correct<0||item.correct>=3||!expansionText(item.explanation)))throw new Error('Hibás tudáspróba: '+item.id);
+   if(coll.kind==='stats'&&(!Number.isFinite(item.minutes)||item.minutes<0||!Number.isSafeInteger(item.sessions)||item.sessions<0||item.source!=='demo'))throw new Error('Hibás mintaadatsor: '+item.id);
    used.add(item.id);
   }
  }

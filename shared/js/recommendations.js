@@ -4,6 +4,7 @@ import {calendarEntries} from './calendar-data.js?v=4.0';
 /** Topic groups explicitly correspond to existing record tags/categories. No inference of official status. */
 export function relatedRecords(config,group){
  const tags={school:['community'],education:['studies'],admission:['admission'],sports:['sports'],news:['community','event'],information:['announcement']};
+ if(typeof group!=='string'||!Object.hasOwn(tags,group))return {news:[],events:[],documents:[]};
  const categories={school:['school','community'],education:['exam'],admission:['admission'],sports:['sports'],news:['community'],information:['parent','notice','holiday']};
  const docCategories={school:['organization'],education:['education','study-guides'],admission:['admission'],information:['rules','privacy','guides']};
  const news=(config.publicNews||[]).filter(n=>newsVisible(n)&&n.verification==='verified'&&!n.tags.includes('demo')&&n.tags.some(t=>tags[group]?.includes(t))).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id)).slice(0,3).map(n=>({title:n.title,date:n.date,href:newsStoryHref(config,n)}));
@@ -16,6 +17,7 @@ export function recommendationRoutes(config){
  return [...config.menu.items.flatMap(g=>g.children.map(p=>p.id)),...(config.pagePreview.localPages||[]).map(p=>p.id)];
 }
 export function recommendationTopics(config,id){
+ if(typeof id!=='string'||!recommendationRoutes(config).includes(id))return undefined;
  return (config.pagePreview.catalog?.[id]||config.pagePreview.pages[id])?.contentMeta?.related ?? config.pagePreview.localPages?.find(p=>p.id===id)?.related;
 }
 export function validateRecommendations(config){
@@ -32,6 +34,7 @@ export function recommendPages(config,id){
  return {topic:[...topics],priority:r.priorityOrder.filter(x=>!seen.has(x)).slice(0,r.priorityCount)};
 }
 export function recommendationPreview(config,id){
+ if(typeof id!=='string'||!recommendationRoutes(config).includes(id))return null;
  const local=config.pagePreview.localPages?.find(p=>p.id===id),raw=config.pagePreview.pages[local?.parentId||id]||config.pagePreview.catalog?.[local?.parentId||id];
  if(!raw)return null;
  const card=local?raw.items?.[local.cardIndex]:null;

@@ -5,7 +5,7 @@ import { element } from "../dom.js?v=4.0";
 import { trapTab } from "../focus.js?v=4.0";
 import { isolateModal } from "../modal.js?v=4.0";
 import { checkedSportSuccesses, featuredSportSuccesses, orderedSportSuccesses,
-  successImageRoot, successDateText } from "../successes-data.js?v=4.0";
+  successImageRoot, successDateText, sportDetailReturnHash } from "../successes-data.js?v=4.0";
 import { archiveView, readArchiveState, saveArchiveState, archiveCSV, archiveExport } from "../archive-data.js?v=4.0";
 
 /** Közös sportsiker- és archívummotor. A platform csak a CSS-osztályokat, a mobil szűrőt és a lapozó nézetét határozza meg. */
@@ -228,7 +228,6 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
 
   function close(restoreFocus = true, restoreRoute = true) {
     if (overlay.hidden) return;
-    const activeItem = items[activeIndex];
     overlay.hidden = true;
     releaseIsolation();
     releaseIsolation = () => {};
@@ -241,10 +240,8 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
       else if(archive)grid.focus({preventScroll:true});
     }
     origin = null;
-    if (restoreRoute && activeItem &&
-      location.hash === `${baseRoute}/sportsiker/${activeItem.id}`) {
-      location.hash = baseRoute;
-    }
+    const target=restoreRoute?sportDetailReturnHash(location.hash,baseRoute):null;
+    if(target)location.hash=target;
   }
   function open(index, fromNavigation = false) {
     const item = items[index];

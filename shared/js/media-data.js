@@ -9,7 +9,7 @@ export const hasDocumentedRights=item=>item?.rightsConfirmed===true&&validText(i
 // Helyi fejlesztői előnézet: a forrásadatok megőrzése mellett minden publikált kép letölthető.
 // A nem helyi tárhelyen a dokumentált jogállás ellenőrzése változatlan.
 export function canDownloadMedia(item,hostname=globalThis.location?.hostname||"") {
-  return Boolean(item&&item.publication!=="draft"&&typeof item.src==="string"&&acceptedSource.test(item.src)&&(/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(hostname)||hasDocumentedRights(item)));
+  return Boolean(item&&[undefined,"published"].includes(item.publication)&&typeof item.src==="string"&&acceptedSource.test(item.src)&&((typeof hostname==="string"&&/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(hostname))||hasDocumentedRights(item)));
 }
 export const albumDimensions=["sport","schoolYear","event"];
 /** A szerkesztési és a nyilvános megjelenítési adatokat ugyanaz a validátor ellenőrzi. */
@@ -83,10 +83,11 @@ export function mediaResults(config,{category="all",query="",sport="all",schoolY
     if(!media.albums[dimension].some((a)=>a.id===selection[dimension])) selection[dimension]="all";
   const tokens=normalizeMediaText(query).split(/\s+/).filter(Boolean).slice(0,8);
   const labels=Object.fromEntries(albumDimensions.map(d=>[d,new Map(media.albums[d].map(a=>[a.id,a.label]))]));
+  const categoryLabels=new Map(media.categories.map(c=>[c.id,c.label]));
   return media.items.filter((item)=>item.publication!=="draft" && (rights!=="documented"||hasDocumentedRights(item)) && (rights!=="unconfirmed"||!hasDocumentedRights(item)) && (category==="all"||item.category===category) &&
     albumDimensions.every((d)=>selection[d]==="all"||item.album[d]===selection[d])&&
     tokens.every((term)=>normalizeMediaText([
-      item.title,item.alt,item.caption,item.category,...albumDimensions.map(d=>labels[d].get(item.album[d]))
+      item.title,item.alt,item.caption,item.category,categoryLabels.get(item.category),...albumDimensions.map(d=>labels[d].get(item.album[d]))
     ].join(" ")).includes(term)));
 }
 /** A nézet albumcsoportjai ugyanazokból a szűrt képekből állnak. */

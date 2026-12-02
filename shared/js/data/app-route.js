@@ -1,13 +1,25 @@
 import {newsVisible} from "./news-lifecycle.js?v=4.0";
 import {resolveHub} from './hub-router.js?v=4.0';
 import {getMenuPage} from '../menu-data.js?v=4.0';
-import {featuredSportSuccesses,archivedSportSuccesses} from '../successes-data.js?v=4.0';
+import {orderedSportSuccesses} from '../successes-data.js?v=4.0';
 import {eventById} from '../calendar-data.js?v=4.0';
+// A kiemelés változhat, de a már megosztott eredményazonosító tartós.
+export function sportDetailRoute(config,hash){
+  if(typeof hash!=="string")return null;
+  const match=/^#\/(kezdolap|oldal\/sports-results)\/sportsiker\/([a-z0-9-]+)$/.exec(hash);
+  if(!match)return null;
+  const index=orderedSportSuccesses(config).findIndex(item=>item.id===match[2]);
+  if(index<0)return null;
+  const home=match[1]==="kezdolap"&&index<6;
+  const base=home?config.routes.home:"#/oldal/sports-results";
+  return {id:match[2],route:home?"home":"page:sports-results",hash:`${base}/sportsiker/${match[2]}`};
+}
 export function resolveRoute(config, hash) {
+  if (hash!=null && typeof hash!=="string") return "not-found";
   if (!hash || hash === config.routes.gate || hash === "#/kapu") return "gate";
   if (hash === config.routes.home) return "home";
-  const sportMatch = /^#\/kezdolap\/sportsiker\/([a-z0-9-]+)$/.exec(hash);
-  if (sportMatch && featuredSportSuccesses(config).some((item) => item.id === sportMatch[1])) return "home";
+  const sport=sportDetailRoute(config,hash);
+  if(sport)return sport.route;
   const noticeMatch = /^#\/kezdolap\/tajekoztatas\/([a-z0-9-]+)$/.exec(hash);
   if (noticeMatch && config.home.footer.notices.some((item) => item.id === noticeMatch[1])) return "home";
   const eventMatch = /^#\/kezdolap\/esemeny\/([a-z0-9-]+)$/.exec(hash);
@@ -19,10 +31,6 @@ export function resolveRoute(config, hash) {
       (newsMatch[1]!=="news-announcements" || item.tags.includes("announcement")) &&
       (newsMatch[1]==="news-announcements" || !item.tags.includes("announcement")))) {
     return `page:${newsMatch[1]}`;
-  }
-  const archiveMatch = /^#\/oldal\/sports-results\/sportsiker\/([a-z0-9-]+)$/.exec(hash);
-  if (archiveMatch && archivedSportSuccesses(config).some((item) => item.id === archiveMatch[1])) {
-    return "page:sports-results";
   }
   if (/^#\/oldal\/information-documents\/dokumentum\/[a-z0-9-]{1,120}$/.test(hash)) return "page:information-documents";
   const mediaMatch=/^#\/oldal\/sports-gallery\/kep\/([a-z0-9-]+)$/.exec(hash);

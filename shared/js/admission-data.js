@@ -58,8 +58,10 @@ export function budapestToday(date=new Date()){
   const p=Object.fromEntries(parts.map(({type,value})=>[type,value]));
   return `${p.year}-${p.month}-${p.day}`;
 }
+const validMilestoneInterval=m=>!!m&&validIsoDate(m.start)&&validIsoDate(m.end)&&m.end>=m.start&&(m.time===undefined||typeof m.time==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(m.time));
 export function milestoneStatus(m,today=budapestToday()){
   if(!validIsoDate(today))throw Error('Hibás mai dátum.');
+  if(!validMilestoneInterval(m))throw Error('Hibás felvételi időintervallum.');
   if(today>m.end)return 'expired';
   if(today>=m.start)return 'active';
   const d=Math.round((Date.parse(m.start+'T12:00:00Z')-Date.parse(today+'T12:00:00Z'))/86400000);
@@ -69,14 +71,16 @@ export const statusLabel={expired:'Lejárt',active:'Aktuális',soon:'30 napon be
 export const normalizedAdmissionText=(v)=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu-HU');
 export function admissionMilestones(config,{program='all',status='all',query='',today=budapestToday()}={}){
   const a=checkedAdmissions(config);
+  if(!validIsoDate(today))throw Error('Hibás mai dátum.');
   if(program!=='all'&&!a.programs.some(p=>p.id===program))program='all';
   const terms=normalizedAdmissionText(query).trim().split(/\s+/).filter(Boolean).slice(0,12);
   return a.milestones.filter(m=>(program==='all'||m.program===program) &&
     (status==='all'||(status==='upcoming'&&milestoneStatus(m,today)!=='expired')||milestoneStatus(m,today)===status)&&
     terms.every(t=>normalizedAdmissionText(`${m.title} ${m.detail}`).includes(t)))
-    .sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title,'hu'));
+    .sort((a,b)=>a.start.localeCompare(b.start)||(a.time??'').localeCompare(b.time??'')||a.title.localeCompare(b.title,'hu')||a.id.localeCompare(b.id));
 }
 export const admissionDateLabel=(m)=>{
+  if(!validMilestoneInterval(m))throw Error('Hibás felvételi időintervallum.');
   const fmt=(s)=>new Date(s+'T12:00:00Z').toLocaleDateString('hu-HU',{timeZone:'UTC',year:'numeric',month:'long',day:'numeric'});
   return fmt(m.start)+(m.end!==m.start?` – ${fmt(m.end)}`:'')+(m.time?` · ${m.time}`:'');
 };

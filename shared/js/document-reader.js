@@ -1,6 +1,7 @@
 import {attachWindowTools} from "./components/window-tools30.js?v=4.0";
 import {readDocumentPosition,saveDocumentPosition,removeDocumentPosition} from "./state/document-bookmarks.js?v=4.0";
 import {fetchJSON,fetchText} from "./data/json-transport.js?v=4.0";
+import {ASSET_REVISION,CONTENT_RELEASE} from "./data/release-check.js?v=4.0";
 import {recordDataLoad} from "./layout-health.js?v=4.0";
 import { element } from "./dom.js?v=4.0";
 /** A dokumentumot NEM új lapon, hanem saját vezérlésű <dialog> olvasóban nyitja. */
@@ -9,7 +10,27 @@ const pdfModuleUrl="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mj
 const workerUrl="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs";
 let pdfModulePromise=null;
 const textCache=new Map();
-async function documentText(item){if(Array.isArray(item.pageTexts))return item.pageTexts;if(item.pageTextSource!==true||!/^[a-z0-9-]+$/.test(item.id))throw Error('Nincs szöveges előnézet.');if(textCache.has(item.id))return textCache.get(item.id);const job=(async()=>{const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),8000),start=performance.now();try{const u=new URL('../data/documents/text/'+item.id+'.json',import.meta.url);const release=new URL(import.meta.url).searchParams.get('v')||'2.75';u.searchParams.set('v',release);const {data,bytes}=await fetchJSON(u,{signal:ctl.signal,maxBytes:4000000});if(data.schema!=='document-text-1'||data.release!==release||data.id!==item.id||!Array.isArray(data.pageTexts)||data.pageTexts.length!==item.pageCount||data.pageTexts.some(t=>typeof t!=='string'||!t.trim()||t.length>30000))throw Error('Hibás szöveges előnézet.');recordDataLoad('domain','document-text',bytes,performance.now()-start);return data.pageTexts;}catch(e){recordDataLoad('domain','document-text',0,0,false);throw e;}finally{clearTimeout(timer);}})();textCache.set(item.id,job);try{return await job;}catch(e){textCache.delete(item.id);throw e;}}
+const validPageTexts=(texts,count)=>Array.isArray(texts)&&Number.isSafeInteger(count)&&count>0&&texts.length===count&&texts.every(t=>typeof t==='string'&&t.trim()&&t.length<=30000);
+// Az egyazon azonosítójú, de időközben lecserélt dokumentum külön betöltés.
+export async function documentText(item){
+ const id=item?.id,count=item?.pageCount??item?.pages?.length;
+ if(typeof id!=='string'||!/^[a-z0-9-]{1,120}$/.test(id)||item.status!=='available'||item.kind!=='pdf'||!Number.isSafeInteger(count)||count<1)throw Error('Nincs szöveges előnézet.');
+ if(item.pageTexts!==undefined){if(!validPageTexts(item.pageTexts,count))throw Error('Hibás szöveges előnézet.');return item.pageTexts;}
+ if(item.pageTextSource!==true)throw Error('Nincs szöveges előnézet.');
+ const signature=JSON.stringify([item.file,item.date,count]),previous=textCache.get(id);
+ if(previous?.signature===signature)return previous.job;
+ const job=(async()=>{
+  const start=performance.now();
+  try{
+   const u=new URL('../data/documents/text/'+id+'.json',import.meta.url);u.searchParams.set('v',ASSET_REVISION);
+   const {data,bytes}=await fetchJSON(u,{timeout:8000,maxBytes:4000000,cache:previous?'no-store':undefined});
+   if(data?.schema!=='document-text-1'||data.release!==CONTENT_RELEASE||data.id!==id||!validPageTexts(data.pageTexts,count))throw Error('Hibás szöveges előnézet.');
+   recordDataLoad('domain','document-text',bytes,performance.now()-start);return data.pageTexts;
+  }catch(e){recordDataLoad('domain','document-text',0,0,false);throw e;}
+ })();
+ const entry={signature,job};textCache.set(id,entry);
+ try{return await job;}catch(e){if(textCache.get(id)===entry)textCache.delete(id);throw e;}
+}
 
 const getPdfModule=()=> pdfModulePromise??=import(pdfModuleUrl).catch((err)=>{pdfModulePromise=null;throw err;});
 export function createDocumentReader(scope,platform){

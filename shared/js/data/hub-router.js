@@ -28,15 +28,23 @@ export function validateStructure(s,legacy){
 
  return s;
 }
+// A késve beérkező struktúra csak ahhoz a konfigurációhoz tartozhat,
+// amelyből a kérés indult. A forrásreferenciák cseréje érvényteleníti.
+export class ObsoleteStructureReadError extends Error{constructor(){super('Elavult navigációs adatlekérés.');this.name='ObsoleteStructureReadError';}}
+export const structureContext=config=>[config.release,config.gateOnly,config.navigation30,config.menu,config.menu?.items,config.pagePreview,config.pagePreview?.localPages];
+export const sameStructureContext=(config,context)=>structureContext(config).every((value,i)=>value===context[i]);
 export async function readStructure(config,{refresh=false}={}){
  if(config.gateOnly)return null;
  const load=async path=>{const url=new URL(path,root);url.searchParams.set('v',ASSET_REVISION);return (await fetchJSON(url,{maxBytes:1000000,refresh})).data;};
- const settings=config.navigation30;if(settings?.schema!=='csanadi-config-3.0'||settings.release!==config.release||settings.structure!=='structure.json'||settings.access?.id!=='information-access'||settings.access.addressRef!=='home.footer.address')throw Error('Érvénytelen 3.0 konfiguráció.');
- return validateStructure(await load('structure.json'),config);
+ const context=structureContext(config),settings=config.navigation30;if(settings?.schema!=='csanadi-config-3.0'||settings.release!==config.release||settings.structure!=='structure.json'||settings.access?.id!=='information-access'||settings.access.addressRef!=='home.footer.address')throw Error('Érvénytelen 3.0 konfiguráció.');
+ const next=await load('structure.json');if(!sameStructureContext(config,context))throw new ObsoleteStructureReadError();
+ return validateStructure(next,config);
 }
 export async function attachStructure(config){
  if(config.gateOnly)return config;
- config.structure3=await readStructure(config);config.settings3=config.navigation30;return config;
+ const previous=config.structure3,context=structureContext(config),next=await readStructure(config);
+ if(config.structure3!==previous||!sameStructureContext(config,context))throw new ObsoleteStructureReadError();
+ config.structure3=next;config.settings3=config.navigation30;return config;
 }
 export function resolveHub(s,id){
  if(!s||!validId(id))return null;
@@ -45,7 +53,7 @@ export function resolveHub(s,id){
  if(own(s.localPages,id))return {primary:s.aliases[s.localPages[id].parent],topic:id};
  return null;
 }
-export function routeId(hash){return /^#\/oldal\/([a-z0-9-]+)(?:\/|$)/.exec(hash||'')?.[1]||null;}
+export function routeId(hash){return typeof hash==='string'?(/^#\/oldal\/([a-z0-9-]+)(?:\/|$)/.exec(hash)?.[1]||null):null;}
 export function visibleMenu(config){return config.structure3?{...config.menu,items:config.structure3.groups}:config.menu;}
 export function visibleMenuLocation(config,hash){
  const s=config.structure3,id=routeId(hash);if(!id)return null;
@@ -63,7 +71,7 @@ export function visibleMenuLocation(config,hash){
 /** The current route is independent from the category being explored. */
 export function menuRouteState(config,hash){
  const here=visibleMenuLocation(config,hash);
- const home=hash===config.routes.home||hash?.startsWith(config.routes.home+'/');
+ const home=typeof hash==='string'&&(hash===config.routes.home||hash.startsWith(config.routes.home+'/'));
  return {here,home,label:here?`Itt jársz: ${here.group.label} › ${here.current.title}`:home?`Itt jársz: ${config.menu.homeLabel}`:''};
 }
 export function markMenuRoute(node,value){

@@ -1,6 +1,6 @@
 import {validatePalette,applyRootAppearance} from "./appearance.js?v=4.0";
 import {refreshIntervals,stageRefresh} from "./data/live-refresh30.js?v=4.0";
-import {resolveRoute} from "./data/app-route.js?v=4.0";
+import {resolveRoute,sportDetailRoute} from "./data/app-route.js?v=4.0";
 import {mountNotFound} from "./components/not-found.js?v=4.0";
 import {attachStructure,resolveHub} from "./data/hub-router.js?v=4.0";
 import {mountHubNavigation} from "./components/hub-navigation.js?v=4.0";
@@ -128,7 +128,7 @@ function mountView(platform, module, selectedRoute, snapshot=null) {
       /^#\/oldal\/news-calendar\/esemeny\/[a-z0-9-]+$/.test(location.hash)) || (selectedRoute === "home" &&
       /^#\/kezdolap\/(sportsiker|tajekoztatas|esemeny)\/[a-z0-9-]+$/.test(location.hash)) ||
       (selectedRoute === "page:sports-results" &&
-        /^#\/oldal\/sports-results\/sportsiker\/[a-z0-9-]+$/.test(location.hash));
+        /^#\/(?:oldal\/sports-results|kezdolap)\/sportsiker\/[a-z0-9-]+$/.test(location.hash));
     const focusTarget = selectedRoute==="not-found" ? root.querySelector(".route-not-found h1") : searchDetailOpen ? null : menuPage
       ? root.querySelector(`.${platform === "tablet" ? "mobile" : platform}-page-title`)
       : selectedRoute === "home" ? root.querySelector(".home-brand")
@@ -156,10 +156,10 @@ async function tickContentRefresh(){
  try{
   const candidate=await stageRefresh(current,selected,kind);if(!candidate)return;
   if(!initialized||config!==current||hash!==location.hash||serial!==epoch||activePlatform!==platform||inFlightRender||document.visibilityState==='hidden'||switchBlocked(root,selected))return;
-  const snapshot=captureState(root);candidate.apply();
+  const snapshot=captureState(root);if(!candidate.apply())return;
   try{mountView(platform,activeModule,route(),snapshot);}
   catch(error){
-    try{candidate.rollback();mountView(platform,activeModule,selected,snapshot);}
+    try{if(!candidate.rollback())throw Error('A frissítés alapállapota időközben megváltozott.');mountView(platform,activeModule,selected,snapshot);}
     catch(rollbackError){console.warn('[Csanádi] A korábbi nézet visszaállítása nem sikerült.',rollbackError);enterRecovery(rollbackError);}
     throw error;
   }
@@ -196,6 +196,13 @@ async function renderActual(structural=false) {
   }
   const version = ++serial;
   const platform = wantedRenderer();
+  // A korábban kiemelt, de már archivált eredmény megosztott linkje
+  // az aktuális céloldalra mutasson, új előzménybejegyzés nélkül.
+  const sport=sportDetailRoute(config,location.hash);
+  if(sport&&sport.hash!==location.hash){
+    const url=new URL(location.href);url.hash=sport.hash;
+    try{history.replaceState(history.state,"",url);}catch{/* A részlet megnyitása a régi hash-sel is működik. */}
+  }
   const selectedRoute = route();
   const requestedHash = location.hash;
   const isStale = () => version !== serial || requestedHash !== location.hash || platform !== (wantedRenderer());

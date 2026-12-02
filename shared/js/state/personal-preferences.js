@@ -6,7 +6,27 @@ let memory=null, memoryPending=false;
 // Storage is authoritative after a successful write. Keep an in-memory value
 // only when persistence is unavailable, and discard it after import/deletion.
 function browserStore(){try{return globalThis.localStorage;}catch{return undefined;}}
-export function clearPersonalMemory(store){if(store===browserStore()){memory=null;memoryPending=false;}}
+const HISTORY_KEY='csanadi.page-history.enabled.v1';
+const historyPending=new WeakMap();let historyWithoutStore;
+export function clearPersonalMemory(store){
+ if(store)historyPending.delete(store);
+ if(store===browserStore()){memory=null;memoryPending=false;historyWithoutStore=undefined;}
+}
+// A failed write must not silently undo an explicit session preference.
+// A malformed persisted flag is treated as disabled, not as consent.
+export function getHistoryPreference(store=browserStore()){
+ if(!store)return historyWithoutStore??true;
+ if(historyPending.has(store))return historyPending.get(store);
+ try{return historyStorageEnabled(store.getItem(HISTORY_KEY));}catch{return false;}
+}
+export function setHistoryPreference(enabled,store=browserStore()){
+ if(typeof enabled!=='boolean')throw Error('Érvénytelen előzménybeállítás.');
+ if(!store){historyWithoutStore=enabled;return false;}
+ try{store.setItem(HISTORY_KEY,String(enabled));historyPending.delete(store);return true;}
+ catch{historyPending.set(store,enabled);return false;}
+}
+// Missing preference uses the original default; malformed values fail closed.
+export const historyStorageEnabled=value=>value===null||value==='true';
 export const cleanName=v=>typeof v==='string'?v.replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,60).trimEnd():'';
 export const HOME_ORDERS=Object.freeze({'default':['hero','carousel','numbers'],'numbers-first':['hero','numbers','carousel'],'carousel-hero-numbers':['carousel','hero','numbers'],'carousel-numbers-hero':['carousel','numbers','hero'],'numbers-hero-carousel':['numbers','hero','carousel'],'numbers-carousel-hero':['numbers','carousel','hero']});
 export function sanitizePersonal(raw,allowed){
@@ -25,7 +45,13 @@ export function allowedPages(config){return new Set([...config.menu.items.flatMa
 export function getPersonal(config,store){
  const native=browserStore(),target=store??native,isNative=target===native;
  let raw=isNative?memory:null;
- if(!(isNative&&memoryPending))try{raw=JSON.parse(target.getItem(KEY)||'null');if(isNative)memory=raw;}catch{}
+ if(!(isNative&&memoryPending))try{
+  const stored=target.getItem(KEY);
+  // An accessible but malformed value is not a storage failure. Never
+  // resurrect an earlier profile after reading corrupt persistent data.
+  try{raw=JSON.parse(stored??'null');}catch{raw=null;}
+  if(isNative)memory=raw;
+ }catch{}
  return sanitizePersonal(raw,allowedPages(config));
 }
 export function setPersonal(config,value){memory=sanitizePersonal(value,allowedPages(config));memoryPending=true;try{localStorage.setItem(KEY,JSON.stringify(memory));memoryPending=false;return true;}catch{return false;}}
