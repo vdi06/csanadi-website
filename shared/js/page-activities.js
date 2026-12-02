@@ -1,7 +1,7 @@
-import {ASSET_REVISION} from "./data/release-check.js?v=4.0";
-import {fetchJSON} from "./data/json-transport.js?v=4.0";
-import { element as el } from './dom.js?v=4.0';
-import { openContentDialog } from './content-expansion.js?v=4.0';
+import {ASSET_REVISION} from "./data/release-check.js?v=5.1";
+import {fetchJSON} from "./data/json-transport.js?v=5.1";
+import { element as el } from './dom.js?v=5.1';
+import { openContentDialog } from './content-expansion.js?v=5.1';
 const kindLabels={tiles:'Felfedezőpanel',steps:'Lépésenkénti útmutató',timeline:'Idővonal',quiz:'Interaktív tudáspróba',checklist:'Saját ellenőrzőlista',calculator:'Szemléltető kalkulátor'};
 const button=(text)=>el('button',{text,className:'btn activity-button',attributes:{type:'button'}});
 const cache=new WeakMap();
@@ -15,9 +15,9 @@ function activityContext(config,id){
  if(!known(expansion?.activities,id))return null;
  const meta=expansion.activities[id];
  if(!meta||typeof meta!=='object'||Array.isArray(meta)||!known(kindLabels,meta.kind)||meta.path!==`activities/${id}.json`)return null;
- return {meta,activities:expansion.activities,sources:expansion.sources};
+ return {release:config.release,meta,activities:expansion.activities,sources:expansion.sources};
 }
-function sameActivityContext(a,b){return !!a&&!!b&&a.meta===b.meta&&a.activities===b.activities&&a.sources===b.sources;}
+function sameActivityContext(a,b){return !!a&&!!b&&a.release===b.release&&a.meta===b.meta&&a.activities===b.activities&&a.sources===b.sources;}
 function validActivity(d,id,context){
  const {meta,sources,activities}=context;
  const validText=v=>typeof v==='string'&&v.trim().length>0&&v.length<1200;

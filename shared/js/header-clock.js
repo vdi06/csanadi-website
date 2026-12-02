@@ -1,4 +1,4 @@
-import {element} from './dom.js?v=4.0';
+import {element} from './dom.js?v=5.1';
 const NS='http://www.w3.org/2000/svg';
 // Hét szegmens: felül, jobb felső, jobb alsó, alul, bal alsó, bal felső, közép.
 const shapes=['0,0 13,0 16,3 13,6 3,6 0,3','14,5 17,2 20,5 20,18 17,21 14,18','14,25 17,22 20,25 20,38 17,41 14,38','0,40 3,37 13,37 16,40 13,43 3,43','0,25 3,22 6,25 6,38 3,41 0,38','0,5 3,2 6,5 6,18 3,21 0,18','0,21 3,18 13,18 16,21 13,24 3,24'];
@@ -38,14 +38,15 @@ export function createHeaderClock(config){
     accessible.dateTime=reading.iso;accessible.textContent=`${settings.label||'Budapesti idő'}: ${reading.date}, ${reading.time}`;
     if(!document.hidden)timer=setTimeout(tick,Math.max(20,1000-now.getMilliseconds()+5));
   }
-  document.addEventListener('visibilitychange',tick);tick();
+  tick();document.addEventListener('visibilitychange',tick);
   return {node:clock,destroy(){disposed=true;clearTimeout(timer);document.removeEventListener('visibilitychange',tick);}};
 }
 // A mobil képsáv és a billentyűzetes görgetés a tényleges fejlécmagassághoz igazodik.
 export function trackHeaderHeight(header,home){
   const root=document.documentElement;
-  const update=()=>{if(!header.isConnected)return;const h=Math.ceil(header.getBoundingClientRect().height);home.style.setProperty('--school-header-height',`${h}px`);root.style.setProperty('--school-header-height',`${h}px`);};
+  let disposed=false;
+  const update=()=>{if(disposed||!header.isConnected)return;const h=Math.ceil(header.getBoundingClientRect().height);home.style.setProperty('--school-header-height',`${h}px`);root.style.setProperty('--school-header-height',`${h}px`);};
   const observer=typeof ResizeObserver==='function'?new ResizeObserver(update):null;observer?.observe(header);
   window.addEventListener('resize',update);const frame=requestAnimationFrame(update);
-  return ()=>{observer?.disconnect();window.removeEventListener('resize',update);cancelAnimationFrame(frame);root.style.removeProperty('--school-header-height');};
+  return ()=>{if(disposed)return;disposed=true;observer?.disconnect();window.removeEventListener('resize',update);cancelAnimationFrame(frame);root.style.removeProperty('--school-header-height');};
 }

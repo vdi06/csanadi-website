@@ -1,31 +1,31 @@
-import {validatePalette,applyRootAppearance} from "./appearance.js?v=4.0";
-import {refreshIntervals,stageRefresh} from "./data/live-refresh30.js?v=4.0";
-import {resolveRoute,sportDetailRoute} from "./data/app-route.js?v=4.0";
-import {mountNotFound} from "./components/not-found.js?v=4.0";
-import {attachStructure,resolveHub} from "./data/hub-router.js?v=4.0";
-import {mountHubNavigation} from "./components/hub-navigation.js?v=4.0";
-import {mountCenteredCollections} from "./components/center-collections.js?v=4.0";
-import {mountChoiceControls} from "./components/choice-controls.js?v=4.0";
-import {mountWayfinding} from "./components/wayfinding.js?v=4.0";
-import {fetchJSON} from "./data/json-transport.js?v=4.0";
-import {mountViewportAdaptation} from "./components/viewport-adaptation.js?v=4.0";
-import {mountPageLibrary} from "./components/page-library.js?v=4.0";
-import {hydrateStartupDomains,ensureDocuments} from "./data/domain-loader.js?v=4.0";
-import {ensurePage} from "./data/page-loader.js?v=4.0";
-import {installHealth,recordConfig} from "./layout-health.js?v=4.0";
+import {validatePalette,applyRootAppearance} from "./appearance.js?v=5.1";
+import {refreshIntervals,stageRefresh} from "./data/live-refresh30.js?v=5.1";
+import {resolveRoute,sportDetailRoute} from "./data/app-route.js?v=5.1";
+import {mountNotFound} from "./components/not-found.js?v=5.1";
+import {attachStructure,resolveHub} from "./data/hub-router.js?v=5.1";
+import {mountHubNavigation} from "./components/hub-navigation.js?v=5.1";
+import {mountCenteredCollections} from "./components/center-collections.js?v=5.1";
+import {mountChoiceControls} from "./components/choice-controls.js?v=5.1";
+import {mountWayfinding} from "./components/wayfinding.js?v=5.1";
+import {fetchJSON} from "./data/json-transport.js?v=5.1";
+import {mountViewportAdaptation} from "./components/viewport-adaptation.js?v=5.1";
+import {mountPageLibrary} from "./components/page-library.js?v=5.1";
+import {hydrateStartupDomains,ensureDocuments} from "./data/domain-loader.js?v=5.1";
+import {ensurePage} from "./data/page-loader.js?v=5.1";
+import {installHealth,recordConfig} from "./layout-health.js?v=5.1";
 installHealth();
-import { trackLiveState, resetSwitchState, switchBlocked, captureState, restoreState, noteDeferred } from "./layout-state.js?v=4.0";
-import { configureLegacyMedia } from "./layout-controller.js?v=4.0";
-import { configureResponsiveMedia } from "./responsive-media.js?v=4.0";
-import { initLayout, layoutNow } from "./layout-controller.js?v=4.0";
-import { mountLayoutPanel } from "./layout-panel.js?v=4.0";
-import { loadActivity } from "./page-activities.js?v=4.0";
+import { trackLiveState, resetSwitchState, switchBlocked, captureState, restoreState, noteDeferred } from "./layout-state.js?v=5.1";
+import { configureLegacyMedia } from "./layout-controller.js?v=5.1";
+import { configureResponsiveMedia } from "./responsive-media.js?v=5.1";
+import { initLayout, layoutNow } from "./layout-controller.js?v=5.1";
+import { mountLayoutPanel } from "./layout-panel.js?v=5.1";
+import { loadActivity } from "./page-activities.js?v=5.1";
 /** Egyetlen HTML, közvetlen kezdőlap és valódi menüvégpont-útvonalak. */
-import { validateMenu, getMenuPage } from "./menu-data.js?v=4.0";
-import { featuredSportSuccesses, archivedSportSuccesses } from "./successes-data.js?v=4.0";
-import { eventById } from "./calendar-data.js?v=4.0";
-import { mountOffline } from "./offline.js?v=4.0";
-import {ASSET_REVISION, validateContentRelease, normalizeReleaseUrl} from "./data/release-check.js?v=4.0";
+import { validateMenu, getMenuPage } from "./menu-data.js?v=5.1";
+import { featuredSportSuccesses, archivedSportSuccesses } from "./successes-data.js?v=5.1";
+import { eventById } from "./calendar-data.js?v=5.1";
+import { mountOffline } from "./offline.js?v=5.1";
+import {ASSET_REVISION, validateContentRelease, normalizeReleaseUrl} from "./data/release-check.js?v=5.1";
 // A régi verzióparamétert már induláskor egységesítjük, offline állapotban is.
 if (window.location?.href && window.history?.replaceState) {
   const current = new URL(window.location.href);
@@ -40,8 +40,8 @@ const settingsUrl = new URL("../data/site.json", import.meta.url); // Legacy rel
 const canonicalSettingsUrl = new URL("../../json/config.json", import.meta.url);
 let config;
 let fullConfigPromise=null;
-import {gateRoutePolicy} from "./state/gate-policy.js?v=4.0";
-import {physicalDeviceFamily,updatePreference} from "./layout-controller.js?v=4.0";
+import {gateRoutePolicy} from "./state/gate-policy.js?v=5.1";
+import {physicalDeviceFamily,updatePreference} from "./layout-controller.js?v=5.1";
 let visualGateActive=false,gateConfirmed=false,pendingGateTarget=null;
 const gateHash=()=>!location.hash||location.hash==="#/"||location.hash==="#/kapu";
 let destroyCurrent = () => {};
@@ -191,11 +191,14 @@ function enterRecovery(error){
 
 async function renderActual(structural=false) {
   if (!config) return;
-  if(config.gateOnly&&!gateHash()){
-    try{await ensureFullConfig();}catch(error){if(!initialized)throw error;console.warn('[Csanádi] Tartalmi konfiguráció nem elérhető.',error);enterRecovery(error);return;}
-  }
   const version = ++serial;
   const platform = wantedRenderer();
+  const initialHash = location.hash;
+  const superseded = () => version !== serial || initialHash !== location.hash || platform !== wantedRenderer();
+  if(config.gateOnly&&!gateHash()){
+    try{await ensureFullConfig();}catch(error){if(superseded())return;if(!initialized)throw error;console.warn('[Csanádi] Tartalmi konfiguráció nem elérhető.',error);enterRecovery(error);return;}
+    if(superseded())return;
+  }
   // A korábban kiemelt, de már archivált eredmény megosztott linkje
   // az aktuális céloldalra mutasson, új előzménybejegyzés nélkül.
   const sport=sportDetailRoute(config,location.hash);

@@ -1,8 +1,8 @@
-import {isISODate} from "./data/news-lifecycle.js?v=4.0";
-import {fetchJSON} from "./data/json-transport.js?v=4.0";
-import { element } from "./dom.js?v=4.0";
-import { trapTab } from "./focus.js?v=4.0";
-import { isolateModal } from "./modal.js?v=4.0";
+import {isISODate} from "./data/news-lifecycle.js?v=5.1";
+import {fetchJSON} from "./data/json-transport.js?v=5.1";
+import { element } from "./dom.js?v=5.1";
+import { trapTab } from "./focus.js?v=5.1";
+import { isolateModal } from "./modal.js?v=5.1";
 
 /** Közös JSON-adatfolyam: a platformok csak a lábléc elrendezését stílusozzák.
  * Az adatok csak ellenőrzött, teljes válasz esetén cserélődnek le. */
@@ -108,6 +108,7 @@ export function makeFooter(config, platform) {
     }
   }
   function openModal(item, trigger) {
+    if (!active) return;
     currentNoticeId = item.id;
     currentTrigger = trigger;
     modalTitle.textContent = item.title;
@@ -229,6 +230,7 @@ export function makeFooter(config, platform) {
   }
   return { footer, destroy, checkForUpdates,
     openById: (id) => {
+      if (!active) return false;
       const notice = noticeById.get(id);
       const trigger = triggerById.get(id);
       if (!notice || !trigger) return false;

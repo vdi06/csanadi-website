@@ -1,13 +1,16 @@
-import { layoutNow } from "./layout-controller.js?v=4.0";
-import { element } from "./dom.js?v=4.0";
-import { eventsOnDay, fullDayLabel, monthLabel, eventLastDay, validDay, isCalendarPeriod, schoolMonths } from "./calendar-data.js?v=4.0";
-import { todayBudapest } from "./information-data.js?v=4.0";
-import { newsStoryHref } from "./news-panel.js?v=4.0";
+import { layoutNow } from "./layout-controller.js?v=5.1";
+import { element } from "./dom.js?v=5.1";
+import { eventsOnDay, fullDayLabel, monthLabel, eventLastDay, validDay, isCalendarPeriod, schoolMonths } from "./calendar-data.js?v=5.1";
+import { todayBudapest } from "./information-data.js?v=5.1";
+import { newsStoryHref } from "./news-panel.js?v=5.1";
 
 export function addCalendarDays(day, count) {
+  if (!validDay(day) || !Number.isSafeInteger(count)) throw new RangeError("Érvénytelen naptári dátum vagy napeltolás.");
   const date = new Date(`${day}T12:00:00Z`);
   date.setUTCDate(date.getUTCDate() + count);
-  return date.toISOString().slice(0,10);
+  const result=date.toISOString().slice(0,10);
+  if(!validDay(result)) throw new RangeError("A naptári dátum kívül esik az ábrázolható tartományon.");
+  return result;
 }
 export function startOfCalendarWeek(day) {
   const weekday = new Date(`${day}T12:00:00Z`).getUTCDay();
@@ -17,9 +20,11 @@ export function monthGridStart(month) { return startOfCalendarWeek(`${month}-01`
 export function schoolWeeks(calendar) {
   const first = monthGridStart(calendar.firstMonth);
   const [y,m] = calendar.firstMonth.split("-").map(Number);
-  const last = new Date(Date.UTC(y,m - 1 + calendar.monthCount,0)).toISOString().slice(0,10);
+  const end = new Date(0); end.setUTCFullYear(y,m - 1 + calendar.monthCount,0);
+  const last = end.toISOString().slice(0,10);
+  if (!validDay(first) || !validDay(last) || !Number.isSafeInteger(calendar.monthCount) || calendar.monthCount < 1 || calendar.monthCount > 12) throw new RangeError("Érvénytelen naptári tartomány.");
   const weeks=[];
-  for (let day=first;day<=last;day=addCalendarDays(day,7)) weeks.push(day);
+  for (let day=first;day<=last;){weeks.push(day);if ((Date.parse(last)-Date.parse(day))/86400000<7)break;day=addCalendarDays(day,7);}
   return weeks;
 }
 /** The school calendar uses the institution's local day, independent of the device zone.
@@ -51,6 +56,7 @@ export function createCalendarPopover(config, platformOrEntries, onInteract = ()
     id,role:"dialog","aria-labelledby":`${id}-title`,"aria-modal":"false"
   }}, header,list);
   popover.hidden = true;
+  let disposed = false;
   let activeDate = null;
   let activeButton = null;
   let dismissedOnHover = null;
@@ -98,6 +104,7 @@ export function createCalendarPopover(config, platformOrEntries, onInteract = ()
     list.replaceChildren();
   }
   function open(day, button, entries, {fromHover=false,focusDetails=false} = {}) {
+    if(disposed) return false;
     const events = eventsOnDay(entries,day);
     if (!events.length) { close(); return false; }
     close();
@@ -186,6 +193,8 @@ export function createCalendarPopover(config, platformOrEntries, onInteract = ()
   window.addEventListener?.("scroll",scroll,true);
   return {id,popover,open,toggle,hover,leave,close,isOpen:()=>!popover.hidden,snapshot:()=>!popover.hidden?{date:activeDate,focus:popover.contains(document.activeElement)}:null,
     destroy() {
+      if(disposed) return;
+      disposed=true;
       close();
       document.removeEventListener?.("keydown",keydown);
       document.removeEventListener?.("pointerdown",pointerdown);

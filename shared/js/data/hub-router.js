@@ -1,5 +1,5 @@
-import {ASSET_REVISION} from "./release-check.js?v=4.0";
-import {fetchJSON} from './json-transport.js?v=4.0';
+import {ASSET_REVISION} from "./release-check.js?v=5.1";
+import {fetchJSON} from './json-transport.js?v=5.1';
 const own=(o,k)=>Object.hasOwn(o||{},k);
 const validId=id=>typeof id==='string'&&/^[a-z0-9-]+$/.test(id);
 const label=value=>typeof value==='string'&&value.trim().length>0;
@@ -11,6 +11,7 @@ export function validateStructure(s,legacy){
  const old=legacy.menu.items.flatMap(g=>g.children.map(p=>p.id));
  const locals=legacy.pagePreview.localPages.map(p=>p.id);
  const ids=Object.keys(s.primary||{});if(ids.length!==28||Object.keys(s.aliases||{}).length!==63||old.length!==63||locals.length!==3||Object.keys(s.localPages||{}).length!==3)throw Error('Hiányos útvonaljegyzék.');
+ if(ids.some(id=>own(s.aliases,id)&&s.aliases[id]!==id)||locals.some(id=>own(s.primary,id)||own(s.aliases,id)))throw Error('Ütköző tartalmi útvonalazonosító.');
  const seen=new Set();for(const id of ids){const p=s.primary[id];if(!validId(id)||p.id!==id||p.href!==`#/oldal/${id}`||!label(p.title)||!Array.isArray(p.topics)||p.defaultTopic!==(p.topics[0]??null))throw Error('Hibás központ: '+id);if(!p.topics.length&&id!=='information-access')throw Error('Üres központ.');for(const t of p.topics){if(!old.includes(t)||seen.has(t)||s.aliases[t]!==id)throw Error('Hibás témahivatkozás: '+t);seen.add(t);}}
  if(seen.size!==63||!locals.every(id=>own(s.localPages,id)&&s.localPages[id]?.parent===legacy.pagePreview.localPages.find(x=>x.id===id).parentId&&label(s.localPages[id].title)&&s.localPages[id].href===`#/oldal/${id}`))throw Error('Hiányos témalefedettség.');
  if(!Array.isArray(s.groups)||s.groups.length!==6)throw Error('Hiányos főmenü.');

@@ -1,14 +1,16 @@
-import {packMediaCatalog} from "./data/media-catalog.js?v=4.0";
-import { element } from "./dom.js?v=4.0";
-import { checkedMediaCenter } from "./media-data.js?v=4.0";
+import {downloadLocal} from "./components/local-files.js?v=5.1";
+import {packMediaCatalog} from "./data/media-catalog.js?v=5.1";
+import { element } from "./dom.js?v=5.1";
+import { checkedMediaCenter } from "./media-data.js?v=5.1";
 const el=element;
 /** Csak localhost + ?media-editor=1 esetén hívott, offline JSON-exportáló szerkesztő. */
 export function createMediaEditor(scope,config,onUpdate){
+  let destroyed=false;
   let draft={...config,mediaCenter:structuredClone(config.mediaCenter)};
-  const original=JSON.stringify(config.mediaCenter.items);
+  const original=JSON.stringify(config.mediaCenter);
   const toolbar=el("div",{className:"media-editor-launch"});
   const open=el("button",{text:"Szerkesztői médiaellenőrzés",attributes:{type:"button"}});
-  toolbar.append(open,el("p",{text:config.mediaCenter.editorNotice}));scope.append(toolbar);
+  toolbar.append(open,el("a",{text:"Teljes média- és dokumentumkezelő",attributes:{href:"./tools/"}}),el("p",{text:config.mediaCenter.editorNotice}));scope.append(toolbar);
   const dialog=el("dialog",{className:"media-editor-dialog",attributes:{"aria-labelledby":"media-editor-heading"}});
   const heading=el("h2",{text:"Médiatár szerkesztői ellenőrzése",attributes:{id:"media-editor-heading"}});
   const itemSelect=el("select",{attributes:{"aria-label":"Szerkesztendő kép"}});
@@ -38,6 +40,7 @@ export function createMediaEditor(scope,config,onUpdate){
   form.append(save);
   const getItem=()=>draft.mediaCenter.items.find(i=>i.id===itemSelect.value);
   function load(){
+    if(destroyed)return;
     const item=getItem();if(!item)return;
     preview.src=item.responsive['400'];preview.alt=item.alt;
     for(const key of ['title','alt','caption','category','href'])fields[key].value=item[key];
@@ -50,24 +53,22 @@ export function createMediaEditor(scope,config,onUpdate){
     if(!item)throw new Error("Nincs kiválasztott kép.");
     for(const key of ['title','alt','caption','category','href'])item[key]=fields[key].value.trim();
     for(const key of ['sport','schoolYear','event'])item.album[key]=fields[key].value;
-    checkedMediaCenter(candidate);draft=candidate;onUpdate?.();
+    checkedMediaCenter(candidate);const before=draft;draft=candidate;try{onUpdate?.();}catch(error){draft=before;throw error;}
     itemSelect.selectedOptions[0].textContent=`${item.id} – ${item.title}`;
     status.textContent='Sikeresen ellenőrizve. Az exportálás külön művelet, feltöltés nem történt.';
   }
   itemSelect.addEventListener('change',load);
-  form.addEventListener('submit',ev=>{ev.preventDefault();try{apply();}catch(e){status.textContent=`Hibás adat: ${e.message}`;}});
+  form.addEventListener('submit',ev=>{ev.preventDefault();if(destroyed)return;try{apply();}catch(e){status.textContent=`Hibás adat: ${e.message}`;}});
   exportButton.addEventListener('click',()=>{
-    try{apply();}catch(e){status.textContent=`Exportálási hiba: ${e.message}`;return;}
-    const file=new Blob([JSON.stringify({release:config.release,id:'media',schema:'domain-1',data:packMediaCatalog(draft.mediaCenter)},null,2)+'\n'],{type:'application/json;charset=utf-8'});
-    const url=URL.createObjectURL(file),a=el('a',{attributes:{href:url,download:'catalog.json'}});
-    dialog.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
-    status.textContent='Médiakatalógus létrehozva (shared/data/media/catalog.json). Ellenőrzés, képi variánsépítés és kézi telepítés szükséges.';
+    if(destroyed)return;
+    try{apply();downloadLocal('catalog.json',JSON.stringify({release:config.release,id:'media',schema:'domain-1',data:packMediaCatalog(draft.mediaCenter)},null,2)+'\n');
+    status.textContent='Médiakatalógus létrehozva (shared/data/media/catalog.json). Ellenőrzés, képi variánsépítés és kézi telepítés szükséges.';}catch(e){status.textContent=`Exportálási hiba: ${e.message}`;}
   });
   dismiss.addEventListener('click',()=>dialog.close());
-  open.addEventListener('click',()=>{load();dialog.showModal();});
+  open.addEventListener('click',()=>{if(destroyed)return;load();dialog.showModal();});
   dialog.append(heading,el('p',{text:'A fájlok és képek csak ellenőrizhetők, a képfeltöltés nem automatikus. A szerkesztés a kiadott ZIP-et nem módosítja.'}),
     el('label',{},el('span',{text:'Kép kiválasztása'}),itemSelect),preview,form,status,
     el('div',{className:'media-editor-actions'},exportButton,dismiss));
   scope.append(dialog);load();
-  return {dialog,snapshot(){return {media:structuredClone(draft.mediaCenter),selected:itemSelect.value,values:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value])),status:status.textContent,open:dialog.open};},restore(state){if(!state)return;draft={...config,mediaCenter:structuredClone(state.media)};if([...itemSelect.options].some(o=>o.value===state.selected))itemSelect.value=state.selected;for(const opt of itemSelect.options){const item=draft.mediaCenter.items.find(i=>i.id===opt.value);if(item)opt.textContent=`${item.id} – ${item.title}`;}load();for(const [k,v] of Object.entries(state.values||{}))if(fields[k])fields[k].value=v;status.textContent=state.status||status.textContent;},destroy(){dialog.close?.();dialog.remove();toolbar.remove();},hasChanges(){return original!==JSON.stringify(draft.mediaCenter.items);}};
+  return {dialog,snapshot(){return {media:structuredClone(draft.mediaCenter),selected:itemSelect.value,values:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value])),status:status.textContent,open:dialog.open};},restore(state){if(destroyed||!state)return;const candidate={...config,mediaCenter:structuredClone(state.media)};checkedMediaCenter(candidate);draft=candidate;const previous=itemSelect.value;itemSelect.replaceChildren(...draft.mediaCenter.items.map(item=>el("option",{text:`${item.id} – ${item.title}`,attributes:{value:item.id}})));itemSelect.value=draft.mediaCenter.items.some(i=>i.id===state.selected)?state.selected:draft.mediaCenter.items.some(i=>i.id===previous)?previous:draft.mediaCenter.items[0].id;load();for(const [k,v] of Object.entries(state.values||{}))if(Object.hasOwn(fields,k)&&typeof v==='string')fields[k].value=v;status.textContent=state.status||status.textContent;},destroy(){if(destroyed)return;destroyed=true;dialog.close?.();dialog.remove();toolbar.remove();},hasChanges(){return original!==JSON.stringify(draft.mediaCenter);}};
 }

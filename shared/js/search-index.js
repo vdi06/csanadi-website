@@ -1,13 +1,13 @@
-import {ASSET_REVISION} from "./data/release-check.js?v=4.0";
-import {fetchJSON} from "./data/json-transport.js?v=4.0";
-import {fold} from "./components/search-text.js?v=4.0";
-import { checkedFeatureCenters } from "./feature-centers-data.js?v=4.0";
-import { getMenuPage, menuPageHref, pagePreviewSearchText } from "./menu-data.js?v=4.0";
-import { orderedSportSuccesses } from "./successes-data.js?v=4.0";
-import { calendarEntries } from "./calendar-data.js?v=4.0";
-import {newsVisible,budapestDay,isISODate,newsTagSearchText} from "./data/news-lifecycle.js?v=4.0";
-import { newsStoryHref } from "./news-panel.js?v=4.0";
-import { checkedAdmissions } from "./admission-data.js?v=4.0";
+import {ASSET_REVISION} from "./data/release-check.js?v=5.1";
+import {fetchJSON} from "./data/json-transport.js?v=5.1";
+import {fold,foldedOffsets} from "./components/search-text.js?v=5.1";
+import { checkedFeatureCenters } from "./feature-centers-data.js?v=5.1";
+import { getMenuPage, menuPageHref, pagePreviewSearchText } from "./menu-data.js?v=5.1";
+import { orderedSportSuccesses } from "./successes-data.js?v=5.1";
+import { calendarEntries } from "./calendar-data.js?v=5.1";
+import {newsVisible,budapestDay,isISODate,newsTagSearchText} from "./data/news-lifecycle.js?v=5.1";
+import { newsStoryHref } from "./news-panel.js?v=5.1";
+import { checkedAdmissions } from "./admission-data.js?v=5.1";
 
 /** A kereső az aktuálisan betöltött, ellenőrzött site.json-ból épít indexet.
  * A két külön kereső ugyanazt a találati sorrendet használja. */
@@ -26,7 +26,9 @@ const sameContext=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
 function projectionFor(config){const p=projections.get(config);return p&&config.pagePreview?.schema==="split-1"&&sameContext(p.context,projectionContext(config))?p:null;}
 const livePageOverrides=new WeakMap();
 // A statikus indexet is érvényteleníteni kell, ha valamely adatkör cserélődik.
-const indexInputs=config=>({site:config.site,home:config.home,menu:config.menu,pagePreview:config.pagePreview,
+const indexInputs=config=>({release:config.release,site:config.site,home:config.home,menu:config.menu,menuItems:config.menu?.items,pagePreview:config.pagePreview,
+  searchSettings:config.home?.search,searchCategories:config.home?.search?.categories,searchSynonyms:config.home?.search?.synonyms,searchAliases:config.home?.search?.routeAliases,
+  header:config.home?.header,headerSocial:config.home?.header?.social,footer:config.home?.footer,
   sportSuccesses:config.home?.sportSuccesses,sportItems:config.home?.sportSuccesses?.items,projection:projectionFor(config),
   pageCatalog:config.pagePreview?.catalog,pages:config.pagePreview?.pages,localPages:config.pagePreview?.localPages,
   admission:config.admissionCenter,centers:config.featureCenters,expansion:config.contentExpansion,
@@ -42,7 +44,7 @@ export function invalidateLiveSearch(config,pageId){
  indexCache.delete(config);resultCache.delete(config);
 }
 // A régi katalógushoz tartozó felülírás nem rejtheti el az új katalógus indexét.
-function liveOverride(config,id){const entry=livePageOverrides.get(config)?.get(id);return !!entry&&entry.release===config.release&&((entry.catalog===config.pagePreview?.catalog&&entry.meta===config.pagePreview?.catalog?.[id])||(entry.page&&entry.page===config.pagePreview?.pages?.[id]));}
+function liveOverride(config,id){const entry=livePageOverrides.get(config)?.get(id);return !!entry&&!!entry.page&&entry.release===config.release&&entry.catalog===config.pagePreview?.catalog&&entry.meta===config.pagePreview?.catalog?.[id]&&entry.page===config.pagePreview?.pages?.[id];}
 function liveSections(config){
  const ids=new Set([...(livePageOverrides.get(config)?.keys()||[])].filter(id=>liveOverride(config,id)));const result=(projectionFor(config)?.details?.sections||[]).filter(r=>!ids.has(r.page));
  for(const id of ids){if(!config.pagePreview.pages[id])continue;const page=getMenuPage(config,id);if(!page)continue;
@@ -89,7 +91,7 @@ export async function prepareSearchIndex(config){
  if(data?.release!==config.release||!data.terms||typeof data.terms!=="object"||Array.isArray(data.terms)||Object.keys(data.terms).length!==ids.length||ids.some(id=>!Object.hasOwn(data.terms,id)||typeof data.terms[id]!=="string"||data.terms[id].length>100000))throw Error("Hibás keresőindex.");
  const details=context[4]?validateSearchDetails(detail,config):null;
  projections.set(config,{context,terms:data.terms,details});indexCache.delete(config);resultCache.delete(config);
- }finally{clearTimeout(timeout);}})();
+ }finally{ctl.abort();clearTimeout(timeout);}})();
  try{return await entry.task;}finally{if(pendingSearch.get(config)===entry)pendingSearch.delete(config);}
 }
 
@@ -105,11 +107,13 @@ function editDistanceAtMost(a, b, limit) {
   let previous2 = new Uint16Array(m + 1).fill(beyond);
   let previous = new Uint16Array(m + 1).fill(beyond);
   for (let j = 0; j <= Math.min(m, limit); j++) previous[j] = j;
+  let current = new Uint16Array(m + 1).fill(beyond);
   for (let i = 1; i <= n; i++) {
-    const current = new Uint16Array(m + 1).fill(beyond);
-    if (i <= limit) current[0] = i;
     const low = Math.max(1, i - limit);
     const high = Math.min(m, i + limit);
+    // Only the active band and its boundaries can be read in the next rows.
+    current[low - 1] = low === 1 && i <= limit ? i : beyond;
+    if (high < m) current[high + 1] = beyond;
     let rowMinimum = beyond;
     for (let j = low; j <= high; j++) {
       const substitution = a[i-1] === b[j-1] ? 0 : 1;
@@ -122,8 +126,10 @@ function editDistanceAtMost(a, b, limit) {
       rowMinimum = Math.min(rowMinimum, current[j]);
     }
     if (rowMinimum > limit) return false;
+    const reusable = previous2;
     previous2 = previous;
     previous = current;
+    current = reusable;
   }
   return previous[m] <= limit;
 }
@@ -147,12 +153,13 @@ function createIndex(config) {
   // Ennél minden billentyűleütésnél elhagyható a nagy JSON újraszerializálása.
   // Szerkesztési/teszt-konfigurációnál a lenyomat továbbra is észleli az adatváltozást.
   if (cached && config.__staticContent === true && currentIndex(cached,config,lifecycleDay)) return cached.entries;
-  const signature = JSON.stringify([config.site, config.home, config.menu,
+  const signature = JSON.stringify([config.release, config.site, config.home, config.menu,
     config.pagePreview, config.publicNews, config.admissionCenter, config.featureCenters, config.contentExpansion,config.documentCenter,config.structure3,config.mediaCenter,config.settings3,config.routes,lifecycleDay]);
   if (cached?.signature === signature && cached.projection===projectionFor(config)) {Object.assign(cached,indexInputs(config));return cached.entries;}
   const entries = [];
   const uniqueEntries = new Set();
   const categories = config.home.search.categories;
+  const synonymGroups = config.home.search.synonyms.map(group=>group.flatMap(tokenize));
   const add = ({ label, short = label, summary = "", category, href, details = "", aliases = [] }) => {
     const identity = `${normalizeSearchText(label)}|${href}`;
     if (uniqueEntries.has(identity)) return; // Ugyanaz a hír/oldal csak egyszer szerepelhet.
@@ -163,8 +170,7 @@ function createIndex(config) {
     const extra = new Set(tokenize(details));
     const vocabulary = new Set([...headline, ...description, ...extra]);
     const synonyms = new Set();
-    for (const group of config.home.search.synonyms) {
-      const groupTerms = group.flatMap(tokenize);
+    for (const groupTerms of synonymGroups) {
       if (groupTerms.some((word) => vocabulary.has(word))) {
         for (const word of groupTerms) synonyms.add(word);
       }
@@ -329,7 +335,7 @@ function categoryId(entry) {
   return "other";
 }
 
-export function searchPreview(text,words){const raw=String(text||'').replace(/\s+/g,' ').trim();if(!raw)return '';const normalized=fold(raw);if(normalized.length!==raw.length)return raw.slice(0,180)+(raw.length>180?'…':'');const hits=words.map(w=>normalized.indexOf(w)).filter(i=>i>=0);const pos=hits.length?Math.min(...hits):0;let start=Math.max(0,pos-40);if(start){const i=raw.indexOf(' ',start);if(i>=0&&i<pos)start=i+1;}const end=Math.min(raw.length,start+180);return (start?'…':'')+raw.slice(start,end)+(end<raw.length?'…':'');}
+export function searchPreview(text,words){const raw=String(text||'').replace(/\s+/g,' ').trim();if(!raw)return '';const offsets=foldedOffsets(raw);if(!offsets)return raw.slice(0,180)+(raw.length>180?'…':'');const normalized=offsets.folded;let first=Infinity;for(const w of words){const i=normalized.indexOf(w);if(i>=0&&i<first)first=i;if(first===0)break;}const pos=Number.isFinite(first)?offsets.start(first):0;let start=Math.max(0,pos-40);if(start){const i=raw.indexOf(' ',start);if(i>=0&&i<pos)start=i+1;}const end=Math.min(raw.length,start+180);return (start?'…':'')+raw.slice(start,end)+(end<raw.length?'…':'');}
 function matchingEntries(config, query, sportsOnly = false) {
   const words = [...new Set(tokenize(query))].slice(0, 8);
   if (!words.length) return [];
@@ -343,13 +349,16 @@ function matchingEntries(config, query, sportsOnly = false) {
     let score = 0;
     let allMatched = true;
     for (const word of words) {
-      const best = Math.max(
-        ...entry.headline.map((token) => cachedScore(word, token) * 4),
-        ...entry.description.map((token) => cachedScore(word, token) * 2),
-        ...entry.extra.map((token) => cachedScore(word, token)),
-        ...entry.synonyms.map((token) => cachedScore(word, token) * 1.7),
-        0
-      );
+      // Ne képezzünk nagy argumentumlistát és ideiglenes pontszámtömböket.
+      // A hosszú, többoldalas dokumentumok szókincse meghaladhatja a JS hívási korlátját.
+      let best = 0;
+      for (const [tokens, weight] of [[entry.headline,4],[entry.description,2],[entry.extra,1],[entry.synonyms,1.7]]) {
+        if (best >= 100 * weight) continue;
+        for (const token of tokens) {
+          best = Math.max(best, cachedScore(word,token) * weight);
+          if (best >= 100 * weight) break;
+        }
+      }
       if (!best) { allMatched = false; break; }
       score += best;
     }

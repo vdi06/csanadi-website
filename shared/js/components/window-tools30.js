@@ -1,7 +1,7 @@
-import {element as el} from '../dom.js?v=4.0';
+import {element as el} from '../dom.js?v=5.1';
 /** Geometry is clamped to the available viewport; no hidden off-screen close button. */
 export function clampWindow(rect,viewport,margin=8){
- const finite=(v,f)=>Number.isFinite(v)?v:f;const vw=Math.max(1,finite(viewport?.width,1)),vh=Math.max(1,finite(viewport?.height,1));const mx=Math.min(margin,Math.floor((vw-1)/2)),my=Math.min(margin,Math.floor((vh-1)/2));
+ const finite=(v,f)=>Number.isFinite(v)?v:f;const vw=Math.max(1,finite(viewport?.width,1)),vh=Math.max(1,finite(viewport?.height,1));const inset=Math.max(0,Math.floor(finite(margin,8))),mx=Math.min(inset,Math.floor((vw-1)/2)),my=Math.min(inset,Math.floor((vh-1)/2));
  const w=Math.min(vw-2*mx,Math.max(Math.min(300,vw-2*mx),finite(rect?.width,vw*.8))),h=Math.min(vh-2*my,Math.max(Math.min(180,vh-2*my),finite(rect?.height,vh*.8)));
  return {width:Math.round(w),height:Math.round(h),left:Math.round(Math.max(mx,Math.min(vw-mx-w,finite(rect?.left,(vw-w)/2)))),top:Math.round(Math.max(my,Math.min(vh-my-h,finite(rect?.top,(vh-h)/2))))};
 }

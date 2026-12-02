@@ -1,10 +1,10 @@
-import {element as el} from '../dom.js?v=4.0';
-import {downloadLocal} from './local-files.js?v=4.0';
+import {element as el} from '../dom.js?v=5.1';
+import {downloadLocal} from './local-files.js?v=5.1';
 export const CHART_TYPES=Object.freeze({bar:'Oszlopdiagram',horizontal:'Sávdiagram',line:'Vonaldiagram',area:'Területdiagram',pie:'Kördiagram',donut:'Gyűrűdiagram',table:'Táblázat'});
 const colors=Array.from({length:6},(_,i)=>`var(--chart-${i+1}, #956521)`);
 const fmt=n=>new Intl.NumberFormat('hu-HU',{maximumFractionDigits:2}).format(n);
 export function validateSeries(items){if(!Array.isArray(items)||items.length>60||items.some(x=>!x||typeof x.label!=='string'||!x.label.trim()||x.label.length>150||typeof x.value!=='number'||!Number.isFinite(x.value)||x.value<0||x.value>1e12))throw Error('Érvénytelen diagramadat.');return items.map(({label,value})=>({label,value}));}
-const csvCell=v=>'"'+String(v).replace(/^[\s\u0000-\u001f]*[=+@-]/,m=>"'"+m).replace(/"/g,'""')+'"';
+const csvCell=v=>'"'+String(v).replace(/^(?:[\s\u0000-\u001f]*[=+@＝＋＠－-]|[\t\r\n])/,m=>"'"+m).replace(/"/g,'""')+'"';
 export function chartCSV(items){return '\ufeff'+['Megnevezés;Érték',...validateSeries(items).map(x=>csvCell(x.label)+';'+x.value)].join('\r\n')+'\r\n';}
 function svg(tag,attrs={},text){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(text!==undefined)n.textContent=text;return n;}
 export function chartGraphic(input,type,announce){const items=validateSeries(input);const graphic=svg('svg',{viewBox:'0 0 640 240',class:'school-chart-svg',role:'group','aria-label':CHART_TYPES[type]||'Diagram'});const sum=items.reduce((a,x)=>a+x.value,0),max=Math.max(1,...items.map(x=>x.value));

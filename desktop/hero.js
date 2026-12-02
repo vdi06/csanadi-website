@@ -1,7 +1,7 @@
-import { assignHeroImage } from "../shared/js/responsive-media.js?v=4.0";
-import { reducedMotion } from "../shared/js/layout-controller.js?v=4.0";
-import { crest, element } from "../shared/js/dom.js?v=4.0";
-import { getMenuPage, menuPageHref } from "../shared/js/menu-data.js?v=4.0";
+import { assignHeroImage } from "../shared/js/responsive-media.js?v=5.1";
+import { reducedMotion } from "../shared/js/layout-controller.js?v=5.1";
+import { crest, element } from "../shared/js/dom.js?v=5.1";
+import { getMenuPage, menuPageHref } from "../shared/js/menu-data.js?v=5.1";
 
 const clamp = (value) => Math.max(0, Math.min(1, value));
 const mediaRoot = "./shared/assets/media/web/desktop-hero/";
@@ -12,7 +12,8 @@ export function shuffledHeroOrder(count, previous = -1, random = Math.random) {
   if (!Number.isInteger(count) || count < 2) throw new Error("Legalább két nyitókép szükséges.");
   const sequence = Array.from({ length: count }, (_, index) => index);
   for (let i = count - 1; i > 0; i--) {
-    const j = Math.max(0, Math.min(i, Math.floor(random() * (i + 1))));
+    const draw=random();if(!Number.isFinite(draw))throw new RangeError("Érvénytelen véletlen érték.");
+    const j = Math.max(0, Math.min(i, Math.floor(draw * (i + 1))));
     [sequence[i], sequence[j]] = [sequence[j], sequence[i]];
   }
   if (sequence[0] === previous) [sequence[0], sequence[1]] = [sequence[1], sequence[0]];

@@ -1,8 +1,8 @@
-import {normalizeSearchText,tokenScore} from '../search-index.js?v=4.0';
-import {element as el} from '../dom.js?v=4.0';
-import {ensureDocuments} from '../data/domain-loader.js?v=4.0';
-import {recommendationTopics,recommendationPreview,relatedRecords} from '../recommendations.js?v=4.0';
-import {libraryRecords} from './page-library.js?v=4.0';
+import {normalizeSearchText,tokenScore} from '../search-index.js?v=5.1';
+import {element as el} from '../dom.js?v=5.1';
+import {ensureDocuments} from '../data/domain-loader.js?v=5.1';
+import {recommendationTopics,recommendationPreview,relatedRecords} from '../recommendations.js?v=5.1';
+import {libraryRecords} from './page-library.js?v=5.1';
 const indexes=new WeakMap();
 const viewState=new WeakMap();
 const NAV_KEY='csanadi.wayfinding.session.v1';
@@ -22,12 +22,12 @@ function saveView(ui){try{sessionStorage.setItem(NAV_KEY,JSON.stringify({view:ui
 // A teljes oldaltérkép a már validált katalógusból készül, külön letöltés nélkül.
 export function navigationModel(config){
  const locals=config.pagePreview.localPages||[];
- const cached=indexes.get(config); if(cached&&cached.structure===config.structure3)return cached.model;
+ const cached=indexes.get(config); if(cached&&cached.structure===config.structure3&&cached.menu===config.menu&&cached.items===config.menu.items&&cached.locals===locals&&cached.groups===config.structure3?.groups&&cached.primary===config.structure3?.primary&&cached.secondary===config.structure3?.secondary)return cached.model;
  const original=config.menu.items.map(g=>({id:g.id,title:g.label,pages:g.children.map(p=>({id:p.id,title:p.label,children:locals.filter(l=>l.parentId===p.id).map(l=>({id:l.id,title:l.title}))}))}));
  const s=config.structure3;let result=original;
  if(s){const labels=new Map(config.menu.items.flatMap(g=>g.children.map(p=>[p.id,p.label])));
  result=s.groups.map(g=>{const ids=[...g.children.filter(c=>c.kind==='elsődleges').map(c=>c.id),...(s.secondary||[]).filter(c=>g.children.some(x=>x.id===c.parent)).map(c=>c.id)];return {id:g.id,title:g.label,pages:ids.map(id=>{const p=s.primary[id],topics=p.topics.filter(t=>t!==id).map(t=>({id:t,title:labels.get(t)})),local=locals.filter(l=>p.topics.includes(l.parentId)).map(l=>({id:l.id,title:l.title}));return {id,title:p.title,children:[...topics,...local]};})};});}
- indexes.set(config,{structure:s,model:result});return result;
+ indexes.set(config,{structure:s,menu:config.menu,items:config.menu.items,locals,groups:s?.groups,primary:s?.primary,secondary:s?.secondary,model:result});return result;
 }
 export function locatePage(groups,id){
  for(const group of groups)for(const page of group.pages){
@@ -44,8 +44,8 @@ export function quickPageMatches(groups,query,synonyms=[]){
  const synonymTerms=synonyms.filter(Array.isArray).map(g=>g.flatMap(v=>normalizeSearchText(v).split(/\s+/).filter(Boolean)));
  const hits=[];for(const group of groups)for(const page of group.pages)for(const current of [page,...page.children]){
   const title=normalizeSearchText(current.title),path=[group.title,...(current===page?[]:[page.title]),current.title],pathText=normalizeSearchText(path.join(' ')),titleWords=title.split(' '),pathWords=pathText.split(' ');
-  const aliases=synonymTerms.filter(g=>g.some(v=>pathWords.includes(v))).flat();
-  const scores=words.map(word=>Math.max(0,...titleWords.map(v=>tokenScore(word,v)*4),...pathWords.map(v=>tokenScore(word,v)*2),...aliases.map(v=>tokenScore(word,v))));
+  const aliases=new Set(synonymTerms.filter(g=>g.some(v=>pathWords.includes(v))).flat());
+  const scores=words.map(word=>{let best=0;for(const [tokens,weight] of [[titleWords,4],[pathWords,2],[aliases,1]]){if(best>=100*weight)continue;for(const token of tokens){best=Math.max(best,tokenScore(word,token)*weight);if(best>=100*weight)break;}}return best;});
   if(scores.some(v=>!v))continue;
   const score=scores.reduce((a,b)=>a+b,0)+(title===q?1000:title.startsWith(q)?450:title.includes(q)?200:0);
   hits.push({id:current.id,title:current.title,path,score});
@@ -65,7 +65,7 @@ const readingPositions=new WeakMap();
 export function visitState(config,route,entry=null){
  let state=sessions.get(config);if(!state){state={entries:[],index:-1};sessions.set(config,state);}
  let i=entry===null?-1:state.entries.findIndex(x=>x.entry===entry);
- if(i>=0){state.index=i;return state;}
+ if(i>=0){state.entries[i]={route,entry};state.index=i;return state;}
  if(state.entries[state.index]?.route===route&&(entry===null||state.entries[state.index]?.entry===entry))return state;
  if(entry===null&&state.entries[state.index-1]?.route===route){state.index--;return state;}
  if(entry===null&&state.entries[state.index+1]?.route===route){state.index++;return state;}

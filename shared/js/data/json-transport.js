@@ -1,6 +1,18 @@
 // Közös, korlátozott UTF-8 szállítás a helyi adatokhoz.
 // A takarítás nem írhatja felül az eredeti betöltési hibát.
 function cancelBody(target){try{void Promise.resolve(target?.cancel?.()).catch(()=>{});}catch{/* Best effort. */}}
+// A fetch-adapter vagy olvasó megszakítás után is függőben maradhat.
+// Minden várakozás saját, azonnal eltávolított figyelőt kap; késői hiba nem lesz kezeletlen.
+function awaitAbortable(operation,signal,onLate){
+ return new Promise((resolve,reject)=>{
+  let done=false;const finish=(fn,value)=>{if(done)return;done=true;signal.removeEventListener('abort',abort);fn(value);};
+  const abort=()=>finish(reject,signal.reason??new DOMException('Aborted','AbortError'));
+  signal.addEventListener('abort',abort,{once:true});
+  if(signal.aborted){abort();return;}
+  let result;try{result=operation();}catch(error){finish(reject,error);return;}
+  Promise.resolve(result).then(value=>{if(done){try{onLate?.(value);}catch{}return;}finish(resolve,value);},error=>finish(reject,error));
+ });
+}
 export async function fetchText(url,{timeout=8000,maxBytes=4000000,refresh=false,cache,signal}={}){
  if(!Number.isSafeInteger(maxBytes)||maxBytes<1||!Number.isFinite(timeout)||timeout<=0)throw Error('Érvénytelen betöltési korlát.');
  const ctl=new AbortController(),start=performance.now(),abort=()=>ctl.abort(signal?.reason);
@@ -9,7 +21,7 @@ export async function fetchText(url,{timeout=8000,maxBytes=4000000,refresh=false
  let reader,response;
  try{
   ctl.signal.throwIfAborted();
-  response=await fetch(url,{signal:ctl.signal,cache:cache??'no-cache'});
+  response=await awaitAbortable(()=>fetch(url,{signal:ctl.signal,cache:cache??(refresh?'no-store':'no-cache')}),ctl.signal,late=>cancelBody(late?.body));
   ctl.signal.throwIfAborted();
   if(!response.ok){const target=new URL(url,globalThis.location?.href??import.meta.url);throw Error('HTTP '+response.status+' – '+target.pathname);}
   const declared=Number(response.headers?.get?.('content-length'));
@@ -17,10 +29,10 @@ export async function fetchText(url,{timeout=8000,maxBytes=4000000,refresh=false
   let bytes=0,text='';
   if(response.body?.getReader){
    reader=response.body.getReader();const decoder=new TextDecoder('utf-8',{fatal:true});const parts=[];
-   for(;;){ctl.signal.throwIfAborted();const {done,value}=await reader.read();ctl.signal.throwIfAborted();if(done)break;bytes+=value.byteLength;if(bytes>maxBytes)throw Error('Túl nagy JSON vagy szöveg.');parts.push(decoder.decode(value,{stream:true}));}
+   for(;;){ctl.signal.throwIfAborted();const {done,value}=await awaitAbortable(()=>reader.read(),ctl.signal);ctl.signal.throwIfAborted();if(done)break;bytes+=value.byteLength;if(bytes>maxBytes)throw Error('Túl nagy JSON vagy szöveg.');parts.push(decoder.decode(value,{stream:true}));}
    parts.push(decoder.decode());text=parts.join('');
   }else{ // Teszt- és régi környezet: csak utólagos bájthatár lehetséges.
-   text=await response.text();ctl.signal.throwIfAborted();bytes=new TextEncoder().encode(text).length;if(bytes>maxBytes)throw Error('Túl nagy JSON vagy szöveg.');
+   text=await awaitAbortable(()=>response.text(),ctl.signal);ctl.signal.throwIfAborted();bytes=new TextEncoder().encode(text).length;if(bytes>maxBytes)throw Error('Túl nagy JSON vagy szöveg.');
   }
   ctl.signal.throwIfAborted();
   return {text,bytes,elapsed:performance.now()-start};

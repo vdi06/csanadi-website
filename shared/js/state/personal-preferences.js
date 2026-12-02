@@ -1,16 +1,17 @@
-import {cleanDashboard} from "./dashboard30.js?v=4.0";
+import {cleanDashboard} from "./dashboard30.js?v=5.1";
 const ownString=(object,key)=>typeof key==='string'&&Object.hasOwn(object,key);
 const KEY='csanadi.personal-settings.v1';
 export const PROFILES=Object.freeze({visitor:'Látogató',student:'Tanuló',parent:'Szülő',teacher:'Pedagógus',athlete:'Sportoló',applicant:'Felvételiző',alumnus:'Öregdiák',custom:'Egyéni'});
-let memory=null, memoryPending=false;
+// A függő és az utoljára olvasott érték tárolópéldányhoz kötött.
+const personalMemory=new WeakMap();let personalWithoutStore;
 // Storage is authoritative after a successful write. Keep an in-memory value
 // only when persistence is unavailable, and discard it after import/deletion.
 function browserStore(){try{return globalThis.localStorage;}catch{return undefined;}}
 const HISTORY_KEY='csanadi.page-history.enabled.v1';
 const historyPending=new WeakMap();let historyWithoutStore;
 export function clearPersonalMemory(store){
- if(store)historyPending.delete(store);
- if(store===browserStore()){memory=null;memoryPending=false;historyWithoutStore=undefined;}
+ if(store){historyPending.delete(store);personalMemory.delete(store);}
+ else{personalWithoutStore=undefined;historyWithoutStore=undefined;}
 }
 // A failed write must not silently undo an explicit session preference.
 // A malformed persisted flag is treated as disabled, not as consent.
@@ -43,18 +44,22 @@ export function sanitizePersonal(raw,allowed){
 }
 export function allowedPages(config){return new Set([...config.menu.items.flatMap(g=>g.children.map(p=>p.id)),...config.pagePreview.localPages.map(p=>p.id),...Object.keys(config.structure3?.primary||{})]);}
 export function getPersonal(config,store){
- const native=browserStore(),target=store??native,isNative=target===native;
- let raw=isNative?memory:null;
- if(!(isNative&&memoryPending))try{
+ const target=store??browserStore(),entry=target?personalMemory.get(target):personalWithoutStore;
+ let raw=entry?.value??null;
+ if(target&&!entry?.pending)try{
   const stored=target.getItem(KEY);
-  // An accessible but malformed value is not a storage failure. Never
-  // resurrect an earlier profile after reading corrupt persistent data.
+  // A corrupt persisted value is not a storage failure.
   try{raw=JSON.parse(stored??'null');}catch{raw=null;}
-  if(isNative)memory=raw;
+  personalMemory.set(target,{value:raw,pending:false});
  }catch{}
  return sanitizePersonal(raw,allowedPages(config));
 }
-export function setPersonal(config,value){memory=sanitizePersonal(value,allowedPages(config));memoryPending=true;try{localStorage.setItem(KEY,JSON.stringify(memory));memoryPending=false;return true;}catch{return false;}}
+export function setPersonal(config,value,store=browserStore()){
+ const raw=sanitizePersonal(value,allowedPages(config));
+ if(!store){personalWithoutStore={value:raw,pending:true};return false;}
+ try{store.setItem(KEY,JSON.stringify(raw));personalMemory.set(store,{value:raw,pending:false});return true;}
+ catch{personalMemory.set(store,{value:raw,pending:true});return false;}
+}
 const rolePages={visitor:['information-contact','news-latest','sports-results'],student:['information-timetable','news-calendar','information-daily'],parent:['information-documents','news-calendar','information-contact'],teacher:['information-timetable','information-documents','news-calendar'],athlete:['hub-sports-disciplines','hub-sports-results','hub-sports-lifestyle'],applicant:['admission-primary','admission-secondary','hub-admission-guide'],alumnus:['hub-school-history','hub-school-partners','hub-news'],custom:[]};
 export function personalRecommendations(config,profile,excluded=[]){const allowed=allowedPages(config);const primary=ownString(rolePages,profile)?rolePages[profile]:rolePages.visitor;const neighbors=primary.flatMap(id=>config.pagePreview.catalog?.[id]?.contentMeta?.related||[]).filter(id=>typeof id==='string');return [...new Set([...primary,...neighbors,...(config.contentExpansion?.recommendations?.priorityOrder||[])])].filter(id=>allowed.has(id)&&!excluded.includes(id)).slice(0,3);}
 export function cleanIds(value,allowed,max){if(!Array.isArray(value)||value.length>max||new Set(value).size!==value.length||value.some(id=>!allowed.has(id)))throw Error('Érvénytelen oldalazonosítók.');return [...value];}

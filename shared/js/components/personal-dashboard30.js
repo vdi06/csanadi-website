@@ -1,14 +1,14 @@
-import {element as el} from '../dom.js?v=4.0';
-import {getPersonal,patchPersonal,PROFILES,personalRecommendations,allowedPages,getHistoryPreference} from '../state/personal-preferences.js?v=4.0';
-import {DASHBOARD_BLOCKS,dashboardLayout,setDashboardLayout,resetDashboardProfile,dashboardSportSeries} from '../state/dashboard30.js?v=4.0';
-import {readLocalList} from './local-files.js?v=4.0';
-import {readDocumentPosition} from '../state/document-bookmarks.js?v=4.0';
-import {calendarEntries,eventLastDay,compareEventStart} from '../calendar-data.js?v=4.0';
-import {newsVisible,budapestDay} from '../data/news-lifecycle.js?v=4.0';
-import {newsStoryHref} from '../news-panel.js?v=4.0';
-import {ensureDocuments} from '../data/domain-loader.js?v=4.0';
-import {createChartPanel} from './svg-charts.js?v=4.0';
-import {registerAdaptiveState} from '../state/component-state.js?v=4.0';
+import {element as el} from '../dom.js?v=5.1';
+import {getPersonal,patchPersonal,PROFILES,personalRecommendations,allowedPages,getHistoryPreference} from '../state/personal-preferences.js?v=5.1';
+import {DASHBOARD_BLOCKS,dashboardLayout,setDashboardLayout,resetDashboardProfile,dashboardSportSeries} from '../state/dashboard30.js?v=5.1';
+import {readLocalList} from './local-files.js?v=5.1';
+import {readDocumentPosition} from '../state/document-bookmarks.js?v=5.1';
+import {calendarEntries,eventLastDay,compareEventStart} from '../calendar-data.js?v=5.1';
+import {newsVisible,budapestDay} from '../data/news-lifecycle.js?v=5.1';
+import {newsStoryHref} from '../news-panel.js?v=5.1';
+import {ensureDocuments} from '../data/domain-loader.js?v=5.1';
+import {createChartPanel} from './svg-charts.js?v=5.1';
+import {registerAdaptiveState} from '../state/component-state.js?v=5.1';
 const page=id=>'#/oldal/'+id;
 const action=(text,label,handler)=>{const b=el('button',{className:'adaptive-control',text,attributes:{type:'button','aria-label':label}});b.addEventListener('click',handler);return b;};
 const link=(text,href)=>el('a',{text,attributes:{href}});
@@ -16,7 +16,7 @@ const list=(rows,empty='Még nincs mentett elem.')=>rows.length?el('ul',{},...ro
 // DOM-független adatvetületek a műszerfalhoz.
 export function dashboardHistory(config){return getHistoryPreference()?readLocalList('csanadi.page-history.v1',allowedPages(config),20):[];}
 export function dashboardUpcoming(events,today=budapestDay()){return events.filter(e=>eventLastDay(e)>=today&&e.status!=='cancelled').sort(compareEventStart);}
-export function dashboardSavedNews(config,news,ids,today=budapestDay()){return news.filter(n=>ids.includes(n.id)).map(n=>[n.title,newsStoryHref(config,n,today)]);}
+export function dashboardSavedNews(config,news,ids,today=budapestDay()){return news.filter(n=>ids.includes(n.id)&&newsVisible(n,today)).map(n=>[n.title,newsStoryHref(config,n,today)]);}
 export function createPersonalDashboard(config,platform,hold){
  const mode=['desktop','tablet','mobile'].includes(platform)?platform:'desktop';let editing=false,destroyed=false,loading=false,error='';
  const root=el('section',{className:'personal-dashboard30',attributes:{'aria-label':'Személyes műszerfal'}}),grid=el('div',{className:'personal-dashboard-grid30'}),notice=el('p',{attributes:{role:'status','aria-live':'polite'}}),tools=el('div',{className:'utility-actions'}),editor=el('div',{className:'utility-actions'});

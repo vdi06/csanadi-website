@@ -1,5 +1,8 @@
 /** Közös témabeállítás; a fejléc ikonja a megjelenítési párbeszédablak vezérlője. */
-let preference;
+const preferencesByStore=new WeakMap(),preferencesWithoutStore=new Map();
+function browserStore(){try{return globalThis.localStorage;}catch{return undefined;}}
+function themeMemory(store){if(!store)return preferencesWithoutStore;let m=preferencesByStore.get(store);if(!m){m=new Map();preferencesByStore.set(store,m);}return m;}
+export function clearAppearanceMemory(config,store=browserStore()){themeMemory(store).delete(config.appearance.storageKey);}
 const writeToken=(style,key,value)=>{if(style.getPropertyValue(key)!==value)style.setProperty(key,value);};
 let patternSignature;
 const PALETTE_KEYS = ["background", "backgroundSecondary", "surface", "surfaceSecondary", "surfaceFeatured", "header", "footer", "text", "muted", "brandPrimary", "brandSecondary", "accent", "buttonPrimary", "buttonSecondary", "border", "link", "info", "success", "warning", "danger", "headerSecondary", "headerScrolled", "footerSecondary", "dialogSurface", "dialogBackdrop", "educationSurface", "sportSurface", "newsSurface", "documentSurface", "calendarSurface", "gallerySurface", "selectedSurface", "hoverSurface", "buttonHover", "buttonPressed", "focus", "borderStrong", "goldText", "pattern", "disabledText"];
@@ -26,21 +29,20 @@ export function applyRootAppearance(config){
 
 const subscribers = new Set();
 
-function initialPreference(config) {
-  if (preference !== undefined) return preference;
-  let saved;
-  try { saved = localStorage.getItem(config.appearance.storageKey); } catch { /* Nem kötelező tárhely. */ }
-  preference = config.appearance.cycle.includes(saved) ? saved : config.appearance.defaultMode;
-  return preference;
+function initialPreference(config,store=browserStore()) {
+  const key=config.appearance.storageKey,memory=themeMemory(store),entry=memory.get(key);
+  let saved=entry?.value;
+  if(store&&!entry?.pending)try{saved=store.getItem(key);memory.set(key,{value:saved,pending:false});}catch{/* Az utolsó ismert érték marad. */}
+  return config.appearance.cycle.includes(saved) ? saved : config.appearance.defaultMode;
 }
 
 function savePreference(config, value) {
-  preference = value;
-  try { localStorage.setItem(config.appearance.storageKey, value); } catch { /* A váltás így is működik. */ }
+  const store=browserStore(),key=config.appearance.storageKey,memory=themeMemory(store);
+  try { store.setItem(key,value);memory.set(key,{value,pending:false}); } catch { memory.set(key,{value,pending:true}); }
   for (const update of subscribers) update();
 }
 
-export function currentAppearanceMode(config) { return initialPreference(config); }
+export function currentAppearanceMode(config,store=browserStore()) { return initialPreference(config,store); }
 export function chooseAppearanceMode(config, value) {
   if (!config.appearance.cycle.includes(value)) throw new Error("Érvénytelen megjelenési mód.");
   savePreference(config, value);
@@ -57,6 +59,7 @@ export function bindAppearance(config, home, themeButton) {
   modeMark.setAttribute("aria-hidden", "true");
   themeButton.replaceChildren(modeIcon, modeMark);
   const apply = () => {
+    if(disposed)return;
     const selected = initialPreference(config);
     const effective = selected === "auto" ? (media.matches ? "dark" : "light") : selected;
     home.dataset.themePreference = selected;
@@ -78,13 +81,21 @@ export function bindAppearance(config, home, themeButton) {
     themeButton.setAttribute("aria-label", label);
     themeButton.setAttribute("title", label);
   };
-  if (typeof media.addEventListener === "function") media.addEventListener("change", apply);
-  else if (typeof media.addListener === "function") media.addListener(apply);
-  subscribers.add(apply);
-  apply();
-  return () => {
+  let disposed=false;
+  const onStorage=event=>{if(!disposed&&(event.key===appearance.storageKey||event.key===null)&&(!event.storageArea||event.storageArea===browserStore()))apply();};
+  const destroy=()=>{
+    if(disposed)return;disposed=true;
+    window.removeEventListener('storage',onStorage);
     subscribers.delete(apply);
     if (typeof media.removeEventListener === "function") media.removeEventListener("change", apply);
     else if (typeof media.removeListener === "function") media.removeListener(apply);
   };
+  try{
+    if (typeof media.addEventListener === "function") media.addEventListener("change", apply);
+    else if (typeof media.addListener === "function") media.addListener(apply);
+    window.addEventListener('storage',onStorage);
+    subscribers.add(apply);
+    apply();
+  }catch(error){try{destroy();}catch{/* Az eredeti hiba marad. */}throw error;}
+  return destroy;
 }

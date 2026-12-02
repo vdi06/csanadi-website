@@ -1,7 +1,7 @@
-import {ASSET_REVISION} from "./release-check.js?v=4.0";
-import {fetchJSON} from "./json-transport.js?v=4.0";
-import {validatePageContent} from "../menu-data.js?v=4.0";
-import {recordDataLoad} from "../layout-health.js?v=4.0";
+import {ASSET_REVISION} from "./release-check.js?v=5.1";
+import {fetchJSON} from "./json-transport.js?v=5.1";
+import {validatePageContent} from "../menu-data.js?v=5.1";
+import {recordDataLoad} from "../layout-health.js?v=5.1";
 const pending=new WeakMap();
 const base=new URL("../../data/",import.meta.url);
 // Az aszinkron olvasás ugyanahhoz a kiadáshoz és forrásjegyzékhez tartozzon.
@@ -19,10 +19,16 @@ export function storedPageId(config,routeId){
  if(!meta||!Object.hasOwn(config.pagePreview.catalog,id)||!/^[a-z0-9-]+$/.test(id))throw Error("Ismeretlen oldalazonosító.");
  return id;
 }
+// A már betöltött vagy párhuzamosan beillesztett lapra is ugyanaz a
+// kártyaszám- és szakaszjegyzék-ellenőrzés vonatkozik.
+function validateStoredPage(config,id,page){
+ if(!Array.isArray(page?.items)||page.items.length!==config.pagePreview.catalog[id]?.cardCount)throw Error('Oldalkártyák száma eltér.');
+ validatePageContent(config,id,page);validateSectionInventory(config,id,page);return page;
+}
 export async function ensurePage(config,routeId){
  const id=storedPageId(config,routeId);if(!id)return;
  const pages=config.pagePreview.pages;
- if(Object.hasOwn(pages,id))return pages[id];
+ if(Object.hasOwn(pages,id))return validateStoredPage(config,id,pages[id]);
  const context=[...pageContext(config,id),pages];
  const current=()=>sameContext(context,[...pageContext(config,id),config.pagePreview?.pages]);
  let cache=pending.get(config);if(!cache){cache=new Map();pending.set(config,cache);}
@@ -32,7 +38,7 @@ export async function ensurePage(config,routeId){
  try{const page=await readPage(config,id);
   if(!current()||cache.get(id)!==entry)throw new ObsoletePageReadError();
   // Közben más művelet már létrehozhatta az aktuális, érvényesített oldalt.
-  if(Object.hasOwn(pages,id))return validatePageContent(config,id,pages[id]);
+  if(Object.hasOwn(pages,id))return validateStoredPage(config,id,pages[id]);
   pages[id]=page;return page;
  }catch(error){recordDataLoad("page",id,0,0,false);throw error;}})();
  cache.set(id,entry);try{return await entry.task;}finally{if(cache.get(id)===entry)cache.delete(id);}
@@ -46,8 +52,7 @@ export async function readPage(config,id,{refresh=false}={}){
  const u=new URL(`pages/${id}.json`,base);u.searchParams.set("v",ASSET_REVISION);const {data,bytes,elapsed}=await fetchJSON(u,{maxBytes:1000000,refresh});
  if(!sameContext(context,pageContext(config,id)))throw new ObsoletePageReadError();
  if(data.release!==config.release||data.id!==id||!Array.isArray(data.items)||data.items.length!==meta.cardCount)throw Error("Oldalverzió vagy tartalom eltér.");
- const {cardCount,highlights,...fields}=meta;const page={...fields,items:data.items};validatePageContent(config,id,page);
- validateSectionInventory(config,id,page);
+ const {cardCount,highlights,...fields}=meta;const page={...fields,items:data.items};validateStoredPage(config,id,page);
  recordDataLoad("page",id,bytes,elapsed);return page;
 }
 

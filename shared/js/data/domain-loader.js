@@ -1,11 +1,11 @@
-import {ASSET_REVISION} from "./release-check.js?v=4.0";
-import {fetchJSON} from "./json-transport.js?v=4.0";
-import {validateNewsLifecycle} from "./news-lifecycle.js?v=4.0";
-import {checkedCalendar} from "../calendar-data.js?v=4.0";
-import {checkedDocumentCenter} from "../document-data.js?v=4.0";
-import {checkedMediaCenter} from "../media-data.js?v=4.0";
-import {recordDataLoad} from "../layout-health.js?v=4.0";
-import {expandMediaCatalog} from "./media-catalog.js?v=4.0";
+import {ASSET_REVISION} from "./release-check.js?v=5.1";
+import {fetchJSON} from "./json-transport.js?v=5.1";
+import {checkedNews} from "../menu-data.js?v=5.1";
+import {checkedCalendar} from "../calendar-data.js?v=5.1";
+import {checkedDocumentCenter} from "../document-data.js?v=5.1";
+import {checkedMediaCenter} from "../media-data.js?v=5.1";
+import {recordDataLoad} from "../layout-health.js?v=5.1";
+import {expandMediaCatalog} from "./media-catalog.js?v=5.1";
 export const DOMAIN_FILES=Object.freeze({news:"news/public.json",calendar:"calendar/school-year.json",documents:"documents/catalog.json",media:"media/catalog.json"});
 const validDomainId=id=>typeof id==="string"&&Object.hasOwn(DOMAIN_FILES,id);
 const validDomainData=(id,data)=>id==="news"?Array.isArray(data):data!==null&&typeof data==="object"&&!Array.isArray(data);
@@ -22,7 +22,7 @@ const current=(config,state)=>states.get(config)===state&&sameContext(state.cont
 function requireCurrent(config,state){if(!current(config,state))throw Error('Elavult adatkör-konfiguráció.');}
 export function assembleDomains(config, records){
  for(const id of Object.keys(DOMAIN_FILES)){const r=records[id];if(!r||r.id!==id||r.release!==config.release||r.schema!=="domain-1"||!validDomainData(id,r.data))throw Error("Hibás adatkör: "+id);}
- validateNewsLifecycle(records.news.data);
+ checkedNews({...config,publicNews:records.news.data});
  const full={...config,publicNews:records.news.data,home:{...config.home,calendar:records.calendar.data},documentCenter:records.documents.data,mediaCenter:expandMediaCatalog(records.media.data)};
  checkedCalendar(full);checkedDocumentCenter(full);checkedMediaCenter(full);return full;
 }
@@ -42,7 +42,7 @@ function requestDomain(config,id,state,refresh=false){
  return (async()=>{try{const u=new URL(DOMAIN_FILES[id],base);u.searchParams.set('v',ASSET_REVISION);const {data:record,bytes,elapsed}=await fetchJSON(u,{refresh});requireCurrent(config,state);if(record?.id!==id||record.release!==config.release||record.schema!=="domain-1"||!validDomainData(id,record.data))throw Error("Hibás adatkör");
  // A független adatkörök teljes tartalmi ellenőrzése a gyorsítótár előtt történik.
  // A naptár és a hírek közötti hivatkozásokat az együttes összeállítás ellenőrzi.
- if(id==='news')validateNewsLifecycle(record.data);
+ if(id==='news')checkedNews({...config,publicNews:record.data});
  else if(id==='documents')checkedDocumentCenter({...config,documentCenter:record.data});
  else if(id==='media')checkedMediaCenter({...config,mediaCenter:expandMediaCatalog(record.data)});
  recordDataLoad("domain",id,bytes,elapsed);return record;}catch(error){recordDataLoad("domain",id,0,0,false);throw error;}})();
@@ -66,7 +66,7 @@ async function hydrate(config,startup){
   const failed=results.find(r=>r.status==='rejected');if(failed)throw failed.reason;
   const records=Object.fromEntries(results.map(r=>r.value));
   if(!startup)return assembleDomains(config,records);
-  validateNewsLifecycle(records.news.data);
+  checkedNews({...config,publicNews:records.news.data});
   const full={...config,publicNews:records.news.data,home:{...config.home,calendar:records.calendar.data},mediaCenter:expandMediaCatalog(records.media.data)};
   checkedCalendar(full);checkedMediaCenter(full);return full;
  })();

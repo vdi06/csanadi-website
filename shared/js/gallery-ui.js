@@ -1,5 +1,5 @@
-import { element } from "./dom.js?v=4.0";
-import { albumDimensions, mediaGroups, responsiveImageAttributes, premiumAlbumCards } from "./media-data.js?v=4.0";
+import { element } from "./dom.js?v=5.1";
+import { albumDimensions, mediaGroups, responsiveImageAttributes, premiumAlbumCards } from "./media-data.js?v=5.1";
 const el=element;
 export function createAlbumControls(config,platform,change){
   const group=el("div",{className:`${platform}-album-controls media-album-controls`,attributes:{"aria-label":"Albumcsoportok és szűrők"}});
@@ -23,10 +23,12 @@ export function createAlbumControls(config,platform,change){
   return {group,fields,reset};
 }
 export function groupedCards(config,items,shown,groupBy,cardFactory){
-  if(groupBy==="none")return shown.map(item=>cardFactory(item,items.indexOf(item)));
+  const indices=new Map();items.forEach((item,i)=>{if(!indices.has(item))indices.set(item,i);});
+  const index=item=>indices.get(item)??-1;
+  if(groupBy==="none")return shown.map(item=>cardFactory(item,index(item)));
   return mediaGroups(config,shown,groupBy).map(group=>el("section",{className:"media-album-section",attributes:{"aria-label":group.label}},
     el("h3",{className:"media-album-heading",text:`${group.label} · ${group.items.length} kép`}),
-    el("div",{className:"media-album-items"},...group.items.map(item=>cardFactory(item,items.indexOf(item))))));
+    el("div",{className:"media-album-items"},...group.items.map(item=>cardFactory(item,index(item))))));
 }
 export function cardImage(item){return el("img",{attributes:{...responsiveImageAttributes(item),alt:item.alt,loading:"lazy",fetchpriority:"low"}});}
 export function allowLocalMediaEditor(){
@@ -82,5 +84,5 @@ export function createPremiumAlbumShowcase(config,platform,onOpen){
     openAlbum(album);return true;
   }
   wrapper.append(heading,summary,tabs,grid,opened);render();
-  return {wrapper,openById,clear(){active=null;render();},getActive:()=>active,snapshot:()=>({dimension,active:active?{dimension:active.dimension,id:active.id}:null}),restoreState(state){dimension=state.dimension;active=state.active?premiumAlbumCards(config,{dimension:state.active.dimension}).find(a=>a.id===state.active.id)||null:null;render();}};
+  return {wrapper,openById,clear(){active=null;render();},getActive:()=>active,snapshot:()=>({dimension,active:active?{dimension:active.dimension,id:active.id}:null}),restoreState(state){if(!state||typeof state!=="object")return;dimension=Object.hasOwn(labels,state.dimension)?state.dimension:"featured";active=state.active&&["sport","schoolYear","event"].includes(state.active.dimension)?premiumAlbumCards(config,{dimension:state.active.dimension}).find(a=>a.id===state.active.id)||null:null;render();}};
 }

@@ -1,6 +1,6 @@
-import { calendarEntries, validDay, eventLastDay, compareEventStart } from './calendar-data.js?v=4.0';
-import { checkedMediaCenter } from './media-data.js?v=4.0';
-import { budapestToday } from './admission-data.js?v=4.0';
+import { calendarEntries, validDay, eventLastDay, compareEventStart } from './calendar-data.js?v=5.1';
+import { checkedMediaCenter } from './media-data.js?v=5.1';
+import { budapestToday } from './admission-data.js?v=5.1';
 
 const validId=v=>typeof v==='string'&&/^[a-z0-9-]+$/.test(v);
 const safeText=(v,n=2000)=>typeof v==='string'&&v.trim().length>0&&v.length<=n;

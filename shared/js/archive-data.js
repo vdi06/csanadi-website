@@ -1,5 +1,5 @@
-import { orderedSportSuccesses, featuredSportSuccesses } from "./successes-data.js?v=4.0";
-import { searchSportSuccessIds } from "./search-index.js?v=4.0";
+import { orderedSportSuccesses, featuredSportSuccesses } from "./successes-data.js?v=5.1";
+import { searchSportSuccessIds } from "./search-index.js?v=5.1";
 
 const KEY = "csanadi-sports-archive-2.25";
 const defaults = Object.freeze({ query:"", sport:"", year:"", order:"newest", page:1, size:6 });
@@ -71,4 +71,4 @@ export function archiveView(config, rawState) {
 
 /** Export the actual filtered results, not just the current six-item page. Retain the source status. */
 export function archiveExport(view){return view.items.map(x=>({id:x.id,date:x.date,sport:x.sport,result:x.result,competition:x.competition,name:x.name,verified:x.verified===true,source:typeof x.source==='string'?x.source:'',href:x.href}));}
-export function archiveCSV(view){const fields=['id','date','sport','result','competition','name','verified','source','href'];const quote=x=>'"'+String(x??'').replace(/^[\s\u0000-\u001f]*[=+@-]/,m=>"'"+m).replace(/"/g,'""')+'"';return '\ufeff'+['Azonosító;Dátum;Sportág;Eredmény;Verseny;Név;Ellenőrzött;Forrás;Hivatkozás',...archiveExport(view).map(x=>fields.map(k=>quote(x[k])).join(';'))].join('\r\n')+'\r\n';}
+export function archiveCSV(view){const fields=['id','date','sport','result','competition','name','verified','source','href'];const quote=x=>'"'+String(x??'').replace(/^(?:[\s\u0000-\u001f]*[=+@＝＋＠－-]|[\t\r\n])/,m=>"'"+m).replace(/"/g,'""')+'"';return '\ufeff'+['Azonosító;Dátum;Sportág;Eredmény;Verseny;Név;Ellenőrzött;Forrás;Hivatkozás',...archiveExport(view).map(x=>fields.map(k=>quote(x[k])).join(';'))].join('\r\n')+'\r\n';}

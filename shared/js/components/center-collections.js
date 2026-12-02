@@ -8,8 +8,8 @@ export function centerOffset(left,right,start,end){
  return Math.abs(dx)<1?0:Math.round(dx*100)/100;
 }
 export function mountCenteredCollections(root=document.body){
- const offsets=new WeakMap(),observed=new Set();let frame=0,stopped=false;
- const clear=node=>{if(offsets.has(node)){node.style.removeProperty('--collection-center-x');node.removeAttribute('data-centered-item');offsets.delete(node);}};
+ const offsets=new WeakMap(),observed=new Set(),managed=new Set();let frame=0,stopped=false;
+ const clear=node=>{if(offsets.has(node)){node.style.removeProperty('--collection-center-x');node.removeAttribute('data-centered-item');offsets.delete(node);managed.delete(node);}};
  const schedule=()=>{if(!stopped&&!frame)frame=requestAnimationFrame(run);};
  const resize=new ResizeObserver(schedule);
  function run(){
@@ -17,11 +17,11 @@ export function mountCenteredCollections(root=document.body){
   const grids=[...root.querySelectorAll(selector)];const current=new Set(grids);
   for(const old of observed)if(!current.has(old)){resize.unobserve(old);observed.delete(old);}
   // Read all geometry before writing, avoiding per-item forced reflow.
-  const writes=[];
+  const writes=[],currentChildren=new Set();
   for(const grid of grids){
    if(!observed.has(grid)){resize.observe(grid);observed.add(grid);}
    const style=getComputedStyle(grid),bounds=grid.getBoundingClientRect();
-   const children=[...grid.children];
+   const children=[...grid.children];for(const child of children)currentChildren.add(child);
    if(!bounds.width||!bounds.height||!['grid','inline-grid'].includes(style.display)||style.gridAutoFlow.includes('column')){for(const child of children)if(offsets.has(child))writes.push([child,0]);continue;}
    const start=bounds.left+(parseFloat(style.borderLeftWidth)||0)+(parseFloat(style.paddingLeft)||0);
    const end=bounds.right-(parseFloat(style.borderRightWidth)||0)-(parseFloat(style.paddingRight)||0);
@@ -37,7 +37,8 @@ export function mountCenteredCollections(root=document.body){
    }
    for(const row of rows){const l=Math.min(...row.items.map(b=>b.left)),r=Math.max(...row.items.map(b=>b.right));const dx=centerOffset(l,r,start,end);for(const box of row.items)writes.push([box.node,dx]);}
   }
-  for(const [node,dx] of writes){if(dx){if(offsets.get(node)===dx)continue;offsets.set(node,dx);node.style.setProperty('--collection-center-x',`${dx}px`);node.setAttribute('data-centered-item','');}else clear(node);}
+  for(const node of managed)if(!currentChildren.has(node))clear(node);
+  for(const [node,dx] of writes){if(dx){if(offsets.get(node)===dx)continue;offsets.set(node,dx);managed.add(node);node.style.setProperty('--collection-center-x',`${dx}px`);node.setAttribute('data-centered-item','');}else clear(node);}
  }
  const cleanStyle=s=>(s||'').replace(/--collection-center-x\s*:[^;]+;?/g,'').trim();
  const relevant=record=>{
@@ -51,5 +52,5 @@ export function mountCenteredCollections(root=document.body){
  mutation.observe(root,{childList:true,subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['class','hidden','open','aria-hidden','data-view','data-widget-size','style']});
  mutation.observe(document.documentElement,{attributes:true,attributeFilter:['data-layout-family','data-layout-profile','data-layout-presentation-orientation']});
  window.addEventListener('resize',schedule);document.addEventListener('toggle',schedule,true);document.addEventListener('load',schedule,true);document.fonts?.ready.then(schedule);schedule();
- return ()=>{stopped=true;cancelAnimationFrame(frame);mutation.disconnect();resize.disconnect();window.removeEventListener('resize',schedule);document.removeEventListener('toggle',schedule,true);document.removeEventListener('load',schedule,true);root.querySelectorAll('[data-centered-item]').forEach(clear);};
+ return ()=>{stopped=true;cancelAnimationFrame(frame);mutation.disconnect();resize.disconnect();window.removeEventListener('resize',schedule);document.removeEventListener('toggle',schedule,true);document.removeEventListener('load',schedule,true);for(const node of managed)clear(node);};
 }

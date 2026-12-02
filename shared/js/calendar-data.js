@@ -1,5 +1,5 @@
 /** Közös, adatvezérelt tanévnaptár. A newsRef a már meglévő hírt használja. */
-import {newsVisible,budapestDay} from "./data/news-lifecycle.js?v=4.0";
+import {newsVisible,budapestDay} from "./data/news-lifecycle.js?v=5.1";
 const isoPattern = /^\d{4}-\d{2}-\d{2}$/;
 
 export function validDay(date) {
@@ -96,7 +96,11 @@ export function budapestUTC(date,time){
 }
 /** A validált naptár és az ICS ugyanazt az időintervallumot számolja. */
 export function eventUTCInterval(event){
+ if(!event||!validDay(event.date)||event.endDate!=null&&(!validDay(event.endDate)||event.endDate<event.date))throw Error('Érvénytelen eseménydátum.');
  const match=parseEventTime(event.time);if(!match)return null;
+ // A többnapos, időponthoz kötött eseményhez záró időpont is kell.
+ // Enélkül a naptár több napot, az ICS viszont csak egy kezdőpontot jelölne.
+ if(!match.end&&event.endDate!=null&&event.endDate!==event.date)throw Error('Többnapos időpontos eseményhez záró időpont szükséges.');
  const start=budapestUTC(event.date,match.start);let end=null;
  if(match.end){const finishDate=finishDay(event,match);end=budapestUTC(finishDate,match.end);if(end<=start)throw Error('Az esemény vége nem későbbi a kezdésénél.');}
  return {start,end};
@@ -115,6 +119,7 @@ export function checkedCalendar(config) {
     throw new Error("Hiányos tanévnaptár-megjelenítési adat.");
   }
   const months = schoolMonths(calendar);
+  if(months.some(month=>!validDay(month+"-01"))||!validDay(lastSchoolDay(calendar)))throw Error("A tanévnaptár kívül esik az ábrázolható dátumtartományon.");
   const ids = new Set();
   for (const event of calendar.events) {
     if (!event || typeof event.id!=="string" || !/^[a-z0-9-]+$/.test(event.id) || ids.has(event.id)) throw new Error("Ismétlődő vagy hibás eseményazonosító.");
@@ -139,7 +144,9 @@ export function checkedCalendar(config) {
   const occurrenceIds=new Set(ids);
   for(const event of calendar.events){
     if(event.status!==undefined&&!['cancelled','scheduled','confirmed','tentative'].includes(event.status))throw Error('Hibás eseményállapot: '+event.id);
-    for(const occurrence of recurringEvents(event,lastSchoolDay(calendar))){eventUTCInterval(occurrence);if(occurrence.id!==event.id){if(occurrenceIds.has(occurrence.id))throw Error('Ismétlődő eseményütközés: '+occurrence.id);occurrenceIds.add(occurrence.id);}}
+    // A sorozat alaprekordja akkor is érvényes legyen, ha minden előfordulása kivétel.
+    eventUTCInterval(event);
+    for(const occurrence of recurringEvents(event,lastSchoolDay(calendar))){if(occurrence!==event)eventUTCInterval(occurrence);if(occurrence.id!==event.id){if(occurrenceIds.has(occurrence.id))throw Error('Ismétlődő eseményütközés: '+occurrence.id);occurrenceIds.add(occurrence.id);}}
   }
   return calendar;
 }
@@ -150,7 +157,7 @@ const sameCalendarContext=(a,b)=>a.length===b.length&&a.every((value,i)=>value==
 export function calendarEntries(config, day=budapestDay()) {
   if(!validDay(day))throw Error("Érvénytelen vizsgált nap.");
   const cached=cachedEntries.get(config),context=calendarContext(config);
-  if (config.__staticContent === true && cached?.day===day && sameCalendarContext(cached.context,context)) return cached.entries;
+  if (config.__staticContent === true && cached?.day===day && sameCalendarContext(cached.context,context)) return structuredClone(cached.entries);
   const calendar = checkedCalendar(config);
   const news = new Map((Array.isArray(config.publicNews)?config.publicNews:[]).map((record) => [record.id, record]));
   const entries = calendar.events.flatMap(event=>recurringEvents(event,lastSchoolDay(calendar))).filter(event=>!event.newsRef||newsVisible(news.get(event.newsRef),day)).map((event) => {
@@ -163,8 +170,8 @@ export function calendarEntries(config, day=budapestDay()) {
       categoryLabel: calendar.categories[event.category]
     };
   });
-  if (config.__staticContent === true) cachedEntries.set(config, {day,entries,context});
-  return entries;
+  if (config.__staticContent === true) cachedEntries.set(config, {day,entries:structuredClone(entries),context});
+  return structuredClone(entries);
 }
 
 export function eventDuration(event) {
@@ -198,8 +205,13 @@ function buildDayIndex(entries) {
 /** Egyszer indexelt napi lekérés: a 12×42 napcellához nincs újra 88-as teljes szűrés. */
 export function eventsOnDay(entries, day) {
   if (!Array.isArray(entries)) return [];
-  if (!indexedDays.has(entries)) indexedDays.set(entries, buildDayIndex(entries));
-  return indexedDays.get(entries).get(day) ?? [];
+  // Mutable input arrays can be edited in place by an offline editor or consumer.
+  // Only rebuild the expensive day expansion when a scheduling field changes.
+  let indexed=indexedDays.get(entries);
+  if(!indexed||indexed.snapshot.length!==entries.length||entries.some((e,i)=>{const s=indexed.snapshot[i];return e!==s[0]||e.date!==s[1]||e.endDate!==s[2]||e.time!==s[3]||e.category!==s[4];})){
+    indexed={snapshot:entries.map(e=>[e,e.date,e.endDate,e.time,e.category]),days:buildDayIndex(entries)};indexedDays.set(entries,indexed);
+  }
+  return [...(indexed.days.get(day) ?? [])];
 }
 
 export function periodsInMonth(entries, month) {
@@ -213,4 +225,9 @@ export function eventById(config, id) {
 }
 
 
-export function addDayForExport(date){return new Date(Date.parse(date+"T00:00:00Z")+86400000).toISOString().slice(0,10);}
+export function addDayForExport(date){
+ if(!validDay(date))throw Error('Érvénytelen eseménydátum.');
+ const next=new Date(Date.parse(date+"T00:00:00Z")+86400000).toISOString().split('T')[0];
+ if(!validDay(next))throw Error('A következő nap kívül esik az ábrázolható dátumtartományon.');
+ return next;
+}

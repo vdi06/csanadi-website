@@ -1,7 +1,7 @@
-import {createGateState,gateTransition,portableFamily,resolveGateChoice,defaultMode} from "./state/gate-policy.js?v=4.0";
-import {trapTab} from "./focus.js?v=4.0";
-import {dataSaving,layoutNow,physicalDeviceFamily,updatePreference} from "./layout-controller.js?v=4.0";
-import { element, crest, schoolDisplayNames } from "./dom.js?v=4.0";
+import {createGateState,gateTransition,portableFamily,resolveGateChoice,defaultMode} from "./state/gate-policy.js?v=5.1";
+import {trapTab} from "./focus.js?v=5.1";
+import {dataSaving,layoutNow,physicalDeviceFamily,updatePreference} from "./layout-controller.js?v=5.1";
+import { element, crest, schoolDisplayNames } from "./dom.js?v=5.1";
 
 const NS = "http://www.w3.org/2000/svg";
 const DOOR_SHAPE = "M 6 78 C 37 48 76 17 140 12 C 204 17 243 48 274 78 L 274 510 Q 274 514 269 514 L 11 514 Q 6 514 6 510 Z";
@@ -87,16 +87,20 @@ export function mountGate(root, config, platform, enter) {
   const decoded = frames.map(async (picture, index) => {
     try {
       await decodeImage(picture);
+      if (destroyed) return;
       available[index] = true;
     } catch {
+      if (destroyed) return;
       if (platform === "desktop" || compact) {
         picture.src = imagePath(index, true);
         try {
           await decodeImage(picture);
+          if (destroyed) return;
           available[index] = true;
           return;
         } catch { /* Az előző használható képkocka marad. */ }
       }
+      if (destroyed) return;
       console.warn(`[Csanádi kapu] Nem tölthető be a(z) ${index}. képkocka.`);
     }
   });

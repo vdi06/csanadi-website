@@ -1,6 +1,6 @@
-import {attachWindowTools} from "./components/window-tools30.js?v=4.0";
-import { element } from "./dom.js?v=4.0";
-import { responsiveImageAttributes, canDownloadMedia } from "./media-data.js?v=4.0";
+import {attachWindowTools} from "./components/window-tools30.js?v=5.1";
+import { element } from "./dom.js?v=5.1";
+import { responsiveImageAttributes, canDownloadMedia } from "./media-data.js?v=5.1";
 /** Natív képnéző: billentyűzet, simítás, valódi kétujjas nagyítás és egyujjas panorámázás. */
 export function createGalleryDialog(scope, platform) {
   const el=element;
@@ -28,6 +28,7 @@ export function createGalleryDialog(scope, platform) {
     el("div",{className:"media-dialog-stage"},prev,viewport,next),
     el("div",{className:"media-dialog-details"},title,description,source,imageStatus,related,download,share)));
   scope.append(dialog);const windowTools=attachWindowTools(dialog,dialog.querySelector(".media-dialog-toolbar"),{kind:"gallery"});
+  let destroyed=false;
   let items=[],index=0,restore=null,themeObserver=null,scale=1,x=0,y=0;
   let gesture=null,lastTap=null,lastTouchAt=0,mouseDrag=null;
   const themeHost=()=>scope.closest(".desktop-home,.mobile-home");
@@ -85,7 +86,7 @@ export function createGalleryDialog(scope, platform) {
     }
   }
   function show(data,selected,focusEl){
-    if(!data.length)return;
+    if(destroyed||!Array.isArray(data)||!data.length)return;
     items=data.slice();index=Math.max(0,Math.min(items.length-1,Number.isInteger(selected)?selected:0));
     restore=focusEl||(dialog.open?restore:document.activeElement);watchTheme();display();
     if(typeof dialog.showModal==="function"){
@@ -173,5 +174,5 @@ export function createGalleryDialog(scope, platform) {
     if(ev.touches.length===0)gesture=null;
   },{passive:true});
   viewport.addEventListener("touchcancel",()=>{gesture=null;lastTap=null;},{passive:true});
-  return {dialog,show,close,snapshot:()=>dialog.open?{id:items[index]?.id,scale,x,y}:null,restoreState(state,data,trigger){const i=data.findIndex(item=>item.id===state.id);if(i>=0){show(data,i,trigger);setZoom(state.scale,state.x,state.y);}},destroy(){windowTools.destroy();themeObserver?.disconnect();close();dialog.remove();}};
+  return {dialog,show,close,snapshot:()=>dialog.open?{id:items[index]?.id,scale,x,y}:null,restoreState(state,data,trigger){if(destroyed||!state||typeof state.id!=="string"||!Array.isArray(data))return;const i=data.findIndex(item=>item.id===state.id);if(i>=0){show(data,i,trigger);setZoom(state.scale,state.x,state.y);}},destroy(){if(destroyed)return;destroyed=true;windowTools.destroy();themeObserver?.disconnect();close();dialog.remove();}};
 }

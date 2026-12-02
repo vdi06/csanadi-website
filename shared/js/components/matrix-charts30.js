@@ -1,12 +1,12 @@
-import {element as el} from '../dom.js?v=4.0';
-import {downloadLocal} from './local-files.js?v=4.0';
-import {createDataTable} from './data-table30.js?v=4.0';
-import {schoolYear} from './number-model.js?v=4.0';
+import {element as el} from '../dom.js?v=5.1';
+import {downloadLocal} from './local-files.js?v=5.1';
+import {createDataTable} from './data-table30.js?v=5.1';
+import {schoolYear,compareSchoolYears} from './number-model.js?v=5.1';
 export const MATRIX_TYPES=Object.freeze({grouped:'Csoportosított oszlopdiagram',stacked:'Halmozott oszlopdiagram',scatter:'Pontdiagram',radar:'Radardiagram',heatmap:'Hőtérkép',timeline:'Idővonaldiagram',combined:'Kombinált diagram'});
 const pal=['#7fa9de','#e3b65e','#6dc3b0','#d3a6e2','#e99378','#b8c979'];
 const fmt=v=>new Intl.NumberFormat('hu-HU',{maximumFractionDigits:2}).format(v);
 /** Counts refer to records in the filtered collection, not actual institution totals. Missing years are not synthesized. */
-export function sportsMatrix(records){const valid=(Array.isArray(records)?records:[]).filter(r=>r&&schoolYear(r.date)&&typeof r.sport==='string'&&r.sport.trim());const years=[...new Set(valid.map(r=>schoolYear(r.date)))].sort();const sports=[...new Set(valid.map(r=>r.sport))].sort((a,b)=>a.localeCompare(b,'hu'));const counts=new Map();for(const r of valid){const key=JSON.stringify([schoolYear(r.date),r.sport]);counts.set(key,(counts.get(key)||0)+1);}const rows=years.flatMap(year=>sports.map(sport=>({id:JSON.stringify([year,sport]),year,sport,count:counts.get(JSON.stringify([year,sport]))||0})));return {years,sports,rows,records:valid};}
+export function sportsMatrix(records){const valid=(Array.isArray(records)?records:[]).filter(r=>r&&schoolYear(r.date)&&typeof r.sport==='string'&&r.sport.trim());const years=[...new Set(valid.map(r=>schoolYear(r.date)))].sort(compareSchoolYears);const sports=[...new Set(valid.map(r=>r.sport))].sort((a,b)=>a.localeCompare(b,'hu'));const counts=new Map();for(const r of valid){const key=JSON.stringify([schoolYear(r.date),r.sport]);counts.set(key,(counts.get(key)||0)+1);}const rows=years.flatMap(year=>sports.map(sport=>({id:JSON.stringify([year,sport]),year,sport,count:counts.get(JSON.stringify([year,sport]))||0})));return {years,sports,rows,records:valid};}
 // Keep time-based graphics bounded; use the same interval groups in the table/export.
 const DAY=86400000;
 export function temporalGroups(matrix){if(!matrix.records.length)return {lo:null,hi:null,days:1,groups:[]};const daily=new Map();let lo=Infinity,hi=-Infinity;for(const r of matrix.records){const time=Date.parse(r.date+'T00:00:00Z');lo=Math.min(lo,time);hi=Math.max(hi,time);const id=JSON.stringify([r.date,r.sport]);const g=daily.get(id)||{id,period:r.date,sport:r.sport,count:0,time};g.count++;daily.set(id,g);}let groups=daily,days=1;if(daily.size>600){const slots=Math.max(1,Math.floor(600/Math.max(1,matrix.sports.length)));days=Math.max(1,Math.ceil(((hi-lo)/DAY+1)/slots));groups=new Map();for(const r of daily.values()){const start=lo+Math.floor((r.time-lo)/(days*DAY))*days*DAY,end=Math.min(hi,start+(days-1)*DAY),period=new Date(start).toISOString().slice(0,10)+' – '+new Date(end).toISOString().slice(0,10),id=JSON.stringify([period,r.sport]);const g=groups.get(id)||{id,period,sport:r.sport,count:0,time:start};g.count+=r.count;groups.set(id,g);}}return {lo,hi,days,groups:[...groups.values()].sort((a,b)=>a.time-b.time||a.sport.localeCompare(b.sport,'hu'))};}

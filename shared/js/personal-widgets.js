@@ -1,15 +1,18 @@
-import {createPersonalDashboard} from "./components/personal-dashboard30.js?v=4.0";
-import {getPersonal,patchPersonal} from './state/personal-preferences.js?v=4.0';
-import {fold as norm} from "./components/search-text.js?v=4.0";
-import {downloadLocal,importLocalJSON} from "./components/local-files.js?v=4.0";
-import { reservedWidgetPages } from "./carousel-data.js?v=4.0";
-import { element as el } from './dom.js?v=4.0';
-import { recommendationPreview } from './recommendations.js?v=4.0';
-import { menuPageHref } from './menu-data.js?v=4.0';
-import { openContentDialog } from './content-expansion.js?v=4.0';
+import {createPersonalDashboard} from "./components/personal-dashboard30.js?v=5.1";
+import {getPersonal,patchPersonal} from './state/personal-preferences.js?v=5.1';
+import {fold as norm} from "./components/search-text.js?v=5.1";
+import {downloadLocal,importLocalJSON} from "./components/local-files.js?v=5.1";
+import { reservedWidgetPages } from "./carousel-data.js?v=5.1";
+import { element as el } from './dom.js?v=5.1';
+import { recommendationPreview } from './recommendations.js?v=5.1';
+import { menuPageHref } from './menu-data.js?v=5.1';
+import { openContentDialog } from './content-expansion.js?v=5.1';
 
 const storageKey='csanadi.personal-widgets.v1';
-let memorySelection=null, memorySizes=null, memoryGrouped=null, unsaved=false;
+const widgetPending=new WeakMap(),widgetWithoutStore=new Map();
+function browserStore(){try{return globalThis.localStorage;}catch{return undefined;}}
+function widgetMemory(store){if(!store)return widgetWithoutStore;let m=widgetPending.get(store);if(!m){m=new Map();widgetPending.set(store,m);}return m;}
+export function clearWidgetMemory(store){widgetMemory(store).clear();}
 const sizesKey='csanadi.personal-widget-sizes.v1';
 export function cleanWidgetSizes(value,allowed){return Object.fromEntries([...allowed].filter(id=>value&&Object.hasOwn(value,id)&&['wide','compact','full'].includes(value[id])).map(id=>[id,value[id]]));}
 const button=(text,label,action,cls='personal-widget-action')=>el('button',{text,className:cls,attributes:{type:'button','aria-label':label,'data-action':action}});
@@ -20,21 +23,28 @@ export function widgetCatalog(config){
  return groups.map(g=>({...g,items:g.items.filter(p=>!excluded.has(p.id))})).filter(g=>g.items.length);
 }
 export function cleanWidgetSelection(value,allowed,max){return Array.isArray(value)?[...new Set(value.filter(id=>typeof id==='string'&&allowed.has(id)))].slice(0,max):null;}
+export function readWidgetPreferences(config,store=browserStore()){
+ const data=config.home.widgets,allowed=new Set(widgetCatalog(config).flatMap(g=>g.items.map(p=>p.id))),pending=widgetMemory(store);
+ let storageFailed=pending.size>0;
+ const read=(key,fallback)=>{if(pending.has(key))return pending.get(key);let raw;try{raw=store.getItem(key);}catch{storageFailed=true;return fallback;}try{return raw===null?fallback:JSON.parse(raw);}catch{return fallback;}};
+ const defaults=cleanWidgetSelection(data.defaults,allowed,data.maxItems)||[];
+ const selection=cleanWidgetSelection(read(storageKey,defaults),allowed,data.maxItems)??defaults,sizes=cleanWidgetSizes(read(sizesKey,{}),allowed),grouped=read('csanadi.widget-grouped.v1',false)===true;
+ return {selection,sizes,grouped,storageFailed};
+}
+export function saveWidgetPreferences(value,store=browserStore()){
+ const pending=widgetMemory(store);let ok=true;
+ for(const [key,data] of [[storageKey,[...value.selection]],[sizesKey,{...value.sizes}],['csanadi.widget-grouped.v1',value.grouped===true]])try{store.setItem(key,JSON.stringify(data));pending.delete(key);}catch{pending.set(key,data);ok=false;}
+ return ok;
+}
 export function createPersonalWidgets(config,holdForReading,platform="desktop"){
  const data=config.home.widgets,groups=widgetCatalog(config),catalog=new Map(groups.flatMap(g=>g.items.map(p=>[p.id,p]))),allowed=new Set(catalog.keys());
  let personal=getPersonal(config); const defaults=cleanWidgetSelection(data.defaults,allowed,data.maxItems)||[];
- let editing=false,storageFailed=false,selection,sizes={},grouped=false,dragId=null,rendering=false;try{grouped=localStorage.getItem("csanadi.widget-grouped.v1")==="true";}catch{}
- if(memoryGrouped!==null)grouped=memoryGrouped;
- try{sizes=cleanWidgetSizes(JSON.parse(localStorage.getItem(sizesKey)||"{}"),allowed);}catch{}
- if(memorySizes)sizes=cleanWidgetSizes(memorySizes,allowed);
- try{const raw=localStorage.getItem(storageKey);try{selection=raw===null?null:cleanWidgetSelection(JSON.parse(raw),allowed,data.maxItems);}catch{selection=null;}}catch{storageFailed=true;}
- if(unsaved){selection=cleanWidgetSelection(memorySelection,allowed,data.maxItems);storageFailed=true;
-  if(selection!==null)try{localStorage.setItem(storageKey,JSON.stringify(selection));storageFailed=false;unsaved=false;}catch{}
- }
- selection=selection??cleanWidgetSelection(memorySelection,allowed,data.maxItems)??[...defaults];
- // A migráció a mentett, immár foglalt oldalakat is eltávolítja.
- if (!storageFailed) {try {const raw=localStorage.getItem(storageKey);if(raw!==null&&raw!==JSON.stringify(selection))localStorage.setItem(storageKey,JSON.stringify(selection));}catch{storageFailed=true;unsaved=true;}}
- memorySelection=[...selection];
+ const initial=readWidgetPreferences(config);let editing=false,storageFailed=initial.storageFailed,selection=initial.selection,sizes=initial.sizes,grouped=initial.grouped,dragId=null,rendering=false,destroyed=false;
+ // A korábbi munkamenet sikertelen mentéseit újrapróbáljuk, az aktuális
+ // tároló sikeresen mentett mezőit nem írjuk felül régi memóriaértékkel.
+ const store=browserStore(),pending=widgetMemory(store);for(const [key,value] of pending)try{store.setItem(key,JSON.stringify(value));pending.delete(key);}catch{}
+ if(initial.storageFailed&&store&&pending.size===0)try{store.getItem(storageKey);storageFailed=false;}catch{}
+ if(!storageFailed)try{const raw=store.getItem(storageKey);if(raw!==null&&raw!==JSON.stringify(selection))store.setItem(storageKey,JSON.stringify(selection));}catch{pending.set(storageKey,[...selection]);storageFailed=true;}
  const status=el('p',{className:'personal-widget-status',attributes:{role:'status','aria-live':'polite'}});
  const edit=button('Szerkesztés','Saját oldalak szerkesztése','edit');
  const grid=el('div',{className:'personal-widget-grid'});
@@ -44,10 +54,10 @@ export function createPersonalWidgets(config,holdForReading,platform="desktop"){
  const reset=button('Alapértelmezett visszaállítása','Alapértelmezett widgetek visszaállítása','reset');
  const exp=button('Oldalválogatás exportálása','Oldalválogatás exportálása','export'),imp=el('input',{attributes:{type:'file',accept:'.json,application/json','aria-label':'Oldalválogatás importálása'}});
  exp.addEventListener('click',()=>downloadLocal('csanadi-sajat-oldalak.json',JSON.stringify({schema:'widgets-3',selection,sizes,grouped,heights:personal.heights,widths:personal.widths,groups:personal.groups,groupOrder:personal.groupOrder},null,2)));
- imp.addEventListener('change',async()=>{try{const record=await importLocalJSON(imp.files[0]);const cleaned=cleanWidgetSelection(record.selection,allowed,data.maxItems);if(!['widgets-1','widgets-2','widgets-3'].includes(record.schema)||!cleaned||cleaned.length!==record.selection.length)throw Error('A fájl nem engedélyezett, ismételt vagy túl sok oldalt tartalmaz.');selection=cleaned;sizes=cleanWidgetSizes(record.sizes,allowed);grouped=record.grouped===true;if(record.schema==='widgets-3'){patchPersonal(config,p=>{for(const key of ['heights','widths','groups','groupOrder'])p[key]=record[key]||(key==='groupOrder'?[]:{});});personal=getPersonal(config);}persist();render();announce('Oldalválogatás importálva.');}catch(e){announce('Importálás sikertelen: '+e.message);}finally{imp.value='';}});
+ imp.addEventListener('change',async()=>{try{const record=await importLocalJSON(imp.files[0]);if(destroyed)return;const cleaned=cleanWidgetSelection(record.selection,allowed,data.maxItems);if(!['widgets-1','widgets-2','widgets-3'].includes(record.schema)||!cleaned||cleaned.length!==record.selection.length)throw Error('A fájl nem engedélyezett, ismételt vagy túl sok oldalt tartalmaz.');selection=cleaned;sizes=cleanWidgetSizes(record.sizes,allowed);grouped=record.grouped===true;if(record.schema==='widgets-3'){patchPersonal(config,p=>{for(const key of ['heights','widths','groups','groupOrder'])p[key]=record[key]||(key==='groupOrder'?[]:{});});personal=getPersonal(config);}persist();render();announce('Oldalválogatás importálva.');}catch(e){if(!destroyed)announce('Importálás sikertelen: '+e.message);}finally{imp.value='';}});
  const grouping=el('input',{attributes:{type:'checkbox'}});grouping.checked=grouped;grouping.addEventListener('change',()=>{grouped=grouping.checked;persist();render();});const manage=el('div',{className:'personal-widget-manage'},el('p',{text:'Adj hozzá oldalt, töröld a nem használtakat, vagy mozgasd őket a nyilakkal. A módosítások automatikusan mentődnek. A többi fő fül oldalai nem választhatók.'}),el('div',{className:'personal-widget-fields'},search,select,add),el('label',{},grouping,el('span',{text:'Csoportosítás témakör szerint'})),reset,el("div",{className:"utility-actions"},exp,el("label",{},el("span",{text:"Oldalválogatás importálása"}),imp)));
  const section=el('section',{className:'personal-widgets',attributes:{'aria-label':data.title}},el('div',{className:'personal-widget-heading'},el('div',{},el('h2',{text:data.title}),el('p',{text:data.intro})),edit),manage,status,grid);
- function persist(){memorySelection=[...selection];memorySizes={...sizes};memoryGrouped=grouped;try{localStorage.setItem(storageKey,JSON.stringify(selection));localStorage.setItem(sizesKey,JSON.stringify(sizes));localStorage.setItem("csanadi.widget-grouped.v1",String(grouped));storageFailed=false;unsaved=false;}catch{storageFailed=true;unsaved=true;}holdForReading();}
+ function persist(){storageFailed=!saveWidgetPreferences({selection,sizes,grouped});holdForReading();}
  function announce(message=''){status.textContent=[message,`${selection.length} / ${data.maxItems} oldal`,storageFailed?'A böngésző tárhelye nem elérhető; a változás csak ebben a munkamenetben marad meg.':''].filter(Boolean).join(' · ');}
  function choices(){const prev=select.value,words=norm(search.value).split(/\s+/).filter(Boolean);select.replaceChildren();for(const g of groups){const opt=el('optgroup',{attributes:{label:g.label}});for(const p of g.items){if(selection.includes(p.id)||!words.every(w=>norm(p.title+' '+g.label).includes(w)))continue;opt.append(el('option',{text:p.title,attributes:{value:p.id}}));}if(opt.children.length)select.append(opt);}if([...select.options].some(o=>o.value===prev))select.value=prev;select.disabled=!select.options.length||selection.length>=data.maxItems;add.disabled=select.disabled;if(!select.options.length)select.append(el('option',{text:'Nincs hozzáadható találat',attributes:{value:''}}));}
  function preview(id,trigger){holdForReading();const p=catalog.get(id),v=recommendationPreview(config,id);if(!v)return;openContentDialog({title:p.title,trigger,views:[()=>el('div',{className:'personal-widget-preview'},el('p',{className:'content-kicker',text:p.group}),el('p',{text:v.intro}),el('ul',{},...v.highlights.map(h=>el('li',{text:h}))),el('a',{className:'content-action',text:'Teljes oldal megnyitása',attributes:{href:menuPageHref(id)}}))]});}
@@ -67,5 +77,5 @@ export function createPersonalWidgets(config,holdForReading,platform="desktop"){
 }finally{rendering=false;}
  }
  edit.addEventListener('click',()=>{editing=!editing;holdForReading();render();if(editing)search.focus({preventScroll:true});});search.addEventListener('input',choices);add.addEventListener('click',()=>{const id=select.value;if(!allowed.has(id)||selection.includes(id)||selection.length>=data.maxItems)return;selection.push(id);persist();render();announce(`${catalog.get(id).title} hozzáadva`);search.focus({preventScroll:true});});reset.addEventListener('click',()=>{selection=[...defaults];sizes={};grouped=false;persist();render();announce('Alapértelmezett widgetek visszaállítva');});
- const dashboard=createPersonalDashboard(config,platform,holdForReading);section.append(dashboard.root);section.dataset.adaptiveState='widgets';section.adaptiveSnapshot=()=>({selection:[...selection],sizes:{...sizes},grouped,editing,query:search.value,selected:select.value});section.adaptiveRestore=state=>{selection=cleanWidgetSelection(state.selection,allowed,data.maxItems)||defaults;sizes=cleanWidgetSizes(state.sizes,allowed);grouped=state.grouped===true;editing=state.editing;search.value=state.query;render();if([...select.options].some(o=>o.value===state.selected))select.value=state.selected;};render();return {section,activate:()=>dashboard.activate(),isOpen:()=>editing||dashboard.isOpen()||Boolean(document.querySelector('dialog[open]')),destroy(){dashboard.destroy();}};
+ const dashboard=createPersonalDashboard(config,platform,holdForReading);section.append(dashboard.root);section.dataset.adaptiveState='widgets';section.adaptiveSnapshot=()=>({selection:[...selection],sizes:{...sizes},grouped,editing,query:search.value,selected:select.value});section.adaptiveRestore=state=>{selection=cleanWidgetSelection(state.selection,allowed,data.maxItems)||defaults;sizes=cleanWidgetSizes(state.sizes,allowed);grouped=state.grouped===true;editing=state.editing;search.value=state.query;render();if([...select.options].some(o=>o.value===state.selected))select.value=state.selected;};render();return {section,activate:()=>dashboard.activate(),isOpen:()=>editing||dashboard.isOpen()||Boolean(document.querySelector('dialog[open]')),destroy(){if(destroyed)return;destroyed=true;dashboard.destroy();}};
 }

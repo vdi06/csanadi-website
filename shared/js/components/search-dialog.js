@@ -1,11 +1,11 @@
-import {ensureDocuments} from "../data/domain-loader.js?v=4.0";
-import {currentMenuLocation} from './wayfinding.js?v=4.0';
-import {highlightText} from "./search-text.js?v=4.0";
-import { element } from "../dom.js?v=4.0";
-import { trapTab } from "../focus.js?v=4.0";
-import { isolateModal } from "../modal.js?v=4.0";
-import { searchSiteResults, prepareSearchIndex, searchIndexReady } from "../search-index.js?v=4.0";
-import { filterSearchItems, navLink, searchItems } from "../shell.js?v=4.0";
+import {ensureDocuments} from "../data/domain-loader.js?v=5.1";
+import {currentMenuLocation} from './wayfinding.js?v=5.1';
+import {highlightText} from "./search-text.js?v=5.1";
+import { element } from "../dom.js?v=5.1";
+import { trapTab } from "../focus.js?v=5.1";
+import { isolateModal } from "../modal.js?v=5.1";
+import { searchSiteResults, prepareSearchIndex, searchIndexReady } from "../search-index.js?v=5.1";
+import { filterSearchItems, navLink, searchItems } from "../shell.js?v=5.1";
 
 /** One shared Spotlight implementation; platform-specific CSS and IDs are selected at mount. */
 export function createSearchDialog(platform, config, trigger, beforeOpen = () => {}) {
@@ -177,6 +177,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     if (restoreFocus) trigger.focus({ preventScroll: true });
   }
   function open() {
+    if (destroyed || !overlay.hidden) return;
     beforeOpen();
     if (destroyed || !overlay.hidden) return;
     indexFailed=false;
@@ -202,7 +203,8 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     const firstNew=searchResults.querySelectorAll('a[href]')[oldLimit];
     (firstNew||(!loadMore.hidden?loadMore:searchInput)).focus();});
   const shortcut=event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"&&![...document.querySelectorAll("dialog[open],[role=dialog][aria-modal=true]")].some(node=>node.getClientRects().length&&!node.closest("[hidden]"))){event.preventDefault();open();}};document.addEventListener("keydown",shortcut);
-  trigger.addEventListener("click", () => overlay.hidden ? open() : close());
+  const toggle=()=>overlay.hidden ? open() : close();
+  trigger.addEventListener("click",toggle);
   closeButton.addEventListener("click", () => close());
   backdrop.addEventListener("click", () => close());
   searchDialog.addEventListener("keydown", (event) => {
@@ -220,5 +222,5 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     if(target?.startsWith('#/')&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();close(false);location.hash=target;}
     else close(false);
   });
-  overlay.dataset.adaptiveState='search';overlay.adaptiveSnapshot=()=>({query:searchInput.value,category:activeCategory,limit:visibleLimit,open:!overlay.hidden,start:searchInput.selectionStart,end:searchInput.selectionEnd});overlay.adaptiveRestore=(state)=>{searchInput.value=state.query;activeCategory=state.category;visibleLimit=state.limit;if(state.open){open();try{searchInput.setSelectionRange(state.start,state.end);}catch{}}};return { overlay, close, destroy: () => {destroyed=true;document.removeEventListener("keydown",shortcut);close(false);} };
+  overlay.dataset.adaptiveState='search';overlay.adaptiveSnapshot=()=>({query:searchInput.value,category:activeCategory,limit:visibleLimit,open:!overlay.hidden,start:searchInput.selectionStart,end:searchInput.selectionEnd});overlay.adaptiveRestore=(state)=>{if(destroyed)return;searchInput.value=state.query;activeCategory=state.category;visibleLimit=state.limit;if(state.open){open();try{searchInput.setSelectionRange(state.start,state.end);}catch{}}};return { overlay, close, destroy: () => {if(destroyed)return;destroyed=true;document.removeEventListener("keydown",shortcut);trigger.removeEventListener("click",toggle);close(false);} };
 }

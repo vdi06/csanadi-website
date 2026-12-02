@@ -1,6 +1,6 @@
-import { assignHeroImage } from "../shared/js/responsive-media.js?v=4.0";
-import { dataSaving } from "../shared/js/layout-controller.js?v=4.0";
-import { element } from "../shared/js/dom.js?v=4.0";
+import { assignHeroImage } from "../shared/js/responsive-media.js?v=5.1";
+import { dataSaving } from "../shared/js/layout-controller.js?v=5.1";
+import { element } from "../shared/js/dom.js?v=5.1";
 
 const imageRoot = "./shared/assets/media/web/mobile-story/";
 const clamp = (value) => Math.max(0, Math.min(1, value));
@@ -28,7 +28,8 @@ export function selectMobileStoryPhotos(topics, random = Math.random) {
   return topics.map((topic) => {
     const order = Array.from({ length: 6 }, (_, index) => index);
     for (let i = 5; i > 0; i--) {
-      const j = Math.min(i, Math.max(0, Math.floor(random() * (i + 1))));
+      const draw=random();if(!Number.isFinite(draw))throw new RangeError("Érvénytelen véletlen érték.");
+      const j = Math.min(i, Math.max(0, Math.floor(draw * (i + 1))));
       [order[i], order[j]] = [order[j], order[i]];
     }
     return {

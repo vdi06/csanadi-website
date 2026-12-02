@@ -1,7 +1,7 @@
-import {getMenuPage} from '../menu-data.js?v=4.0';
-import {element as el} from '../dom.js?v=4.0';
-import {ensurePage} from '../data/page-loader.js?v=4.0';
-import {recommendationPreview} from '../recommendations.js?v=4.0';
+import {getMenuPage} from '../menu-data.js?v=5.1';
+import {element as el} from '../dom.js?v=5.1';
+import {ensurePage} from '../data/page-loader.js?v=5.1';
+import {recommendationPreview} from '../recommendations.js?v=5.1';
 const KEY='csanadi.companion.session.v1';
 const histories=new WeakMap();
 export function cleanCompanionState(raw,allowed,first){
@@ -14,13 +14,13 @@ export function cleanCompanionState(raw,allowed,first){
   const value=raw.expanded[id];if(Array.isArray(value))expanded[id]=[...new Set(value.filter(x=>typeof x==='string'&&/^[a-z0-9-]{1,80}$/.test(x)))].slice(0,100);
  }
  const offsets=Object.create(null);if(raw?.offsets&&typeof raw.offsets==='object'&&!Array.isArray(raw.offsets))for(const id of allowed){const v=raw.offsets[id];if(Number.isFinite(v)&&v>=0&&v<=1000000)offsets[id]=Math.round(v);}
- return {ids:ids.length?ids:[first].filter(Boolean),index:ids.length?Math.max(0,Math.min(index,ids.length-1)):0,expanded,offsets};
+ return {ids:ids.length?ids:[allowed.has(first)?first:allowed.values().next().value].filter(Boolean),index:ids.length?Math.max(0,Math.min(index,ids.length-1)):0,expanded,offsets};
 }
 function readState(allowed,first){let raw=null;try{raw=JSON.parse(sessionStorage.getItem(KEY)||'null');}catch{}return cleanCompanionState(raw,allowed,first);}
 function saveState(state){try{sessionStorage.setItem(KEY,JSON.stringify(state));}catch{/* memory fallback */}}
 export function createCompanionNavigator(config){
  const pages=[...config.menu.items.flatMap(g=>g.children.map(p=>({id:p.id,title:p.label}))),...config.pagePreview.localPages.map(p=>({id:p.id,title:p.title}))];
- const allowed=new Set(pages.map(p=>p.id));let state=histories.get(config)||readState(allowed,pages[0]?.id);histories.set(config,state);let serial=0,displayedId=null,restoring=false;
+ const allowed=new Set(pages.map(p=>p.id));let state=histories.has(config)?cleanCompanionState(histories.get(config),allowed,pages[0]?.id):readState(allowed,pages[0]?.id);histories.set(config,state);let serial=0,displayedId=null,restoring=false;
  const select=el('select',{attributes:{'aria-label':'Második panel oldala'}},...pages.map(p=>el('option',{text:p.title,attributes:{value:p.id}})));
  const content=el('div',{className:'segment-preview',attributes:{'aria-live':'polite'}}),position=el('p',{className:'segment-position',attributes:{role:'status'}});
  const button=(text,handler)=>{const b=el('button',{text,attributes:{type:'button'}});b.addEventListener('click',handler);return b;};
@@ -38,8 +38,8 @@ export function createCompanionNavigator(config){
    const pointNode=point=>el('div',{},el('strong',{text:point.title}),el('ul',{},...(point.details||[]).map(t=>el('li',{text:t}))),point.href?.startsWith('#/oldal/')&&allowed.has(point.href.slice(8))?button('Kapcsolódó oldal',()=>navigate(point.href.slice(8))):null);
    const groupNode=g=>el('section',{},el('h4',{text:g.title}),...(g.points||[]).map(pointNode));
    body.replaceChildren(...page.items.filter(Boolean).map((card,i)=>{const sectionId=card.sectionId||'card-'+(i+1);const details=el('details',{attributes:{'data-section-id':sectionId}},el('summary',{text:card.title}),el('p',{text:card.summary}),...(card.groups||[]).map(groupNode));details.open=state.expanded[id]?.includes(sectionId)||false;details.addEventListener('toggle',()=>remember(id,body,version));return details;}));
-   requestAnimationFrame(()=>{if(version!==serial)return;content.scrollTop=state.offsets[id]||0;restoring=false;});
-  }catch(e){if(version===serial){restoring=false;body.replaceChildren(el('p',{text:'A második panel oldala nem tölthető be.'}),button('Újrapróbálás',draw));}}
+   requestAnimationFrame(()=>{if(version!==serial||!content.isConnected)return;content.scrollTop=state.offsets[id]||0;restoring=false;});
+  }catch(e){if(version===serial&&content.isConnected){restoring=false;body.replaceChildren(el('p',{text:'A második panel oldala nem tölthető be.'}),button('Újrapróbálás',draw));}}
  }
  const expand=button('Minden rész kibontása',()=>{content.querySelectorAll('details').forEach(d=>d.open=true);}),collapse=button('Minden rész összecsukása',()=>{content.querySelectorAll('details').forEach(d=>d.open=false);});
  const reset=button('Második panel alaphelyzetbe',()=>{displayedId=null;state=cleanCompanionState(null,allowed,pages[0]?.id);histories.set(config,state);draw();});

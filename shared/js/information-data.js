@@ -1,6 +1,6 @@
-import {newsVisible,isISODate} from "./data/news-lifecycle.js?v=4.0";
-import { calendarEntries, eventLastDay, compareEventStart } from "./calendar-data.js?v=4.0";
-import { newsStoryHref } from "./news-panel.js?v=4.0";
+import {newsVisible,isISODate} from "./data/news-lifecycle.js?v=5.1";
+import { calendarEntries, eventLastDay, compareEventStart } from "./calendar-data.js?v=5.1";
+import { newsStoryHref } from "./news-panel.js?v=5.1";
 
 const validText = (v, length=200) => typeof v === "string" && v.trim().length > 0 && v.length <= length;
 const validHref = (v) => typeof v === "string" && /^#\/oldal\/[a-z0-9-]+$/.test(v);
@@ -58,7 +58,7 @@ export function todayBudapest(now = new Date()) {
 export function informationView(config, date=todayBudapest()) {
   const info=checkedInformationCenter(config);
   if (!isISODate(date)) throw new Error("Érvénytelen vizsgált nap.");
-  const events=calendarEntries(config,date).filter((e)=>eventLastDay(e)>=date)
+  const events=calendarEntries(config,date).filter((e)=>e.status!=="cancelled"&&eventLastDay(e)>=date)
     .sort((a,b)=>compareEventStart(a,b)||a.title.localeCompare(b.title,"hu"))
     .slice(0,info.eventsLimit);
   const news=config.publicNews.filter(n=>newsVisible(n,date)).sort((a,b)=>b.date.localeCompare(a.date))

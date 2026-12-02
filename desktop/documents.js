@@ -1,2 +1,2 @@
-import {createDocumentCenter} from "../shared/js/components/document-center.js?v=4.0";
+import {createDocumentCenter} from "../shared/js/components/document-center.js?v=5.1";
 export const createDesktopDocuments=config=>createDocumentCenter(config,"desktop");
