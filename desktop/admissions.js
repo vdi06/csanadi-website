@@ -1,5 +1,5 @@
-import {element as el} from '../shared/js/dom.js?v=5.1';
-import {checkedAdmissions,admissionMilestones,milestoneStatus,statusLabel,admissionDateLabel,nextAdmissionMilestone,budapestToday} from '../shared/js/admission-data.js?v=5.1';
+import {element as el} from '../shared/js/dom.js?v=5.4';
+import {checkedAdmissions,admissionMilestones,milestoneStatus,statusLabel,admissionDateLabel,nextAdmissionMilestone,budapestToday} from '../shared/js/admission-data.js?v=5.4';
 const href=(id)=>`#/oldal/${id}`;
 const link=(label,id)=>el('a',{className:'admission-link',text:label,attributes:{href:href(id)}});
 export function createDesktopAdmissionLinks(config){
@@ -29,7 +29,7 @@ export function createDesktopAdmissions(config,pageId){
   const summary=el('div',{className:'admission-stats'});
   const searchId='desktop-admission-search';
   const search=el('input',{className:'admission-input form-control',attributes:{id:searchId,type:'search',autocomplete:'off',placeholder:'Határidő keresése…'}});
-  const select=el('select',{className:'admission-select form-select',attributes:{'aria-label':'Határidők állapota'}},
+  const select=el('select',{className:'admission-select form-control',attributes:{'aria-label':'Határidők állapota'}},
     ...[['all','Összes határidő'],['upcoming','Csak az előttünk állók'],['soon','30 napon belül'],['active','Aktuális'],['expired','Lejártak']].map(([value,label])=>el('option',{text:label,attributes:{value}})));
   const count=el('p',{className:'admission-results',attributes:{role:'status','aria-live':'polite'}});
   const timeline=el('ol',{className:'admission-desktop-timeline'});

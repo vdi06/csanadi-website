@@ -1,4 +1,4 @@
-import {mount as mountMobile} from '../mobile/app.js?v=5.1';
+import {mount as mountMobile} from '../mobile/app.js?v=5.4';
 /** Shared functional content; independent centered tablet shell and panorama menu. */
 export function mount(root,config,route,enterGate){
  const destroy=mountMobile(root,config,route,enterGate,'tablet');

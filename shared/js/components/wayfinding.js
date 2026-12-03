@@ -1,8 +1,8 @@
-import {normalizeSearchText,tokenScore} from '../search-index.js?v=5.1';
-import {element as el} from '../dom.js?v=5.1';
-import {ensureDocuments} from '../data/domain-loader.js?v=5.1';
-import {recommendationTopics,recommendationPreview,relatedRecords} from '../recommendations.js?v=5.1';
-import {libraryRecords} from './page-library.js?v=5.1';
+import {normalizeSearchText,tokenScore} from '../search-index.js?v=5.4';
+import {element as el} from '../dom.js?v=5.4';
+import {ensureDocuments} from '../data/domain-loader.js?v=5.4';
+import {recommendationTopics,recommendationPreview,relatedRecords} from '../recommendations.js?v=5.4';
+import {libraryRecords} from './page-library.js?v=5.4';
 const indexes=new WeakMap();
 const viewState=new WeakMap();
 const NAV_KEY='csanadi.wayfinding.session.v1';
@@ -197,7 +197,7 @@ export function mountWayfinding(root,config,route){
   const panel=el('section',{className:'context-location',attributes:{'aria-label':'Jelenlegi hely és továbblépés'}});
   panel.append(el('div',{className:'context-location-current'},el('small',{text:'Jelenlegi oldal'}),el('h3',{text:here?.current.title||'Kezdőlap'})));
   const path=[home()];if(here){path.push(btn(here.group.title,()=>context.select('topic')));if(here.page.id!==id)path.push(link(here.page.title,href(here.page.id)));path.push(el('span',{text:here.current.title,attributes:{'aria-current':'page'}}));}
-  panel.append(el('nav',{className:'context-location-path',attributes:{'aria-label':'Jelenlegi útvonal'}},el('ol',{},...path.map(item=>el('li',{},item)))));
+  panel.append(el('nav',{className:'context-location-path',attributes:{'aria-label':'Jelenlegi útvonal'}},el('ol',{className:'breadcrumb'},...path.map(item=>el('li',{className:'breadcrumb-item'},item)))));
   const actions=el('div',{className:'context-location-actions'});if(here){actions.append(here.page.id!==id?link('Szülőoldal: '+here.page.title,href(here.page.id)):btn('Szülőtémakör: '+here.group.title,()=>context.select('topic')));if(sectionPanel)actions.append(btn('Ugrás az oldal szakaszaihoz',()=>context.select('sections')));}
   actions.append(btn('Teljes oldaltérkép',()=>context.select('map')));panel.append(actions);
   if(here){const resumeY=ui.positions.get(id);if(!returning&&resumeY>=160&&!location.hash.includes('/szakasz/')){const group=el('div',{className:'context-location-actions'});group.append(btn('Olvasás folytatása',()=>{context.close();requestAnimationFrame(()=>window.scrollTo({top:resumeY,behavior:'instant'}));}),btn('Olvasási hely törlése',()=>{ui.positions.delete(id);readingTouched=false;lastY=0;saveView(ui);group.remove();}));panel.append(group);}panel.append(el('h3',{text:here.page.id!==id?'További oldalak ezen a szinten':'További oldalak a témakörben'}),siblingPanel());}

@@ -1,7 +1,7 @@
-import {makePagePoints} from "../shared/js/components/page-points.js?v=5.1";
-import { collectionView, relatedView, openContentDialog } from "../shared/js/content-expansion.js?v=5.1";
-import { element } from "../shared/js/dom.js?v=5.1";
-import { getMenuPage } from "../shared/js/menu-data.js?v=5.1";
+import {makePagePoints} from "../shared/js/components/page-points.js?v=5.4";
+import { collectionView, relatedView, openContentDialog } from "../shared/js/content-expansion.js?v=5.4";
+import { element } from "../shared/js/dom.js?v=5.4";
+import { getMenuPage } from "../shared/js/menu-data.js?v=5.4";
 
 const css = (name) => `mobile-page-${name}`;
 const {details:pointDetails,point:item}=makePagePoints(css);
@@ -12,7 +12,7 @@ function mobileGroup(group, kind) {
     section.className += " accordion";
     for (const point of group.points) section.append(element("details", {
       className:`${css("accordion-item")} accordion-item`
-    }, element("summary", { className:"accordion-button", text:point.title }),
+    }, element("summary", { className:"accordion-button accordion-header", text:point.title }),
       element("div", { className:"accordion-body" },pointDetails(point))));
   } else if (kind === "table") {
     // Telefonon az időadatok kártyás sorok, így nincs vízszintes görgetés.
@@ -24,7 +24,7 @@ function mobileGroup(group, kind) {
   } else if (kind === "badges") {
     section.append(element("div", { className:css("badge-list") },
       ...group.points.map((point) => element("div", { className:css("badge-entry") },
-        element("span", { className:"badge rounded-pill", text:point.title }),
+        element("span", { className:"badge theme-secondary rounded-pill", text:point.title }),
         element("p", { text:point.details.join(" ") })))));
   } else {
     const numbered = kind === "steps" || kind === "timeline";

@@ -1,15 +1,15 @@
-import {newsVisible} from "./data/news-lifecycle.js?v=5.1";
-import {createDataTable} from './components/data-table30.js?v=5.1';
-import {createMatrixExplorer} from './components/matrix-charts30.js?v=5.1';
-import {selectFooterTimeline,budapestDay,timelineStatusLabel} from './components/footer-timeline-model.js?v=5.1';
-import {ensureDocuments} from './data/domain-loader.js?v=5.1';
-import {addTimelineControls} from './components/timeline-controls.js?v=5.1';
-import {createHistoryExplorer} from './components/history-explorer.js?v=5.1';
-import {createChartPanel,animateCounter} from './components/svg-charts.js?v=5.1';
-import {getPersonal,patchPersonal} from './state/personal-preferences.js?v=5.1';
-import {verifiedSports,filterSports,loadHistory,schoolYear} from "./components/number-model.js?v=5.1";
-import { element as el } from './dom.js?v=5.1';
-import { openContentDialog } from './content-expansion.js?v=5.1';
+import {newsVisible} from "./data/news-lifecycle.js?v=5.4";
+import {createDataTable} from './components/data-table30.js?v=5.4';
+import {createMatrixExplorer} from './components/matrix-charts30.js?v=5.4';
+import {selectFooterTimeline,budapestDay,timelineStatusLabel} from './components/footer-timeline-model.js?v=5.4';
+import {ensureDocuments} from './data/domain-loader.js?v=5.4';
+import {addTimelineControls} from './components/timeline-controls.js?v=5.4';
+import {createHistoryExplorer} from './components/history-explorer.js?v=5.4';
+import {createChartPanel,animateCounter} from './components/svg-charts.js?v=5.4';
+import {getPersonal,patchPersonal} from './state/personal-preferences.js?v=5.4';
+import {verifiedSports,filterSports,loadHistory,schoolYear} from "./components/number-model.js?v=5.4";
+import { element as el } from './dom.js?v=5.4';
+import { openContentDialog } from './content-expansion.js?v=5.4';
 
 // Every number is derived from the current JSON, never from a decorative sample.
 export function homeDataMetrics(config) {

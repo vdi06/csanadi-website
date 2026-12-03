@@ -1,7 +1,7 @@
-import {ASSET_REVISION} from "./release-check.js?v=5.1";
-import {fetchJSON} from "./json-transport.js?v=5.1";
-import {recordDataLoad} from "../layout-health.js?v=5.1";
-import {validatePersonalData} from "../personal-data.js?v=5.1";
+import {ASSET_REVISION} from "./release-check.js?v=5.4";
+import {fetchJSON} from "./json-transport.js?v=5.4";
+import {recordDataLoad} from "../layout-health.js?v=5.4";
+import {validatePersonalData} from "../personal-data.js?v=5.4";
 const cache=new WeakMap();
 // A súgó validálásának forrásai és a kiadás együtt határozzák meg a cache-t.
 const contextFor=(config,id)=>id==='help'?[config.release,config.home?.help,config.menu,config.menu?.items,config.pagePreview?.localPages,config.home?.widgets,config.home?.header,config.home?.carousel]:[config.release];

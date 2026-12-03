@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline, non-destructive overlay application. Python 3 + Node.js 22.
-Usage: python apply_package.py BASE.zip PATCH.zip OUTPUT.zip [--allow-deletions] [--next-release 5.2]
+Usage: python apply_package.py BASE.zip PATCH.zip OUTPUT.zip [--allow-deletions] [--next-release 5.4]
 No network calls, no FTP, no writes to the original archive.
 """
 import argparse, hashlib, json, os, pathlib, re, stat, subprocess, sys, tempfile, zipfile
@@ -63,6 +63,7 @@ def main():
    for f in root.rglob('*'):
     if f.is_file() and f.suffix in ('.js','.css','.html','.json'):
      x=f.read_bytes();y=x.replace(b'?v='+old,b'?v='+new).replace(b'&v='+old,b'&v='+new);y=re.sub(rb'("release"\s*:\s*)"'+re.escape(old)+rb'"',lambda m:m.group(1)+b'"'+new+b'"',y).replace(b'CONTENT_RELEASE = "'+old+b'"',b'CONTENT_RELEASE = "'+new+b'"')
+     if f==root/'offline.html':y=y.replace(b'data-release="'+old+b'"',b'data-release="'+new+b'"').replace('Helyi tartalékoldal · '.encode()+old,'Helyi tartalékoldal · '.encode()+new)
      if f==root/'tools/index.html':y=y.replace(b'SZERKESZT\xc5\x90ESZK\xc3\x96Z \xc2\xb7 '+old,b'SZERKESZT\xc5\x90ESZK\xc3\x96Z \xc2\xb7 '+new)
      if y!=x:f.write_bytes(y)
   subprocess.run([sys.executable,str(root/'tools/editor_inventory.py'),str(root)],check=True,timeout=120)

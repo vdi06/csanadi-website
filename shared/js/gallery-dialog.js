@@ -1,6 +1,7 @@
-import {attachWindowTools} from "./components/window-tools30.js?v=5.1";
-import { element } from "./dom.js?v=5.1";
-import { responsiveImageAttributes, canDownloadMedia } from "./media-data.js?v=5.1";
+import {createOfflineSaveControl} from './offline-assets54.js?v=5.4';
+import {attachWindowTools} from "./components/window-tools30.js?v=5.4";
+import { element } from "./dom.js?v=5.4";
+import { responsiveImageAttributes, canDownloadMedia } from "./media-data.js?v=5.4";
 /** Natív képnéző: billentyűzet, simítás, valódi kétujjas nagyítás és egyujjas panorámázás. */
 export function createGalleryDialog(scope, platform) {
   const el=element;
@@ -17,6 +18,7 @@ export function createGalleryDialog(scope, platform) {
   const share=el("a",{className:"media-dialog-related",text:"Hivatkozás erre a képre"});
   const source=el("p",{className:"media-source-note"});
   const download=el("a",{className:"media-dialog-related",text:"Eredeti grafika letöltése",attributes:{download:""}});
+  const offline=createOfflineSaveControl();
   const imageStatus=el("p",{className:"media-image-status",attributes:{role:"status"}});
   image.addEventListener("error",()=>{imageStatus.textContent="A kép nem tölthető be. A kapcsolódó oldal továbbra is elérhető.";});
   image.addEventListener("load",()=>{imageStatus.textContent="";});
@@ -26,7 +28,7 @@ export function createGalleryDialog(scope, platform) {
   dialog.append(el("div",{className:"media-dialog-content"},
     el("div",{className:"media-dialog-toolbar"},counter,zoomButton,closeButton),
     el("div",{className:"media-dialog-stage"},prev,viewport,next),
-    el("div",{className:"media-dialog-details"},title,description,source,imageStatus,related,download,share)));
+    el("div",{className:"media-dialog-details"},title,description,source,imageStatus,related,download,offline.element,share)));
   scope.append(dialog);const windowTools=attachWindowTools(dialog,dialog.querySelector(".media-dialog-toolbar"),{kind:"gallery"});
   let destroyed=false;
   let items=[],index=0,restore=null,themeObserver=null,scale=1,x=0,y=0;
@@ -74,7 +76,7 @@ export function createGalleryDialog(scope, platform) {
     description.textContent=`${item.caption} ${item.alt}${item.provenance==='illustration'?' · Illusztráció, nem hitelesített rendezvényfotó.':''}`;
     source.textContent=(item.sourceNote||'Forrás és felhasználási jog: további intézményi ellenőrzés szükséges.')+(item.license?' · '+item.license:'');
     download.hidden=!canDownloadMedia(item);download.textContent=item.provenance==="illustration"?"Eredeti grafika letöltése":"Eredeti kép letöltése";
-    if(download.hidden)download.removeAttribute('href');else download.href=item.src;
+    if(download.hidden)download.removeAttribute('href');else download.href=item.src;offline.setPath(download.hidden?null:item.src);
     imageStatus.textContent='';
     related.href=item.href;share.href="#/oldal/sports-gallery/kep/"+encodeURIComponent(item.id);
     counter.textContent=`${index+1} / ${items.length}`;
@@ -102,6 +104,7 @@ export function createGalleryDialog(scope, platform) {
     if(target?.isConnected)target.focus({preventScroll:true});
   }
   function close(){
+    offline.setPath(null);
     if(typeof dialog.close==="function"&&dialog.open)dialog.close();
     else dialog.removeAttribute("open");
     themeObserver?.disconnect();setZoom(1);gesture=null;mouseDrag=null;lastTap=null;returnFocus();
@@ -114,6 +117,7 @@ export function createGalleryDialog(scope, platform) {
   viewport.addEventListener("dblclick",ev=>{if(Date.now()-lastTouchAt<500)return;ev.preventDefault();setZoom(scale>1?1:2.5);});
   dialog.addEventListener("close",()=>{
     if(dialog.open)return; // A delayed close event must not reset a reopened viewer.
+    offline.setPath(null);
     themeObserver?.disconnect();setZoom(1);
     if(!restore?.isConnected){restore=null;return;}
     const focused=document.activeElement;
@@ -174,5 +178,5 @@ export function createGalleryDialog(scope, platform) {
     if(ev.touches.length===0)gesture=null;
   },{passive:true});
   viewport.addEventListener("touchcancel",()=>{gesture=null;lastTap=null;},{passive:true});
-  return {dialog,show,close,snapshot:()=>dialog.open?{id:items[index]?.id,scale,x,y}:null,restoreState(state,data,trigger){if(destroyed||!state||typeof state.id!=="string"||!Array.isArray(data))return;const i=data.findIndex(item=>item.id===state.id);if(i>=0){show(data,i,trigger);setZoom(state.scale,state.x,state.y);}},destroy(){if(destroyed)return;destroyed=true;windowTools.destroy();themeObserver?.disconnect();close();dialog.remove();}};
+  return {dialog,show,close,snapshot:()=>dialog.open?{id:items[index]?.id,scale,x,y}:null,restoreState(state,data,trigger){if(destroyed||!state||typeof state.id!=="string"||!Array.isArray(data))return;const i=data.findIndex(item=>item.id===state.id);if(i>=0){show(data,i,trigger);setZoom(state.scale,state.x,state.y);}},destroy(){if(destroyed)return;destroyed=true;offline.destroy();windowTools.destroy();themeObserver?.disconnect();close();dialog.remove();}};
 }

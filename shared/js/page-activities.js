@@ -1,7 +1,7 @@
-import {ASSET_REVISION} from "./data/release-check.js?v=5.1";
-import {fetchJSON} from "./data/json-transport.js?v=5.1";
-import { element as el } from './dom.js?v=5.1';
-import { openContentDialog } from './content-expansion.js?v=5.1';
+import {ASSET_REVISION} from "./data/release-check.js?v=5.4";
+import {fetchJSON} from "./data/json-transport.js?v=5.4";
+import { element as el } from './dom.js?v=5.4';
+import { openContentDialog } from './content-expansion.js?v=5.4';
 const kindLabels={tiles:'Felfedezőpanel',steps:'Lépésenkénti útmutató',timeline:'Idővonal',quiz:'Interaktív tudáspróba',checklist:'Saját ellenőrzőlista',calculator:'Szemléltető kalkulátor'};
 const button=(text)=>el('button',{text,className:'btn activity-button',attributes:{type:'button'}});
 const cache=new WeakMap();
@@ -56,7 +56,7 @@ function cards(data,platform){
 }
 function checklist(data){
  const count=el('output',{className:'activity-score',attributes:{'aria-live':'polite'}}),bar=el('progress',{className:'activity-progress',attributes:{max:data.items.length,value:0,'aria-label':'Elkészült teendők'}}),list=el('div',{className:'activity-checklist list-group'}),reset=button('Alaphelyzet');const inputs=[];
- for(const item of data.items){const input=el('input',{className:'form-check-input',attributes:{type:'checkbox'}});inputs.push(input);const label=el('label',{className:'activity-check list-group-item'},input,el('span',{},el('strong',{text:item.label}),el('small',{text:item.detail})));list.append(label);input.addEventListener('change',update);}
+ for(const item of data.items){const input=el('input',{className:'check',attributes:{type:'checkbox'}});inputs.push(input);const label=el('label',{className:'activity-check list-group-item'},input,el('span',{},el('strong',{text:item.label}),el('small',{text:item.detail})));list.append(label);input.addEventListener('change',update);}
  function update(){const done=inputs.filter(i=>i.checked).length;count.value=`${done} / ${inputs.length} kész`;bar.value=done;}
  reset.addEventListener('click',()=>{inputs.forEach(i=>i.checked=false);update();});update();return el('div',{},el('div',{className:'activity-progress-head'},count,reset),bar,list);
 }

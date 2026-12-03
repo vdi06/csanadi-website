@@ -1,4 +1,4 @@
-import {cleanDashboard} from "./dashboard30.js?v=5.1";
+import {cleanDashboard} from "./dashboard30.js?v=5.4";
 const ownString=(object,key)=>typeof key==='string'&&Object.hasOwn(object,key);
 const KEY='csanadi.personal-settings.v1';
 export const PROFILES=Object.freeze({visitor:'Látogató',student:'Tanuló',parent:'Szülő',teacher:'Pedagógus',athlete:'Sportoló',applicant:'Felvételiző',alumnus:'Öregdiák',custom:'Egyéni'});
@@ -9,8 +9,8 @@ const personalMemory=new WeakMap();let personalWithoutStore;
 function browserStore(){try{return globalThis.localStorage;}catch{return undefined;}}
 const HISTORY_KEY='csanadi.page-history.enabled.v1';
 const historyPending=new WeakMap();let historyWithoutStore;
-export function clearPersonalMemory(store){
- if(store){historyPending.delete(store);personalMemory.delete(store);}
+export function clearPersonalMemory(store,onlyProfile=false){
+ if(store){if(!onlyProfile)historyPending.delete(store);personalMemory.delete(store);}
  else{personalWithoutStore=undefined;historyWithoutStore=undefined;}
 }
 // A failed write must not silently undo an explicit session preference.

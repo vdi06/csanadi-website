@@ -1,18 +1,18 @@
-import {createPersonalDashboard} from "./components/personal-dashboard30.js?v=5.1";
-import {getPersonal,patchPersonal} from './state/personal-preferences.js?v=5.1';
-import {fold as norm} from "./components/search-text.js?v=5.1";
-import {downloadLocal,importLocalJSON} from "./components/local-files.js?v=5.1";
-import { reservedWidgetPages } from "./carousel-data.js?v=5.1";
-import { element as el } from './dom.js?v=5.1';
-import { recommendationPreview } from './recommendations.js?v=5.1';
-import { menuPageHref } from './menu-data.js?v=5.1';
-import { openContentDialog } from './content-expansion.js?v=5.1';
+import {createPersonalDashboard} from "./components/personal-dashboard30.js?v=5.4";
+import {getPersonal,patchPersonal} from './state/personal-preferences.js?v=5.4';
+import {fold as norm} from "./components/search-text.js?v=5.4";
+import {downloadLocal,importLocalJSON} from "./components/local-files.js?v=5.4";
+import { reservedWidgetPages } from "./carousel-data.js?v=5.4";
+import { element as el } from './dom.js?v=5.4';
+import { recommendationPreview } from './recommendations.js?v=5.4';
+import { menuPageHref } from './menu-data.js?v=5.4';
+import { openContentDialog } from './content-expansion.js?v=5.4';
 
 const storageKey='csanadi.personal-widgets.v1';
 const widgetPending=new WeakMap(),widgetWithoutStore=new Map();
 function browserStore(){try{return globalThis.localStorage;}catch{return undefined;}}
 function widgetMemory(store){if(!store)return widgetWithoutStore;let m=widgetPending.get(store);if(!m){m=new Map();widgetPending.set(store,m);}return m;}
-export function clearWidgetMemory(store){widgetMemory(store).clear();}
+export function clearWidgetMemory(store,keys){const m=widgetMemory(store);if(keys){for(const k of keys)m.delete(k);}else m.clear();}
 const sizesKey='csanadi.personal-widget-sizes.v1';
 export function cleanWidgetSizes(value,allowed){return Object.fromEntries([...allowed].filter(id=>value&&Object.hasOwn(value,id)&&['wide','compact','full'].includes(value[id])).map(id=>[id,value[id]]));}
 const button=(text,label,action,cls='personal-widget-action')=>el('button',{text,className:cls,attributes:{type:'button','aria-label':label,'data-action':action}});
@@ -39,12 +39,12 @@ export function saveWidgetPreferences(value,store=browserStore()){
 export function createPersonalWidgets(config,holdForReading,platform="desktop"){
  const data=config.home.widgets,groups=widgetCatalog(config),catalog=new Map(groups.flatMap(g=>g.items.map(p=>[p.id,p]))),allowed=new Set(catalog.keys());
  let personal=getPersonal(config); const defaults=cleanWidgetSelection(data.defaults,allowed,data.maxItems)||[];
- const initial=readWidgetPreferences(config);let editing=false,storageFailed=initial.storageFailed,selection=initial.selection,sizes=initial.sizes,grouped=initial.grouped,dragId=null,rendering=false,destroyed=false;
+ const initial=readWidgetPreferences(config);let editing=false,storageFailed=initial.storageFailed,selection=initial.selection,sizes=initial.sizes,grouped=initial.grouped,dragId=null,rendering=false,destroyed=false,importGeneration=0;
  // A korábbi munkamenet sikertelen mentéseit újrapróbáljuk, az aktuális
  // tároló sikeresen mentett mezőit nem írjuk felül régi memóriaértékkel.
  const store=browserStore(),pending=widgetMemory(store);for(const [key,value] of pending)try{store.setItem(key,JSON.stringify(value));pending.delete(key);}catch{}
  if(initial.storageFailed&&store&&pending.size===0)try{store.getItem(storageKey);storageFailed=false;}catch{}
- if(!storageFailed)try{const raw=store.getItem(storageKey);if(raw!==null&&raw!==JSON.stringify(selection))store.setItem(storageKey,JSON.stringify(selection));}catch{pending.set(storageKey,[...selection]);storageFailed=true;}
+ if(!storageFailed)try{const raw=store.getItem(storageKey);if(raw!==null){let stored;try{stored=JSON.parse(raw);}catch{}if(Array.isArray(stored)&&raw!==JSON.stringify(selection))store.setItem(storageKey,JSON.stringify(selection));}}catch{pending.set(storageKey,[...selection]);storageFailed=true;}
  const status=el('p',{className:'personal-widget-status',attributes:{role:'status','aria-live':'polite'}});
  const edit=button('Szerkesztés','Saját oldalak szerkesztése','edit');
  const grid=el('div',{className:'personal-widget-grid'});
@@ -54,7 +54,7 @@ export function createPersonalWidgets(config,holdForReading,platform="desktop"){
  const reset=button('Alapértelmezett visszaállítása','Alapértelmezett widgetek visszaállítása','reset');
  const exp=button('Oldalválogatás exportálása','Oldalválogatás exportálása','export'),imp=el('input',{attributes:{type:'file',accept:'.json,application/json','aria-label':'Oldalválogatás importálása'}});
  exp.addEventListener('click',()=>downloadLocal('csanadi-sajat-oldalak.json',JSON.stringify({schema:'widgets-3',selection,sizes,grouped,heights:personal.heights,widths:personal.widths,groups:personal.groups,groupOrder:personal.groupOrder},null,2)));
- imp.addEventListener('change',async()=>{try{const record=await importLocalJSON(imp.files[0]);if(destroyed)return;const cleaned=cleanWidgetSelection(record.selection,allowed,data.maxItems);if(!['widgets-1','widgets-2','widgets-3'].includes(record.schema)||!cleaned||cleaned.length!==record.selection.length)throw Error('A fájl nem engedélyezett, ismételt vagy túl sok oldalt tartalmaz.');selection=cleaned;sizes=cleanWidgetSizes(record.sizes,allowed);grouped=record.grouped===true;if(record.schema==='widgets-3'){patchPersonal(config,p=>{for(const key of ['heights','widths','groups','groupOrder'])p[key]=record[key]||(key==='groupOrder'?[]:{});});personal=getPersonal(config);}persist();render();announce('Oldalválogatás importálva.');}catch(e){if(!destroyed)announce('Importálás sikertelen: '+e.message);}finally{imp.value='';}});
+ imp.addEventListener('change',async()=>{const generation=++importGeneration;try{const record=await importLocalJSON(imp.files[0]);if(destroyed||generation!==importGeneration)return;const cleaned=cleanWidgetSelection(record.selection,allowed,data.maxItems);if(!['widgets-1','widgets-2','widgets-3'].includes(record.schema)||!cleaned||cleaned.length!==record.selection.length)throw Error('A fájl nem engedélyezett, ismételt vagy túl sok oldalt tartalmaz.');selection=cleaned;sizes=cleanWidgetSizes(record.sizes,allowed);grouped=record.grouped===true;if(record.schema==='widgets-3'){patchPersonal(config,p=>{for(const key of ['heights','widths','groups','groupOrder'])p[key]=record[key]||(key==='groupOrder'?[]:{});});personal=getPersonal(config);}persist();render();announce('Oldalválogatás importálva.');}catch(e){if(!destroyed&&generation===importGeneration)announce('Importálás sikertelen: '+e.message);}finally{if(!destroyed&&generation===importGeneration)imp.value='';}});
  const grouping=el('input',{attributes:{type:'checkbox'}});grouping.checked=grouped;grouping.addEventListener('change',()=>{grouped=grouping.checked;persist();render();});const manage=el('div',{className:'personal-widget-manage'},el('p',{text:'Adj hozzá oldalt, töröld a nem használtakat, vagy mozgasd őket a nyilakkal. A módosítások automatikusan mentődnek. A többi fő fül oldalai nem választhatók.'}),el('div',{className:'personal-widget-fields'},search,select,add),el('label',{},grouping,el('span',{text:'Csoportosítás témakör szerint'})),reset,el("div",{className:"utility-actions"},exp,el("label",{},el("span",{text:"Oldalválogatás importálása"}),imp)));
  const section=el('section',{className:'personal-widgets',attributes:{'aria-label':data.title}},el('div',{className:'personal-widget-heading'},el('div',{},el('h2',{text:data.title}),el('p',{text:data.intro})),edit),manage,status,grid);
  function persist(){storageFailed=!saveWidgetPreferences({selection,sizes,grouped});holdForReading();}

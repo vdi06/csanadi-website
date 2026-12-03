@@ -1,14 +1,12 @@
-import { reducedMotion } from "./layout-controller.js?v=5.1";
-import { createHomeCenter } from "./home-centers.js?v=5.1";
-import { createPersonalWidgets } from "./personal-widgets.js?v=5.1";
-import { element } from "./dom.js?v=5.1";
-import { checkedHomeCarousel } from "./carousel-data.js?v=5.1";
-import { createNewsPanel } from "./news-panel.js?v=5.1";
-import { menuPageHref } from "./menu-data.js?v=5.1";
+import { reducedMotion } from "./layout-controller.js?v=5.4";
+import { createHomeCenter } from "./home-centers.js?v=5.4";
+import { createPersonalWidgets } from "./personal-widgets.js?v=5.4";
+import { element } from "./dom.js?v=5.4";
+import { checkedHomeCarousel } from "./carousel-data.js?v=5.4";
+import { createNewsPanel } from "./news-panel.js?v=5.4";
+import { menuPageHref } from "./menu-data.js?v=5.4";
 
-/** JSON-ból felépített, bővíthető Bootstrap 5 Carousel: nem igényel
- * nyilakat vagy külön szüneteltető gombot. CDN-kiesésnél osztályváltásos tartalék.
- * A fülek ARIA-tablistként működnek, nem Bootstrap-indikátorokként. */
+/** JSON-vezérelt, állapottartó panelváltó; nem a v6 scroll-snap Carousel. */
 export function createHomeCarousel(config, successesSection, makeCalendar, platform) {
   const data = checkedHomeCarousel(config);
   const id = `${platform}-feature-carousel`;
@@ -20,9 +18,6 @@ export function createHomeCarousel(config, successesSection, makeCalendar, platf
   let manualHoldUntil = 0;
   let visible = true;
   let destroyed = false;
-  let pendingIndex = null;
-  let pendingEventId = null;
-  let transitioning = false;
   let pointerInside = false;
   let nextAt = Date.now() + data.autoplayMs;
 
@@ -45,7 +40,7 @@ export function createHomeCarousel(config, successesSection, makeCalendar, platf
     className:"calendar-full-page-link",attributes:{"aria-label":"Naptár további lehetőségei"}},
     element("a",{text:"Teljes tanévi eseménynaptár",attributes:{href:menuPageHref("news-calendar")}})));
   const slides = instances.map((instance,index) => element("div", {
-    className:`carousel-item home-carousel-item${index === 0 ? " active" : ""}`,
+    className:`home-carousel-item${index === 0 ? " active" : ""}`,
     attributes:{id:`${id}-panel-${index}`,role:"tabpanel",
       "aria-labelledby":`${id}-tab-${index}`,"aria-hidden":index === 0 ? "false" : "true"}
   },instance.section));
@@ -63,11 +58,11 @@ export function createHomeCarousel(config, successesSection, makeCalendar, platf
   const usageHint = element("p",{className:"visually-hidden home-carousel-accessibility-hint",
     text:"A fülek között a bal és jobb nyílbillentyűvel válthat. Az automatikus váltás billentyűzetes fókusz, illetve egérmutató alatt megáll; az egyes fülek külön is kiválaszthatók.",
     attributes:{id:descriptionId}});
-  const section = element("section", {className:"carousel slide home-feature-carousel",
+  const section = element("section", {className:"home-feature-carousel",
     attributes:{id,"aria-label":data.ariaLabel,"aria-roledescription":"váltakozó tartalmak",
-      "aria-describedby":descriptionId,"data-bs-interval":"false"}
+      "aria-describedby":descriptionId}
   },element("div",{className:"home-carousel-controls"},tabBar,usageHint),
-    element("div",{className:"carousel-inner home-carousel-inner",attributes:{"aria-live":"off"}},...slides));
+    element("div",{className:"home-carousel-inner",attributes:{"aria-live":"off"}},...slides));
 
   function reflect(index,updateClasses=false) {
     current = index;
@@ -85,45 +80,13 @@ export function createHomeCarousel(config, successesSection, makeCalendar, platf
     });
   }
 
-  // Csak a Bootstrap átmenete fut: a 30 másodperces időzítő egy helyről,
-  // a fókusz- és naptárinterakciók figyelembevételével vezérli a váltást.
-  const BootstrapCarousel = window.bootstrap?.Carousel;
-  const bootstrapCarousel = typeof BootstrapCarousel === "function"
-    ? BootstrapCarousel.getOrCreateInstance(section, {
-      interval:false,ride:false,pause:false,touch:false,keyboard:false,wrap:true
-    }) : null;
-  if (bootstrapCarousel) section.classList.add("bs-ready");
-
-  const slid = (event) => {
-    if (destroyed) return;
-    transitioning = false;
-    const index = Number.isInteger(event.to) && event.to >= 0 && event.to < slides.length
-      ? event.to : Math.max(0,slides.findIndex((slide) => slide.classList.contains("active")));
-    reflect(index);
-    if (current === calendarIndex && pendingEventId) {
-      const eventId = pendingEventId;
-      pendingEventId = null;
-      calendar.showEvent?.(eventId);
-    }
-    if (pendingIndex !== null) {
-      const target = pendingIndex;
-      pendingIndex = null;
-      if (target !== current) show(target);
-    }
-  };
-  if (bootstrapCarousel) section.addEventListener("slid.bs.carousel",slid);
-
   function show(index,byUser=false) {
     if (destroyed || !Number.isInteger(index) || index < 0 || index >= slides.length) return;
     if (byUser) holdForReading();
     nextAt = Date.now() + data.autoplayMs;
     if (index !== current) instances[current].closePopover?.();
     if (index !== current) instances[current].closeDetails?.();
-    if (!bootstrapCarousel) { reflect(index,true); return; }
-    if (transitioning) { pendingIndex = index; return; }
-    if (index === current) return;
-    transitioning = true;
-    bootstrapCarousel.to(index);
+    reflect(index,true);
   }
   tabs.forEach((tab,index) => {
     tab.addEventListener("click",() => show(index,true));
@@ -156,7 +119,7 @@ export function createHomeCarousel(config, successesSection, makeCalendar, platf
   const timer = globalThis.setInterval(() => {
     const now=Date.now();
     const pause = () => { nextAt=now+data.autoplayMs; };
-    if (destroyed || reducedMotion() || motionPreference?.matches || transitioning || now < manualHoldUntil || !visible ||
+    if (destroyed || reducedMotion() || motionPreference?.matches || now < manualHoldUntil || !visible ||
         document.visibilityState === "hidden") { pause(); return; }
     // WCAG 2.2.2: az olvasni kívánt tartalom ne váltson el egér alatt, illetve
     // a billentyűzetes felhasználó aktív fókusza alatt. Telefonon a tap utáni
@@ -169,33 +132,22 @@ export function createHomeCarousel(config, successesSection, makeCalendar, platf
   },250);
 
   section.adaptiveSnapshot=()=>({index:current,remaining:Math.max(0,nextAt-Date.now()),hold:Math.max(0,manualHoldUntil-Date.now())});
-  section.adaptiveRestore=(state)=>{const index=Number.isInteger(state.index)?state.index:0;if(index>=0&&index<slides.length){if(bootstrapCarousel)show(index);else reflect(index,true);}nextAt=Date.now()+(Number.isFinite(state.remaining)?state.remaining:data.autoplayMs);manualHoldUntil=Date.now()+(state.hold||0);};
+  section.adaptiveRestore=(state)=>{if(destroyed||!state||typeof state!=="object")return;const index=Number.isInteger(state.index)?state.index:0;if(index>=0&&index<slides.length){reflect(index,true);}nextAt=Date.now()+(Number.isFinite(state.remaining)?Math.max(0,Math.min(state.remaining,data.autoplayMs)):data.autoplayMs);manualHoldUntil=Date.now()+(Number.isFinite(state.hold)?Math.max(0,Math.min(state.hold,data.interactionHoldMs)):0);};
   return {
     section,show,
     showEvent(eventId) {
-      if (current === calendarIndex && !transitioning) {
-        holdForReading();
-        return calendar.showEvent?.(eventId) ?? false;
-      }
-      pendingEventId = eventId;
-      show(calendarIndex,true);
-      if (!bootstrapCarousel) {
-        pendingEventId = null;
-        return calendar.showEvent?.(eventId) ?? false;
-      }
-      return true;
+      if(destroyed || calendarIndex<0)return false;
+      if(current!==calendarIndex)show(calendarIndex,true);else holdForReading();
+      return calendar.showEvent?.(eventId) ?? false;
     },
     destroy() {
+      if(destroyed)return;
       destroyed = true;
       globalThis.clearInterval(timer);
       observer?.disconnect();
       section.removeEventListener("pointerenter",pointerEntered);
       section.removeEventListener("pointerleave",pointerLeft);
       document.removeEventListener?.("visibilitychange",visibilityChanged);
-      if (bootstrapCarousel) {
-        section.removeEventListener("slid.bs.carousel",slid);
-        bootstrapCarousel.dispose();
-      }
       instances.forEach((instance) => instance.destroy?.());
     }
   };

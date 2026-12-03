@@ -1,0 +1,22 @@
+/* Institution tokens over Bootstrap 6. The school's own component geometry remains authoritative. */
+:root {--bs-bg-body:var(--background);--bs-fg-body:var(--text);--bs-fg-secondary:var(--muted);--bs-focus-ring-color:var(--accent);--bs-border-color:var(--borderStrong,var(--muted));}
+.home-feature-carousel .home-carousel-inner{display:block;overflow:hidden;scroll-snap-type:none;}
+.home-feature-carousel .home-carousel-item{display:none;width:100%;margin:0;float:none;}
+.home-feature-carousel .home-carousel-item.active{display:block;}
+.document-version-list{display:grid;gap:.35rem;padding-inline-start:1rem;margin:.5rem 0;}
+.document-version-list .list-group-item{background:transparent;color:inherit;border:0;padding:.3rem;}
+.document-card-status.badge{white-space:normal;}
+@media(prefers-reduced-motion:reduce){.hover-lift{transition:none!important;transform:none!important;}}
+
+.cdn-startup-status{margin:0;padding:1.25rem;color:var(--text);background:var(--background);}
+.document-related.accordion-item{border-color:var(--border);background:transparent;color:inherit;}
+.document-related .accordion-header{color:inherit;}
+
+/* Keep the existing context breadcrumb spacing. */
+.context-location-path .breadcrumb-item+.breadcrumb-item{padding:0}.context-location-path .breadcrumb-item+.breadcrumb-item::before{float:none;padding:0}
+
+.document-reader-range{inline-size:7rem;max-inline-size:100%;flex:0 1 7rem}.document-reader-range[hidden]{display:none!important}.document-direct-download{overflow-wrap:anywhere}
+
+.offline-save-control{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}.offline-save-control[hidden]{display:none!important}.offline-save-status{font-size:.875em;overflow-wrap:anywhere}
+
+.document-active-filters{display:flex;flex-wrap:wrap;gap:.4rem;margin-block:.5rem}.document-active-filters[hidden]{display:none!important}.document-active-filters .chip{max-inline-size:100%;overflow-wrap:anywhere}.document-active-filters .chip-dismiss:focus-visible{outline:2px solid currentColor;outline-offset:2px}

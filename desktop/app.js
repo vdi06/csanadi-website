@@ -1,23 +1,23 @@
-import { createHomeDataStrip } from "../shared/js/home-data-strip.js?v=5.1";
-import { activityView } from "../shared/js/page-activities.js?v=5.1";
-import { relatedView, practicalView, closeContentDialog } from "../shared/js/content-expansion.js?v=5.1";
-import { createDesktopFeatureCenter } from "./centers.js?v=5.1";
-import { centerRouteKind } from "../shared/js/feature-centers-data.js?v=5.1";
-import { element } from "../shared/js/dom.js?v=5.1";
-import { mountGate } from "../shared/js/gate.js?v=5.1";
-import { makeFooter } from "../shared/js/footer.js?v=5.1";
-import { makeDesktopHeader } from "./header.js?v=5.1";
-import { createDesktopPage } from "./page.js?v=5.1";
-import { createDesktopHero } from "./hero.js?v=5.1";
-import { createDesktopSuccesses } from "./successes.js?v=5.1";
-import { createDesktopCalendar } from "./calendar.js?v=5.1";
-import { createHomeCarousel } from "../shared/js/home-carousel.js?v=5.1";
-import { createNewsArchivePage } from "../shared/js/news-page.js?v=5.1";
-import { createDesktopInformation } from "./information.js?v=5.1";
-import { createDesktopMedia } from "./gallery.js?v=5.1";
-import { createDesktopTimetable } from "./timetable.js?v=5.1";
-import { createDesktopDocuments } from "./documents.js?v=5.1";
-import { createDesktopAdmissions, createDesktopAdmissionLinks } from "./admissions.js?v=5.1";
+import { createHomeDataStrip } from "../shared/js/home-data-strip.js?v=5.4";
+import { activityView } from "../shared/js/page-activities.js?v=5.4";
+import { relatedView, practicalView, closeContentDialog } from "../shared/js/content-expansion.js?v=5.4";
+import { createDesktopFeatureCenter } from "./centers.js?v=5.4";
+import { centerRouteKind } from "../shared/js/feature-centers-data.js?v=5.4";
+import { element } from "../shared/js/dom.js?v=5.4";
+import { mountGate } from "../shared/js/gate.js?v=5.4";
+import { makeFooter } from "../shared/js/footer.js?v=5.4";
+import { makeDesktopHeader } from "./header.js?v=5.4";
+import { createDesktopPage } from "./page.js?v=5.4";
+import { createDesktopHero } from "./hero.js?v=5.4";
+import { createDesktopSuccesses } from "./successes.js?v=5.4";
+import { createDesktopCalendar } from "./calendar.js?v=5.4";
+import { createHomeCarousel } from "../shared/js/home-carousel.js?v=5.4";
+import { createNewsArchivePage } from "../shared/js/news-page.js?v=5.4";
+import { createDesktopInformation } from "./information.js?v=5.4";
+import { createDesktopMedia } from "./gallery.js?v=5.4";
+import { createDesktopTimetable } from "./timetable.js?v=5.4";
+import { createDesktopDocuments } from "./documents.js?v=5.4";
+import { createDesktopAdmissions, createDesktopAdmissionLinks } from "./admissions.js?v=5.4";
 
 /** Önálló asztali nézet: a visszaállított teljes képes nyitó csak a kezdőlapon él. */
 export function mount(root, config, page, enterGate=()=>{location.hash=config.routes.home;}) {

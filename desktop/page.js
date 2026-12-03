@@ -1,7 +1,7 @@
-import {makePagePoints} from "../shared/js/components/page-points.js?v=5.1";
-import { collectionView, relatedView, openContentDialog } from "../shared/js/content-expansion.js?v=5.1";
-import { element } from "../shared/js/dom.js?v=5.1";
-import { getMenuPage } from "../shared/js/menu-data.js?v=5.1";
+import {makePagePoints} from "../shared/js/components/page-points.js?v=5.4";
+import { collectionView, relatedView, openContentDialog } from "../shared/js/content-expansion.js?v=5.4";
+import { element } from "../shared/js/dom.js?v=5.4";
+import { getMenuPage } from "../shared/js/menu-data.js?v=5.4";
 
 const cls = (part) => `desktop-page-${part}`;
 const {details:detailsList,point:classicPoint}=makePagePoints(cls);
@@ -13,7 +13,7 @@ function richGroup(group, kind) {
       ...group.points.map((point) => element("details", {
         className:`${cls("accordion-item")} accordion-item`
       }, element("summary", {
-        className:`${cls("accordion-button")} accordion-button`, text:point.title
+        className:`${cls("accordion-button")} accordion-button accordion-header`, text:point.title
       }), element("div", { className:"accordion-body" }, detailsList(point)))));
   }
   if (kind === "table") {
@@ -29,7 +29,7 @@ function richGroup(group, kind) {
     return element("section", { className:cls("card-group") }, heading,
       element("div", { className:cls("badge-list") },
         ...group.points.map((point) => element("div", { className:cls("badge-entry") },
-          element("span", { className:"badge rounded-pill", text:point.title }),
+          element("span", { className:"badge theme-secondary rounded-pill", text:point.title }),
           element("p", { text:point.details.join(" ") })))));
   }
   const isNumbered = kind === "steps" || kind === "timeline";
@@ -56,7 +56,7 @@ function gallery(config, category) {
 function cardElement(card, config, page) {
   const kind = card.kind || "card";
   const wide = ["gallery","table","timeline"].includes(kind);
-  const extra = kind === "alert" ? " alert alert-warning" : "";
+  const extra = kind === "alert" ? " alert theme-warning alert-warning" : "";
   return element("section", {
     className:`${cls("card")} card ${cls("kind-" + kind)}${wide ? " is-wide" : ""}${extra}`
   }, element("div", { className:`${cls("card-body")} card-body` },

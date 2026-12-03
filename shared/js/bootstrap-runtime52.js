@@ -1,0 +1,43 @@
+import {CONTENT_RELEASE} from './data/release-check.js?v=5.4';
+// Closed role vocabulary: JSON cannot set selectors, URLs, HTML, handlers or plugin options.
+const kinds=Object.freeze({badge:['badge','badge-subtle','theme-secondary'],accordionItem:['accordion-item'],button:['btn-outline','theme-secondary'],field:['form-control'],select:['form-control'],card:['card'],alert:['alert'],tooltip:[],spinner:['spinner-border','spinner-sm'],stack:['vstack'],horizontalStack:['hstack'],list:['list-group'],stepper:['stepper'],close:['btn-close'],iconLink:['icon-link'],check:['check'],nav:['nav'],grid:['row'],chip:['chip'],progress:['progress'],toast:['toast'],popover:[],dialog:['dialog'],drawer:['drawer'],menu:[],tab:['nav-link'],collapse:['collapse'],datepicker:[],range:['form-range'],combobox:[],toggler:[],scrollspy:[],carousel:[],navOverflow:['nav-overflow'],breadcrumb:['breadcrumb'],navbar:['navbar'],table:['table'],pagination:['pagination'],placeholder:['placeholder'],focusRing:['focus-ring'],hoverLift:['hover-lift'],stretchedLink:['stretched-link'],verticalRule:['vr'],truncate:['text-truncate'],hidden:['visually-hidden'],gutters:['g-3'],submenu:['submenu']});
+const roles=Object.freeze({recordStatus:'badge',documentDisclosure:'accordionItem',editorButton:'button',editorField:'field',editorSelect:'select',editorPanel:'card',editorStatus:'alert',editorHelp:'tooltip',editorBusy:'spinner',editorStack:'horizontalStack',editorLog:'list',editorWorkflow:'stepper',editorClose:'close',editorLink:'iconLink',editorCheck:'check',editorNav:'nav',editorGrid:'grid',editorChip:'chip',editorProgress:'progress',editorToast:'toast',editorPopover:'popover',editorDialog:'dialog',editorDrawer:'drawer',editorMenu:'menu',editorTab:'tab',editorCollapse:'collapse',editorDate:'datepicker',editorRange:'range',editorCombobox:'combobox',editorToggler:'toggler',editorScrollspy:'scrollspy',editorCarousel:'carousel',editorOverflow:'navOverflow',publicCard:'card',publicTable:'table',publicList:'list',publicBreadcrumb:'breadcrumb',publicNavbar:'navbar',publicPagination:'pagination',publicPlaceholder:'placeholder',publicHelp:'tooltip',publicFocus:'focusRing',publicHover:'hoverLift',publicIconLink:'iconLink',publicStretched:'stretchedLink',publicSeparator:'verticalRule',publicTruncate:'truncate',publicHidden:'hidden',publicGrid:'grid',publicGutters:'gutters',publicStack:'stack',publicBadge:'badge',publicAlert:'alert',publicSpinner:'spinner',publicChip:'chip',publicClose:'close',editorSubmenu:'submenu'});
+export function validateComponentConfig(raw){
+ if(!raw||raw.schema!=='csanadi-bootstrap-components-1'||raw.release!==CONTENT_RELEASE||!raw.roles||typeof raw.roles!=='object'||Array.isArray(raw.roles)||Object.keys(raw).some(k=>!['schema','release','roles'].includes(k)))throw Error('Érvénytelen komponenskonfiguráció.');
+ const clean=Object.create(null);for(const [role,kind] of Object.entries(raw.roles)){if(!Object.hasOwn(roles,role)||roles[role]!==kind||!Object.hasOwn(kinds,kind))throw Error('Nem engedélyezett komponensszerep: '+role);clean[role]=kind;}return Object.freeze(clean);
+}
+// Only explicitly marked, correctly structured elements receive a plugin.
+// A JSON role never supplies arbitrary options, selectors or executable callbacks.
+const pluginSpecs=Object.freeze({popover:['Popover',{html:false,sanitize:true,trigger:'click'}],dialog:['Dialog',{}],drawer:['Drawer',{}],menu:['Menu',{}],tab:['Tab',{}],collapse:['Collapse',{toggle:false}],datepicker:['Datepicker',{locale:'hu-HU',firstWeekday:1}],range:['Range',{}],combobox:['Combobox',{}],toggler:['Toggler',{}],scrollspy:['ScrollSpy',{}],carousel:['Carousel',{interval:false,ride:false}],toast:['Toast',{autohide:false}]});
+const activeComponents=new WeakMap();
+// The invoking module must possess the actual DOM node. No string selector or JSON-supplied method is evaluated.
+export function invokeComponent(el,action){
+ const record=activeComponents.get(el);if(!record||!['show','hide','toggle','refresh'].includes(action)||typeof record.instance?.[action]!=='function')return false;
+ try{const result=record.instance[action]();if(result?.catch)result.catch(()=>{});return true;}catch{return false;}
+}
+export function syncComponentDate(el,value){const rec=activeComponents.get(el);if(rec?.marker!=='datepicker'||typeof rec.instance?.setSelectedDates!=='function')return false;try{rec.instance.setSelectedDates(/^\d{4}-\d{2}-\d{2}$/.test(value)?[value]:[]);return true;}catch{return false;}}
+function pluginFor(el,kind,bootstrap){
+ const spec=pluginSpecs[kind],Ctor=spec&&bootstrap?.[spec[0]];if(typeof Ctor!=='function')return null;
+ // A second explicit marker is required: styling roles must not activate
+ // another controller on an already interactive school component.
+ if(el.getAttribute('data-csanadi-plugin')!==kind)return null;
+ if((kind==='dialog'||kind==='drawer')&&el.tagName.toLowerCase()!=='dialog')return null;
+ if(kind==='popover'&&!el.getAttribute('data-csanadi-popover'))return null;
+ if(kind==='toggler'&&(el.getAttribute('data-bs-attribute')!=='class'||!/^[a-z][a-z0-9-]{0,40}$/.test(el.getAttribute('data-bs-value')||'')||el.hasAttribute('data-bs-target')))return null;
+ if(Ctor.getInstance?.(el))return null; // Another owner must release its own instance.
+ const options={...spec[1]};if(kind==='scrollspy'){const target=el.getAttribute('data-bs-target');if(target!==null&&!/^#[a-zA-Z][a-zA-Z0-9_-]{0,80}$/.test(target))return null;if(target)options.target=target;}if(kind==='popover')options.content=el.getAttribute('data-csanadi-popover');
+ try{return new Ctor(el,options);}catch{return null;}
+}
+export function mountComponentRegistry(root,config,{bootstrap=null,Observer=globalThis.MutationObserver}={}){
+ const enabled=validateComponentConfig(config),nodes=new Map();let stopped=false;
+ const scan=node=>{if(stopped||!node||(node!==root&&!root.contains(node)))return;const candidates=[node,...(node.querySelectorAll?.('[data-csanadi-component]')||[])];for(const el of candidates){let previous=nodes.get(el);const marker=el.getAttribute?.('data-csanadi-plugin');if(previous&&previous.marker!==marker){dispose(el,previous);previous=null;}const role=el.getAttribute?.('data-csanadi-component'),kind=enabled[role];if(previous?.role===role)continue;if(previous)dispose(el,previous);if(!kind)continue;const added=[];for(const cls of kinds[kind])if(!el.classList.contains(cls)){el.classList.add(cls);added.push(cls);}let instance=null;const title=el.getAttribute('title');if(kind==='tooltip'&&title&&typeof bootstrap?.Tooltip==='function'&&!bootstrap.Tooltip.getInstance?.(el)){try{instance=new bootstrap.Tooltip(el,{title,html:false,sanitize:true,trigger:'hover focus'});}catch{el.setAttribute('title',title);}}else if(kind==='navOverflow'&&typeof bootstrap?.NavOverflow==='function'&&!bootstrap.NavOverflow.getInstance?.(el)){try{instance=new bootstrap.NavOverflow(el,{moreText:'Továbbiak'});}catch{/* Az egyszerű hivatkozások önállóan működnek. */}}else instance=pluginFor(el,kind,bootstrap);const rec={role,marker,added,instance,title};nodes.set(el,rec);if(instance)activeComponents.set(el,rec);}};
+ const dispose=(el,rec)=>{if(activeComponents.get(el)===rec)activeComponents.delete(el);try{rec.instance?.dispose();}catch{}if(rec.instance&&rec.title!==null&&rec.title!==undefined&&rec.role!=="editorPopover")el.setAttribute('title',rec.title);for(const cls of rec.added)el.classList.remove(cls);nodes.delete(el);};
+ const sweep=()=>{for(const [el,rec] of nodes)if(el!==root&&!root.contains(el))dispose(el,rec);};
+ scan(root);const observer=typeof Observer==='function'?new Observer(records=>{if(stopped)return;for(const record of records){if(record.type==="attributes")scan(record.target);for(const node of record.addedNodes||[])scan(node);}sweep();}):null;observer?.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:["data-csanadi-component","data-csanadi-plugin"]});
+ return {scan,sweep,destroy(){if(stopped)return;stopped=true;observer?.disconnect();for(const [el,rec] of nodes)dispose(el,rec);},get size(){return nodes.size;}};
+}
+export async function startComponentRegistry(root,{fetcher=globalThis.fetch,loadBootstrap=()=>import('csanadi-bootstrap'),Observer=globalThis.MutationObserver}={}){
+ const response=await fetcher(new URL('../../json/bootstrap-components.json?v='+CONTENT_RELEASE,import.meta.url),{credentials:'same-origin',cache:'no-cache'});if(!response.ok)throw Error('Komponenskonfiguráció nem elérhető.');const config=await response.json();validateComponentConfig(config);
+ let bootstrap=null;try{bootstrap=await loadBootstrap();}catch{/* No local Bootstrap copy; native controls remain functional. */}
+ return mountComponentRegistry(root,config,{bootstrap,Observer});
+}

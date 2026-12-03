@@ -1,4 +1,4 @@
-import { responsiveMediaAttributes } from "./responsive-media.js?v=5.1";
+import { responsiveMediaAttributes } from "./responsive-media.js?v=5.4";
 /** Kis DOM-építő: feliratok és útvonalak kizárólag JSON-adatokból érkeznek. */
 export function element(tag, { className = "", text, attributes = {} } = {}, ...children) {
   const node = document.createElement(tag);
@@ -19,6 +19,12 @@ export function element(tag, { className = "", text, attributes = {} } = {}, ...
   }
   if(tag.toLowerCase()==="a" && node.getAttribute("target")==="_blank") {
     const rel=new Set((node.getAttribute("rel")||"").split(/\s+/).filter(Boolean));rel.add("noopener");rel.add("noreferrer");node.setAttribute("rel",[...rel].join(" "));
+  }
+  if(!node.hasAttribute('data-csanadi-component')){
+    const classes=new Set(className.split(/\s+/));
+    const roles={card:'publicCard',table:'publicTable','list-group':'publicList',breadcrumb:'publicBreadcrumb',navbar:'publicNavbar',pagination:'publicPagination',placeholder:'publicPlaceholder',row:'publicGrid',vstack:'publicStack','icon-link':'publicIconLink','text-truncate':'publicTruncate','visually-hidden':'publicHidden',vr:'publicSeparator','btn-close':'publicClose'};
+    const role=tag.toLowerCase()==='button'&&node.getAttribute('title')?'publicHelp':Object.keys(roles).find(k=>classes.has(k));
+    if(role)node.setAttribute('data-csanadi-component',roles[role]||role);
   }
   for (const child of children.flat()) {
     if (child !== undefined && child !== null) node.append(child);
