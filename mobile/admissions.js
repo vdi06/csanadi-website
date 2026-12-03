@@ -1,5 +1,5 @@
-import {element as el} from '../shared/js/dom.js?v=5.8';
-import {checkedAdmissions,admissionMilestones,milestoneStatus,statusLabel,admissionDateLabel,nextAdmissionMilestone,budapestToday} from '../shared/js/admission-data.js?v=5.8';
+import {element as el} from '../shared/js/dom.js?v=5.9';
+import {checkedAdmissions,admissionMilestones,milestoneStatus,statusLabel,admissionDateLabel,nextAdmissionMilestone,budapestToday} from '../shared/js/admission-data.js?v=5.9';
 const href=(id)=>`#/oldal/${id}`;
 const link=(name,id)=>el('a',{className:'admission-mobile-link',text:name,attributes:{href:href(id)}});
 export function createMobileAdmissionLinks(config){
@@ -11,22 +11,25 @@ export function createMobileAdmissionLinks(config){
 /** Önálló mobilos, kártyás és lenyitható felvételi felület, nem asztali rács összenyomása. */
 export function createMobileAdmissions(config,pageId){
   const data=checkedAdmissions(config);
+  let destroyed=false;
+  const validProgram=v=>v==='all'||data.programs.some(p=>p.id===v);
+  const validFilter=v=>['all','upcoming','soon','active','expired'].includes(v);
   let program=pageId==='admission-primary'?'primary':pageId==='admission-secondary'?'secondary':'all';
   let mode='upcoming',term='';
   const root=el('section',{className:'admission-center mobile-admission-center',attributes:{'aria-label':'Felvételi központ telefonon'}});
-  const programSelect=el('select',{className:'mobile-admission-select',attributes:{'aria-label':'Felvételi eljárás'}},
+  const programSelect=el('select',{className:'mobile-admission-select form-control',attributes:{'aria-label':'Felvételi eljárás'}},
     ...[['all','1. és 9. évfolyam'],...data.programs.map(p=>[p.id,p.label])].map(([v,l])=>el('option',{text:l,attributes:{value:v}})));
   programSelect.value=program;
   const modeToggle=el('div',{className:'mobile-admission-modes',attributes:{role:'group','aria-label':'Határidők szűrése'}},
     ...[['upcoming','Közelgők'],['all','Mind'],['soon','30 napon belül'],['active','Aktuális'],['expired','Lejárt']].map(([v,l])=>el('button',{text:l,attributes:{type:'button','data-mode':v,'aria-pressed':String(v===mode)}})));
-  const search=el('input',{className:'mobile-admission-search',attributes:{type:'search','aria-label':'Határidő keresése',placeholder:'Keress a határidőkben…'}});
+  const search=el('input',{className:'mobile-admission-search form-control',attributes:{type:'search','aria-label':'Határidő keresése',placeholder:'Keress a határidőkben…'}});
   const next=el('div',{className:'mobile-admission-next',attributes:{'aria-live':'polite'}});
   const count=el('p',{className:'mobile-admission-count',attributes:{role:'status','aria-live':'polite'}});
   const list=el('div',{className:'mobile-admission-events'});
   const steps=el('div',{className:'mobile-admission-steps'});
-  programSelect.addEventListener('change',()=>{program=programSelect.value;render();});
-  modeToggle.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;render();}));
-  search.addEventListener('input',()=>{term=search.value;renderEvents();});
+  programSelect.addEventListener('change',()=>{if(destroyed||!programSelect.isConnected)return;if(!validProgram(programSelect.value)){programSelect.value=program;return;}program=programSelect.value;render();});
+  modeToggle.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(destroyed||!b.isConnected||!validFilter(b.dataset.mode))return;mode=b.dataset.mode;render();}));
+  search.addEventListener('input',()=>{if(destroyed||!search.isConnected)return;term=search.value;renderEvents();});
   function renderEvents(){
     const today=budapestToday();
     const events=admissionMilestones(config,{program,status:mode,query:term,today});
@@ -65,6 +68,6 @@ export function createMobileAdmissions(config,pageId){
       ...data.sources.map(s=>el('a',{text:s.title,attributes:{href:s.url,target:'_blank',rel:'noopener noreferrer'}})),
       el('ul',{},...data.schoolPending.map(s=>el('li',{text:s})))),
     createMobileAdmissionLinks(config));
-  programSelect.id='mobile-admission-program';root.dataset.adaptiveState='admission';root.adaptiveSnapshot=()=>({program,query:term,filter:mode,expanded:[...list.querySelectorAll('details[open] summary strong')].map(e=>e.textContent)});root.adaptiveRestore=s=>{program=s.program;term=s.query;mode=s.filter;search.value=term;programSelect.value=program;render();for(const d of list.querySelectorAll('details'))d.open=(s.expanded||[]).includes(d.querySelector('summary strong')?.textContent);};render();
-  return {section:root,destroy(){root.replaceChildren();}};
+  programSelect.id='mobile-admission-program';root.dataset.adaptiveState='admission';root.adaptiveSnapshot=()=>({program,query:term,filter:mode,expanded:[...list.querySelectorAll('details[open] summary strong')].map(e=>e.textContent)});root.adaptiveRestore=s=>{if(destroyed||!s||!validProgram(s.program)||!validFilter(s.filter)||typeof s.query!=='string')return;program=s.program;term=s.query;mode=s.filter;search.value=term;programSelect.value=program;render();for(const d of list.querySelectorAll('details'))d.open=(Array.isArray(s.expanded)?s.expanded:[]).includes(d.querySelector('summary strong')?.textContent);};render();
+  return {section:root,destroy(){if(destroyed)return;destroyed=true;root.replaceChildren();}};
 }

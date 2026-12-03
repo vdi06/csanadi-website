@@ -11,7 +11,7 @@ export function mountCenteredCollections(root=document.body){
  const offsets=new WeakMap(),observed=new Set(),managed=new Set();let frame=0,stopped=false;
  const clear=node=>{if(offsets.has(node)){node.style.removeProperty('--collection-center-x');node.removeAttribute('data-centered-item');offsets.delete(node);managed.delete(node);}};
  const schedule=()=>{if(!stopped&&!frame)frame=requestAnimationFrame(run);};
- const resize=new ResizeObserver(schedule);
+ const resize=typeof ResizeObserver==='function'?new ResizeObserver(schedule):{observe(){},unobserve(){},disconnect(){}};
  function run(){
   frame=0;if(stopped)return;
   const grids=[...root.querySelectorAll(selector)];const current=new Set(grids);
@@ -48,9 +48,9 @@ export function mountCenteredCollections(root=document.body){
   if(record.type==='childList')return [...record.addedNodes,...record.removedNodes].some(n=>n.nodeType===1&&(n.matches(selector)||n.querySelector(selector)));
   return target.nodeType===1&&!!target.querySelector(selector);
  };
- const mutation=new MutationObserver(records=>{if(records.some(relevant))schedule();});
+ const mutation=typeof MutationObserver==='function'?new MutationObserver(records=>{if(records.some(relevant))schedule();}):{observe(){},disconnect(){}};
  mutation.observe(root,{childList:true,subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['class','hidden','open','aria-hidden','data-view','data-widget-size','style']});
  mutation.observe(document.documentElement,{attributes:true,attributeFilter:['data-layout-family','data-layout-profile','data-layout-presentation-orientation']});
- window.addEventListener('resize',schedule);document.addEventListener('toggle',schedule,true);document.addEventListener('load',schedule,true);document.fonts?.ready.then(schedule);schedule();
+ window.addEventListener('resize',schedule);document.addEventListener('toggle',schedule,true);document.addEventListener('load',schedule,true);document.fonts?.ready?.then(schedule).catch(()=>{});schedule();
  return ()=>{stopped=true;cancelAnimationFrame(frame);mutation.disconnect();resize.disconnect();window.removeEventListener('resize',schedule);document.removeEventListener('toggle',schedule,true);document.removeEventListener('load',schedule,true);for(const node of managed)clear(node);};
 }

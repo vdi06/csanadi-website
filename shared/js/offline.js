@@ -1,4 +1,4 @@
-import { element } from "./dom.js?v=5.8";
+import { element } from "./dom.js?v=5.9";
 
 /** Vészhelyzeti, JSON-tól független nézet. Csak a minimális tartalékfeliratok
  * élnek itt: a normál iskolai tartalom továbbra is kizárólag JSON-alapú. */
@@ -8,7 +8,8 @@ export function mountOffline(root, retry) {
   const status = element("p", { className: "offline-status",
     text: "Az automatikus újrapróbálás aktív.",
     attributes: { "aria-live": "polite" } });
-  retryButton.addEventListener("click", retry);
+  let checkingNow=false;
+  retryButton.addEventListener("click", () => {if(!checkingNow&&retryButton.isConnected&&!retryButton.disabled)retry();});
   const reason = element("p", { className: "offline-note", attributes: { role: "status" } });
   const heading = element("h1", { className: "offline-title", text: "Átmeneti offline nézet",
     attributes: { tabindex: "-1" } });
@@ -35,13 +36,15 @@ export function mountOffline(root, retry) {
 
   return {
     setReason(error) {
+      if(!screen.isConnected)return;
       const message = String(error?.message ?? "");
       reason.textContent = /^HTTP \d+/.test(message) ? `Egy szükséges állomány nem érhető el (${message}). Ellenőrizd a feltöltést (F12 – Hálózat / Network).` : /kiadás|verzió|paletta|JSON|konfiguráció/i.test(message) ? "A betöltött adatok ellenőrzése nem sikerült. Ellenőrizd, hogy minden fájl ugyanabból a kiadásból származik-e (F12 – Konzol / Console)." : "A részletes hiba a böngésző fejlesztői konzoljában (F12) olvasható.";
     },
     setChecking(checking) {
-      retryButton.disabled = checking;
-      status.textContent = checking ? "Kapcsolat ellenőrzése folyamatban…"
-        : "Az automatikus újrapróbálás aktív.";
+      if(!screen.isConnected)return;
+      checkingNow=Boolean(checking);retryButton.disabled=checkingNow;
+      retryButton.setAttribute("aria-busy",String(checkingNow));
+      status.replaceChildren(...(checkingNow?[element("span",{className:"spinner-border spinner-sm",attributes:{"aria-hidden":"true"}}),element("span",{text:" Kapcsolat ellenőrzése folyamatban…"})]:[element("span",{text:"Az automatikus újrapróbálás aktív."})]));
     }
   };
 }

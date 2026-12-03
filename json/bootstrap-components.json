@@ -1,6 +1,6 @@
 {
   "schema": "csanadi-bootstrap-components-1",
-  "release": "5.8",
+  "release": "5.9",
   "roles": {
     "recordStatus": "badge",
     "documentDisclosure": "accordionItem",

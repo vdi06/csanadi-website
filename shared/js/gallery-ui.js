@@ -1,5 +1,5 @@
-import { element } from "./dom.js?v=5.8";
-import { albumDimensions, mediaGroups, responsiveImageAttributes, premiumAlbumCards } from "./media-data.js?v=5.8";
+import { element } from "./dom.js?v=5.9";
+import { albumDimensions, mediaGroups, responsiveImageAttributes, premiumAlbumCards } from "./media-data.js?v=5.9";
 const el=element;
 export function createAlbumControls(config,platform,change){
   const group=el("div",{className:`${platform}-album-controls media-album-controls`,attributes:{"aria-label":"Albumcsoportok és szűrők"}});
@@ -14,11 +14,11 @@ export function createAlbumControls(config,platform,change){
   for(const option of choices){
     const select=el("select",{className:"media-album-select",attributes:{"aria-label":option.name}});
     for(const o of option.options)select.append(el("option",{text:o.label,attributes:{value:o.id}}));
-    select.addEventListener("change",()=>change(option.key,select.value));fields[option.key]=select;
+    select.addEventListener("change",()=>{if(group.isConnected&&group.contains(select)&&!select.disabled)change(option.key,select.value);});fields[option.key]=select;
     group.append(el("label",{className:"media-album-field"},el("span",{text:option.name}),select));
   }
   const reset=el("button",{className:"media-album-reset",text:"Albumszűrők törlése",attributes:{type:"button"}});
-  reset.addEventListener("click",()=>{for(const field of Object.values(fields))field.value=field.querySelector('option[value="none"]')?"none":"all";change("reset","");});
+  reset.addEventListener("click",()=>{if(!group.isConnected||!group.contains(reset)||reset.disabled)return;for(const field of Object.values(fields))field.value=field.querySelector('option[value="none"]')?"none":"all";change("reset","");});
   group.append(reset);
   return {group,fields,reset};
 }
@@ -49,7 +49,7 @@ export function createPremiumAlbumShowcase(config,platform,onOpen){
   function render(){
     tabs.replaceChildren(...Object.entries(labels).map(([key,label])=>{
       const button=el("button",{className:"media-premium-tab",text:label,attributes:{type:"button","aria-pressed":String(key===dimension)}});
-      button.addEventListener("click",()=>{dimension=key;active=null;render();});return button;
+      button.addEventListener("click",()=>{if(!wrapper.isConnected||tabs.hidden||!tabs.contains(button))return;dimension=key;active=null;render();});return button;
     }));
     const albums=premiumAlbumCards(config,dimension==="featured"?{featuredOnly:true}:
       {dimension:dimension==="all"?"all":dimension});
@@ -61,13 +61,13 @@ export function createPremiumAlbumShowcase(config,platform,onOpen){
           el("span",{className:"media-premium-tag",text:album.featured?"KIEMELT ALBUM":"KÉPALBUM"}),
           el("strong",{text:album.label}),
           el("span",{className:"media-premium-count",text:`${album.count} kép · Megnyitás`})));
-      cover.addEventListener("click",()=>openAlbum(album));
+      cover.addEventListener("click",()=>{if(wrapper.isConnected&&!grid.hidden&&grid.contains(cover))openAlbum(album);});
       return el("div",{className:"media-premium-tile"},cover);
     }));
     grid.hidden=Boolean(active);tabs.hidden=Boolean(active);opened.replaceChildren();
     if(active){
       const back=el("button",{className:"media-premium-back",text:"Vissza az albumokhoz",attributes:{type:"button"}});
-      back.addEventListener("click",()=>{active=null;onOpen(null);render();});
+      back.addEventListener("click",()=>{if(!wrapper.isConnected||opened.hidden||!opened.contains(back))return;active=null;onOpen(null);render();});
       opened.append(back,el("p",{className:"media-premium-eyebrow",text:settings.openedLabel}),
         el("h3",{text:active.label}),el("p",{text:active.description}));
     }

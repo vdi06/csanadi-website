@@ -1,8 +1,8 @@
-import { layoutNow } from "./layout-controller.js?v=5.8";
-import { element } from "./dom.js?v=5.8";
-import { eventsOnDay, fullDayLabel, monthLabel, eventLastDay, validDay, isCalendarPeriod, schoolMonths } from "./calendar-data.js?v=5.8";
-import { todayBudapest } from "./information-data.js?v=5.8";
-import { newsStoryHref } from "./news-panel.js?v=5.8";
+import { layoutNow } from "./layout-controller.js?v=5.9";
+import { element } from "./dom.js?v=5.9";
+import { eventsOnDay, fullDayLabel, monthLabel, eventLastDay, validDay, isCalendarPeriod, schoolMonths } from "./calendar-data.js?v=5.9";
+import { todayBudapest } from "./information-data.js?v=5.9";
+import { newsStoryHref } from "./news-panel.js?v=5.9";
 
 export function addCalendarDays(day, count) {
   if (!validDay(day) || !Number.isSafeInteger(count)) throw new RangeError("Érvénytelen naptári dátum vagy napeltolás.");
@@ -79,7 +79,9 @@ export function createCalendarPopover(config, platformOrEntries, onInteract = ()
     });
   }
   function place() {
-    if (popover.hidden || !activeButton?.getBoundingClientRect) return;
+    if (popover.hidden) return;
+    if (!activeButton?.isConnected) {close();return;}
+    if (!activeButton.getBoundingClientRect) return;
     const rect = activeButton.getBoundingClientRect();
     const screenWidth = window.innerWidth || 390;
     const screenHeight = window.innerHeight || 760;
@@ -104,7 +106,7 @@ export function createCalendarPopover(config, platformOrEntries, onInteract = ()
     list.replaceChildren();
   }
   function open(day, button, entries, {fromHover=false,focusDetails=false} = {}) {
-    if(disposed) return false;
+    if(disposed||!button?.isConnected||button.disabled) return false;
     const events = eventsOnDay(entries,day);
     if (!events.length) { close(); return false; }
     close();
@@ -172,12 +174,12 @@ export function createCalendarPopover(config, platformOrEntries, onInteract = ()
     if (!popover.contains?.(document.activeElement)) close();
   });
   popover.addEventListener("focusin", cancelHoverLeave);
-  closeButton.addEventListener("click",() => { const button = activeButton; close(); button?.focus?.(); });
+  closeButton.addEventListener("click",() => { if(disposed||popover.hidden)return;const button = activeButton; close(); if(button?.isConnected)button.focus?.(); });
   const keydown = (event) => {
     if (event.key === "Escape" && !popover.hidden) {
       const opener = activeButton;
       close();
-      opener?.focus?.({preventScroll:true});
+      if(opener?.isConnected)opener.focus?.({preventScroll:true});
       event.preventDefault?.();
       event.stopPropagation?.();
     }

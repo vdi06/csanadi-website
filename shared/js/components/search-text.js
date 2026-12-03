@@ -3,7 +3,8 @@ export const fold=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'
  * Do not change the search scoring or the text itself. */
 export function foldedOffsets(value){
  const folded=fold(value);
- if(folded.length===value.length&&value.normalize('NFC')===value)return {folded,start:i=>i,end:i=>i};
+ // Equal UTF-16 lengths alone do not guarantee grapheme boundaries (e.g. keycaps).
+ if(/^[\x20-\x7e\t\n\u00c0-\u00ff\u0150\u0151\u0170\u0171]*$/u.test(value)&&folded.length===value.length&&value.normalize('NFC')===value)return {folded,start:i=>i,end:i=>i};
  if(typeof Intl.Segmenter!=='function')return null;
  const starts=[],ends=[],parts=[];
  for(const {segment,index} of new Intl.Segmenter('hu-HU',{granularity:'grapheme'}).segment(value)){

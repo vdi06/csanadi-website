@@ -1,15 +1,19 @@
-import { layoutNow, subscribeLayout } from "../shared/js/layout-controller.js?v=5.8";
-import { createHeaderClock, trackHeaderHeight } from "../shared/js/header-clock.js?v=5.8";
-import { crest, element, schoolDisplayNames } from "../shared/js/dom.js?v=5.8";
-import { bindAppearance } from "../shared/js/appearance.js?v=5.8";
-import { bindSiteHelp } from "../shared/js/site-help.js?v=5.8";
-import { makeSocialLink } from "../shared/js/shell.js?v=5.8";
-import { createDesktopMenu } from "./menu.js?v=5.8";
-import { createDesktopSearch } from "./search.js?v=5.8";
+import { layoutNow, subscribeLayout } from "../shared/js/layout-controller.js?v=5.9";
+import { createHeaderClock, trackHeaderHeight } from "../shared/js/header-clock.js?v=5.9";
+import { crest, element, schoolDisplayNames } from "../shared/js/dom.js?v=5.9";
+import { bindAppearance } from "../shared/js/appearance.js?v=5.9";
+import { bindSiteHelp } from "../shared/js/site-help.js?v=5.9";
+import { makeSocialLink } from "../shared/js/shell.js?v=5.9";
+import { createDesktopMenu } from "./menu.js?v=5.9";
+import { createDesktopSearch } from "./search.js?v=5.9";
 
 /** Asztali fejléc: címerből nyíló körmenü és külön nagy lebegő keresőablak.
  * A mobilmenü és annak DOM-ja itt nem létezik. */
 export function makeDesktopHeader(config, home, { heroMode = false } = {}) {
+  let destroyed=false;const cleanups=[];
+  const own=value=>{if(typeof value==='function')cleanups.push(value);else if(value?.destroy)cleanups.push(()=>value.destroy());return value;};
+  const dispose=()=>{if(destroyed)return;destroyed=true;let error;for(const cleanup of cleanups.splice(0).reverse()){try{cleanup();}catch(e){error??=e;}}if(error)throw error;};
+  try {
   const data = config.home.header;
   const schoolName = schoolDisplayNames(config.site.fullName);
   const brand = element("a", { className: "home-brand desktop-brand", attributes: {
@@ -31,11 +35,12 @@ export function makeDesktopHeader(config, home, { heroMode = false } = {}) {
     text: data.helpGlyph, attributes: { type: "button", "aria-label": data.helpLabel,
       "aria-expanded": "false", "aria-haspopup": "dialog", title: data.helpLabel } });
 
-  const search = createDesktopSearch(config, searchToggle, () => menu.close(false));
-  const menu = createDesktopMenu(config, crestToggle, () => search.close(false));
-  const unbindHelp = bindSiteHelp(config, helpToggle, () => { search.close(false); menu.close(false); });
+  const search = own(createDesktopSearch(config, searchToggle, () => menu.close(false)));
+  const menu = own(createDesktopMenu(config, crestToggle, () => search.close(false)));
+  const unbindHelp = own(bindSiteHelp(config, helpToggle, () => { search.close(false); menu.close(false); }));
   home.dataset.heroHome = String(heroMode);
   function setCompact(compact) {
+    if(destroyed)return;
     home.dataset.heroCompact = String(compact);
     if (heroMode) {
       const shown=compact || layoutNow().family!=="desktop" || layoutNow().low;
@@ -44,9 +49,9 @@ export function makeDesktopHeader(config, home, { heroMode = false } = {}) {
     }
   }
   setCompact(!heroMode);
-  const stopLayout=subscribeLayout(()=>setCompact(home.dataset.heroCompact==="true"));
+  const stopLayout=own(subscribeLayout(()=>setCompact(home.dataset.heroCompact==="true")));
 
-  const clock = createHeaderClock(config);
+  const clock = own(createHeaderClock(config));
   const header = element("header", { className: "desktop-header" },
     element("div", { className: "desktop-headline" }, brand),
     element("div", { className: "desktop-toolbar" },
@@ -57,13 +62,12 @@ export function makeDesktopHeader(config, home, { heroMode = false } = {}) {
         helpToggle), clock.node),
     element("p", { className: "desktop-motto", text: data.motto }));
 
-  const stopTracking = trackHeaderHeight(header, home);
-  const unbindAppearance = bindAppearance(config, home, themeToggle);
+  const stopTracking = own(trackHeaderHeight(header, home));
+  const unbindAppearance = own(bindAppearance(config, home, themeToggle));
   // A rögzített fejléc backdrop-filtere új pozicionálási környezetet hoz létre.
   // A teljes nézetet fedő menü és kereső ezért a fejléc testvére kell legyen.
   return { header, overlays: [search.overlay, menu.overlay], crestToggle,
     openMenu: (origin) => menu.open(origin), setCompact,
-    destroy: () => {
-    stopLayout(); clock.destroy(); stopTracking(); search.destroy(); menu.destroy(); unbindHelp(); unbindAppearance();
-  } };
+    destroy: dispose };
+  }catch(error){try{dispose();}catch(cleanupError){console.warn("[Csanádi] Fejléc lezárási hiba.",cleanupError);}throw error;}
 }

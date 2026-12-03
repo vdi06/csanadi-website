@@ -1,24 +1,24 @@
-import { createHomeDataStrip } from "../shared/js/home-data-strip.js?v=5.8";
-import { activityView } from "../shared/js/page-activities.js?v=5.8";
-import { relatedView, practicalView } from "../shared/js/content-expansion.js?v=5.8";
-import { installMobilePanelDialogs } from "../shared/js/content-expansion.js?v=5.8";
-import { createMobileFeatureCenter } from "./centers.js?v=5.8";
-import { centerRouteKind } from "../shared/js/feature-centers-data.js?v=5.8";
-import { element } from "../shared/js/dom.js?v=5.8";
-import { mountGate } from "../shared/js/gate.js?v=5.8";
-import { makeFooter } from "../shared/js/footer.js?v=5.8";
-import { makeMobileHeader } from "./header.js?v=5.8";
-import { createMobilePage } from "./page.js?v=5.8";
-import { createMobileStory } from "./story.js?v=5.8";
-import { createMobileSuccesses } from "./successes.js?v=5.8";
-import { createMobileCalendar } from "./calendar.js?v=5.8";
-import { createHomeCarousel } from "../shared/js/home-carousel.js?v=5.8";
-import { createNewsArchivePage } from "../shared/js/news-page.js?v=5.8";
-import { createMobileInformation } from "./information.js?v=5.8";
-import { createMobileMedia } from "./gallery.js?v=5.8";
-import { createMobileTimetable } from "./timetable.js?v=5.8";
-import { createMobileDocuments } from "./documents.js?v=5.8";
-import { createMobileAdmissions, createMobileAdmissionLinks } from "./admissions.js?v=5.8";
+import { createHomeDataStrip } from "../shared/js/home-data-strip.js?v=5.9";
+import { activityView } from "../shared/js/page-activities.js?v=5.9";
+import { relatedView, practicalView } from "../shared/js/content-expansion.js?v=5.9";
+import { installMobilePanelDialogs } from "../shared/js/content-expansion.js?v=5.9";
+import { createMobileFeatureCenter } from "./centers.js?v=5.9";
+import { centerRouteKind } from "../shared/js/feature-centers-data.js?v=5.9";
+import { element } from "../shared/js/dom.js?v=5.9";
+import { mountGate } from "../shared/js/gate.js?v=5.9";
+import { makeFooter } from "../shared/js/footer.js?v=5.9";
+import { makeMobileHeader } from "./header.js?v=5.9";
+import { createMobilePage } from "./page.js?v=5.9";
+import { createMobileStory } from "./story.js?v=5.9";
+import { createMobileSuccesses } from "./successes.js?v=5.9";
+import { createMobileCalendar } from "./calendar.js?v=5.9";
+import { createHomeCarousel } from "../shared/js/home-carousel.js?v=5.9";
+import { createNewsArchivePage } from "../shared/js/news-page.js?v=5.9";
+import { createMobileInformation } from "./information.js?v=5.9";
+import { createMobileMedia } from "./gallery.js?v=5.9";
+import { createMobileTimetable } from "./timetable.js?v=5.9";
+import { createMobileDocuments } from "./documents.js?v=5.9";
+import { createMobileAdmissions, createMobileAdmissionLinks } from "./admissions.js?v=5.9";
 
 /** Önálló mobilos nézet: saját fejléc, JSON-vázlatos aloldal és kompakt lábléc. */
 export function mount(root, config, page, enterGate=()=>{location.hash=config.routes.home;}, presentation="mobile") {
@@ -27,43 +27,49 @@ export function mount(root, config, page, enterGate=()=>{location.hash=config.ro
   if (page === "gate") {
     return mountGate(platformRoot, config, "mobile", enterGate);
   }
+  let disposed=false;
+  const cleanups=[];
+  const own=value=>{if(value?.destroy)cleanups.push(()=>value.destroy());return value;};
+  const dispose=()=>{if(disposed)return;disposed=true;let error;for(const cleanup of cleanups.splice(0).reverse()){try{cleanup();}catch(e){error??=e;}}if(error)throw error;};
+  try {
   const home = element("div", { className: "mobile-home" });
-  const mobileHeader = makeMobileHeader(config, home, presentation);
-  const mobileFooter = makeFooter(config, "mobile");
+  const mobileHeader = own(makeMobileHeader(config, home, presentation));
+  const mobileFooter = own(makeFooter(config, "mobile"));
   const main = element("main", { className: "mobile-main", attributes: { id: "content", tabindex: "-1" } });
   const skipLink = element("a", { className: "skip-to-content", text: config.home.header.skipLinkLabel,
     attributes: { href: "#content" } });
   skipLink.addEventListener("click", (event) => {
     event.preventDefault();
+    if(disposed||!main.isConnected)return;
     main.focus({ preventScroll:true });
     main.scrollIntoView?.({ block:"start", behavior:"instant" });
   });
-  const story = page === "home" ? createMobileStory(config) : null;
+  const story = own(page === "home" ? createMobileStory(config) : null);
   const isNewsPage = ["page:news-latest","page:news-announcements","page:news-archive"].includes(page);
   const newsId = page.slice(5);
   const storyId = /^#\/oldal\/(?:news-latest|news-announcements|news-archive)\/hir\/([a-z0-9-]+)$/.exec(location.hash)?.[1];
-  const newsPage = isNewsPage ? createNewsArchivePage(config, newsId, "mobile", storyId) : null;
+  const newsPage = own(isNewsPage ? createNewsArchivePage(config, newsId, "mobile", storyId) : null);
   const isCalendarPage = page === "page:news-calendar";
-  const fullCalendar = isCalendarPage ? createMobileCalendar(config) : null;
+  const fullCalendar = own(isCalendarPage ? createMobileCalendar(config) : null);
   const isInformation = page === "page:information-daily";
-  const infoCenter = isInformation ? createMobileInformation(config) : null;
+  const infoCenter = own(isInformation ? createMobileInformation(config) : null);
   const isMediaPage = page === "page:sports-gallery";
-  const mediaCenter = isMediaPage ? createMobileMedia(config) : null;
+  const mediaCenter = own(isMediaPage ? createMobileMedia(config) : null);
   const isTimetable = page === "page:information-timetable";
-  const timetableCenter = isTimetable ? createMobileTimetable(config) : null;
+  const timetableCenter = own(isTimetable ? createMobileTimetable(config) : null);
   const isDocuments = page === "page:information-documents";
-  const documentsCenter = isDocuments ? createMobileDocuments(config) : null;
+  const documentsCenter = own(isDocuments ? createMobileDocuments(config) : null);
   const admissionPageId = page.startsWith("page:admission-") ? page.slice(5) : null;
   const isAdmissionHub = ["admission-guide","admission-deadlines","admission-primary","admission-secondary"].includes(admissionPageId);
-  const admissionsCenter = isAdmissionHub ? createMobileAdmissions(config, admissionPageId) : null;
+  const admissionsCenter = own(isAdmissionHub ? createMobileAdmissions(config, admissionPageId) : null);
   const admissionLinks = admissionPageId && !isAdmissionHub ? createMobileAdmissionLinks(config) : null;
   const featurePageId = page.startsWith("page:") ? page.slice(5) : "";
   const featureKind = centerRouteKind(featurePageId);
-  const featureCenter = featureKind ? createMobileFeatureCenter(config,featureKind,featurePageId) : null;
+  const featureCenter = own(featureKind ? createMobileFeatureCenter(config,featureKind,featurePageId) : null);
   const isArchive = page === "page:sports-results";
-  const successes = story || isArchive ? createMobileSuccesses(config, { archive:isArchive }) : null;
-  const carousel = story ? createHomeCarousel(config,successes.section,
-    (onInteract) => createMobileCalendar(config,onInteract),"mobile") : null;
+  const successes = own(story || isArchive ? createMobileSuccesses(config, { archive:isArchive }) : null);
+  const carousel = own(story ? createHomeCarousel(config,successes.section,
+    (onInteract) => createMobileCalendar(config,onInteract),"mobile") : null);
   if (story) main.append(story.track, carousel.section);
   else if (isArchive) main.append(successes.section,
     createMobilePage(config, "sports-results", { hideHeading:true }));
@@ -89,6 +95,7 @@ export function mount(root, config, page, enterGate=()=>{location.hash=config.ro
     mobileFooter.footer);
   platformRoot.replaceChildren(home);
   const removePanelDialogs=installMobilePanelDialogs(main);
+  cleanups.push(removePanelDialogs);
   story?.updateScroll();
   const successId = /^#\/kezdolap\/sportsiker\/([a-z0-9-]+)$/.exec(location.hash)?.[1];
   const archiveId = /^#\/oldal\/sports-results\/sportsiker\/([a-z0-9-]+)$/.exec(location.hash)?.[1];
@@ -101,5 +108,6 @@ export function mount(root, config, page, enterGate=()=>{location.hash=config.ro
   const pageEventId = /^#\/oldal\/news-calendar\/esemeny\/([a-z0-9-]+)$/.exec(location.hash)?.[1];
   if (pageEventId) fullCalendar?.showEvent(pageEventId);
   if (storyId) newsPage?.showStory(storyId);
-  return () => { removePanelDialogs(); featureCenter?.destroy(); admissionsCenter?.destroy(); documentsCenter?.destroy(); infoCenter?.destroy(); mediaCenter?.destroy(); timetableCenter?.destroy(); newsPage?.destroy(); fullCalendar?.destroy(); carousel?.destroy(); successes?.destroy(); story?.destroy(); mobileHeader.destroy(); mobileFooter.destroy(); };
+  return dispose;
+  }catch(error){try{dispose();}catch(cleanupError){console.warn("[Csanádi] Nézet lezárási hiba.",cleanupError);}throw error;}
 }

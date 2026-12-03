@@ -1,7 +1,7 @@
-import {makeCalendarAgenda} from "../shared/js/components/calendar-agenda.js?v=5.8";
-import { element } from "../shared/js/dom.js?v=5.8";
-import { checkedCalendar, calendarEntries, schoolMonths, monthLabel } from "../shared/js/calendar-data.js?v=5.8";
-import { makeCalendarMonth, makeCalendarWeek, createCalendarPopover, schoolWeeks, weekLabel, calendarStart } from "../shared/js/calendar-view.js?v=5.8";
+import {makeCalendarAgenda} from "../shared/js/components/calendar-agenda.js?v=5.9";
+import { element } from "../shared/js/dom.js?v=5.9";
+import { checkedCalendar, calendarEntries, schoolMonths, monthLabel } from "../shared/js/calendar-data.js?v=5.9";
+import { makeCalendarMonth, makeCalendarWeek, createCalendarPopover, schoolWeeks, weekLabel, calendarStart } from "../shared/js/calendar-view.js?v=5.9";
 
 export {calendarStart};
 
@@ -13,7 +13,7 @@ export function createDesktopCalendar(config,onInteract=()=>{}) {
   const weeks=schoolWeeks(calendar);
   const popover=createCalendarPopover(config,"desktop",onInteract);
   let {monthIndex,weekIndex}=calendarStart(calendar);
-  let mode="month";
+  let mode="month",destroyed=false;
   let views=[];
   // A nézetváltás ne építse újra a teljes, 504 cellás éves naptárat.
   const monthCards = new Map();
@@ -46,7 +46,7 @@ export function createDesktopCalendar(config,onInteract=()=>{}) {
       element("p",{text:calendar.intro}),
       element("p",{className:"school-calendar-hint",text:calendar.detailsHint})),
     element("div",{className:"calendar-toolbar"},modeBar,period),host));
-  section.append(makeCalendarAgenda(config,onInteract,"desktop"));
+  const agenda=makeCalendarAgenda(config,onInteract,"desktop");section.append(agenda);
   function render() {
     popover.close();
     tabs.forEach((tab)=>{
@@ -72,12 +72,14 @@ export function createDesktopCalendar(config,onInteract=()=>{}) {
     next.disabled=mode==="month" ? monthIndex===months.length-1 : weekIndex===weeks.length-1;
   }
   function changeMode(nextMode) {
+    if(destroyed)return;
     if (!Object.hasOwn(calendar.viewLabels,nextMode)) return;
     onInteract();
     mode=nextMode;
     render();
   }
   function changePeriod(step) {
+    if(destroyed)return;
     const nextIndex=(mode==="month"?monthIndex:weekIndex)+step;
     if (mode==="month" && nextIndex>=0 && nextIndex<months.length) monthIndex=nextIndex;
     else if (mode==="week" && nextIndex>=0 && nextIndex<weeks.length) weekIndex=nextIndex;
@@ -87,11 +89,12 @@ export function createDesktopCalendar(config,onInteract=()=>{}) {
   tabs.forEach((tab)=>tab.addEventListener("click",()=>changeMode(tab.getAttribute("data-calendar-view"))));
   previous.addEventListener("click",()=>changePeriod(-1));
   next.addEventListener("click",()=>changePeriod(1));
-  section.dataset.adaptiveState="calendar";section.adaptiveCanSwitch=()=>mode!=="year";section.adaptiveSnapshot=()=>({mode,monthIndex,weekIndex,popover:popover.snapshot()});section.adaptiveRestore=state=>{if(!state||!["week", "month", "year"].includes(state.mode)||!Number.isInteger(state.monthIndex)||state.monthIndex<0||state.monthIndex>=months.length||!Number.isInteger(state.weekIndex)||state.weekIndex<0||state.weekIndex>=weeks.length)return;mode=state.mode;monthIndex=state.monthIndex;weekIndex=state.weekIndex;render();if(state.popover?.date){const button=[...section.querySelectorAll("[data-calendar-date]")].find(b=>b.dataset.calendarDate===state.popover.date&&!b.disabled);if(button)popover.open(state.popover.date,button,entries,{focusDetails:state.popover.focus});}};
+  section.dataset.adaptiveState="calendar";section.adaptiveCanSwitch=()=>mode!=="year";section.adaptiveSnapshot=()=>({mode,monthIndex,weekIndex,popover:popover.snapshot()});section.adaptiveRestore=state=>{if(destroyed||!state||!["week", "month", "year"].includes(state.mode)||!Number.isInteger(state.monthIndex)||state.monthIndex<0||state.monthIndex>=months.length||!Number.isInteger(state.weekIndex)||state.weekIndex<0||state.weekIndex>=weeks.length)return;mode=state.mode;monthIndex=state.monthIndex;weekIndex=state.weekIndex;render();if(state.popover?.date){const button=[...section.querySelectorAll("[data-calendar-date]")].find(b=>b.dataset.calendarDate===state.popover.date&&!b.disabled);if(button)popover.open(state.popover.date,button,entries,{focusDetails:state.popover.focus});}};
   render();
   return {
     section,closePopover:()=>popover.close(),isOpen:()=>popover.isOpen(),
     showEvent(id) {
+      if(destroyed)return false;
       const event=entries.find((entry)=>entry.id===id);
       if (!event) return false;
       const targetMonth=months.indexOf(event.date.slice(0,7));
@@ -103,6 +106,6 @@ export function createDesktopCalendar(config,onInteract=()=>{}) {
       if (ok) views[0].card.scrollIntoView?.({block:"center",behavior:"instant"});
       return ok;
     },
-    destroy() {popover.destroy();monthCards.clear();weekCards.clear();}
+    destroy() {if(destroyed)return;destroyed=true;agenda.destroyAgenda();popover.destroy();monthCards.clear();weekCards.clear();}
   };
 }

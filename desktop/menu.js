@@ -1,8 +1,8 @@
-import {visibleMenu,menuRouteState,markMenuRoute} from '../shared/js/data/hub-router.js?v=5.8';
-import { element } from "../shared/js/dom.js?v=5.8";
-import { trapTab } from "../shared/js/focus.js?v=5.8";
-import { isolateModal } from "../shared/js/modal.js?v=5.8";
-import { menuPageHref } from "../shared/js/menu-data.js?v=5.8";
+import {visibleMenu,menuRouteState,markMenuRoute} from '../shared/js/data/hub-router.js?v=5.9';
+import { element } from "../shared/js/dom.js?v=5.9";
+import { trapTab } from "../shared/js/focus.js?v=5.9";
+import { isolateModal } from "../shared/js/modal.js?v=5.9";
+import { menuPageHref } from "../shared/js/menu-data.js?v=5.9";
 
 /** Asztali kétgyűrűs menü: az almenük valós, JSON-vázlatos belső oldalakra visznek. */
 export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
@@ -37,10 +37,13 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
   let destroyed = false;
   let openOrigin = trigger;
   let releaseIsolation = () => {};
+  const live=()=>!destroyed&&!overlay.hidden&&overlay.isConnected;
+  const guardLink=link=>{link.addEventListener("click",event=>{if(!live()||!overlay.contains(link)){event.preventDefault();event.stopPropagation();}});return link;};
+  guardLink(homeLink);
 
   function itemNode(item, className) {
-    return element("a", { className, text: item.label,
-      attributes: { href: item.href || menuPageHref(item.id) } });
+    return guardLink(element("a", { className, text: item.label,
+      attributes: { href: item.href || menuPageHref(item.id) } }));
   }
   function clearSelection() {
     rootIndex = -1;
@@ -54,6 +57,7 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
     outerRing.hidden = true;
   }
   function selectRoot(index) {
+    if(!live()||!Number.isInteger(index)||!rootButtons[index])return;
     // A kiválasztott főág újabb kattintásra összecsukódik;
     // másik főág választása az előző ág teljes tartalmát lecseréli.
     if (rootIndex === index) { clearSelection(); return; }
@@ -94,6 +98,7 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
   });
 
   function syncCurrentRoute() {
+    if(!live())return;
     const state=menuRouteState(config,location.hash),here=state.here;
     routeStatus.textContent=state.label;
     routeStatus.hidden=!state.label;
@@ -117,14 +122,14 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
     trigger.setAttribute("aria-label", config.home.header.menuOpenLabel);
     if (openOrigin !== trigger) openOrigin.setAttribute("aria-expanded", "false");
     if (document.body) document.body.style.overflow = previousOverflow || "";
-    if (restoreFocus) (openOrigin.isConnected === false ? trigger : openOrigin)
-      .focus({ preventScroll: true });
+    const target=openOrigin.isConnected?openOrigin:trigger;
+    if (restoreFocus && target.isConnected && !target.closest?.('[hidden],[inert],[aria-hidden="true"]')) target.focus({preventScroll:true});
     openOrigin = trigger;
   }
   function open(origin = trigger) {
-    if (destroyed || !overlay.hidden) return;
+    if (destroyed || !overlay.hidden || !overlay.isConnected || !trigger.isConnected) return;
     beforeOpen();
-    if (destroyed || !overlay.hidden) return;
+    if (destroyed || !overlay.hidden || !overlay.isConnected || !trigger.isConnected) return;
     openOrigin = origin;
     previousOverflow = document.body?.style.overflow;
     if (document.body) document.body.style.overflow = "hidden";
@@ -137,20 +142,22 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
     // Újranyitáskor az aktuális oldal jelzése legyen a látható területen.
     dialog.scrollTop = 0;
     window.addEventListener("hashchange",syncCurrentRoute);
-    rootButtons[Math.max(0, rootIndex)].focus({ preventScroll: true });
+    (rootButtons[Math.max(0, rootIndex)]||centerButton).focus({ preventScroll: true });
   }
   const toggle = () => { if (!destroyed) overlay.hidden ? open() : close(); };
   trigger.addEventListener("click", toggle);
   centerButton.addEventListener("click", () => close());
   dialog.addEventListener("keydown", (event) => {
+    if(!live())return;
     if (event.key === "Escape") { event.preventDefault(); close(); }
     else trapTab(event, [centerButton, homeLink, ...rootButtons,
       ...secondControls]);
   });
   overlay.addEventListener("click", (event) => {
+    if(!live()){if(event.target.closest?.("a[href]"))event.preventDefault();return;}
     if (event.target === backdrop || event.target === overlay) { close(); return; }
     const link = event.target.closest?.("a[href]");
-    if (!link || event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (!link || !overlay.contains(link) || event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const destination = link.getAttribute("href");
     if (destination?.startsWith("#/")) {
       // A menü bezárásakor a link DOM-eleme eltűnik. Navigáljunk még előtte,

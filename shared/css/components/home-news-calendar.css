@@ -1,4 +1,4 @@
-/* 2.34 – Bootstrap Carousel külön lapfülekkel, nyilak és leállító nélkül. */
+/* 2.34 – Saját Carousel külön lapfülekkel, nyilak nélkül. */
 .home-feature-carousel { width:100%; min-width:0; isolation:isolate; }
 .school-calendar-popover[hidden] { display:none !important; }
 /* CDN-hibánál a nem aktív panel ne jelenjen meg egyszerre az aktívval. */
@@ -344,3 +344,5 @@
   outline-offset:2px;border-radius:4px;}
 @media (forced-colors:active) { .calendar-related-news-link:focus-visible {outline-color:Highlight;} }
 
+
+.home-feature-carousel .home-carousel-pause59 { align-self:center; justify-self:center; margin:.35rem auto; min-height:44px; max-width:100%; white-space:normal; }

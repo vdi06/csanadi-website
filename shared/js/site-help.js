@@ -1,46 +1,40 @@
-import {optionalData} from "./data/optional-data.js?v=5.8";
-import { element as el } from './dom.js?v=5.8';
-import { openContentDialog, closeContentDialog } from './content-expansion.js?v=5.8';
-import { menuPageHref } from './menu-data.js?v=5.8';
-const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu-HU');
+import {element as el} from './dom.js?v=5.9';
+import {openContentDialog,closeContentDialog} from './content-expansion.js?v=5.9';
+import {navigationModel,locatePage} from './components/wayfinding.js?v=5.9';
+import {layoutNow,preferences,updatePreference,subscribeLayout} from './layout-controller.js?v=5.9';
+import {deletePersonalBundle,withPersonalTransaction} from './state/personal-bundle.js?v=5.9';
+const labels={desktop:'Asztali',tablet:'Tabletes',mobile:'Mobilos'};
+export function settingsActiveFamily(renderer,family){return Object.hasOwn(labels,renderer)?renderer:family;}
+const activeFamily=()=>settingsActiveFamily(document.documentElement.dataset.renderer,layoutNow().family);
+const button=(text,handler,attrs={})=>{const b=el('button',{className:'content-action settings59-action',text,attributes:{type:'button',...attrs}});b.addEventListener('click',handler);return b;};
+export function settingsGuide(config,id,family){const t=config.home.help.topics.find(x=>x.id===id);return [...(t?.byDevice?.[family]||t?.byDevice?.desktop||t?.steps||[])];}
+export function settingsMapData(config,hash){const groups=navigationModel(config);const id=/^#\/oldal\/([a-z0-9-]+)(?:\/|$)/.exec(hash)?.[1];return {groups,id,isHome:hash===''||hash===config.routes.home,here:locatePage(groups,id),pageCount:config.menu.items.reduce((n,g)=>n+g.children.length,0),count:new Set(groups.flatMap(g=>g.pages.flatMap(p=>[p.id,...p.children.map(c=>c.id)]))).size};}
+function mapView(config){const {groups,id,isHome,here,count,pageCount}=settingsMapData(config,location.hash);const root=el('div',{className:'settings59-map'});const branches=[];const link=(p)=>el('a',{text:p.title,attributes:{href:'#/oldal/'+p.id,'aria-current':p.id===id?'page':undefined}});const branch=(title,open,children)=>{const d=el('details',{attributes:{open:open?'open':undefined}},el('summary',{text:title}),...children);branches.push(d);return d;};const sync=()=>{all.textContent=branches.every(d=>d.open)?'Összes összecsukása':'Összes kibontása';};const all=button('Összes kibontása',()=>{const open=branches.some(d=>!d.open);branches.forEach(d=>d.open=open);sync();});root.append(el('p',{text:`${groups.length} főmenü · ${pageCount} tartalmi oldal · ${count} navigációs cél`}),all,el('a',{text:'Kezdőlap',attributes:{href:config.routes.home,'aria-current':isHome?'page':undefined}}));for(const g of groups){const pages=g.pages.map(p=>el('li',{},link(p),p.children.length?branch('Aloldalak',here?.page.id===p.id,[el('ul',{},...p.children.map(c=>el('li',{},link(c))))]):null));root.append(branch(g.title,here?.group.id===g.id,[el('ul',{},...pages)]));}for(const d of branches)d.addEventListener('toggle',sync);sync();return root;}
 export function bindSiteHelp(config,toggle,beforeOpen){
- const data=config.home.help;
- function open(){beforeOpen?.();if(openContentDialog({title:document.documentElement.dataset.route==='page'?'Súgó és tájékozódás':data.title,trigger:toggle,large:true,initialFocus:'.context-help-tabs button[aria-pressed=true],.site-help input',restore:()=>toggle.setAttribute('aria-expanded','false'),views:[()=>{
-  const context={views:[],close:closeContentDialog,select:id=>{select(id);[...tabs.children].find(b=>b.dataset.contextView===id)?.focus();}};document.dispatchEvent(new CustomEvent('csanadi:help-context',{detail:context}));
-  const map=el('button',{className:'content-action',text:'További navigációs eszközök',attributes:{type:'button'}});map.addEventListener('click',()=>{closeContentDialog();document.dispatchEvent(new CustomEvent('csanadi:open-wayfinding'));});
-  const views=[...context.views,{id:'guide',label:'Használati útmutató',render:()=>lazyHelp(config,data)}];
-  const tabs=el('div',{className:'context-help-tabs',attributes:{role:'group','aria-label':'Súgó és tájékozódás'}}),body=el('div',{className:'context-help-body'});let active=null,guide=null;
-  const queries=new Map(),filter=el('input',{className:'personal-widget-input context-help-search',attributes:{type:'search','aria-label':'Keresés a tájékozódási listában',placeholder:'Oldal vagy szakasz keresése…',autocomplete:'off',maxlength:120}}),clear=el('button',{className:'content-action',text:'Szűrés törlése',attributes:{type:'button'}}),status=el('p',{className:'context-help-count',attributes:{role:'status','aria-live':'polite'}}),tools=el('div',{className:'context-help-filter'},el('div',{className:'context-help-filter-row'},filter,clear),status);
-  function apply(){const terms=norm(filter.value).trim().split(/\s+/).filter(Boolean);let total=0,visible=0;for(const item of body.querySelectorAll('.wayfinding-list>li,.context-help-sections>ol>li')){total++;const group=item.closest('.context-map-group');const match=terms.every(t=>norm(item.textContent+' '+(group?.querySelector('summary')?.textContent||'')).includes(t));item.hidden=!match;if(match)visible++;}for(const group of body.querySelectorAll('.context-map-group')){group.hidden=!group.querySelector('li:not([hidden])');if(terms.length&&!group.hidden)group.open=true;}status.textContent=visible?`${visible} / ${total} találat`:'Nincs megfelelő találat.';clear.disabled=!filter.value;}
-  filter.addEventListener('input',()=>{queries.set(active,filter.value);apply();});clear.addEventListener('click',()=>{filter.value='';queries.delete(active);apply();filter.focus();});
-  function select(id){if(id===active)return;const view=views.find(v=>v.id===id);if(!view)return;active=id;for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.contextView===id));body.replaceChildren(id==='guide'?(guide??=view.render()):view.render());tools.hidden=!view.filter;map.hidden=id!=='map';if(view.filter){filter.value=queries.get(id)||'';apply();}body.scrollTop=0;}
-  for(const v of views){const b=el('button',{className:'content-action',text:v.label,attributes:{type:'button','aria-pressed':'false','data-context-view':v.id}});b.addEventListener('click',()=>select(v.id));tabs.append(b);}
-  select(context.views[0]?.id||'guide');return el('section',{className:'context-help'},tabs,tools,map,body);
- }]}))toggle.setAttribute('aria-expanded','true');}
- toggle.addEventListener('click',open);return()=>{toggle.removeEventListener('click',open);if(toggle.getAttribute('aria-expanded')==='true')closeContentDialog();};
-}
-function helpView(data){
- const input=el('input',{className:'personal-widget-input',attributes:{type:'search','aria-label':'Keresés a használati útmutatóban',placeholder:'Pl. menü, galéria, widget…',autocomplete:'off'}});
- const category=el('select',{className:'personal-widget-input',attributes:{'aria-label':'Súgótéma kiválasztása'}},el('option',{text:'Minden témakör',attributes:{value:''}}),...data.categories.map(c=>el('option',{text:c,attributes:{value:c}})));
- const count=el('p',{className:'personal-widget-status',attributes:{role:'status','aria-live':'polite'}}),list=el('div',{className:'site-help-list'});
- const root=el('div',{className:'site-help'},el('p',{text:data.intro}),el('div',{className:'site-help-filters'},input,category),count,list);
- function render(){const words=norm(input.value).split(/\s+/).filter(Boolean);const items=data.topics.filter(t=>(!category.value||category.value===t.category)&&words.every(w=>norm([t.title,t.category,t.keywords,...t.steps].join(' ')).includes(w)));count.textContent=`${items.length} / ${data.topics.length} útmutató`;list.replaceChildren();for(const t of items){const details=el('details',{className:'site-help-topic'},el('summary',{},el('span',{className:'site-help-topic-title'},el('strong',{text:t.title}),el('small',{text:t.category}))),el('div',{className:'site-help-steps'},el('ol',{},...t.steps.map(s=>el('li',{text:s}))),t.page?el('a',{text:'Kapcsolódó oldal megnyitása',attributes:{href:menuPageHref(t.page)}}):null));list.append(details);}if(!items.length)list.append(el('p',{text:'Nincs találat. Próbálj másik kifejezést vagy válassz másik témakört.'}));}
- input.addEventListener('input',render);category.addEventListener('change',render);render();return root;
-}
-
-function lazyHelp(config,data){
- if(Array.isArray(data.topics))return helpView(data);
- const root=el('div',{className:'site-help'});const status=el('p',{text:'A használati útmutató betöltése…',attributes:{role:'status',tabindex:'-1'}});root.append(status);
- const load=(retrying=false)=>{
-  root.replaceChildren(status);status.textContent='A használati útmutató betöltése…';if(retrying&&root.isConnected)status.focus();
-  optionalData(config,'help').then(record=>{
-   const focused=root.isConnected&&document.activeElement===status;
-   // The guide may be detached while another help tab is active. Populate it
-   // anyway so returning to that tab never leaves a permanent loading view.
-   root.replaceChildren(helpView({...data,topics:record.topics}));if(focused)root.querySelector('input')?.focus();
-  }).catch(()=>{
-   const focused=root.isConnected&&document.activeElement===status;
-   status.textContent='A súgó átmenetileg nem tölthető be.';const retry=el('button',{text:'Újrapróbálás',attributes:{type:'button'}});retry.addEventListener('click',()=>load(true));root.append(retry);if(focused)retry.focus();
-  });
- };load();return root;
+ toggle.setAttribute('aria-label','Beállítások');toggle.setAttribute('aria-haspopup','dialog');toggle.setAttribute('aria-expanded','false');toggle.title='Beállítások';toggle.replaceChildren();const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',width:'24',height:'24',fill:'none',stroke:'currentColor','stroke-width':'2','stroke-linecap':'round','aria-hidden':'true'}))svg.setAttribute(k,v);for(const d of ['M3 6h4m4 0h10M7 3v6','M3 12h10m4 0h4m-8-3v6','M3 18h4m4 0h10m-14-3v6']){const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);svg.append(path);}toggle.append(svg);
+ let disposed=false,stop=()=>{},generation=0;
+ function open(){if(disposed||toggle.getAttribute('aria-expanded')==='true'||document.querySelector('dialog[open]'))return;beforeOpen?.();const ticket=++generation;const current=()=>!disposed&&ticket===generation;let clearView=()=>{};
+ const opened=openContentDialog({title:'Beállítások',trigger:toggle,windowControls:false,initialFocus:'.settings59-mode',restore:()=>{++generation;stop();stop=()=>{};clearView();toggle.setAttribute('aria-expanded','false');},views:[()=>{
+ const root=el('section',{className:'settings59'});const main=el('div',{className:'settings59-main'});let last=null,activeDetail=null,viewGeneration=0;const mode=el('p',{className:'settings59-mode',attributes:{tabindex:'-1'}});const density=el('div',{className:'settings59-density',attributes:{role:'group','aria-label':'Tartalmi sűrűség'}});const status=el('p',{attributes:{role:'status','aria-live':'polite'}});const densityStatus=el('p',{className:'settings59-status',attributes:{role:'status'}});const sync=()=>{mode.textContent='Aktuális üzemmód: '+(labels[activeFamily()]||'Ismeretlen')+' nézet';for(const b of density.children)b.setAttribute('aria-pressed',String(b.dataset.density===preferences().density));activeDetail?.refresh?.();};
+ for(const [value,title] of [['compact','Kompakt'],['normal','Normál'],['spacious','Tágas']]){const b=button(title,()=>{if(!current()||!main.isConnected)return;const live=()=>current()&&main.isConnected;const change=()=>updatePreference({density:value});const reflect=result=>{if(!live())return;densityStatus.textContent=result.storage==='available'?'':'A beállítás csak ebben a munkamenetben érvényes; a böngésző nem igazolta a mentést.';sync();};const nav=globalThis.navigator;if(typeof nav?.locks?.request==='function'){withPersonalTransaction(change,{nav,isCurrent:live}).then(reflect,()=>{if(live())densityStatus.textContent='A beállítás nem menthető. Próbáld újra.';});}else reflect(change());},{'data-density':value,'aria-pressed':'false'});density.append(b);}
+ function back(ticket){if(!current()||ticket!==viewGeneration)return;viewGeneration++;activeDetail=null;root.replaceChildren(main);sync();last?.focus();}
+ function detail(title,content,origin,{refresh,focus}={}){if(!current()||!main.contains(origin)||!origin.isConnected)return null;last=origin;const ticket=++viewGeneration;activeDetail={refresh};const goBack=button('← Vissza',()=>{if(!goBack.disabled)back(ticket);});root.replaceChildren(goBack,el('h3',{text:title,attributes:{tabindex:'-1'}}),content);(focus||root.querySelector('h3')).focus();return {ticket,goBack};}
+ const map=button('Teljes oldaltérkép',()=>detail('Teljes oldaltérkép',mapView(config),map));map.classList.add('settings59-map-button');main.append(mode,el('h3',{text:'Tartalmi sűrűség'}),density,densityStatus,map,el('h3',{text:'Használati útmutató'}));
+ for(const {id,title} of config.home.help.topics){const b=button(title,()=>{const content=el('div');let family;const refresh=()=>{const next=activeFamily();if(family===next)return;family=next;content.replaceChildren(...settingsGuide(config,id,family).map(text=>el('p',{text})));};refresh();detail(title,content,b,{refresh});});main.append(b);}
+ const remove=button('Személyes adatok teljes törlése',()=>{
+ if(!current()||!remove.isConnected)return;
+ let view;const active=()=>current()&&view?.ticket===viewGeneration&&confirm.isConnected;
+ const cancel=button('Mégse',()=>{if(active()&&!confirm.disabled)back(view.ticket);});
+ const confirm=button('Végleges törlés',async()=>{
+  if(confirm.disabled||!active())return;
+  confirm.disabled=true;cancel.disabled=true;view.goBack.disabled=true;confirm.setAttribute('aria-busy','true');status.textContent='Törlés folyamatban…';
+  try{await withPersonalTransaction(()=>deletePersonalBundle(config),{isCurrent:active});if(!active())return;status.textContent='A személyes mentések törlése sikeres. Az oldal újratöltődik.';location.reload();}
+  catch(e){if(active()){status.textContent=e.message;confirm.disabled=false;cancel.disabled=false;view.goBack.disabled=false;}}
+  finally{confirm.removeAttribute('aria-busy');}
+ });
+ confirm.classList.add('settings59-danger');status.textContent='';
+ view=detail('Személyes adatok törlése',el('div',{},el('p',{text:'A böngészőben mentett személyes adatok és beállítások törlődnek. Az iskola tartalmai változatlanok. A törlés nem vonható vissza.'}),el('div',{className:'settings59-density'},cancel,confirm),status),remove,{focus:cancel});
+ });remove.classList.add('settings59-danger');main.append(remove);root.append(main);sync();stop=subscribeLayout(sync);clearView=()=>{viewGeneration++;activeDetail=null;root.replaceChildren();};return root;
+ }]});if(opened){toggle.setAttribute('aria-expanded','true');document.querySelector('.settings59')?.closest('dialog')?.classList.add('settings59-dialog');}else{stop();stop=()=>{};}}
+ toggle.addEventListener('click',open);return()=>{disposed=true;toggle.removeEventListener('click',open);if(toggle.getAttribute('aria-expanded')==='true')closeContentDialog();stop();};
 }

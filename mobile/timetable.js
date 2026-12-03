@@ -1,10 +1,11 @@
-import { element } from "../shared/js/dom.js?v=5.8";
-import { checkedTimetable, currentBell, budapestClock } from "../shared/js/timetable-data.js?v=5.8";
+import { element } from "../shared/js/dom.js?v=5.9";
+import { checkedTimetable, currentBell, budapestClock } from "../shared/js/timetable-data.js?v=5.9";
 const el=element;
 /** Saját mobilos óralista: egy tanítási nap, nagy érintési célok, gyors napváltás. */
 export function createMobileTimetable(config){
   const {config:settings,schedule}=checkedTimetable(config);
   const clock=budapestClock(),status=currentBell(config);
+  let destroyed=false;
   let classId=settings.classes[0].id, dayId=clock.day||"mon";
   const picker=el("select",{className:"mobile-timetable-class",attributes:{"aria-label":"Bemutató órarend kiválasztása"}},
     ...settings.classes.map(c=>el("option",{text:c.label,attributes:{value:c.id}})));
@@ -12,7 +13,7 @@ export function createMobileTimetable(config){
   const dayButtons=settings.days.map(day=>{
     const b=el("button",{className:"mobile-timetable-day",text:day.short,
       attributes:{type:"button","data-day":day.id,"aria-label":day.label,"aria-pressed":String(day.id===dayId)}});
-    b.addEventListener("click",()=>{dayId=day.id;render();});days.append(b);return b;
+    b.addEventListener("click",()=>{if(destroyed||!b.isConnected||b.disabled)return;dayId=day.id;render();});days.append(b);return b;
   });
   const banner=el("p",{className:"timetable-demo-banner",attributes:{role:"note"}});
   const list=el("div",{className:"mobile-timetable-lessons"});
@@ -24,7 +25,7 @@ export function createMobileTimetable(config){
       el("div",{className:"mobile-timetable-lesson-time"},el("strong",{text:row.title}),el("small",{text:`${row.from}–${row.to}`})),
       el("p",{text:klass.days[dayId][i]}))));
   }
-  picker.addEventListener("change",()=>{classId=picker.value;render();});
+  picker.addEventListener("change",()=>{if(destroyed||!picker.isConnected||picker.disabled||!settings.classes.some(c=>c.id===picker.value))return;classId=picker.value;render();});
   const bells=el("details",{className:"mobile-timetable-bells"},el("summary",{text:"Teljes csengetési rend (8 óra)"}),
     el("ol",{},...schedule.map(row=>el("li",{},el("strong",{text:row.title}),
       el("span",{text:`${row.from}–${row.to}`})))));
@@ -35,5 +36,5 @@ export function createMobileTimetable(config){
     bells,
     el("section",{className:"mobile-timetable-week"},el("h3",{text:"Órarend – bemutató adatok"}),picker,days,banner,list),
     el("p",{className:"timetable-source-note",text:settings.sourceNote}));
-  section.dataset.adaptiveState='timetable';section.adaptiveSnapshot=()=>({classId,dayId});section.adaptiveRestore=s=>{if(settings.classes.some(c=>c.id===s.classId)){classId=s.classId;picker.value=classId;}if(settings.days.some(d=>d.id===s.dayId))dayId=s.dayId;render();};render();return {section,destroy(){}};
+  section.dataset.adaptiveState='timetable';section.adaptiveSnapshot=()=>({classId,dayId});section.adaptiveRestore=s=>{if(destroyed||!s)return;if(settings.classes.some(c=>c.id===s.classId)){classId=s.classId;picker.value=classId;}if(settings.days.some(d=>d.id===s.dayId))dayId=s.dayId;render();};render();return {section,destroy(){destroyed=true;}};
 }

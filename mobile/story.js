@@ -1,6 +1,6 @@
-import { assignHeroImage } from "../shared/js/responsive-media.js?v=5.8";
-import { dataSaving } from "../shared/js/layout-controller.js?v=5.8";
-import { element } from "../shared/js/dom.js?v=5.8";
+import { assignHeroImage } from "../shared/js/responsive-media.js?v=5.9";
+import { dataSaving } from "../shared/js/layout-controller.js?v=5.9";
+import { element } from "../shared/js/dom.js?v=5.9";
 
 const imageRoot = "./shared/assets/media/web/mobile-story/";
 const clamp = (value) => Math.max(0, Math.min(1, value));
@@ -90,7 +90,7 @@ export function createMobileStory(config) {
   let index = -1;
   let activeLayer = 1;
   let disposed = false;
-  let scheduled = false;
+  let frame = null;
   function renderState(nextIndex) {
     if (nextIndex === index || disposed) return;
     index = nextIndex;
@@ -112,7 +112,6 @@ export function createMobileStory(config) {
     warm(states[index+1]);
   }
   function updateScroll() {
-    scheduled = false;
     if (disposed) return;
     const pageHeight = Math.max(document.scrollingElement?.scrollHeight || 0,
       document.documentElement?.scrollHeight || 0, document.body?.scrollHeight || 0);
@@ -121,15 +120,15 @@ export function createMobileStory(config) {
     renderState(mobileStoryStateAtScroll(window.scrollY || 0, maxScroll));
   }
   const onScroll = () => {
-    if (scheduled || disposed) return;
-    scheduled = true;
-    requestAnimationFrame(updateScroll);
+    if (frame !== null || disposed) return;
+    frame = requestAnimationFrame(()=>{frame=null;updateScroll();});
   };
   window.addEventListener?.("scroll", onScroll, { passive: true });
   window.addEventListener?.("resize", onScroll, { passive: true });
   renderState(0);
   return { track, updateScroll, destroy() {
-    disposed = true;
+    if(disposed)return;disposed = true;
+    if(frame!==null){cancelAnimationFrame(frame);frame=null;}
     warmedPhotos.clear();
     window.removeEventListener?.("scroll", onScroll);
     window.removeEventListener?.("resize", onScroll);

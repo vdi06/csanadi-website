@@ -1,7 +1,7 @@
-import { startComponentRegistry } from './bootstrap-runtime52.js?v=5.8';
+import { startComponentRegistry } from './bootstrap-runtime52.js?v=5.9';
 /** The application must not initialize before both verified CDN resources are ready. */
 export async function bootWithCDN({ready,loadBootstrap,onFailure,initialize,startRegistry}) {
-  if(await ready!==true)return false;
+  try{if(await ready!==true)return false;}catch{onFailure?.();return false;}
   let bootstrap;
   try { bootstrap=await loadBootstrap();if(!bootstrap||typeof bootstrap.Tooltip!=="function")throw Error("Bootstrap module missing"); }
   catch { onFailure?.();return false; }
@@ -15,7 +15,7 @@ if(typeof window!=="undefined"&&typeof document!=="undefined"&&window.csanadiCDN
   const host=location.hostname;
   await bootWithCDN({ready:window.csanadiCDNReady,loadBootstrap:()=>import('csanadi-bootstrap'),onFailure:()=>window.csanadiCDNModuleFailure?.(),
     startRegistry:bootstrap=>{
-      if(editor&&(!['localhost','127.0.0.1','[::1]'].includes(host)||location.protocol!=='http:'))return;
+      if(editor&&(!['localhost','127.0.0.1','[::1]'].includes(host)||!['http:','https:'].includes(location.protocol)))return;
       watchRegistry(window,startComponentRegistry(document.body,{loadBootstrap:async()=>bootstrap})).catch(e=>console.warn('Komponensregiszter:',e.message));
-    },initialize:()=>editor?import('../../tools/editor-app.js?v=5.8'):import('./entry.js?v=5.8')});
+    },initialize:()=>editor?import('../../tools/editor-app.js?v=5.9'):import('./entry.js?v=5.9')});
 }

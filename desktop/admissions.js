@@ -1,5 +1,5 @@
-import {element as el} from '../shared/js/dom.js?v=5.8';
-import {checkedAdmissions,admissionMilestones,milestoneStatus,statusLabel,admissionDateLabel,nextAdmissionMilestone,budapestToday} from '../shared/js/admission-data.js?v=5.8';
+import {element as el} from '../shared/js/dom.js?v=5.9';
+import {checkedAdmissions,admissionMilestones,milestoneStatus,statusLabel,admissionDateLabel,nextAdmissionMilestone,budapestToday} from '../shared/js/admission-data.js?v=5.9';
 const href=(id)=>`#/oldal/${id}`;
 const link=(label,id)=>el('a',{className:'admission-link',text:label,attributes:{href:href(id)}});
 export function createDesktopAdmissionLinks(config){
@@ -12,6 +12,9 @@ export function createDesktopAdmissionLinks(config){
 /** Önálló asztali felvételi műszerfal; a mobilos elrendezés külön modulban van. */
 export function createDesktopAdmissions(config,pageId){
   const data=checkedAdmissions(config);
+  let destroyed=false;
+  const validProgram=v=>v==='all'||data.programs.some(p=>p.id===v);
+  const validFilter=v=>['all','upcoming','soon','active','expired'].includes(v);
   const preset=pageId==='admission-primary'?'primary':pageId==='admission-secondary'?'secondary':'all';
   let program=preset,query='',filter='all';
   const root=el('section',{className:'admission-center desktop-admission-center',attributes:{'aria-label':'Felvételi központ – országosan ellenőrzött határidők'}});
@@ -24,7 +27,7 @@ export function createDesktopAdmissions(config,pageId){
   const tabs=el('div',{className:'admission-program-tabs',attributes:{role:'group','aria-label':'Felvételi eljárás kiválasztása'}});
   for(const [id,label] of [['all','Mindkét eljárás'],...data.programs.map(x=>[x.id,x.label])]){
     const btn=el('button',{className:'admission-tab',text:label,attributes:{type:'button','data-program':id,'aria-pressed':String(id===program)}});
-    btn.addEventListener('click',()=>{program=id;render();});tabs.append(btn);
+    btn.addEventListener('click',()=>{if(destroyed||!btn.isConnected)return;program=id;render();});tabs.append(btn);
   }
   const summary=el('div',{className:'admission-stats'});
   const searchId='desktop-admission-search';
@@ -40,8 +43,8 @@ export function createDesktopAdmissions(config,pageId){
     ...data.sources.map(s=>el('a',{text:s.title,attributes:{href:s.url,target:'_blank',rel:'noopener noreferrer'}})));
   const toolbar=el('div',{className:'admission-toolbar'},
     el('label',{text:'Keresés',attributes:{for:searchId}}),search,select);
-  search.addEventListener('input',()=>{query=search.value;renderList();});
-  select.addEventListener('change',()=>{filter=select.value;renderList();});
+  search.addEventListener('input',()=>{if(destroyed||!search.isConnected)return;query=search.value;renderList();});
+  select.addEventListener('change',()=>{if(destroyed||!select.isConnected)return;if(!validFilter(select.value)){select.value=filter;return;}filter=select.value;renderList();});
   function renderList(){
     const today=budapestToday();
     const list=admissionMilestones(config,{program,status:filter,query,today});
@@ -78,5 +81,5 @@ export function createDesktopAdmissions(config,pageId){
   root.append(heading,warning,tabs,summary,el('div',{className:'admission-desktop-layout'},
     el('div',{className:'admission-desktop-main'},toolbar,count,timeline),
     el('aside',{className:'admission-desktop-aside'},steps,pending,sources,createDesktopAdmissionLinks(config))));
-  let expanded=[];root.dataset.adaptiveState='admission';root.adaptiveSnapshot=()=>({program,query,filter,expanded});root.adaptiveRestore=s=>{program=s.program;query=s.query;filter=s.filter;expanded=s.expanded||[];search.value=query;select.value=filter;render();};render();return {section:root,destroy(){root.replaceChildren();}};
+  let expanded=[];root.dataset.adaptiveState='admission';root.adaptiveSnapshot=()=>({program,query,filter,expanded});root.adaptiveRestore=s=>{if(destroyed||!s||!validProgram(s.program)||!validFilter(s.filter)||typeof s.query!=='string')return;program=s.program;query=s.query;filter=s.filter;expanded=Array.isArray(s.expanded)?s.expanded.filter(x=>typeof x==='string'):[];search.value=query;select.value=filter;render();};render();return {section:root,destroy(){if(destroyed)return;destroyed=true;root.replaceChildren();}};
 }

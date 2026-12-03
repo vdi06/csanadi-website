@@ -1,10 +1,10 @@
-import {ensureDocuments} from './data/domain-loader.js?v=5.8';
-import {element as el} from './dom.js?v=5.8';
-import {openContentDialog} from './content-expansion.js?v=5.8';
-import {recommendationPreview} from './recommendations.js?v=5.8';
-import {menuPageHref} from './menu-data.js?v=5.8';
-import {documentResults} from './document-data.js?v=5.8';
-import {loadActivity} from './page-activities.js?v=5.8';
+import {ensureDocuments} from './data/domain-loader.js?v=5.9';
+import {element as el} from './dom.js?v=5.9';
+import {openContentDialog} from './content-expansion.js?v=5.9';
+import {recommendationPreview} from './recommendations.js?v=5.9';
+import {menuPageHref} from './menu-data.js?v=5.9';
+import {documentResults} from './document-data.js?v=5.9';
+import {loadActivity} from './page-activities.js?v=5.9';
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu-HU');
 const button=(text,action,attrs={})=>el('button',{className:'center-button',text,attributes:{type:'button','data-center-action':action,...attrs}});
 const link=(id,text)=>el('a',{className:'center-button',text,attributes:{href:menuPageHref(id)}});
@@ -31,8 +31,8 @@ export function createHomeCenter(config,panel,platform,hold){
  function activate(){if(mounted||destroyed)return;mounted=true;let previewPages=[];
  if(panel.mode==='documents'){
  const slot=el('div',{className:'center-document-slot'});body.append(slot);
- const render=()=>{if(destroyed)return;const pane=documentPanel(config,panel,platform,hold);statePanes.push(pane);slot.replaceChildren(pane);if(deferredRestore)pane.adaptiveRestore?.(deferredRestore.panes?.[0]);};
- const request=()=>{slot.replaceChildren(el('p',{text:'Dokumentumok betöltése…',attributes:{role:'status'}}));ensureDocuments(config).then(render).catch(()=>{if(destroyed)return;const retry=button('Újrapróbálás','retry-documents');retry.addEventListener('click',request);slot.replaceChildren(el('p',{text:'A dokumentumok átmenetileg nem érhetők el.',attributes:{role:'status'}}),retry);});};
+ const render=()=>{if(destroyed)return;slot.setAttribute('aria-busy','false');const pane=documentPanel(config,panel,platform,hold);statePanes.push(pane);slot.replaceChildren(pane);if(deferredRestore)pane.adaptiveRestore?.(deferredRestore.panes?.[0]);};
+ let loading=false;const request=()=>{if(destroyed||loading)return;loading=true;slot.setAttribute('aria-busy','true');slot.replaceChildren(el('p',{text:'Dokumentumok betöltése…',attributes:{role:'status'}},el('span',{className:'spinner-border spinner-sm',attributes:{'aria-hidden':'true','data-csanadi-component':'publicSpinner'}})));ensureDocuments(config).then(()=>{loading=false;render();}).catch(()=>{loading=false;if(destroyed)return;slot.setAttribute('aria-busy','false');const retry=button('Újrapróbálás','retry-documents');retry.addEventListener('click',()=>{if(slot.contains(retry))request();});slot.replaceChildren(el('p',{text:'A dokumentumok átmenetileg nem érhetők el.',attributes:{role:'status'}}),retry);});};
  if(config.documentCenter)render();else request();
  }
  if(panel.mode==='services'){previewPages=panel.pages.filter(id=>id!=='admission-faq');const f=config.home.footer;body.append(el('div',{className:'center-contact'},el('strong',{text:f.address}),el('a',{text:f.phone,attributes:{href:'tel:'+f.phone.replace(/\s/g,'')}}),el('a',{text:f.email,attributes:{href:'mailto:'+f.email}})),pageTiles(config,previewPages,hold));}

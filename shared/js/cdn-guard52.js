@@ -21,13 +21,14 @@
     if (settled) return;
     settled = true; cleanup(); finish(false); redirect(reason);
   }
+  function resourceId(event){const node=event.target,id=node?.id;if(!required.has(id)||doc.getElementById(id)!==node)return null;return node.tagName===(id.endsWith("-css")?"LINK":"SCRIPT")?id:null;}
   function onLoad(event) {
-    const id = event.target?.id;
-    if (settled || !required.has(id)) return;
+    const id = resourceId(event);
+    if (settled || !id) return;
     seen.add(id);
     if (seen.size === required.size) { settled = true; cleanup(); finish(true); }
   }
-  function onError(event) { if (required.has(event.target?.id)) fail(event.target.id.endsWith('-css')?'css':'js'); }
+  function onError(event) { const id=resourceId(event);if(id)fail(id.endsWith('-css')?'css':'js'); }
   doc.addEventListener('load', onLoad, true);
   doc.addEventListener('error', onError, true);
   const timer = win.setTimeout(() => fail('timeout'), 12000);

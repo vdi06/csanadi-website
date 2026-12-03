@@ -1,15 +1,15 @@
-import {newsVisible} from "./data/news-lifecycle.js?v=5.8";
-import {createDataTable} from './components/data-table30.js?v=5.8';
-import {createMatrixExplorer} from './components/matrix-charts30.js?v=5.8';
-import {selectFooterTimeline,budapestDay,timelineStatusLabel} from './components/footer-timeline-model.js?v=5.8';
-import {ensureDocuments} from './data/domain-loader.js?v=5.8';
-import {addTimelineControls} from './components/timeline-controls.js?v=5.8';
-import {createHistoryExplorer} from './components/history-explorer.js?v=5.8';
-import {createChartPanel,animateCounter} from './components/svg-charts.js?v=5.8';
-import {getPersonal,patchPersonal} from './state/personal-preferences.js?v=5.8';
-import {verifiedSports,filterSports,loadHistory,schoolYear} from "./components/number-model.js?v=5.8";
-import { element as el } from './dom.js?v=5.8';
-import { openContentDialog } from './content-expansion.js?v=5.8';
+import {newsVisible} from "./data/news-lifecycle.js?v=5.9";
+import {createDataTable} from './components/data-table30.js?v=5.9';
+import {createMatrixExplorer} from './components/matrix-charts30.js?v=5.9';
+import {selectFooterTimeline,budapestDay,timelineStatusLabel} from './components/footer-timeline-model.js?v=5.9';
+import {ensureDocuments} from './data/domain-loader.js?v=5.9';
+import {addTimelineControls} from './components/timeline-controls.js?v=5.9';
+import {createHistoryExplorer} from './components/history-explorer.js?v=5.9';
+import {createChartPanel,animateCounter} from './components/svg-charts.js?v=5.9';
+import {getPersonal,patchPersonalLocked} from './state/personal-preferences.js?v=5.9';
+import {verifiedSports,filterSports,loadHistory,schoolYear} from "./components/number-model.js?v=5.9";
+import { element as el } from './dom.js?v=5.9';
+import { openContentDialog } from './content-expansion.js?v=5.9';
 
 // Every number is derived from the current JSON, never from a decorative sample.
 export function homeDataMetrics(config) {
@@ -45,7 +45,10 @@ export function createHomeDataStrip(config,platform,expanded=false){
   button.addEventListener('click',()=>openContentDialog({title:def.title,trigger:button,views:[()=>el('div',{className:'home-data-detail'},el('p',{className:'content-kicker',text:settings.detailKicker}),el('p',{text:def.note}),detail(),el('a',{className:'content-action recommendation-visit',text:labels.open,attributes:{href:'#/oldal/'+def.page}}))]}));row.append(card);
  }
  const docs=m.documents;
- const chart=(id,title,items)=>{const def=charts.svg?.[id]||{};return createChartPanel({items,title,type:getPersonal(config).charts[id]||def.type||'bar',allowed:[...new Set([...(def.allowed||['bar','table']),'horizontal',...(id==='schoolYears'?['area']:[])])],animate:charts.animation===true,selected:getPersonal(config).chartSeries[id]??null,onSelection:series=>patchPersonal(config,p=>p.chartSeries[id]=series),onChange:type=>patchPersonal(config,p=>p.charts[id]=type)});};
+ const saveStatus=el('p',{className:'numbers-filter-status',attributes:{role:'status','aria-live':'polite'}});let saveGeneration=0;
+ const live=()=>section.isConnected&&(!section.closest('dialog')||section.closest('dialog').open);
+ const saveChart=update=>{if(!live())return;const ticket=++saveGeneration;patchPersonalLocked(config,update,{isCurrent:live}).then(ok=>{if(live()&&ticket===saveGeneration)saveStatus.textContent=ok?'':'A diagrambeállítás csak ebben a munkamenetben maradt meg.';}).catch(()=>{if(live()&&ticket===saveGeneration)saveStatus.textContent='A diagrambeállítás nem menthető.';});};
+ const chart=(id,title,items)=>{const def=charts.svg?.[id]||{};return createChartPanel({items,title,type:getPersonal(config).charts[id]||def.type||'bar',allowed:[...new Set([...(def.allowed||['bar','table']),'horizontal',...(id==='schoolYears'?['area']:[])])],animate:charts.animation===true,selected:getPersonal(config).chartSeries[id]??null,onSelection:series=>saveChart(p=>p.chartSeries[id]=[...series]),onChange:type=>saveChart(p=>p.charts[id]=type)});};
  add('documents',el('div',{},availability(docs.available,docs.total,labels),chart('documents','Dokumentumok',[{label:'Megnyitható',value:docs.available},{label:'Függő',value:docs.total-docs.available}])),`${docs.available}/${docs.total}`,`${docs.available} elérhető dokumentum a(z) ${docs.total} tételből`,()=>el('dl',{className:'home-data-detail-list'},el('dt',{text:labels.available}),el('dd',{text:docs.available}),el('dt',{text:labels.pending}),el('dd',{text:docs.total-docs.available})));
  const sum=m.collections.reduce((a,x)=>a+x.value,0);
  add('collections',chart('collections','Tartalmi bejegyzések',m.collections.map(x=>({label:labels[x.id]||x.id,value:x.value}))),sum, m.collections.map(x=>`${labels[x.id]}: ${x.value}`).join(', '),()=>el('dl',{className:'home-data-detail-list'},...m.collections.flatMap(x=>[el('dt',{text:labels[x.id]||x.id}),el('dd',{text:x.value})])));
@@ -65,13 +68,13 @@ export function createHomeDataStrip(config,platform,expanded=false){
  const viewButton=el('button',{className:'numbers-detail-button',text:'Adatok táblázatban',attributes:{type:'button','aria-pressed':'false'}});let table=yearView.querySelector('select').value==='table';const syncButton=()=>{table=yearView.querySelector('select').value==='table';viewButton.textContent=table?'Grafikon megjelenítése':'Adatok táblázatban';viewButton.setAttribute('aria-pressed',String(table));};yearView.querySelector('select').addEventListener('change',syncButton);syncButton();viewButton.addEventListener('click',()=>{table=!table;const input=yearView.querySelector('select');input.value=table?'table':(charts.svg?.schoolYears?.type||'bar');input.dispatchEvent(new Event('change'));viewButton.textContent=table?'Grafikon megjelenítése':'Adatok táblázatban';viewButton.setAttribute('aria-pressed',String(table));});
  const annual=el('article',{className:'numbers-extra'},el('h3',{text:'Sporteredmények tanévenként'}),el('p',{text:'A helyi eredményrekordok száma tanévenként, szeptemberi tanévkezdéssel. A mintaadatok a véglegesítéskor cserélhetők.'}),yearView,viewButton);
  const history=el('details',{className:'numbers-extra numbers-history'},el('summary',{text:'Az iskola történetének idővonala'}));const historyBody=el('div',{className:'numbers-history-body'});history.append(historyBody);let loading=false,loaded=false,historyRange=null;
- async function drawHistory(){if(!history.open||loading||loaded)return;loading=true;historyBody.replaceChildren(el('p',{text:'Történeti adatok betöltése…',attributes:{role:'status'}}));try{const items=await loadHistory(config);const panel=createHistoryExplorer(items);panel.setRange(historyRange);historyBody.replaceChildren(panel);loaded=true;}catch(e){const retry=el('button',{className:'numbers-detail-button',text:'Újrapróbálás',attributes:{type:'button'}});retry.addEventListener('click',drawHistory);historyBody.replaceChildren(el('p',{text:'A történeti adatforrás nem tölthető be.',attributes:{role:'status'}}),retry);}finally{loading=false;}}
+ async function drawHistory(){if(!history.open||loading||loaded||!history.isConnected)return;loading=true;historyBody.setAttribute('aria-busy','true');historyBody.replaceChildren(el('p',{attributes:{role:'status'}},el('span',{className:'spinner-border spinner-sm',attributes:{'data-csanadi-component':'publicSpinner','aria-hidden':'true'}}),el('span',{text:'Történeti adatok betöltése…'})));try{const items=await loadHistory(config);if(!history.isConnected)return;const panel=createHistoryExplorer(items);panel.setRange(historyRange);historyBody.replaceChildren(panel);loaded=true;}catch(e){if(!history.isConnected)return;const retry=el('button',{className:'numbers-detail-button',text:'Újrapróbálás',attributes:{type:'button'}});retry.addEventListener('click',drawHistory);historyBody.replaceChildren(el('p',{text:'A történeti adatforrás nem tölthető be.',attributes:{role:'status'}}),retry);}finally{loading=false;historyBody.setAttribute('aria-busy','false');}}
  history.addEventListener('toggle',drawHistory);
  section.adaptiveSnapshot=()=>({year:year.value,sport:sport.value,academicYear:academicYear.value,table,matrix:matrixExplorer.snapshot(),history:history.open,historyRange:historyBody.firstElementChild?.getRange?.()||historyRange});section.adaptiveRestore=x=>{year.value=x?.year||'';sport.value=x?.sport||'';academicYear.value=x?.academicYear||'';update();matrixExplorer.restore(x?.matrix);if(!!x?.table!==table)viewButton.click();historyRange=x?.historyRange||null;historyBody.firstElementChild?.setRange?.(historyRange);history.open=!!x?.history;};
 
  if(charts.animation===true){animateCounter(row.querySelector('[data-metric=collections] .home-data-value'),sum);animateCounter(row.querySelector('[data-metric=sports] .home-data-value'),m.sports.total);}
- const order=el('select',{attributes:{'aria-label':'Adatközpont kártyasorrendje'}});const ids=['documents','collections','sports'],orders=ids.flatMap(a=>ids.filter(b=>b!==a).map(b=>[a,b,ids.find(c=>c!==a&&c!==b)]));for(const seq of orders)order.append(el('option',{text:seq.map(id=>settings.cards[id].title).join(' → '),attributes:{value:seq.join(',')}}));const applyOrder=seq=>{for(const id of seq){const card=row.querySelector(`[data-metric=${id}]`);if(card)row.append(card);}};const savedOrder=getPersonal(config).chartOrder;order.value=savedOrder.join(',');applyOrder(savedOrder);order.addEventListener('change',()=>{const seq=orders.find(x=>x.join(',')===order.value);if(!seq)return;patchPersonal(config,p=>p.chartOrder=seq);applyOrder(seq);});section.querySelector('.numbers-heading').append(el('label',{className:'numbers-card-order'},el('span',{text:'Adatkártyák sorrendje'}),order));
- section.append(row,annual,matrixExplorer.root,history,el('p' ,{className:'numbers-footnote',text:'A tartalmi darabszám bemutató- és ellenőrizendő rekordokat is tartalmaz. Az idővonal nem az iskola teljes eredménytörténete.'}));return section;
+ const order=el('select',{attributes:{'aria-label':'Adatközpont kártyasorrendje'}});const ids=['documents','collections','sports'],orders=ids.flatMap(a=>ids.filter(b=>b!==a).map(b=>[a,b,ids.find(c=>c!==a&&c!==b)]));for(const seq of orders)order.append(el('option',{text:seq.map(id=>settings.cards[id].title).join(' → '),attributes:{value:seq.join(',')}}));const applyOrder=seq=>{for(const id of seq){const card=row.querySelector(`[data-metric=${id}]`);if(card)row.append(card);}};const savedOrder=getPersonal(config).chartOrder;order.value=savedOrder.join(',');applyOrder(savedOrder);order.addEventListener('change',()=>{const seq=orders.find(x=>x.join(',')===order.value);if(!seq)return;if(!order.isConnected)return;saveChart(p=>p.chartOrder=seq);applyOrder(seq);});section.querySelector('.numbers-heading').append(el('label',{className:'numbers-card-order'},el('span',{text:'Adatkártyák sorrendje'}),order));
+ section.append(row,saveStatus,annual,matrixExplorer.root,history,el('p' ,{className:'numbers-footnote',text:'A tartalmi darabszám bemutató- és ellenőrizendő rekordokat is tartalmaz. Az idővonal nem az iskola teljes eredménytörténete.'}));return section;
 }
 
 // A kezdőlapon csak egy vízszintes idősáv; a részletes, közös komponens az első megnyitáskor készül el.
@@ -98,8 +101,9 @@ function createCompactStrip(config,platform){
  const render=()=>{if(disposed)return;content=createHomeDataStrip(config,platform,true);if(saved)content.adaptiveRestore(saved);slot.replaceChildren(content);};
  if(config.documentCenter){try{render();}finally{loading=false;}return;}
  ensureDocuments(config).then(render).catch(()=>{if(disposed)return;const retry=el('button',{className:'numbers-detail-button',text:'Adatok újrapróbálása',attributes:{type:'button'}});retry.addEventListener('click',loadMetrics);slot.replaceChildren(heading(),el('p',{text:'A dokumentumadatok átmenetileg nem érhetők el. Próbáld újra később.',attributes:{role:'status'}}),retry);}).finally(()=>{loading=false;});}
- function showMetrics(trigger){ensure();dialog.present(trigger);loadMetrics();}
+ function showMetrics(trigger){if(disposed||!trigger.isConnected)return;ensure();dialog.present(trigger);loadMetrics();}
  function showEvent(trigger,event){
+  if(disposed||!line.contains(trigger)||!trigger.isConnected)return;
   if(!eventDialog){
    eventDialog=makeDialog(eventDialogId,`${platform}-numbers-event-title`,'numbers-event-dialog');
    const go=el('button',{className:'numbers-detail-button numbers-open-metrics',text:config.home.dataStrip.title,attributes:{type:'button','aria-haspopup':'dialog','aria-controls':dialogId}});

@@ -1,4 +1,4 @@
-import { element } from "./dom.js?v=5.8";
+import { element } from "./dom.js?v=5.9";
 
 /** Közös állapotkezelés, de platformonként külön fejléc és megjelenítés.
  * Jelenleg nincsenek engedélyezett szerkeszthető tartalmi elemek, így
@@ -8,7 +8,7 @@ export function createEditMode(config, home, toggle, platform) {
   const bar = element("div", { className: `${platform}-edit-bar`,
     attributes: { role: "status", "aria-live": "polite" } },
     element("strong", { className: `${platform}-edit-title`, text: config.home.editor.title }));
-  let editing = false;
+  let editing = false, disposed=false;
   function update() {
     home.dataset.editMode = editing ? "on" : "off";
     bar.hidden = !editing;
@@ -16,9 +16,9 @@ export function createEditMode(config, home, toggle, platform) {
     toggle.setAttribute("aria-pressed", String(editing));
     toggle.setAttribute("aria-label", editing ? data.finishEditingLabel : data.settingsLabel);
   }
-  function toggleMode() { editing = !editing; update(); }
+  function toggleMode() { if(disposed)return; editing = !editing; update(); }
   toggle.addEventListener("click", toggleMode);
-  bar.dataset.adaptiveState="header-edit";bar.adaptiveSnapshot=()=>({editing});bar.adaptiveRestore=s=>{editing=!!s.editing;update();};
+  bar.dataset.adaptiveState="header-edit";bar.adaptiveSnapshot=()=>({editing});bar.adaptiveRestore=s=>{if(disposed||!s)return;editing=!!s.editing;update();};
   update();
-  return { bar, destroy: () => toggle.removeEventListener("click", toggleMode) };
+  return { bar, destroy: () => {disposed=true;toggle.removeEventListener("click", toggleMode);} };
 }

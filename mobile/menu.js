@@ -1,9 +1,9 @@
-import {tabletPanorama} from "../tablet/components/navigation.js?v=5.8";
-import {visibleMenu,menuRouteState,markMenuRoute} from '../shared/js/data/hub-router.js?v=5.8';
-import { element } from "../shared/js/dom.js?v=5.8";
-import { trapTab } from "../shared/js/focus.js?v=5.8";
-import { isolateModal } from "../shared/js/modal.js?v=5.8";
-import { menuPageHref } from "../shared/js/menu-data.js?v=5.8";
+import {tabletPanorama} from "../tablet/components/navigation.js?v=5.9";
+import {visibleMenu,menuRouteState,markMenuRoute} from '../shared/js/data/hub-router.js?v=5.9';
+import { element } from "../shared/js/dom.js?v=5.9";
+import { trapTab } from "../shared/js/focus.js?v=5.9";
+import { isolateModal } from "../shared/js/modal.js?v=5.9";
+import { menuPageHref } from "../shared/js/menu-data.js?v=5.9";
 
 /** Mobilos iránytű: kizárólag főpontok és egyetlen almenürács. */
 export function createMobileMenu(config, trigger, beforeOpen = () => {}, presentation = "mobile") {
@@ -37,6 +37,9 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}, present
   let previousOverflow;
   let destroyed = false;
   let releaseIsolation = () => {};
+  const live=()=>!destroyed&&!overlay.hidden&&overlay.isConnected;
+  const guardLink=link=>{link.addEventListener("click",event=>{if(!live()||!overlay.contains(link)){event.preventDefault();event.stopPropagation();}});return link;};
+  guardLink(homeLink);
 
   function clearRoot() {
     currentRoot = -1;
@@ -50,6 +53,7 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}, present
     secondControls = [];
   }
   function selectRoot(index) {
+    if(!live()||!Number.isInteger(index)||!rootButtons[index])return;
     if (currentRoot === index) { clearRoot(); return; }
     clearRoot();
     currentRoot = index;
@@ -59,8 +63,8 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}, present
     rootButtons[index].setAttribute("aria-pressed", "true");
     subHeading.textContent = selected.label;
     secondControls = (selected.children || []).map((child) =>
-      element("a", { className:"mobile-compass-grid-item mobile-compass-grid-target",
-        text:child.label, attributes: { href:child.href || menuPageHref(child.id) } }));
+      guardLink(element("a", { className:"mobile-compass-grid-item mobile-compass-grid-target",
+        text:child.label, attributes: { href:child.href || menuPageHref(child.id) } })));
     const here=menuRouteState(config,location.hash).here;
     for(const [i,node] of secondControls.entries()){const id=selected.children[i].id;markMenuRoute(node,here?.page.id===id?(here.current.id===id?"page":"location"):null);}
     subGrid.replaceChildren(...secondControls);
@@ -84,12 +88,12 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}, present
 
   // Tablet: a horizontal touch gesture changes the active category once;
   // vertical scrolling and ordinary button taps retain their native behavior.
+  let touch=null,suppressUntil=0;
   if(tablet){
-    let touch=null,suppressUntil=0;
-    stage.addEventListener('pointerdown',e=>{suppressUntil=0;if(e.pointerType==='touch'&&e.isPrimary)touch={id:e.pointerId,x:e.clientX,y:e.clientY};});
+    stage.addEventListener('pointerdown',e=>{if(!live())return;suppressUntil=0;touch=null;if(e.pointerType==='touch'&&e.isPrimary)touch={id:e.pointerId,x:e.clientX,y:e.clientY};});
     stage.addEventListener('pointercancel',()=>{touch=null;});
-    stage.addEventListener('pointerup',e=>{if(!touch||e.pointerId!==touch.id)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=null;if(Math.abs(dx)<55||Math.abs(dx)<1.5*Math.abs(dy))return;const start=currentRoot<0?(dx<0?-1:0):currentRoot;selectRoot((start+(dx<0?1:-1)+rootButtons.length)%rootButtons.length);suppressUntil=performance.now()+400;});
-    stage.addEventListener('click',e=>{if(e.detail!==0&&performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();suppressUntil=0;}},true);
+    stage.addEventListener('pointerup',e=>{if(!live()){touch=null;return;}if(!touch||e.pointerId!==touch.id)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=null;if(Math.abs(dx)<55||Math.abs(dx)<1.5*Math.abs(dy))return;const start=currentRoot<0?(dx<0?-1:0):currentRoot;selectRoot((start+(dx<0?1:-1)+rootButtons.length)%rootButtons.length);suppressUntil=performance.now()+400;});
+    stage.addEventListener('click',e=>{if(live()&&e.detail!==0&&performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();suppressUntil=0;}},true);
   }
 
   const routeStatus = element("p", { className:"menu-current-location", attributes:{"role":"status"} });
@@ -104,6 +108,7 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}, present
   overlay.hidden = true;
 
   function syncCurrentRoute() {
+    if(!live())return;
     const state=menuRouteState(config,location.hash),here=state.here;
     routeStatus.textContent=state.label;
     routeStatus.hidden=!state.label;
@@ -119,6 +124,7 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}, present
   function close(restoreFocus = true) {
     if (overlay.hidden) return;
     overlay.hidden = true;
+    touch=null;suppressUntil=0;subGrid.getAnimations?.().forEach(a=>a.cancel());
     window.removeEventListener("hashchange",syncCurrentRoute);
     releaseIsolation();
     releaseIsolation = () => {};
@@ -126,12 +132,12 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}, present
     trigger.setAttribute("aria-expanded", "false");
     trigger.setAttribute("aria-label", config.home.header.menuOpenLabel);
     if (document.body) document.body.style.overflow = previousOverflow || "";
-    if (restoreFocus) trigger.focus({ preventScroll:true });
+    if (restoreFocus && trigger.isConnected && !trigger.closest?.('[hidden],[inert],[aria-hidden="true"]')) trigger.focus({ preventScroll:true });
   }
   function open() {
-    if (destroyed || !overlay.hidden) return;
+    if (destroyed || !overlay.hidden || !overlay.isConnected || !trigger.isConnected) return;
     beforeOpen();
-    if (destroyed || !overlay.hidden) return;
+    if (destroyed || !overlay.hidden || !overlay.isConnected || !trigger.isConnected) return;
     previousOverflow = document.body?.style.overflow;
     if (document.body) document.body.style.overflow = "hidden";
     overlay.hidden = false;
@@ -149,14 +155,16 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}, present
   trigger.addEventListener("click", toggle);
   centerButton.addEventListener("click", () => close());
   dialog.addEventListener("keydown", (event) => {
+    if(!live())return;
     if (event.key === "Escape") { event.preventDefault(); close(); return; }
     if(tablet&&rootButtons.includes(document.activeElement)&&["ArrowLeft","ArrowRight","Home","End"].includes(event.key)){event.preventDefault();const i=rootButtons.indexOf(document.activeElement);rootButtons[event.key==="Home"?0:event.key==="End"?rootButtons.length-1:(i+(event.key==="ArrowLeft"?-1:1)+rootButtons.length)%rootButtons.length].focus();return;}
     trapTab(event, [centerButton, homeLink, ...rootButtons, ...secondControls]);
   });
   overlay.addEventListener("click", (event) => {
+    if(!live()){if(event.target.closest?.("a[href]"))event.preventDefault();return;}
     if (event.target === backdrop || event.target === overlay) { close(); return; }
     const link = event.target.closest?.("a[href]");
-    if (!link || event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (!link || !overlay.contains(link) || event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const destination = link.getAttribute("href");
     if (destination?.startsWith("#/")) {
       event.preventDefault();

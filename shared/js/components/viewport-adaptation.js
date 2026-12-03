@@ -1,9 +1,12 @@
-import {createCompanionNavigator} from './companion-navigator.js?v=5.8';
-import {element as el} from '../dom.js?v=5.8';
+import {createCompanionNavigator} from './companion-navigator.js?v=5.9';
+import {element as el} from '../dom.js?v=5.9';
 export function viewportState({width,height,visualHeight,visualWidth,scale=1,editing=false,segments=[]}){
+ const positive=(n,fallback)=>Number.isFinite(n)&&n>0?n:fallback; width=positive(width,1);height=positive(height,1);visualWidth=positive(visualWidth,width);visualHeight=positive(visualHeight,height);
  const keyboard=editing&&Math.abs(scale-1)<.05&&height-visualHeight>=120&&visualHeight<height*.8;
- const split=Array.isArray(segments)&&segments.length===2&&segments.every(s=>s&&Number.isFinite(s.width)&&Number.isFinite(s.height)&&Number.isFinite(s.left)&&Number.isFinite(s.top)&&s.width>0&&s.height>0);
- const horizontal=split&&Math.abs(segments[0].left-segments[1].left)>1;
+ const validPair=Array.isArray(segments)&&segments.length===2&&segments.every(s=>s&&Number.isFinite(s.width)&&Number.isFinite(s.height)&&Number.isFinite(s.left)&&Number.isFinite(s.top)&&s.width>0&&s.height>0);
+ const horizontal=validPair&&(()=>{const [a,b]=segments;return a.left+a.width<=b.left||b.left+b.width<=a.left;})();
+ const vertical=validPair&&(()=>{const [a,b]=segments;return a.top+a.height<=b.top||b.top+b.height<=a.top;})();
+ const split=horizontal||vertical;
  return {keyboard,visibleHeight:Math.max(1,Math.min(height,visualHeight||height)),visibleWidth:Math.max(1,Math.min(width,visualWidth||width)),segmented:split,segmentAxis:split?(horizontal?'horizontal':'vertical'):'none',segmentWidth:split?Math.min(...segments.map(s=>s.width)):width};
 }
 export function mountViewportAdaptation(root,config){

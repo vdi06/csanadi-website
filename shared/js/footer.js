@@ -1,8 +1,8 @@
-import {isISODate} from "./data/news-lifecycle.js?v=5.8";
-import {fetchJSON} from "./data/json-transport.js?v=5.8";
-import { element } from "./dom.js?v=5.8";
-import { trapTab } from "./focus.js?v=5.8";
-import { isolateModal } from "./modal.js?v=5.8";
+import {isISODate} from "./data/news-lifecycle.js?v=5.9";
+import {fetchJSON} from "./data/json-transport.js?v=5.9";
+import { element } from "./dom.js?v=5.9";
+import { trapTab } from "./focus.js?v=5.9";
+import { isolateModal } from "./modal.js?v=5.9";
 
 /** Közös JSON-adatfolyam: a platformok csak a lábléc elrendezését stílusozzák.
  * Az adatok csak ellenőrzött, teljes válasz esetén cserélődnek le. */
@@ -78,7 +78,7 @@ export function makeFooter(config, platform) {
       updated, checked, version));
   const exit=element('button',{className:'footer-gate-exit',attributes:{type:'button','aria-label':'Kilépés a kapuhoz',title:'Kilépés a kapuhoz'}});
   const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 32 32');icon.setAttribute('aria-hidden','true');icon.setAttribute('fill','none');icon.setAttribute('stroke','currentColor');icon.setAttribute('stroke-width','1.8');icon.setAttribute('stroke-linecap','round');icon.setAttribute('stroke-linejoin','round');
-  const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M5 28V12a10 10 0 0 1 20 0v5 M5 28h12 M15 8v20 M19 22h11 M26 18l4 4-4 4');icon.append(path);exit.append(icon);exit.addEventListener('click',()=>{location.replace(config.routes.gate);});
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M5 28V12a10 10 0 0 1 20 0v5 M5 28h12 M15 8v20 M19 22h11 M26 18l4 4-4 4');icon.append(path);exit.append(icon);exit.addEventListener('click',()=>{if(active&&exit.isConnected)location.replace(config.routes.gate);});
   brand.append(element("span", { className: "footer-brand-separator", text: "·", attributes: { "aria-hidden": "true" } }), exit);
   const footer = element("footer", { className: `${platform}-footer site-footer` },
     element("div", { className: "footer-inner" }, contactPanel), modal);
@@ -100,7 +100,7 @@ export function makeFooter(config, platform) {
     releaseIsolation = () => {};
     currentNoticeId = null;
     if (document.body) document.body.style.overflow = previousOverflow || "";
-    if (restoreFocus) currentTrigger?.focus({ preventScroll:true });
+    if (restoreFocus && currentTrigger?.isConnected) currentTrigger.focus({ preventScroll:true });
     currentTrigger = null;
     if (restoreRoute && closingId &&
       location.hash === `${config.routes.home}/tajekoztatas/${closingId}`) {
@@ -108,7 +108,7 @@ export function makeFooter(config, platform) {
     }
   }
   function openModal(item, trigger) {
-    if (!active) return;
+    if (!active || triggerById.get(item.id)!==trigger) return;
     currentNoticeId = item.id;
     currentTrigger = trigger;
     modalTitle.textContent = item.title;
@@ -136,7 +136,7 @@ export function makeFooter(config, platform) {
       const button = element("button", { className: "footer-notice-icon",
         text: item.glyph,
         attributes: { type: "button", "aria-label": item.title, title:item.title } });
-      button.addEventListener("click", () => openModal(item, button));
+      button.addEventListener("click", () => {if(button.isConnected)openModal(item, button);});
       nextNotices.set(item.id, item);
       nextTriggers.set(item.id, button);
       return button;
@@ -182,7 +182,7 @@ export function makeFooter(config, platform) {
       let next;
       try{({data:next}=await readStatus(statusFile));}catch(e){if(statusFile==='site.json'||!/^HTTP \d+\b/.test(e.message))throw e;({data:next}=await readStatus('site.json'));}
       const nextFooter = next?.home?.footer;
-      if (!active || !validFooter(nextFooter, next?.release)) throw new Error("Érvénytelen frissítés.");
+      if (!active || controller.signal.aborted || !validFooter(nextFooter, next?.release)) throw new Error("Érvénytelen frissítés.");
       const nextSignature = JSON.stringify(nextFooter);
       if (next.release !== appliedRelease || nextSignature !== appliedFooter) {
         if (!apply(nextFooter, next.release)) throw new Error("Érvénytelen frissítés.");
@@ -221,7 +221,7 @@ export function makeFooter(config, platform) {
   document.addEventListener?.("visibilitychange", onVisibility);
 
   function destroy() {
-    active = false;
+    if(!active)return;active = false;
     footer.querySelector(".footer-timeline")?.destroyTimeline?.();
     closeModal(false, false);
     clearInterval(timer);

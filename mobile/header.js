@@ -1,13 +1,17 @@
-import { createHeaderClock, trackHeaderHeight } from "../shared/js/header-clock.js?v=5.8";
-import { crest, element, schoolDisplayNames } from "../shared/js/dom.js?v=5.8";
-import { bindAppearance } from "../shared/js/appearance.js?v=5.8";
-import { bindSiteHelp } from "../shared/js/site-help.js?v=5.8";
-import { makeSocialLink } from "../shared/js/shell.js?v=5.8";
-import { createMobileMenu } from "./menu.js?v=5.8";
-import { createMobileSearch } from "./search.js?v=5.8";
+import { createHeaderClock, trackHeaderHeight } from "../shared/js/header-clock.js?v=5.9";
+import { crest, element, schoolDisplayNames } from "../shared/js/dom.js?v=5.9";
+import { bindAppearance } from "../shared/js/appearance.js?v=5.9";
+import { bindSiteHelp } from "../shared/js/site-help.js?v=5.9";
+import { makeSocialLink } from "../shared/js/shell.js?v=5.9";
+import { createMobileMenu } from "./menu.js?v=5.9";
+import { createMobileSearch } from "./search.js?v=5.9";
 
 /** Csak mobilos fejléc: középső címerből nyíló harmonikamenü, külön kereső. */
 export function makeMobileHeader(config, home, presentation="mobile") {
+  let destroyed=false;const cleanups=[];
+  const own=value=>{if(typeof value==='function')cleanups.push(value);else if(value?.destroy)cleanups.push(()=>value.destroy());return value;};
+  const dispose=()=>{if(destroyed)return;destroyed=true;let error;for(const cleanup of cleanups.splice(0).reverse()){try{cleanup();}catch(e){error??=e;}}if(error)throw error;};
+  try {
   const data = config.home.header;
   const schoolName = schoolDisplayNames(config.site.fullName);
   const brand = element("a", { className: "home-brand mobile-brand", attributes: {
@@ -28,11 +32,11 @@ export function makeMobileHeader(config, home, presentation="mobile") {
     text: data.helpGlyph, attributes: { type: "button", "aria-label": data.helpLabel,
       "aria-expanded": "false", "aria-haspopup": "dialog", title: data.helpLabel } });
 
-  const search = createMobileSearch(config, searchToggle, () => menu.close(false));
-  const menu = createMobileMenu(config, crestToggle, () => search.close(false), presentation);
-  const unbindHelp = bindSiteHelp(config, helpToggle, () => { search.close(false); menu.close(false); });
+  const search = own(createMobileSearch(config, searchToggle, () => menu.close(false)));
+  const menu = own(createMobileMenu(config, crestToggle, () => search.close(false), presentation));
+  const unbindHelp = own(bindSiteHelp(config, helpToggle, () => { search.close(false); menu.close(false); }));
 
-  const clock = createHeaderClock(config);
+  const clock = own(createHeaderClock(config));
   const header = element("header", { className: "mobile-header" },
     presentation==="tablet" ? element("div",{className:"tablet-brand-row"},crestToggle,brand) : brand,
     element("div", { className: "mobile-toolbar" },
@@ -43,9 +47,8 @@ export function makeMobileHeader(config, home, presentation="mobile") {
     element("p", { className: "mobile-motto", text: data.motto }),
     menu.overlay, search.overlay);
 
-  const stopTracking = trackHeaderHeight(header, home);
-  const unbindAppearance = bindAppearance(config, home, themeToggle);
-  return { header, destroy: () => {
-    clock.destroy(); stopTracking(); search.destroy(); menu.destroy(); unbindHelp(); unbindAppearance();
-  } };
+  const stopTracking = own(trackHeaderHeight(header, home));
+  const unbindAppearance = own(bindAppearance(config, home, themeToggle));
+  return { header, destroy: dispose };
+  }catch(error){try{dispose();}catch(cleanupError){console.warn("[Csanádi] Fejléc lezárási hiba.",cleanupError);}throw error;}
 }

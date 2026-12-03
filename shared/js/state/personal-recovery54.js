@@ -1,8 +1,8 @@
-import {allowedPages,sanitizePersonal,clearPersonalMemory} from './personal-preferences.js?v=5.8';
-import {widgetCatalog,cleanWidgetSizes,cleanWidgetSelection,clearWidgetMemory} from '../personal-widgets.js?v=5.8';
-import {clearLocalListMemory} from '../components/local-files.js?v=5.8';
-import {normalizePreference} from '../layout-controller.js?v=5.8';
-import {calendarEntries} from '../calendar-data.js?v=5.8';
+import {allowedPages,sanitizePersonal,clearPersonalMemory} from './personal-preferences.js?v=5.9';
+import {widgetCatalog,cleanWidgetSizes,cleanWidgetSelection,clearWidgetMemory} from '../personal-widgets.js?v=5.9';
+import {clearLocalListMemory,withLocalPersonalLock} from '../components/local-files.js?v=5.9';
+import {normalizePreference} from '../layout-controller.js?v=5.9';
+import {calendarEntries} from '../calendar-data.js?v=5.9';
 const profile='csanadi.personal-settings.v1',widget='csanadi.personal-widgets.v1',sizes='csanadi.personal-widget-sizes.v1',group='csanadi.widget-grouped.v1';
 const list=(allowed,max)=>raw=>Array.isArray(raw)?[...new Set(raw.filter(x=>typeof x==='string'&&allowed.has(x)))].slice(0,max):undefined;
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -10,3 +10,9 @@ function rules(config){const pages=allowedPages(config),widgets=new Set(widgetCa
 export function inspectPersonalRecovery(config,store=globalThis.localStorage){const entries=[];const rawRules=new Map([[config.appearance.storageKey,x=>config.appearance.cycle.includes(x)],['csanadi.page-history.enabled.v1',x=>x==='true'||x==='false']]);const allRules=rules(config);for(const key of rawRules.keys())allRules.set(key,null);for(const [key,clean] of allRules){let original;try{original=store.getItem(key);}catch{entries.push({key,status:'unreadable'});continue;}if(original===null)continue;if(rawRules.has(key)){const valid=typeof original==='string'&&rawRules.get(key)(original);entries.push({key,original,status:valid?'valid':'preserve',value:valid?original:null});continue;}let raw,next;try{if(typeof original!=='string'||new TextEncoder().encode(original).length>1000000)throw Error('size');raw=JSON.parse(original,(k,v)=>{if(['__proto__','constructor','prototype'].includes(k)||typeof v==='number'&&!Number.isFinite(v))throw Error('key');return v;});next=clean(raw);}catch{}const value=next===undefined?null:JSON.stringify(next);entries.push({key,original,status:value===null?'preserve':JSON.stringify(raw)===value?'valid':'repairable',value});}return entries;}
 // Optimistic compare-and-set with best-effort rollback. Web Storage has no cross-tab transaction.
 export function applyPersonalRecovery(config,expected,store=globalThis.localStorage,{approved=false}={}){if(approved!==true||!Array.isArray(expected)||!expected.length)throw Error('Külön jóváhagyás szükséges.');const current=new Map(inspectPersonalRecovery(config,store).map(x=>[x.key,x])),selected=new Map();for(const e of expected){const actual=current.get(e?.key);if(!actual||actual.status!=='repairable'||actual.original!==e.original||selected.has(e.key))throw Error('A mentés időközben változott vagy nem javítható.');selected.set(e.key,actual);}const attempted=[];try{for(const [key,e] of selected){if(store.getItem(key)!==e.original)throw Error('A mentés időközben változott.');attempted.push(e);store.setItem(key,e.value);if(store.getItem(key)!==e.value)throw Error('A tároló nem igazolta vissza a helyreállítást.');}for(const [key,e] of selected)if(store.getItem(key)!==e.value)throw Error('A tároló nem igazolta vissza a helyreállítást.');}catch(error){let incomplete=false;for(const e of attempted.reverse())try{const current=store.getItem(e.key);if(current===e.value){store.setItem(e.key,e.original);if(store.getItem(e.key)!==e.original)incomplete=true;}else if(current!==e.original)incomplete=true;}catch{incomplete=true;}throw Error(incomplete?'A helyreállítás megszakadt; ellenőrizd a nyers mentést.':'A helyreállítás megszakadt, a korábbi adatok megmaradtak.',{cause:error});}const keys=[...selected.keys()];clearLocalListMemory(store,keys);clearWidgetMemory(store,keys);if(selected.has(profile))clearPersonalMemory(store,true);return keys;}
+
+/** Optional shared-lock API for cooperating callers; legacy synchronous API remains. */
+export async function applyPersonalRecoveryLocked(config,expected,{store=globalThis.localStorage,approved=false,nav=globalThis.navigator,isCurrent=()=>true}={}){
+ const snapshot=Array.isArray(expected)?expected.map(e=>({key:e?.key,original:e?.original})):expected;
+ return withLocalPersonalLock(()=>applyPersonalRecovery(config,snapshot,store,{approved}),{nav,isCurrent});
+}

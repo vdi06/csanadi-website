@@ -1,7 +1,7 @@
-import { assignHeroImage } from "../shared/js/responsive-media.js?v=5.8";
-import { reducedMotion } from "../shared/js/layout-controller.js?v=5.8";
-import { crest, element } from "../shared/js/dom.js?v=5.8";
-import { getMenuPage, menuPageHref } from "../shared/js/menu-data.js?v=5.8";
+import { assignHeroImage } from "../shared/js/responsive-media.js?v=5.9";
+import { reducedMotion } from "../shared/js/layout-controller.js?v=5.9";
+import { crest, element } from "../shared/js/dom.js?v=5.9";
+import { getMenuPage, menuPageHref } from "../shared/js/menu-data.js?v=5.9";
 
 const clamp = (value) => Math.max(0, Math.min(1, value));
 const mediaRoot = "./shared/assets/media/web/desktop-hero/";
@@ -28,7 +28,6 @@ export function createDesktopHero(config, { openMenu, headerCrest, setCompact })
     !data.slides.every((slide) => /^[a-z0-9-]+\.webp$/.test(slide.file) &&
       getMenuPage(config, slide.pageId))) throw new Error("Érvénytelen asztali nyitókép-JSON.");
 
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const photo = element("img", { className: "desktop-hero-photo", attributes: {
     alt: "", decoding: "async", fetchpriority: "high", width: "1672", height: "941"
   } });
@@ -67,7 +66,7 @@ export function createDesktopHero(config, { openMenu, headerCrest, setCompact })
   let lastFolded = null;
   let lastCrestHidden = null;
   let scrollRatio = 0;
-  let scheduled = false;
+  let frame = null;
   let disposed = false;
   const failed = new Set();
   const foldingControls = [heroCrest, previous, next];
@@ -83,6 +82,7 @@ export function createDesktopHero(config, { openMenu, headerCrest, setCompact })
     story.setAttribute("aria-label", `${slide.title}. ${slide.summary}`);
   }
   function changeSlide(direction) {
+    if (disposed) return;
     if (direction > 0) {
       position++;
       if (position === sequence.length) {
@@ -92,9 +92,9 @@ export function createDesktopHero(config, { openMenu, headerCrest, setCompact })
     } else position = (position - 1 + sequence.length) % sequence.length;
     showSlide();
   }
-  photo.addEventListener("load", () => failed.delete(activeIndex));
+  photo.addEventListener("load", () => {if(!disposed)failed.delete(activeIndex);});
   photo.addEventListener("error", () => {
-    if(photo.getAttribute("srcset")) return;
+    if(disposed || photo.getAttribute("srcset")) return;
     failed.add(activeIndex);
     // Egy hibás képfájl miatt ne válasszunk újra már sikertelen képet.
     for (let step = 1; step < sequence.length; step++) {
@@ -103,25 +103,24 @@ export function createDesktopHero(config, { openMenu, headerCrest, setCompact })
     }
     photo.hidden = true;
   });
-  previous.addEventListener("click", () => changeSlide(-1));
-  next.addEventListener("click", () => changeSlide(1));
-  heroCrest.addEventListener("click", () => openMenu(heroCrest));
+  previous.addEventListener("click", () => {if(!lastFolded)changeSlide(-1);});
+  next.addEventListener("click", () => {if(!lastFolded)changeSlide(1);});
+  heroCrest.addEventListener("click", () => {if(!disposed&&!lastCrestHidden)openMenu(heroCrest);});
   stage.addEventListener("keydown", (event) => {
-    if (event.target?.closest?.("button,a")) return;
+    if (disposed || lastFolded || event.target?.closest?.("button,a")) return;
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault(); changeSlide(event.key === "ArrowLeft" ? -1 : 1);
     }
   });
 
   const controls=stage.querySelector(".desktop-hero-controls");
-  const measure=()=>{stage.style.setProperty("--news-strip-height",`${controls.getBoundingClientRect().height}px`);};
+  const measure=()=>{if(disposed)return;const h=controls.getBoundingClientRect().height;if(Number.isFinite(h)&&h>=0)stage.style.setProperty("--news-strip-height",`${h}px`);};
   const observer=typeof ResizeObserver==="function"?new ResizeObserver(measure):null;observer?.observe(controls);
   // A valódi ragadós szakasz magasságát mérjük, nem a teljes képernyőt.
   // Keskeny vagy alacsony nézetben a fejléc címerének eleve látszania kell,
   // de ettől a képlapozók és a hírsáv nem válhatnak inaktívvá.
   const foldLength = () => Math.max(0, track.offsetHeight - stage.offsetHeight);
   function updateScroll() {
-    scheduled = false;
     if (disposed) return;
     measure();
     const length = foldLength();
@@ -168,9 +167,8 @@ export function createDesktopHero(config, { openMenu, headerCrest, setCompact })
     }
   }
   const onScroll = () => {
-    if (scheduled || disposed) return;
-    scheduled = true;
-    requestAnimationFrame(updateScroll);
+    if (frame !== null || disposed) return;
+    frame = requestAnimationFrame(()=>{frame=null;updateScroll();});
   };
   window.addEventListener?.("scroll", onScroll, { passive: true });
   window.addEventListener?.("resize", onScroll, { passive: true });
@@ -182,7 +180,8 @@ export function createDesktopHero(config, { openMenu, headerCrest, setCompact })
   showSlide();
   updateScroll();
   return { track, updateScroll, destroy() {
-    disposed = true;observer?.disconnect();
+    if(disposed)return;disposed = true;observer?.disconnect();
+    if(frame!==null){cancelAnimationFrame(frame);frame=null;}
     clearInterval(timer);
     window.removeEventListener?.("scroll", onScroll);
     window.removeEventListener?.("resize", onScroll);

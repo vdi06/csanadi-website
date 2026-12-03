@@ -1,7 +1,7 @@
-import {createGateState,gateTransition,portableFamily,resolveGateChoice,defaultMode} from "./state/gate-policy.js?v=5.8";
-import {trapTab} from "./focus.js?v=5.8";
-import {dataSaving,layoutNow,physicalDeviceFamily,updatePreference} from "./layout-controller.js?v=5.8";
-import { element, crest, schoolDisplayNames } from "./dom.js?v=5.8";
+import {createGateState,gateTransition,portableFamily,resolveGateChoice,defaultMode} from "./state/gate-policy.js?v=5.9";
+import {trapTab} from "./focus.js?v=5.9";
+import {dataSaving,layoutNow,physicalDeviceFamily,updatePreference} from "./layout-controller.js?v=5.9";
+import { element, crest, schoolDisplayNames } from "./dom.js?v=5.9";
 
 const NS = "http://www.w3.org/2000/svg";
 const DOOR_SHAPE = "M 6 78 C 37 48 76 17 140 12 C 204 17 243 48 274 78 L 274 510 Q 274 514 269 514 L 11 514 Q 6 514 6 510 Z";
@@ -56,6 +56,8 @@ export function mountGate(root, config, platform, enter) {
   let entered = false;
   let animationFrame = 0;
   let finishTimer = 0;
+  let decodeTimer=0;
+  const pendingDecodes=new Set();
   let lowerFrame = -1;
   let upperFrame = -1;
   const available = Array(settings.frames).fill(false);
@@ -79,10 +81,11 @@ export function mountGate(root, config, platform, enter) {
   async function decodeImage(picture) {
     if (typeof picture.decode === "function") await picture.decode();
     else if (!picture.complete) await new Promise((resolve, reject) => {
-      picture.addEventListener("load", resolve, { once: true });
-      picture.addEventListener("error", reject, { once: true });
+      const finish=(error)=>{picture.removeEventListener("load",loaded);picture.removeEventListener("error",failed);pendingDecodes.delete(cancel);error?reject(error):resolve();};
+      const loaded=()=>finish(),failed=()=>finish(new Error("Képhiba")),cancel=()=>finish(new Error("Megszakított dekódolás"));
+      pendingDecodes.add(cancel);picture.addEventListener("load",loaded);picture.addEventListener("error",failed);
     });
-    if (picture.naturalWidth <= 0) throw new Error("Nem dekódolható képkocka.");
+    if (!Number.isFinite(picture.naturalWidth)||picture.naturalWidth <= 0) throw new Error("Nem dekódolható képkocka.");
   }
   const decoded = frames.map(async (picture, index) => {
     try {
@@ -215,8 +218,9 @@ export function mountGate(root, config, platform, enter) {
     opening = true;state=gateTransition(state,{type:"OPEN"});
     button.disabled = true;
     const reduced = layoutNow().motion==="reduced" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) { Promise.all(decoded).then(()=>{if(!destroyed){showProgress(settings.frames-1);screen.classList.add("is-opening");opened();}}); return; }
-    Promise.all(decoded).then(() => {
+    let resumed=false;
+    const proceed=()=>{if(resumed||destroyed||entered)return;resumed=true;clearTimeout(decodeTimer);decodeTimer=0;
+    if(reduced){showProgress(settings.frames-1);screen.classList.add("is-opening");opened();return;}
       if (destroyed || entered) return;
       if (!available.some(Boolean)) { opened(); return; }
       showProgress(0);
@@ -235,13 +239,16 @@ export function mountGate(root, config, platform, enter) {
         } else animationFrame = requestAnimationFrame(step);
       };
       animationFrame = requestAnimationFrame(step);
-    });
+    };
+    decodeTimer=setTimeout(proceed,8000);
+    Promise.all(decoded).then(proceed);
   }
   button.addEventListener("click", startOpening);
   return () => {
-    destroyed = true;state=gateTransition(state,{type:"DESTROY"});
+    if(destroyed)return;destroyed = true;state=gateTransition(state,{type:"DESTROY"});
     if(chooser.open&&typeof chooser.close==="function")chooser.close();
     cancelAnimationFrame(animationFrame);
-    clearTimeout(finishTimer);
+    clearTimeout(finishTimer);clearTimeout(decodeTimer);
+    for(const cancel of [...pendingDecodes])cancel();
   };
 }

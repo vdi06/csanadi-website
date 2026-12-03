@@ -1,7 +1,7 @@
-import {makeCalendarAgenda} from "../shared/js/components/calendar-agenda.js?v=5.8";
-import { element } from "../shared/js/dom.js?v=5.8";
-import { checkedCalendar, calendarEntries, schoolMonths, monthLabel } from "../shared/js/calendar-data.js?v=5.8";
-import { makeCalendarMonth, makeCalendarWeek, createCalendarPopover, schoolWeeks, weekLabel, calendarStart } from "../shared/js/calendar-view.js?v=5.8";
+import {makeCalendarAgenda} from "../shared/js/components/calendar-agenda.js?v=5.9";
+import { element } from "../shared/js/dom.js?v=5.9";
+import { checkedCalendar, calendarEntries, schoolMonths, monthLabel } from "../shared/js/calendar-data.js?v=5.9";
+import { makeCalendarMonth, makeCalendarWeek, createCalendarPopover, schoolWeeks, weekLabel, calendarStart } from "../shared/js/calendar-view.js?v=5.9";
 
 export {calendarStart};
 
@@ -13,7 +13,7 @@ export function createMobileCalendar(config,onInteract=()=>{}) {
   const weeks=schoolWeeks(calendar);
   const popover=createCalendarPopover(config,"mobile",onInteract);
   let {monthIndex,weekIndex}=calendarStart(calendar);
-  let mode="month";
+  let mode="month",destroyed=false;
   let view=null;
   const monthCards = new Map();
   const weekCards = new Map();
@@ -47,7 +47,7 @@ export function createMobileCalendar(config,onInteract=()=>{}) {
       element("p",{text:calendar.intro}),
       element("p",{className:"school-calendar-hint",text:calendar.detailsHint})),
     switcher,period,host));
-  section.append(makeCalendarAgenda(config,onInteract,"mobile"));
+  const agenda=makeCalendarAgenda(config,onInteract,"mobile");section.append(agenda);
   function render() {
     popover.close();
     const isMonth=mode==="month";
@@ -73,10 +73,12 @@ export function createMobileCalendar(config,onInteract=()=>{}) {
     host.replaceChildren(view.card);
   }
   function changeMode(nextMode) {
+    if(destroyed)return;
     if (!["week","month"].includes(nextMode)) return;
     onInteract();mode=nextMode;render();
   }
   function changePeriod(step) {
+    if(destroyed)return;
     const nextIdx=(mode==="month"?monthIndex:weekIndex)+step;
     if (mode==="month"&&nextIdx>=0&&nextIdx<months.length) monthIndex=nextIdx;
     else if (mode==="week"&&nextIdx>=0&&nextIdx<weeks.length) weekIndex=nextIdx;
@@ -86,12 +88,13 @@ export function createMobileCalendar(config,onInteract=()=>{}) {
   tabs.forEach((tab)=>tab.addEventListener("click",()=>changeMode(tab.getAttribute("data-calendar-view"))));
   previous.addEventListener("click",()=>changePeriod(-1));
   next.addEventListener("click",()=>changePeriod(1));
-  select.addEventListener("change",()=>{monthIndex=Number(select.value);onInteract();render();});
-  section.dataset.adaptiveState="calendar";section.adaptiveCanSwitch=()=>true;section.adaptiveSnapshot=()=>({mode,monthIndex,weekIndex,popover:popover.snapshot()});section.adaptiveRestore=state=>{if(!state||!["week", "month"].includes(state.mode)||!Number.isInteger(state.monthIndex)||state.monthIndex<0||state.monthIndex>=months.length||!Number.isInteger(state.weekIndex)||state.weekIndex<0||state.weekIndex>=weeks.length)return;mode=state.mode;monthIndex=state.monthIndex;weekIndex=state.weekIndex;render();if(state.popover?.date){const button=[...section.querySelectorAll("[data-calendar-date]")].find(b=>b.dataset.calendarDate===state.popover.date&&!b.disabled);if(button)popover.open(state.popover.date,button,entries,{focusDetails:state.popover.focus});}};
+  select.addEventListener("change",()=>{const idx=Number(select.value);if(destroyed||mode!=='month'||select.hidden||select.disabled||!/^\d+$/.test(select.value)||!Number.isInteger(idx)||idx<0||idx>=months.length)return;monthIndex=idx;onInteract();render();});
+  section.dataset.adaptiveState="calendar";section.adaptiveCanSwitch=()=>true;section.adaptiveSnapshot=()=>({mode,monthIndex,weekIndex,popover:popover.snapshot()});section.adaptiveRestore=state=>{if(destroyed||!state||!["week", "month"].includes(state.mode)||!Number.isInteger(state.monthIndex)||state.monthIndex<0||state.monthIndex>=months.length||!Number.isInteger(state.weekIndex)||state.weekIndex<0||state.weekIndex>=weeks.length)return;mode=state.mode;monthIndex=state.monthIndex;weekIndex=state.weekIndex;render();if(state.popover?.date){const button=[...section.querySelectorAll("[data-calendar-date]")].find(b=>b.dataset.calendarDate===state.popover.date&&!b.disabled);if(button)popover.open(state.popover.date,button,entries,{focusDetails:state.popover.focus});}};
   render();
   return {
     section,isOpen:()=>popover.isOpen(),closePopover:()=>popover.close(),
     showEvent(id) {
+      if(destroyed)return false;
       const event=entries.find((entry)=>entry.id===id);
       if (!event) return false;
       const target=months.indexOf(event.date.slice(0,7));
@@ -101,6 +104,6 @@ export function createMobileCalendar(config,onInteract=()=>{}) {
       if (ok) host.scrollIntoView?.({block:"center",behavior:"instant"});
       return ok;
     },
-    destroy() {popover.destroy();monthCards.clear();weekCards.clear();}
+    destroy() {if(destroyed)return;destroyed=true;agenda.destroyAgenda();popover.destroy();monthCards.clear();weekCards.clear();}
   };
 }

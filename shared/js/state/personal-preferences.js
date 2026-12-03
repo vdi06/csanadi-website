@@ -1,4 +1,5 @@
-import {cleanDashboard} from "./dashboard30.js?v=5.8";
+import {withLocalPersonalLock} from "../components/local-files.js?v=5.9";
+import {cleanDashboard} from "./dashboard30.js?v=5.9";
 const ownString=(object,key)=>typeof key==='string'&&Object.hasOwn(object,key);
 const KEY='csanadi.personal-settings.v1';
 export const PROFILES=Object.freeze({visitor:'Látogató',student:'Tanuló',parent:'Szülő',teacher:'Pedagógus',athlete:'Sportoló',applicant:'Felvételiző',alumnus:'Öregdiák',custom:'Egyéni'});
@@ -17,14 +18,15 @@ export function clearPersonalMemory(store,onlyProfile=false){
 // A malformed persisted flag is treated as disabled, not as consent.
 export function getHistoryPreference(store=browserStore()){
  if(!store)return historyWithoutStore??true;
- if(historyPending.has(store))return historyPending.get(store);
- try{return historyStorageEnabled(store.getItem(HISTORY_KEY));}catch{return false;}
+ const pending=historyPending.get(store);
+ try{const actual=store.getItem(HISTORY_KEY);if(pending&&(pending.observed?actual===pending.raw:actual===null))return pending.value;historyPending.delete(store);return historyStorageEnabled(actual);}catch{return pending?.value??false;}
 }
 export function setHistoryPreference(enabled,store=browserStore()){
  if(typeof enabled!=='boolean')throw Error('Érvénytelen előzménybeállítás.');
  if(!store){historyWithoutStore=enabled;return false;}
- try{store.setItem(HISTORY_KEY,String(enabled));historyPending.delete(store);return true;}
- catch{historyPending.set(store,enabled);return false;}
+ let raw,observed=false;try{raw=store.getItem(HISTORY_KEY);observed=true;}catch{}
+ try{store.setItem(HISTORY_KEY,String(enabled));if(store.getItem(HISTORY_KEY)!==String(enabled))throw Error("Storage write not confirmed");historyPending.delete(store);return true;}
+ catch{historyPending.set(store,{value:enabled,raw,observed});return false;}
 }
 // Missing preference uses the original default; malformed values fail closed.
 export const historyStorageEnabled=value=>value===null||value==='true';
@@ -46,8 +48,9 @@ export function allowedPages(config){return new Set([...config.menu.items.flatMa
 export function getPersonal(config,store){
  const target=store??browserStore(),entry=target?personalMemory.get(target):personalWithoutStore;
  let raw=entry?.value??null;
- if(target&&!entry?.pending)try{
+ if(target)try{
   const stored=target.getItem(KEY);
+  if(entry?.pending&&(entry.observed?stored===entry.raw:stored===null))return sanitizePersonal(raw,allowedPages(config));
   // A corrupt persisted value is not a storage failure.
   try{raw=JSON.parse(stored??'null');}catch{raw=null;}
   personalMemory.set(target,{value:raw,pending:false});
@@ -57,11 +60,18 @@ export function getPersonal(config,store){
 export function setPersonal(config,value,store=browserStore()){
  const raw=sanitizePersonal(value,allowedPages(config));
  if(!store){personalWithoutStore={value:raw,pending:true};return false;}
- try{store.setItem(KEY,JSON.stringify(raw));personalMemory.set(store,{value:raw,pending:false});return true;}
- catch{personalMemory.set(store,{value:raw,pending:true});return false;}
+ let before,observed=false;try{before=store.getItem(KEY);observed=true;}catch{}
+ try{const text=JSON.stringify(raw);store.setItem(KEY,text);if(store.getItem(KEY)!==text)throw Error("Storage write not confirmed");personalMemory.set(store,{value:raw,pending:false});return true;}
+ catch{personalMemory.set(store,{value:raw,pending:true,raw:before,observed});return false;}
 }
 const rolePages={visitor:['information-contact','news-latest','sports-results'],student:['information-timetable','news-calendar','information-daily'],parent:['information-documents','news-calendar','information-contact'],teacher:['information-timetable','information-documents','news-calendar'],athlete:['hub-sports-disciplines','hub-sports-results','hub-sports-lifestyle'],applicant:['admission-primary','admission-secondary','hub-admission-guide'],alumnus:['hub-school-history','hub-school-partners','hub-news'],custom:[]};
 export function personalRecommendations(config,profile,excluded=[]){const allowed=allowedPages(config);const primary=ownString(rolePages,profile)?rolePages[profile]:rolePages.visitor;const neighbors=primary.flatMap(id=>config.pagePreview.catalog?.[id]?.contentMeta?.related||[]).filter(id=>typeof id==='string');return [...new Set([...primary,...neighbors,...(config.contentExpansion?.recommendations?.priorityOrder||[])])].filter(id=>allowed.has(id)&&!excluded.includes(id)).slice(0,3);}
 export function cleanIds(value,allowed,max){if(!Array.isArray(value)||value.length>max||new Set(value).size!==value.length||value.some(id=>!allowed.has(id)))throw Error('Érvénytelen oldalazonosítók.');return [...value];}
 
 export function patchPersonal(config,update){const p=getPersonal(config);update(p);return setPersonal(config,p);}
+
+// Field-level operations run against the latest snapshot under the same lock as bulk deletion.
+export async function patchPersonalLocked(config,update,{store=browserStore(),nav=globalThis.navigator,isCurrent=()=>true}={}){
+ if(typeof update!=='function')throw Error('Érvénytelen személyes művelet.');
+ return withLocalPersonalLock(()=>{const p=getPersonal(config,store);update(p);return setPersonal(config,p,store);},{nav,isCurrent});
+}

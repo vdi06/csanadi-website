@@ -1,11 +1,11 @@
-import {ensureDocuments} from "../data/domain-loader.js?v=5.8";
-import {currentMenuLocation} from './wayfinding.js?v=5.8';
-import {highlightText} from "./search-text.js?v=5.8";
-import { element } from "../dom.js?v=5.8";
-import { trapTab } from "../focus.js?v=5.8";
-import { isolateModal } from "../modal.js?v=5.8";
-import { searchSiteResults, prepareSearchIndex, searchIndexReady } from "../search-index.js?v=5.8";
-import { filterSearchItems, navLink, searchItems } from "../shell.js?v=5.8";
+import {ensureDocuments} from "../data/domain-loader.js?v=5.9";
+import {currentMenuLocation} from './wayfinding.js?v=5.9';
+import {highlightText} from "./search-text.js?v=5.9";
+import { element } from "../dom.js?v=5.9";
+import { trapTab } from "../focus.js?v=5.9";
+import { isolateModal } from "../modal.js?v=5.9";
+import { searchSiteResults, prepareSearchIndex, searchIndexReady } from "../search-index.js?v=5.9";
+import { filterSearchItems, navLink, searchItems } from "../shell.js?v=5.9";
 
 /** One shared Spotlight implementation; platform-specific CSS and IDs are selected at mount. */
 export function createSearchDialog(platform, config, trigger, beforeOpen = () => {}) {
@@ -41,6 +41,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     const button = element("button", { className: `${platform}-search-chip`, text: item.short,
       attributes: { type: "button", "aria-label": item.short } });
     button.addEventListener("click", () => {
+      if(destroyed||overlay.hidden||quickArea.hidden||!quickArea.contains(button))return;
       searchInput.value = item.short;
       activeCategory="all"; visibleLimit=12; indexFailed=false;
       render();
@@ -53,10 +54,11 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
   const comboId=`${platform}-search-quick-combobox`,menuId=`${comboId}-options`;
   const combo=element('button',{className:'form-control combobox-toggle',attributes:{id:comboId,type:'button','data-bs-toggle':'combobox','data-bs-search':'true','data-bs-placeholder':'Válassz keresőkifejezést','aria-haspopup':'listbox','aria-expanded':'false','aria-controls':menuId,'data-csanadi-component':'publicCombobox','data-csanadi-plugin':'combobox'}},element('span',{className:'combobox-value',text:'Válassz keresőkifejezést'}));
   const comboMenu=element('div',{className:'menu search-combo-menu56',attributes:{id:menuId,role:'listbox','aria-label':'Gyors keresőkifejezések'}},element('input',{className:'form-control',attributes:{type:'search','aria-label':'Keresőkifejezések szűrése',placeholder:'Szűrés…'}}),...quickOptions.map(value=>element('button',{className:'menu-item',text:value,attributes:{type:'button',role:'option','aria-selected':'false','data-bs-value':value}})));
-  combo.addEventListener('change.bs.combobox',event=>{if(destroyed||overlay.hidden||!quickOptions.includes(event.value))return;searchInput.value=event.value;activeCategory='all';visibleLimit=12;indexFailed=false;render();searchInput.focus({preventScroll:true});});
+  combo.addEventListener('change.bs.combobox',event=>{if(destroyed||overlay.hidden||quickArea.hidden||!quickPicker.open||!quickOptions.includes(event.value))return;searchInput.value=event.value;activeCategory='all';visibleLimit=12;indexFailed=false;render();searchInput.focus({preventScroll:true});});
+  const quickPicker=element("details",{className:"search59-disclosure"},element("summary",{text:"Keresőkifejezések kiválasztása"}),element("div",{className:"search-quick-picker56"},element("label",{text:"Gyors keresőkifejezések",attributes:{for:comboId}}),combo,comboMenu));
   const quickArea = element("div", {className:`${platform}-search-quick`},
     element("span",{className:`${platform}-search-quick-title`,text:data.searchQuickTitle}),
-    element("div",{className:`${platform}-search-quick-list`},...quickButtons),element("div",{className:"search-quick-picker56"},element("label",{text:"Gyors keresőkifejezések",attributes:{for:comboId}}),combo,comboMenu));
+    element("div",{className:`${platform}-search-quick-list`},...quickButtons),quickPicker);
   const searchDialog = element("section", { className: `${platform}-search-dialog`, attributes: {
     role: "dialog", "aria-modal": "true", "aria-label": data.searchTitle
   } }, element("div", { className: `${platform}-search-ambient`, attributes: { "aria-hidden": "true" } }),
@@ -79,7 +81,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     resultsTitle, searchCount),
   suggestions, categoryFilters, searchResults, loadMore,
   element("div", { className: `${platform}-search-bottom` },
-    element("p", { text: data.searchScopeHint }),
+    element("details",{className:"search59-disclosure"},element("summary",{text:"A kereső működése"}),element("p", { text: data.searchScopeHint })),
     element("span", { text: data.searchKeyboardHint })));
   const backdrop = element("div", { className: (mobile ? "mobile-overlay-backdrop" : "desktop-search-backdrop"),
     attributes: { "aria-hidden": "true" } });
@@ -116,7 +118,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
       if(indexFailed){
         searchCount.textContent="A keresőindex nem tölthető be.";
         const retry=element("button",{text:"Újrapróbálás",attributes:{type:"button"}});
-        retry.addEventListener("click",()=>{indexFailed=false;render();searchInput.focus({preventScroll:true});});
+        retry.addEventListener("click",()=>{if(destroyed||overlay.hidden||!searchResults.contains(retry))return;indexFailed=false;render();searchInput.focus({preventScroll:true});});
         searchResults.replaceChildren(retry);return;
       }
       searchResults.setAttribute("aria-busy","true");
@@ -134,13 +136,14 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     searchCount.textContent = searching && activeCategory !== "all"
       ? `${total} ${data.searchResultCountLabel} · összesen ${result.allTotal}`
       : `${total} ${data.searchResultCountLabel}`;
-    if(searching&&documentsPending)searchCount.textContent+=' · Dokumentumok betöltése…';
-    if(searching&&documentsFailed&&!config.documentCenter){suggestions.hidden=false;const retry=element('button',{text:'Dokumentumkeresés újrapróbálása',attributes:{type:'button'}});retry.addEventListener('click',()=>{documentsFailed=false;render();searchInput.focus();});suggestions.append(retry);}
+    if(searching&&documentsPending){searchCount.textContent+=' · Dokumentumok betöltése…';searchResults.setAttribute("aria-busy","true");}
+    if(searching&&documentsFailed&&!config.documentCenter){suggestions.hidden=false;const retry=element('button',{text:'Dokumentumkeresés újrapróbálása',attributes:{type:'button'}});retry.addEventListener('click',()=>{if(destroyed||overlay.hidden||!suggestions.contains(retry))return;documentsFailed=false;render();searchInput.focus();});suggestions.append(retry);}
     categoryFilters.hidden = !searching || overall.facets.length < 3;
     categoryFilters.replaceChildren(...(searching ? overall.facets.map(facet => {
       const button = element("button", { className:`${platform}-search-category`, text:`${facet.label} (${facet.count})`,
         attributes:{type:"button","aria-pressed":facet.id===activeCategory ? "true":"false"} });
       button.addEventListener("click",()=>{
+        if(destroyed||overlay.hidden||categoryFilters.hidden||!categoryFilters.contains(button))return;
         activeCategory=facet.id;
         visibleLimit=12;
         render();
@@ -158,12 +161,13 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
         const picker=element('button',{className:'form-control combobox-toggle',attributes:{id,type:'button','data-bs-toggle':'combobox','data-bs-search':'true','data-bs-search-normalize':'true','data-bs-placeholder':'További javaslatok','aria-haspopup':'listbox','aria-expanded':'false','aria-controls':menuId,'data-csanadi-component':'publicCombobox','data-csanadi-plugin':'combobox'}},element('span',{className:'combobox-value',text:'További javaslatok'}));
         const menu=element('div',{className:'menu search-combo-menu56',attributes:{id:menuId,role:'listbox','aria-label':'Találati javaslatok'}},element('input',{className:'form-control',attributes:{type:'search','aria-label':'Javaslatok szűrése',placeholder:'Szűrés…'}}),...labels.map(value=>element('button',{className:'menu-item',text:value,attributes:{type:'button',role:'option','aria-selected':'false','data-bs-value':value}})));
         picker.addEventListener('change.bs.combobox',event=>choose(event.value));
-        suggestions.append(element('div',{className:'search-quick-picker56'},element('label',{text:'Találatokból képzett javaslatok',attributes:{for:id}}),picker,menu));
+        if(labels.length>3)suggestions.append(element("details",{className:"search59-disclosure"},element("summary",{text:"További javaslatok"}),element('div',{className:'search-quick-picker56'},element('label',{text:'Találatokból képzett javaslatok',attributes:{for:id}}),picker,menu)));
       }
     }
     const visible = matches.slice(0, visibleLimit);
     searchResults.replaceChildren(...(visible.length ? visible.map((item,index) => {
       const link = navLink(item,`${platform}-search-result`);
+      link.addEventListener('click',event=>{if(destroyed||overlay.hidden||!searchResults.contains(link)){event.preventDefault();event.stopPropagation();}});
       link.replaceChildren(
         element("span", { className:`${platform}-search-result-index`, text:String(index+1).padStart(2,"0"), attributes:{"aria-hidden":"true"} }),
         element("span", { className:`${platform}-search-result-copy` },
@@ -182,7 +186,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     const reset = searchResults.querySelector(`.${platform}-search-reset`);
     if (reset) {
       reset.hidden = activeCategory === "all";
-      reset.addEventListener("click",()=>{activeCategory="all";render();searchInput.focus();});
+      reset.addEventListener("click",()=>{if(destroyed||overlay.hidden||!searchResults.contains(reset))return;activeCategory="all";render();searchInput.focus();});
     }
     loadMore.hidden = visible.length >= total || !searching;
     loadMore.textContent = `További találatok (${visible.length} / ${total})`;
@@ -213,19 +217,19 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     render();
     searchInput.focus({ preventScroll: true });
   }
-  searchInput.addEventListener("input", () => { activeCategory="all"; visibleLimit=12; indexFailed=false; render(); });
+  searchInput.addEventListener("input", () => { if(destroyed||overlay.hidden)return;activeCategory="all"; visibleLimit=12; indexFailed=false; render(); });
   searchInput.addEventListener("keydown", (event) => {
-    if (event.key !== "ArrowDown") return;
+    if (destroyed||overlay.hidden||event.key !== "ArrowDown") return;
     const first = Array.from(searchResults.children).find((node) => node.tagName === "A");
     if (first) { event.preventDefault(); first.focus({ preventScroll:true }); }
   });
   clearButton.addEventListener("click", () => {
-    searchInput.value = ""; activeCategory="all"; visibleLimit=12; indexFailed=false; render(); searchInput.focus({ preventScroll: true });
+    if(destroyed||overlay.hidden||clearButton.hidden)return;searchInput.value = ""; activeCategory="all"; visibleLimit=12; indexFailed=false; render(); searchInput.focus({ preventScroll: true });
   });
-  loadMore.addEventListener("click", () => {const oldLimit=visibleLimit;visibleLimit+=12;render();
+  loadMore.addEventListener("click", () => {if(destroyed||overlay.hidden||loadMore.hidden)return;const oldLimit=visibleLimit;visibleLimit+=12;render();
     const firstNew=searchResults.querySelectorAll('a[href]')[oldLimit];
     (firstNew||(!loadMore.hidden?loadMore:searchInput)).focus();});
-  const shortcut=event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"&&![...document.querySelectorAll("dialog[open],[role=dialog][aria-modal=true]")].some(node=>node.getClientRects().length&&!node.closest("[hidden]"))){event.preventDefault();open();}};document.addEventListener("keydown",shortcut);
+  const shortcut=event=>{if(!destroyed&&!event.defaultPrevented&&!event.isComposing&&(event.ctrlKey||event.metaKey)&&String(event.key||"").toLowerCase()==="k"&&![...document.querySelectorAll("dialog[open],[role=dialog][aria-modal=true]")].some(node=>node.getClientRects().length&&!node.closest("[hidden]"))){event.preventDefault();open();}};document.addEventListener("keydown",shortcut);
   const toggle=()=>overlay.hidden ? open() : close();
   trigger.addEventListener("click",toggle);
   closeButton.addEventListener("click", () => close());
@@ -234,17 +238,18 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     if (event.key === "Escape") { event.preventDefault(); close(); return; }
     trapTab(event, [closeButton, searchInput,
       ...(!clearButton.hidden ? [clearButton] : []),
-      ...(!quickArea.hidden?[...quickButtons,combo,...Array.from(comboMenu.querySelectorAll("input,button"))]:[]),
-      ...Array.from(suggestions.querySelectorAll("button,input")),
+      ...(!quickArea.hidden?[...quickButtons,quickPicker.querySelector("summary"),...(quickPicker.open?[combo,...Array.from(comboMenu.querySelectorAll("input,button"))]:[])]:[]),
+      ...Array.from(suggestions.querySelectorAll("button,input,summary")),
       ...Array.from(categoryFilters.querySelectorAll("button")),
-      ...Array.from(searchResults.querySelectorAll("a[href],button")),loadMore]);
+      ...Array.from(searchResults.querySelectorAll("a[href],button")),loadMore,searchDialog.querySelector(".search-bottom summary, .desktop-search-bottom summary, .mobile-search-bottom summary")]);
   });
   overlay.addEventListener("click", (event) => {
     const link=event.target.closest?.("a[href]");if(!link)return;
-    if(destroyed||overlay.hidden){event.preventDefault();return;}
+    if(destroyed||overlay.hidden||!searchResults.contains(link)){event.preventDefault();return;}
     const target=link.getAttribute('href');
-    if(target?.startsWith('#/')&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();close(false);location.hash=target;}
-    else close(false);
+    if((event.button!==undefined&&event.button!==0)||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    if(target?.startsWith('#/')){event.preventDefault();close(false);location.hash=target;}
+    else close();
   });
-  overlay.dataset.adaptiveState='search';overlay.adaptiveSnapshot=()=>({query:searchInput.value,category:activeCategory,limit:visibleLimit,open:!overlay.hidden,start:searchInput.selectionStart,end:searchInput.selectionEnd});overlay.adaptiveRestore=(state)=>{if(destroyed||!state||typeof state.query!=="string"||state.query.length>120||typeof state.category!=="string"||!Number.isSafeInteger(state.limit)||state.limit<1||typeof state.open!=="boolean")return;searchInput.value=state.query;activeCategory=state.category;visibleLimit=state.limit;if(state.open){open();try{searchInput.setSelectionRange(state.start,state.end);}catch{}}};return { overlay, close, destroy: () => {if(destroyed)return;destroyed=true;document.removeEventListener("keydown",shortcut);trigger.removeEventListener("click",toggle);close(false);} };
+  overlay.dataset.adaptiveState='search';overlay.adaptiveSnapshot=()=>({query:searchInput.value,category:activeCategory,limit:visibleLimit,quickExpanded:quickPicker.open,technicalExpanded:!!searchDialog.querySelector(`.${platform}-search-bottom details`)?.open,open:!overlay.hidden,start:searchInput.selectionStart,end:searchInput.selectionEnd});overlay.adaptiveRestore=(state)=>{if(destroyed||!state||typeof state.query!=="string"||state.query.length>120||typeof state.category!=="string"||!Number.isSafeInteger(state.limit)||state.limit<1||typeof state.open!=="boolean")return;searchInput.value=state.query;activeCategory=state.category;visibleLimit=Math.min(state.limit,10000);quickPicker.open=state.quickExpanded===true;const technical=searchDialog.querySelector(`.${platform}-search-bottom details`);if(technical)technical.open=state.technicalExpanded===true;if(state.open){open();try{searchInput.setSelectionRange(state.start,state.end);}catch{}}};return { overlay, close, destroy: () => {if(destroyed)return;destroyed=true;document.removeEventListener("keydown",shortcut);trigger.removeEventListener("click",toggle);close(false);} };
 }

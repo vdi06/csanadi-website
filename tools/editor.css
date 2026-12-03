@@ -7,3 +7,6 @@
 .editor-export-steps[hidden]{display:none!important}.editor-export-steps{margin-block:1rem}
 
 .editor-action-menu{margin-block:.5rem}.editor-toast-host{position:fixed;inset:auto 1rem 1rem auto;z-index:var(--z-toast,1090);max-width:calc(100vw - 2rem)}.editor-toast-host .toast-header{display:flex;align-items:center;justify-content:space-between}.editor-toast-host .btn-close{min-height:0}.editor-action-menu .menu-item{white-space:normal}.editor-action-menu .menu{max-width:calc(100vw - 2rem)}
+
+/* Bootstrap 6 owns the row/column widths and gutters; editor content may shrink. */
+.editor-bootstrap-layout{align-items:start}.editor-bootstrap-layout>div{min-width:0}.editor-variant-carousel .preview{display:block;width:100%;height:auto;object-fit:contain}.editor-variant-carousel .carousel-inner:focus-visible{outline:2px solid currentColor;outline-offset:2px}.editor-variant-carousel .editor-row{margin-block:.5rem}#editor-preview-variants[hidden]{display:none!important}.drawer-body{overflow-wrap:anywhere}

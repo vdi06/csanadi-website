@@ -1,9 +1,10 @@
-import {attachWindowTools} from "./components/window-tools30.js?v=5.8";
-import {readDocumentPosition,saveDocumentPosition,removeDocumentPosition} from "./state/document-bookmarks.js?v=5.8";
-import {fetchJSON,fetchText} from "./data/json-transport.js?v=5.8";
-import {ASSET_REVISION,CONTENT_RELEASE} from "./data/release-check.js?v=5.8";
-import {recordDataLoad} from "./layout-health.js?v=5.8";
-import { element } from "./dom.js?v=5.8";
+import {withLocalPersonalLock} from "./components/local-files.js?v=5.9";
+import {attachWindowTools} from "./components/window-tools30.js?v=5.9";
+import {readDocumentPosition,saveDocumentPosition,removeDocumentPosition} from "./state/document-bookmarks.js?v=5.9";
+import {fetchJSON,fetchText} from "./data/json-transport.js?v=5.9";
+import {ASSET_REVISION,CONTENT_RELEASE} from "./data/release-check.js?v=5.9";
+import {recordDataLoad} from "./layout-health.js?v=5.9";
+import { element } from "./dom.js?v=5.9";
 /** A dokumentumot NEM új lapon, hanem saját vezérlésű <dialog> olvasóban nyitja. */
 const el=element;
 const pdfModuleUrl="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs";
@@ -71,12 +72,25 @@ export function createDocumentReader(scope,platform){
     try{const pending=job?job.destroy?.():loaded?.destroy?.();Promise.resolve(pending).catch(()=>{});}catch{}
   }
   const position=()=>({page,zoom,plain,top:stage.scrollTop,left:stage.scrollLeft});
-  function updateBookmarks(){const saved=current&&readDocumentPosition(current);resume.hidden=forget.hidden=!saved;resume.textContent=saved?`Mentett hely: ${saved.page}. oldal`:"Mentett olvasási hely";}
+  function updateBookmarks(){const saved=current&&readDocumentPosition(current);const focused=document.activeElement;resume.hidden=forget.hidden=!saved;resume.textContent=saved?`Mentett hely: ${saved.page}. oldal`:"Mentett olvasási hely";if(!saved&&(focused===resume||focused===forget)&&dialog.open) (bookmark.disabled?closeButton:bookmark).focus({preventScroll:true});}
+  const liveReader=()=>!destroyed&&dialog.open&&dialog.isConnected&&!!current;
+  const livePdf=()=>liveReader()&&current.kind==="pdf";
+  function onStorage(event){if(!liveReader()||event.key!==null&&event.key!=="csanadi.document-bookmarks.v1")return;try{if(event.storageArea&&event.storageArea!==globalThis.localStorage)return;}catch{return;}updateBookmarks();}
+  window.addEventListener("storage",onStorage);
   function applyRestoredPosition(ticket,turn){const target=restoreAfterRender;if(!target||ticket!==openSeq||turn!==seq||!dialog.open)return;const apply=()=>{if(restoreAfterRender===target&&ticket===openSeq&&turn===seq&&dialog.open){stage.scrollTop=target.top||0;stage.scrollLeft=target.left||0;}};requestAnimationFrame(apply);for(const img of stage.querySelectorAll("img"))img.addEventListener("load",apply,{once:true});}
-  bookmark.addEventListener("click",()=>{if(current){bookmarkStatus.textContent=saveDocumentPosition(current,position())?"Könyvjelző mentve ezen az eszközön.":"A könyvjelző nem menthető.";updateBookmarks();}});
-  resume.addEventListener("click",()=>{const saved=current&&readDocumentPosition(current);if(!saved)return;page=saved.page;zoom=saved.zoom;plain=saved.plain;restoreAfterRender=saved;void render();bookmarkStatus.textContent="Mentett olvasási hely visszaállítása.";});
-  forget.addEventListener("click",()=>{if(current){bookmarkStatus.textContent=removeDocumentPosition(current)?"Könyvjelző törölve.":"A könyvjelző nem törölhető.";updateBookmarks();bookmark.focus();}});
-  function showStatus(message){status.textContent=message;status.hidden=!message;}
+  function bookmarkBusy(value){bookmark.disabled=forget.disabled=value;bookmarkStatus.setAttribute('aria-busy',String(value));}
+  async function changeBookmark(remove){
+    const item=current,ticket=openSeq,where=position(),live=()=>!destroyed&&dialog.open&&dialog.isConnected&&current===item&&openSeq===ticket;
+    if(!item||!live()||bookmark.disabled||remove&&forget.hidden)return;
+    bookmarkBusy(true);bookmarkStatus.textContent=remove?'Könyvjelző törlése…':'Könyvjelző mentése…';
+    try{const ok=await withLocalPersonalLock(()=>remove?removeDocumentPosition(item):saveDocumentPosition(item,where),{isCurrent:live});if(!live())return;bookmarkStatus.textContent=ok?(remove?'Könyvjelző törölve.':'Könyvjelző mentve ezen az eszközön.'):(remove?'A könyvjelző nem törölhető.':'A könyvjelző nem menthető.');updateBookmarks();}
+    catch{if(live())bookmarkStatus.textContent='A könyvjelzőművelet megszakadt vagy sikertelen.';}
+    finally{if(live()){bookmarkBusy(false);if(remove&&forget.hidden&&document.activeElement===forget)bookmark.focus();}}
+  }
+  bookmark.addEventListener('click',()=>void changeBookmark(false));
+  resume.addEventListener("click",()=>{if(!liveReader()||resume.hidden)return;const saved=readDocumentPosition(current);if(!saved)return;page=saved.page;zoom=saved.zoom;plain=saved.plain;restoreAfterRender=saved;void render();bookmarkStatus.textContent="Mentett olvasási hely visszaállítása.";});
+  forget.addEventListener('click',()=>void changeBookmark(true));
+  function showStatus(message,busy=false){status.replaceChildren(...(busy?[el("span",{className:"spinner-border spinner-sm",attributes:{"aria-hidden":"true","data-csanadi-component":"publicSpinner"}})," "]:[]),...(message?[message]:[]));status.hidden=!message;stage.setAttribute("aria-busy",String(busy));}
   function updateButtons(){
     const pdf=current?.kind==="pdf";
     prev.hidden=next.hidden=pageLabel.hidden=minus.hidden=plus.hidden=zoomLabel.hidden=zoomRange.hidden=!pdf;
@@ -92,7 +106,7 @@ export function createDocumentReader(scope,platform){
     if(!current||!dialog.open)return;
     const turn=++seq;task?.cancel?.();task=null;stage.replaceChildren(); updateButtons();
     if(current.kind==="txt") {
-      showStatus("Szöveges dokumentum betöltése…");
+      showStatus("Szöveges dokumentum betöltése…",true);
       try{
         const {text:contents}=await fetchText(current.file,{cache:"force-cache",maxBytes:1200000}); if(turn!==seq||!dialog.open)return;
         if(contents.length>300000)throw new Error("A fájl túlságosan nagy az előnézethez.");
@@ -105,10 +119,10 @@ export function createDocumentReader(scope,platform){
       showStatus("");return;
     }
     if(plain && !doc && (current.pageTextSource||Array.isArray(current.pageTexts))) {
-      showStatus('Szöveges előnézet betöltése…');try{const texts=await documentText(current);if(turn!==seq||!dialog.open)return;stage.append(el("div",{className:"document-reader-pdftext",attributes:{role:"document","aria-label":`${page}. oldal szövege`},text:texts[page-1]}));showStatus("A PDF szöveges előnézete látható.");}catch(e){if(turn!==seq||!dialog.open)return;showStatus('A szöveges előnézet átmenetileg nem érhető el.');const retry=el('button',{className:'document-reader-action',text:'Újrapróbálás',attributes:{type:'button'}});retry.addEventListener('click',render);stage.append(retry);}return;
+      showStatus('Szöveges előnézet betöltése…',true);try{const texts=await documentText(current);if(turn!==seq||!dialog.open)return;stage.append(el("div",{className:"document-reader-pdftext",attributes:{role:"document","aria-label":`${page}. oldal szövege`},text:texts[page-1]}));showStatus("A PDF szöveges előnézete látható.");}catch(e){if(turn!==seq||!dialog.open)return;showStatus('A szöveges előnézet átmenetileg nem érhető el.');const retry=el('button',{className:'document-reader-action',text:'Újrapróbálás',attributes:{type:'button'}});retry.addEventListener('click',()=>{if(liveReader()&&turn===seq&&retry.isConnected)void render();});stage.append(retry);}return;
     }
     if(plain && doc){
-      showStatus("Oldalszöveg beolvasása…");
+      showStatus("Oldalszöveg beolvasása…",true);
       try {
         const p=await doc.getPage(page),data=await p.getTextContent();
         if(turn!==seq||!dialog.open)return;
@@ -124,7 +138,7 @@ export function createDocumentReader(scope,platform){
       return;
     }
     if(doc){
-      showStatus("PDF-oldal megjelenítése…");
+      showStatus("PDF-oldal megjelenítése…",true);
       try {
         const p=await doc.getPage(page);
         if(turn!==seq||!dialog.open)return;
@@ -157,7 +171,7 @@ export function createDocumentReader(scope,platform){
   }
   async function preparePdf(openId){
     count=Math.max(1,current.pageCount||current.pages?.length||1); updateButtons();
-    showStatus("PDF-olvasó betöltése…");
+    showStatus("PDF-olvasó betöltése…",true);
     try{
       const lib=await getPdfModule();if(openId!==openSeq||!dialog.open)return;
       lib.GlobalWorkerOptions.workerSrc=workerUrl;
@@ -170,7 +184,7 @@ export function createDocumentReader(scope,platform){
     // The public reader also defends its own direct URL sink. Catalog validation
     // is stricter (documents/); the reader accepts only local asset paths.
     if(destroyed||!item||item.status!=="available"||typeof item.file!=="string"||!/^\.\/shared\/assets\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:pdf|txt|png|jpg|webp)$/.test(item.file))return;
-    openSeq++;seq++;disposePdf();current=item;stage.scrollTop=0;stage.scrollLeft=0;page=1;count=item.pageCount||item.pages?.length||1;zoom=1;plain=false;restoreAfterRender=null;bookmarkStatus.textContent="";
+    openSeq++;seq++;disposePdf();bookmarkBusy(false);current=item;stage.scrollTop=0;stage.scrollLeft=0;page=1;count=item.pageCount||item.pages?.length||1;zoom=1;plain=false;restoreAfterRender=null;bookmarkStatus.textContent="";
     if(state){page=Number.isSafeInteger(state.page)?Math.max(1,Math.min(count,state.page)):1;zoom=Number.isFinite(state.zoom)?Math.min(2.1,Math.max(.65,state.zoom)):1;plain=state.plain===true;const scroll=v=>Number.isFinite(v)&&v>=0?Math.min(v,1000000):0;restoreAfterRender={top:scroll(state.top),left:scroll(state.left)};}
     returnFocus=trigger||(dialog.open?returnFocus:document.activeElement);
     title.textContent=item.title;summary.textContent=item.summary;
@@ -182,13 +196,13 @@ export function createDocumentReader(scope,platform){
 
   }
   function close(){if(dialog.open){if(typeof dialog.close==="function")dialog.close();else dialog.removeAttribute("open");onClosed();}}
-  function onClosed(){if(dialog.open||!current)return;openSeq++;seq++;current=null;restoreAfterRender=null;disposePdf();stage.replaceChildren();showStatus("");if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});}
-  const move=(n)=>{if(page+n<1||page+n>count)return;restoreAfterRender=null;page+=n;stage.scrollTop=0;render();};
+  function onClosed(){if(dialog.open||!current)return;openSeq++;seq++;bookmarkBusy(false);current=null;restoreAfterRender=null;disposePdf();stage.replaceChildren();showStatus("");if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});}
+  const move=(n)=>{if(!livePdf()||page+n<1||page+n>count)return;restoreAfterRender=null;page+=n;stage.scrollTop=0;render();};
   prev.addEventListener("click",()=>move(-1)); next.addEventListener("click",()=>move(1));
-  zoomRange.addEventListener("change",()=>{const value=Number(zoomRange.value);if(!current||destroyed||!Number.isFinite(value)||value<.65||value>2.1)return;restoreAfterRender=null;zoom=value;void render();});
-  minus.addEventListener("click",()=>{restoreAfterRender=null;zoom=Math.max(.65,Number((zoom-.2).toFixed(2)));render();});
-  plus.addEventListener("click",()=>{restoreAfterRender=null;zoom=Math.min(2.1,Number((zoom+.2).toFixed(2)));render();});
-  textToggle.addEventListener("click",()=>{restoreAfterRender=null;plain=!plain;render();});
+  zoomRange.addEventListener("change",()=>{const value=Number(zoomRange.value);if(!livePdf()||!Number.isFinite(value)||value<.65||value>2.1)return;restoreAfterRender=null;zoom=value;void render();});
+  minus.addEventListener("click",()=>{if(!livePdf()||minus.disabled)return;restoreAfterRender=null;zoom=Math.max(.65,Number((zoom-.2).toFixed(2)));render();});
+  plus.addEventListener("click",()=>{if(!livePdf()||plus.disabled)return;restoreAfterRender=null;zoom=Math.min(2.1,Number((zoom+.2).toFixed(2)));render();});
+  textToggle.addEventListener("click",()=>{if(!livePdf()||textToggle.disabled)return;restoreAfterRender=null;plain=!plain;render();});
   for(const type of ["wheel","touchstart","pointerdown","keydown"])stage.addEventListener(type,()=>{restoreAfterRender=null;},{passive:true});
   closeButton.addEventListener("click",close);
   dialog.addEventListener("close",onClosed);
@@ -200,5 +214,5 @@ export function createDocumentReader(scope,platform){
       ev.preventDefault();move(ev.key==="ArrowLeft"?-1:1);
     }
   });
-  return {dialog,open,close,snapshot:()=>dialog.open&&current?{id:current.id,page,zoom,plain,top:stage.scrollTop,left:stage.scrollLeft}:null,destroy(){if(destroyed)return;destroyed=true;windowTools.destroy();close();onClosed();dialog.remove();}};
+  return {dialog,open,close,snapshot:()=>dialog.open&&current?{id:current.id,page,zoom,plain,top:stage.scrollTop,left:stage.scrollLeft}:null,destroy(){if(destroyed)return;destroyed=true;window.removeEventListener("storage",onStorage);windowTools.destroy();close();onClosed();dialog.remove();}};
 }

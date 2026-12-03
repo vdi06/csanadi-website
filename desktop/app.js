@@ -1,23 +1,23 @@
-import { createHomeDataStrip } from "../shared/js/home-data-strip.js?v=5.8";
-import { activityView } from "../shared/js/page-activities.js?v=5.8";
-import { relatedView, practicalView, closeContentDialog } from "../shared/js/content-expansion.js?v=5.8";
-import { createDesktopFeatureCenter } from "./centers.js?v=5.8";
-import { centerRouteKind } from "../shared/js/feature-centers-data.js?v=5.8";
-import { element } from "../shared/js/dom.js?v=5.8";
-import { mountGate } from "../shared/js/gate.js?v=5.8";
-import { makeFooter } from "../shared/js/footer.js?v=5.8";
-import { makeDesktopHeader } from "./header.js?v=5.8";
-import { createDesktopPage } from "./page.js?v=5.8";
-import { createDesktopHero } from "./hero.js?v=5.8";
-import { createDesktopSuccesses } from "./successes.js?v=5.8";
-import { createDesktopCalendar } from "./calendar.js?v=5.8";
-import { createHomeCarousel } from "../shared/js/home-carousel.js?v=5.8";
-import { createNewsArchivePage } from "../shared/js/news-page.js?v=5.8";
-import { createDesktopInformation } from "./information.js?v=5.8";
-import { createDesktopMedia } from "./gallery.js?v=5.8";
-import { createDesktopTimetable } from "./timetable.js?v=5.8";
-import { createDesktopDocuments } from "./documents.js?v=5.8";
-import { createDesktopAdmissions, createDesktopAdmissionLinks } from "./admissions.js?v=5.8";
+import { createHomeDataStrip } from "../shared/js/home-data-strip.js?v=5.9";
+import { activityView } from "../shared/js/page-activities.js?v=5.9";
+import { relatedView, practicalView, closeContentDialog } from "../shared/js/content-expansion.js?v=5.9";
+import { createDesktopFeatureCenter } from "./centers.js?v=5.9";
+import { centerRouteKind } from "../shared/js/feature-centers-data.js?v=5.9";
+import { element } from "../shared/js/dom.js?v=5.9";
+import { mountGate } from "../shared/js/gate.js?v=5.9";
+import { makeFooter } from "../shared/js/footer.js?v=5.9";
+import { makeDesktopHeader } from "./header.js?v=5.9";
+import { createDesktopPage } from "./page.js?v=5.9";
+import { createDesktopHero } from "./hero.js?v=5.9";
+import { createDesktopSuccesses } from "./successes.js?v=5.9";
+import { createDesktopCalendar } from "./calendar.js?v=5.9";
+import { createHomeCarousel } from "../shared/js/home-carousel.js?v=5.9";
+import { createNewsArchivePage } from "../shared/js/news-page.js?v=5.9";
+import { createDesktopInformation } from "./information.js?v=5.9";
+import { createDesktopMedia } from "./gallery.js?v=5.9";
+import { createDesktopTimetable } from "./timetable.js?v=5.9";
+import { createDesktopDocuments } from "./documents.js?v=5.9";
+import { createDesktopAdmissions, createDesktopAdmissionLinks } from "./admissions.js?v=5.9";
 
 /** Önálló asztali nézet: a visszaállított teljes képes nyitó csak a kezdőlapon él. */
 export function mount(root, config, page, enterGate=()=>{location.hash=config.routes.home;}) {
@@ -26,47 +26,54 @@ export function mount(root, config, page, enterGate=()=>{location.hash=config.ro
   if (page === "gate") {
     return mountGate(platformRoot, config, "desktop", enterGate);
   }
+  let disposed=false;
+  const cleanups=[];
+  const own=value=>{if(value?.destroy)cleanups.push(()=>value.destroy());return value;};
+  const dispose=()=>{if(disposed)return;disposed=true;let error;for(const cleanup of cleanups.splice(0).reverse()){try{cleanup();}catch(e){error??=e;}}if(error)throw error;};
+  try {
   const home = element("div", { className: "desktop-home" });
   const isHome = page === "home";
-  const desktopHeader = makeDesktopHeader(config, home, { heroMode: isHome });
-  const desktopFooter = makeFooter(config, "desktop");
+  const desktopHeader = own(makeDesktopHeader(config, home, { heroMode: isHome }));
+  const desktopFooter = own(makeFooter(config, "desktop"));
+  cleanups.push(closeContentDialog);
   const main = element("main", { className: "desktop-main", attributes: { id: "content", tabindex: "-1" } });
   const skipLink = element("a", { className: "skip-to-content", text: config.home.header.skipLinkLabel,
     attributes: { href: "#content" } });
   skipLink.addEventListener("click", (event) => {
     event.preventDefault();
+    if(disposed||!main.isConnected)return;
     main.focus({ preventScroll:true });
     main.scrollIntoView?.({ block:"start", behavior:"instant" });
   });
-  const hero = isHome ? createDesktopHero(config, {
+  const hero = own(isHome ? createDesktopHero(config, {
     openMenu: desktopHeader.openMenu, headerCrest: desktopHeader.crestToggle,
     setCompact: desktopHeader.setCompact
-  }) : null;
+  }) : null);
   const isNewsPage = ["page:news-latest","page:news-announcements","page:news-archive"].includes(page);
   const newsId = page.slice(5);
   const storyId = /^#\/oldal\/(?:news-latest|news-announcements|news-archive)\/hir\/([a-z0-9-]+)$/.exec(location.hash)?.[1];
-  const newsPage = isNewsPage ? createNewsArchivePage(config, newsId, "desktop", storyId) : null;
+  const newsPage = own(isNewsPage ? createNewsArchivePage(config, newsId, "desktop", storyId) : null);
   const isCalendarPage = page === "page:news-calendar";
-  const fullCalendar = isCalendarPage ? createDesktopCalendar(config) : null;
+  const fullCalendar = own(isCalendarPage ? createDesktopCalendar(config) : null);
   const isInformation = page === "page:information-daily";
-  const infoCenter = isInformation ? createDesktopInformation(config) : null;
+  const infoCenter = own(isInformation ? createDesktopInformation(config) : null);
   const isMediaPage = page === "page:sports-gallery";
-  const mediaCenter = isMediaPage ? createDesktopMedia(config) : null;
+  const mediaCenter = own(isMediaPage ? createDesktopMedia(config) : null);
   const isTimetable = page === "page:information-timetable";
-  const timetableCenter = isTimetable ? createDesktopTimetable(config) : null;
+  const timetableCenter = own(isTimetable ? createDesktopTimetable(config) : null);
   const isDocuments = page === "page:information-documents";
-  const documentsCenter = isDocuments ? createDesktopDocuments(config) : null;
+  const documentsCenter = own(isDocuments ? createDesktopDocuments(config) : null);
   const admissionPageId = page.startsWith("page:admission-") ? page.slice(5) : null;
   const isAdmissionHub = ["admission-guide","admission-deadlines","admission-primary","admission-secondary"].includes(admissionPageId);
-  const admissionsCenter = isAdmissionHub ? createDesktopAdmissions(config, admissionPageId) : null;
+  const admissionsCenter = own(isAdmissionHub ? createDesktopAdmissions(config, admissionPageId) : null);
   const admissionLinks = admissionPageId && !isAdmissionHub ? createDesktopAdmissionLinks(config) : null;
   const featurePageId = page.startsWith("page:") ? page.slice(5) : "";
   const featureKind = centerRouteKind(featurePageId);
-  const featureCenter = featureKind ? createDesktopFeatureCenter(config,featureKind,featurePageId) : null;
+  const featureCenter = own(featureKind ? createDesktopFeatureCenter(config,featureKind,featurePageId) : null);
   const isArchive = page === "page:sports-results";
-  const successes = isHome || isArchive ? createDesktopSuccesses(config, { archive:isArchive }) : null;
-  const carousel = hero ? createHomeCarousel(config,successes.section,
-    (onInteract) => createDesktopCalendar(config,onInteract),"desktop") : null;
+  const successes = own(isHome || isArchive ? createDesktopSuccesses(config, { archive:isArchive }) : null);
+  const carousel = own(hero ? createHomeCarousel(config,successes.section,
+    (onInteract) => createDesktopCalendar(config,onInteract),"desktop") : null);
   if (hero) main.append(hero.track, carousel.section);
   else if (isArchive) main.append(successes.section,
     createDesktopPage(config, "sports-results", { hideHeading:true }));
@@ -107,5 +114,6 @@ export function mount(root, config, page, enterGate=()=>{location.hash=config.ro
   const pageEventId = /^#\/oldal\/news-calendar\/esemeny\/([a-z0-9-]+)$/.exec(location.hash)?.[1];
   if (pageEventId) fullCalendar?.showEvent(pageEventId);
   if (storyId) newsPage?.showStory(storyId);
-  return () => { closeContentDialog(); featureCenter?.destroy(); admissionsCenter?.destroy(); documentsCenter?.destroy(); infoCenter?.destroy(); mediaCenter?.destroy(); timetableCenter?.destroy(); newsPage?.destroy(); fullCalendar?.destroy(); carousel?.destroy(); successes?.destroy(); hero?.destroy(); desktopHeader.destroy(); desktopFooter.destroy(); };
+  return dispose;
+  }catch(error){try{dispose();}catch(cleanupError){console.warn("[Csanádi] Nézet lezárási hiba.",cleanupError);}throw error;}
 }

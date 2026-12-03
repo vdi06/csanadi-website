@@ -1,7 +1,7 @@
-import {makePagePoints} from "../shared/js/components/page-points.js?v=5.8";
-import { collectionView, relatedView, openContentDialog } from "../shared/js/content-expansion.js?v=5.8";
-import { element } from "../shared/js/dom.js?v=5.8";
-import { getMenuPage } from "../shared/js/menu-data.js?v=5.8";
+import {makePagePoints} from "../shared/js/components/page-points.js?v=5.9";
+import { collectionView, relatedView, openContentDialog } from "../shared/js/content-expansion.js?v=5.9";
+import { element } from "../shared/js/dom.js?v=5.9";
+import { getMenuPage } from "../shared/js/menu-data.js?v=5.9";
 
 const css = (name) => `mobile-page-${name}`;
 const {details:pointDetails,point:item}=makePagePoints(css);
@@ -57,8 +57,8 @@ function mobileCard(card, config, page) {
   }
   if(kind==="gallery"&&page.galleryCategory)views.push(()=>galleryImages(config,page.galleryCategory)||element("p",{text:"Jelenleg nincs kép."}));
   const button=element("button",{className:"content-tile mobile-compact-panel",attributes:{type:"button","aria-haspopup":"dialog"}},element("span",{className:"content-kicker",text:kind==="timeline"?"Idővonal":kind==="steps"?"Útmutató":kind==="table"?"Adatok":"Tudnivalók"}),element("strong",{text:card.title}),element("span",{className:"content-tile-summary",text:card.summary}),element("span",{className:"content-tile-arrow",text:"Részletek"}));
-  button.addEventListener("click",()=>openContentDialog({title:card.title,views,trigger:button}));
-  const groupLinks=navigationGroups.filter(({group})=>group.sectionId).map(({group,groupIndex})=>{const target=element("span",{text:group.title,attributes:{hidden:"", "data-mobile-group-section":"", "data-section-key":group.sectionId,"data-section-alias":group.sectionAlias}});target.openNavigationSection=()=>openContentDialog({title:card.title,views,trigger:button,initialIndex:groupIndex});return target;});
+  button.addEventListener("click",()=>{if(button.isConnected&&!button.disabled)openContentDialog({title:card.title,views,trigger:button});});
+  const groupLinks=navigationGroups.filter(({group})=>group.sectionId).map(({group,groupIndex})=>{const target=element("span",{text:group.title,attributes:{hidden:"", "data-mobile-group-section":"", "data-section-key":group.sectionId,"data-section-alias":group.sectionAlias}});target.openNavigationSection=()=>{if(target.isConnected&&button.isConnected&&!button.disabled)openContentDialog({title:card.title,views,trigger:button,initialIndex:groupIndex});};return target;});
   // Az azonnal fontos hivatalos közlések maradjanak láthatók, ne csak a részletekben.
   return element("section",{className:`${css("card")} mobile-compact-card ${kind==="alert"?"is-important":""}`},element("h2",{className:"visually-hidden",text:card.title,attributes:{"data-section-key":card.sectionId,"data-section-alias":card.sectionAlias}}),...groupLinks,button,kind==="alert"?element("p",{className:"content-important",text:card.groups.flatMap(g=>g.points.flatMap(p=>p.details)).join(" ")}):null);
 }
