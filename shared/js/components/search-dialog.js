@@ -1,11 +1,11 @@
-import {ensureDocuments} from "../data/domain-loader.js?v=5.6";
-import {currentMenuLocation} from './wayfinding.js?v=5.6';
-import {highlightText} from "./search-text.js?v=5.6";
-import { element } from "../dom.js?v=5.6";
-import { trapTab } from "../focus.js?v=5.6";
-import { isolateModal } from "../modal.js?v=5.6";
-import { searchSiteResults, prepareSearchIndex, searchIndexReady } from "../search-index.js?v=5.6";
-import { filterSearchItems, navLink, searchItems } from "../shell.js?v=5.6";
+import {ensureDocuments} from "../data/domain-loader.js?v=5.8";
+import {currentMenuLocation} from './wayfinding.js?v=5.8';
+import {highlightText} from "./search-text.js?v=5.8";
+import { element } from "../dom.js?v=5.8";
+import { trapTab } from "../focus.js?v=5.8";
+import { isolateModal } from "../modal.js?v=5.8";
+import { searchSiteResults, prepareSearchIndex, searchIndexReady } from "../search-index.js?v=5.8";
+import { filterSearchItems, navLink, searchItems } from "../shell.js?v=5.8";
 
 /** One shared Spotlight implementation; platform-specific CSS and IDs are selected at mount. */
 export function createSearchDialog(platform, config, trigger, beforeOpen = () => {}) {
@@ -89,7 +89,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
   let previousOverflow;
   let releaseIsolation = () => {};
 
-  let indexPending=false,indexFailed=false,documentsPending=false,documentsFailed=false,destroyed=false;
+  let indexPending=false,indexFailed=false,documentsPending=false,documentsFailed=false,destroyed=false,suggestionGeneration=0;
   // Async completion always renders the current query, never a captured stale result.
   // If a replaced result or filter had focus, restore the equivalent control or the input.
   function renderAfterLoad(){
@@ -108,7 +108,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     searchResults.setAttribute("aria-busy","false");
     const query = String(searchInput.value || "").trim();
     const searching = Boolean(query);
-    quickArea.hidden = searching;suggestions.hidden=true;suggestions.replaceChildren();
+    quickArea.hidden = searching;suggestions.hidden=true;suggestions.replaceChildren();const suggestionTicket=++suggestionGeneration;
     clearButton.hidden = !searchInput.value.length;
     resultsTitle.textContent = searching ? data.searchResultsTitle : data.searchFeaturedTitle;
     if(searching&&!searchIndexReady(config)){
@@ -148,7 +148,19 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
       });
       return button;
     }) : []));
-    if(searching&&overall.items.length){const labels=[...new Set(overall.items.map(x=>x.label))].filter(x=>x.length<=120&&x.toLocaleLowerCase('hu')!==query.toLocaleLowerCase('hu')).slice(0,3);if(labels.length){suggestions.hidden=false;suggestions.append(element('strong',{text:'Keresési javaslatok: '}));for(const label of labels){const b=element('button',{text:label,className:'numbers-detail-button',attributes:{type:'button'}});b.addEventListener('click',()=>{searchInput.value=label;activeCategory='all';visibleLimit=12;render();searchInput.focus();});suggestions.append(b);}}}
+    if(searching&&overall.items.length){
+      const labels=[...new Set(overall.items.map(x=>x.label))].filter(x=>typeof x==='string'&&x.trim()&&x.length<=120&&x.toLocaleLowerCase('hu')!==query.toLocaleLowerCase('hu')).slice(0,12);
+      if(labels.length){
+        const choose=value=>{if(destroyed||overlay.hidden||suggestionTicket!==suggestionGeneration||!labels.includes(value))return;searchInput.value=value;activeCategory='all';visibleLimit=12;indexFailed=false;render();searchInput.focus({preventScroll:true});};
+        suggestions.hidden=false;suggestions.append(element('strong',{text:'Keresési javaslatok: '}));
+        for(const label of labels.slice(0,3)){const b=element('button',{text:label,className:'numbers-detail-button',attributes:{type:'button'}});b.addEventListener('click',()=>choose(label));suggestions.append(b);}
+        const id=`${platform}-search-suggestions-${suggestionTicket}`,menuId=id+'-options';
+        const picker=element('button',{className:'form-control combobox-toggle',attributes:{id,type:'button','data-bs-toggle':'combobox','data-bs-search':'true','data-bs-search-normalize':'true','data-bs-placeholder':'További javaslatok','aria-haspopup':'listbox','aria-expanded':'false','aria-controls':menuId,'data-csanadi-component':'publicCombobox','data-csanadi-plugin':'combobox'}},element('span',{className:'combobox-value',text:'További javaslatok'}));
+        const menu=element('div',{className:'menu search-combo-menu56',attributes:{id:menuId,role:'listbox','aria-label':'Találati javaslatok'}},element('input',{className:'form-control',attributes:{type:'search','aria-label':'Javaslatok szűrése',placeholder:'Szűrés…'}}),...labels.map(value=>element('button',{className:'menu-item',text:value,attributes:{type:'button',role:'option','aria-selected':'false','data-bs-value':value}})));
+        picker.addEventListener('change.bs.combobox',event=>choose(event.value));
+        suggestions.append(element('div',{className:'search-quick-picker56'},element('label',{text:'Találatokból képzett javaslatok',attributes:{for:id}}),picker,menu));
+      }
+    }
     const visible = matches.slice(0, visibleLimit);
     searchResults.replaceChildren(...(visible.length ? visible.map((item,index) => {
       const link = navLink(item,`${platform}-search-result`);
@@ -177,6 +189,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
   }
   function close(restoreFocus = true) {
     if (overlay.hidden) return;
+    suggestionGeneration++;
     overlay.hidden = true;
     searchResults.setAttribute("aria-busy","false");
     releaseIsolation();
@@ -222,12 +235,13 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     trapTab(event, [closeButton, searchInput,
       ...(!clearButton.hidden ? [clearButton] : []),
       ...(!quickArea.hidden?[...quickButtons,combo,...Array.from(comboMenu.querySelectorAll("input,button"))]:[]),
-      ...Array.from(suggestions.querySelectorAll("button")),
+      ...Array.from(suggestions.querySelectorAll("button,input")),
       ...Array.from(categoryFilters.querySelectorAll("button")),
       ...Array.from(searchResults.querySelectorAll("a[href],button")),loadMore]);
   });
   overlay.addEventListener("click", (event) => {
     const link=event.target.closest?.("a[href]");if(!link)return;
+    if(destroyed||overlay.hidden){event.preventDefault();return;}
     const target=link.getAttribute('href');
     if(target?.startsWith('#/')&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();close(false);location.hash=target;}
     else close(false);

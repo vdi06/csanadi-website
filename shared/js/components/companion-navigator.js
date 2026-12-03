@@ -1,7 +1,7 @@
-import {getMenuPage} from '../menu-data.js?v=5.6';
-import {element as el} from '../dom.js?v=5.6';
-import {ensurePage} from '../data/page-loader.js?v=5.6';
-import {recommendationPreview} from '../recommendations.js?v=5.6';
+import {getMenuPage} from '../menu-data.js?v=5.8';
+import {element as el} from '../dom.js?v=5.8';
+import {ensurePage} from '../data/page-loader.js?v=5.8';
+import {recommendationPreview} from '../recommendations.js?v=5.8';
 const KEY='csanadi.companion.session.v1';
 const histories=new WeakMap();
 export function cleanCompanionState(raw,allowed,first){

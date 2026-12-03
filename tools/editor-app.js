@@ -1,8 +1,8 @@
-import {isEditorHost,createWorkspace} from './editor-model.js?v=5.6';
-import {mountEditor} from './editor-ui.js?v=5.6';
-import {sha256,MAX_ASSET} from './editor-files.js?v=5.6';
-import {validateStructure} from '../shared/js/data/hub-router.js?v=5.6';
-import {CONTENT_RELEASE} from '../shared/js/data/release-check.js?v=5.6';
+import {isEditorHost,createWorkspace} from './editor-model.js?v=5.8';
+import {mountEditor} from './editor-ui.js?v=5.8';
+import {sha256,MAX_ASSET} from './editor-files.js?v=5.8';
+import {validateStructure} from '../shared/js/data/hub-router.js?v=5.8';
+import {CONTENT_RELEASE} from '../shared/js/data/release-check.js?v=5.8';
 const base=new URL('../',import.meta.url);
 export async function readExistingAsset(path,{signal}={}){if(typeof path!=='string'||!/^\.\/(?:[A-Za-z0-9_.-]+\/)*[A-Za-z0-9_.-]+$/.test(path)||path.slice(2).split('/').some(s=>s==='.'||s==='..'))throw Error('Nem engedélyezett helyi útvonal.');const u=new URL(path,base);u.searchParams.set('v',CONTENT_RELEASE);const response=await fetch(u,{cache:'no-store',signal:signal||AbortSignal.timeout(20000),credentials:'same-origin',redirect:'error'});if(!response.ok)throw Error('HTTP '+response.status+': '+path);const length=Number(response.headers.get('content-length'));if(length>MAX_ASSET)throw Error('Túl nagy alapfájl.');if(!response.body){const blob=await response.blob();if(blob.size>MAX_ASSET)throw Error('Túl nagy alapfájl.');return blob;}const reader=response.body.getReader(),parts=[];let total=0;try{while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>MAX_ASSET)throw Error('Túl nagy alapfájl.');parts.push(value);}return new Blob(parts);}finally{try{await reader.cancel();}catch{}try{reader.releaseLock();}catch{}}}
 const parse=async b=>JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await b.arrayBuffer()),(k,v)=>{if(['__proto__','constructor','prototype'].includes(k)||typeof v==='number'&&!Number.isFinite(v))throw Error('Tiltott JSON-adat.');return v;});

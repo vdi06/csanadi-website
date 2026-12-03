@@ -1,8 +1,8 @@
-import {attachWindowTools} from "./components/window-tools30.js?v=5.6";
-import { element as el } from './dom.js?v=5.6';
+import {attachWindowTools} from "./components/window-tools30.js?v=5.8";
+import { element as el } from './dom.js?v=5.8';
 const norm = x => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu-HU');
 const btn = (text,cl='content-action')=>el('button',{text,className:cl,attributes:{type:'button'}});
-import { validateRecommendations, recommendPages, recommendationPreview, recommendationRoutes } from './recommendations.js?v=5.6';
+import { validateRecommendations, recommendPages, recommendationPreview, recommendationRoutes } from './recommendations.js?v=5.8';
 const expansionRecord=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const expansionText=v=>typeof v==='string'&&v.trim().length>0;
 const expansionId=v=>typeof v==='string'&&/^[a-z0-9-]+$/.test(v);
@@ -33,7 +33,8 @@ let current=null, counter=0;
 export function closeContentDialog(){ current?.finish(false); }
 /** One native modal; history entry uses same URL so closing does not re-render the SPA. */
 export function openContentDialog({title,views,trigger,restore,large=false,initialFocus=null,initialIndex=0}){
- if(current||document.querySelector('dialog[open]'))return false;
+ if(current||document.querySelector('dialog[open]')||!Array.isArray(views)||!views.length||views.some(view=>typeof view!=='function'))return false;
+ views=views.slice();
  const id=`content-dialog-${++counter}`, historyId=id;
  const home=trigger?.closest('.mobile-home,.desktop-home')||document.querySelector('.mobile-home,.desktop-home');
  const dialog=el('dialog',{className:`content-dialog${large?' content-dialog-large':''}`,attributes:{'aria-labelledby':id,'aria-modal':'true','data-theme':home?.dataset.theme||'dark'}});
@@ -46,7 +47,7 @@ export function openContentDialog({title,views,trigger,restore,large=false,initi
  const header=el('header',{className:'content-dialog-head'},heading,close);dialog.append(header,body,nav);const windowTools=attachWindowTools(dialog,header,{kind:'content',resizable:true});
  const old=document.body.style.overflow, oldScroll=window.scrollY;document.body.append(dialog);document.body.style.overflow='hidden';
  const priorState=history.state;let hasHistory=false;
- function finish(pop){if(finished)return;finished=true;current=null;windowTools.destroy();window.removeEventListener('popstate',onPop);window.removeEventListener('hashchange',onHash);document.body.style.overflow=old;try{dialog.close();}catch{}dialog.remove();restore?.();if(trigger?.isConnected){trigger.focus({preventScroll:true});window.scrollTo({top:oldScroll,behavior:'instant'});}if(!pop&&hasHistory&&history.state?.contentDialog===historyId){history.replaceState(priorState,'',location.href);}}
+ function finish(pop){if(finished)return;finished=true;current=null;windowTools.destroy();window.removeEventListener('popstate',onPop);window.removeEventListener('hashchange',onHash);document.body.style.overflow=old;try{dialog.close();}catch{}dialog.remove();try{restore?.();}catch(error){console.error('Tartalom visszaállítása sikertelen.',error);}if(trigger?.isConnected){trigger.focus({preventScroll:true});window.scrollTo({top:oldScroll,behavior:'instant'});}if(!pop&&hasHistory&&history.state?.contentDialog===historyId){history.replaceState(priorState,'',location.href);}}
  function onPop(){finish(true);}
  function onHash(){finish(true);}
  function dismiss(){if(hasHistory&&history.state?.contentDialog===historyId){finish(true);history.back();}else finish(true);}
@@ -55,7 +56,7 @@ export function openContentDialog({title,views,trigger,restore,large=false,initi
  window.addEventListener('popstate',onPop);window.addEventListener('hashchange',onHash);
  dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();dismiss();return;}if(event.key!=='Tab')return;const focusables=[...dialog.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')].filter(n=>n.tabIndex>=0 && !n.closest('[hidden],[inert]') && n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden');if(!focusables.length){event.preventDefault();heading.focus();return;}const first=focusables[0],last=focusables.at(-1),active=document.activeElement;if(!dialog.contains(active)||event.shiftKey&&(active===first||!focusables.includes(active))||!event.shiftKey&&(active===last||!focusables.includes(active))){event.preventDefault();(event.shiftKey?last:first).focus({preventScroll:true});}});
  close.addEventListener('click',dismiss);dialog.addEventListener('close',()=>{if(!finished&&!dialog.open)dismiss();});dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss();}});
- dialog.addEventListener('click',e=>{const a=e.target.closest('a[href]');const href=a?.getAttribute('href');if(href?.startsWith('#/')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();const destination=new URL(location.href);destination.hash=href;finish(false);if(hasHistory)location.replace(destination.href);else location.hash=href;}});
+ dialog.addEventListener('click',e=>{const a=e.target.closest('a[href]');const href=a?.getAttribute('href');if(finished){if(href)e.preventDefault();return;}if(href?.startsWith('#/')&&(e.button===undefined||e.button===0)&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();const destination=new URL(location.href);destination.hash=href;finish(false);if(hasHistory)location.replace(destination.href);else location.hash=href;}});
  function navigate(step){if(finished)return;const target=ix+step;if(target<0||target>=views.length)return;const previous=ix;ix=target;try{display();}catch{ix=previous;return;}heading.focus({preventScroll:true});}prev.addEventListener('click',()=>navigate(-1));next.addEventListener('click',()=>navigate(1));(initialFocus ? dialog.querySelector(initialFocus) || close : close).focus({preventScroll:true});return true;
 }
 /** Existing closed content panels keep their real DOM; no cloned handlers or lost state. */

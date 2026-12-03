@@ -20,3 +20,20 @@
 .offline-save-control{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}.offline-save-control[hidden]{display:none!important}.offline-save-status{font-size:.875em;overflow-wrap:anywhere}
 
 .document-active-filters{display:flex;flex-wrap:wrap;gap:.4rem;margin-block:.5rem}.document-active-filters[hidden]{display:none!important}.document-active-filters .chip{max-inline-size:100%;overflow-wrap:anywhere}.document-active-filters .chip-dismiss:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+/* In-page navigation uses the existing theme; no fixed overlay or hash routing. */
+.article-scrollspy57{display:flex;flex-wrap:wrap;gap:.25rem;justify-content:center;margin-block:0 1rem; text-align:start;}
+.article-scrollspy57 .nav-link{color:var(--text);border-radius:.5rem;overflow-wrap:anywhere;max-width:100%;}
+.article-scrollspy57 .nav-link.active{background:var(--surface);outline:1px solid var(--borderStrong);font-weight:700;}
+.article-scrollspy57 .nav-link:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
+
+/* Bounded page-number controls share the existing table toolbar. */
+.data-table30 .pagination{margin:0;flex-wrap:wrap;gap:.2rem;max-inline-size:100%;padding-inline-start:0;list-style:none;}
+.data-table30 .pagination .page-link{color:var(--text);background:var(--surface);border-color:var(--borderStrong,var(--muted));}
+.data-table30 .pagination .active .page-link{outline:2px solid var(--accent);outline-offset:-2px;font-weight:700;}
+.data-table30 .pagination .page-link:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
+.data-table-help58{overflow-wrap:anywhere;}
+
+.offline-save-control [data-csanadi-component=publicSpinner][hidden]{display:none!important;}
+.data-table30 .nav-tabs .nav-link{color:var(--text);overflow-wrap:anywhere;}
+.data-table30 .nav-tabs .nav-link.active{background:var(--surface);font-weight:700;}

@@ -1,5 +1,5 @@
 /* Public content only. No CDN, editor, personal storage, or private files. */
-import {CONTENT_RELEASE as RELEASE} from './shared/js/data/release-check.js?v=5.6';
+import {CONTENT_RELEASE as RELEASE} from './shared/js/data/release-check.js?v=5.8';
 export {RELEASE};
 export function cachePolicy(scope){
  const base=new URL(scope);const prefix='csanadi-public:'+base.href+':';
@@ -34,21 +34,28 @@ async function validAsset(response,ext){
  let reader;try{reader=response.clone().body.getReader();let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>MAX_ASSET_BYTES){void reader.cancel().catch(()=>{});return false;}}return size>0;}catch{return false;}finally{try{reader?.releaseLock();}catch{}}
 }
 export function createOfflineHandler({scope,storage,fetcher}){
- const p=cachePolicy(scope);let writes=Promise.resolve();
- async function install(){const response=await fetcher(p.offline,{cache:'reload',credentials:'same-origin'});if(!publicResponse(response)||!/^text\/html\b/i.test(response.headers.get('content-type')||''))throw Error('Offline HTML nem elérhető.');if(!(await response.clone().text()).includes('data-release="'+RELEASE+'"'))throw Error('Eltérő offline kiadás.');await (await storage.open(p.shell)).put(p.offline,response);}
+ const p=cachePolicy(scope);let writes=Promise.resolve();const pending=new Map();
+ // A later request for the same URL supersedes an older in-flight cache write.
+ const begin=key=>{const token={};pending.set(key,token);return token;};
+ const finish=(key,token)=>{if(pending.get(key)===token)pending.delete(key);};
+ const validShell=async response=>{if(!publicResponse(response)||!/^text\/html\b/i.test(response.headers.get('content-type')||'')||Number(response.headers.get('content-length'))>MAX_BYTES)return false;let reader;try{reader=response.clone().body.getReader();const decoder=new TextDecoder('utf-8',{fatal:true});let size=0;const parts=[];while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>MAX_BYTES){void reader.cancel().catch(()=>{});return false;}parts.push(decoder.decode(value,{stream:true}));}parts.push(decoder.decode());return parts.join('').includes('data-release="'+RELEASE+'"');}catch{return false;}finally{try{reader?.releaseLock();}catch{}}};
+ async function install(){const response=await fetcher(p.offline,{cache:'reload',credentials:'same-origin'});if(!publicResponse(response)||!/^text\/html\b/i.test(response.headers.get('content-type')||''))throw Error('Offline HTML nem elérhető.');if(!await validShell(response))throw Error('Eltérő vagy érvénytelen offline kiadás.');await (await storage.open(p.shell)).put(p.offline,response);}
  async function activate(){for(const key of await storage.keys())if(key.startsWith(p.prefix)&&key!==p.shell&&key!==p.pages&&key!==p.assets)await storage.delete(key);}
  async function handle(request){const c=p.classify(request);if(!c)return fetcher(request);
+  const key=request.url,token=c.type==='navigation'?null:begin(key);
+  try{
   let response;try{response=await fetcher(request);}catch(error){
-   try{const cache=await storage.open(c.type==='page'?p.pages:c.type==='asset'?p.assets:p.shell);const cached=await cache.match(c.type==='navigation'?p.offline:request);if(cached&&(c.type==='navigation'||(c.type==='page'?await validPage(cached,c.id):await validAsset(cached,c.ext))))return cached;}catch{}
+   try{const cache=await storage.open(c.type==='page'?p.pages:c.type==='asset'?p.assets:p.shell);const cached=await cache.match(c.type==='navigation'?p.offline:request);if(cached&&(c.type==='navigation'?await validShell(cached):c.type==='page'?await validPage(cached,c.id):await validAsset(cached,c.ext)))return cached;}catch{}
    throw error;
   }
   // HTTP errors are never hidden by a stale cached page. A private/no-store
   // response removes any earlier public copy for this URL.
   if(c.type==='page'){
-   const clone=response.clone();const task=writes.then(async()=>{const cache=await storage.open(p.pages);if(await validPage(clone,c.id)){await cache.put(request,clone);const keys=await cache.keys();for(const key of keys.slice(0,Math.max(0,keys.length-MAX_PAGES)))await cache.delete(key);}else{await cache.delete(request);}});writes=task.catch(()=>{});await writes;
+   const clone=response.clone();const task=writes.then(async()=>{if(pending.get(key)!==token)return;const cache=await storage.open(p.pages);const valid=await validPage(clone,c.id);if(pending.get(key)!==token)return;if(valid){await cache.put(request,clone);const keys=await cache.keys();for(const key of keys.slice(0,Math.max(0,keys.length-MAX_PAGES)))await cache.delete(key);}else{await cache.delete(request);}});writes=task.catch(()=>{});await writes;
   }
-  if(c.type==='asset'){const clone=response.clone();const task=writes.then(async()=>{const cache=await storage.open(p.assets);if(await validAsset(clone,c.ext)){await cache.put(request,clone);const keys=await cache.keys();for(const key of keys.slice(0,Math.max(0,keys.length-MAX_ASSETS)))await cache.delete(key);}else await cache.delete(request);});writes=task.catch(()=>{});await writes;}
+  if(c.type==='asset'){const clone=response.clone();const task=writes.then(async()=>{if(pending.get(key)!==token)return;const cache=await storage.open(p.assets);const valid=await validAsset(clone,c.ext);if(pending.get(key)!==token)return;if(valid){await cache.put(request,clone);const keys=await cache.keys();for(const key of keys.slice(0,Math.max(0,keys.length-MAX_ASSETS)))await cache.delete(key);}else await cache.delete(request);});writes=task.catch(()=>{});await writes;}
   return response;
+  }finally{if(token)finish(key,token);}
  }
  async function handleRange(request){const range=p.classifyRange(request);if(!range)return fetcher(request);
   try{return await fetcher(request);}catch(error){

@@ -1,9 +1,9 @@
-import {invokeComponent} from '../bootstrap-runtime52.js?v=5.6';
-import {normalizeSearchText,tokenScore} from '../search-index.js?v=5.6';
-import {element as el} from '../dom.js?v=5.6';
-import {ensureDocuments} from '../data/domain-loader.js?v=5.6';
-import {recommendationTopics,recommendationPreview,relatedRecords} from '../recommendations.js?v=5.6';
-import {libraryRecords} from './page-library.js?v=5.6';
+import {invokeComponent} from '../bootstrap-runtime52.js?v=5.8';
+import {normalizeSearchText,tokenScore} from '../search-index.js?v=5.8';
+import {element as el} from '../dom.js?v=5.8';
+import {ensureDocuments} from '../data/domain-loader.js?v=5.8';
+import {recommendationTopics,recommendationPreview,relatedRecords} from '../recommendations.js?v=5.8';
+import {libraryRecords} from './page-library.js?v=5.8';
 const indexes=new WeakMap();
 const viewState=new WeakMap();
 const NAV_KEY='csanadi.wayfinding.session.v1';
@@ -76,6 +76,22 @@ export function previousVisit(config,route){const state=visitState(config,route)
 export function currentMenuLocation(config,hash){const id=/^#\/oldal\/([a-z0-9-]+)(?:\/|$)/.exec(hash)?.[1];return locatePage(navigationModel(config),id);}
 const routeHref=(config,r)=>r?.startsWith('page:')?href(r.slice(5)):r==='home'?config.routes.home:null;
 function browserEntry(){try{let key=history.state?.csanadiNav;if(!key){key=globalThis.crypto?.randomUUID?.()||String(Date.now())+Math.random();history.replaceState({...history.state,csanadiNav:key},'');}return key;}catch{return null;}}
+let articleSpyCounter=0;
+/** Local article navigation never changes the SPA hash. The viewport is body, not the article. */
+export function mountArticleScrollspy(main,{handheld=false}={}){
+ const body=document.body,article=main.querySelector(handheld?'article.mobile-page-preview':'article.desktop-page-preview');
+ const targets=article?[...article.querySelectorAll(handheld?'.mobile-compact-card':'h2,h3')].filter(h=>!h.closest('[hidden],.visually-hidden,details:not([open])')):[];
+ const headings=targets.map(h=>({h,label:(handheld?h.querySelector('h2')?.textContent:h.textContent)?.trim(),focus:handheld?h.querySelector('.mobile-compact-panel'):h})).filter(t=>t.label&&t.focus).slice(0,40);
+ if(headings.length<4||body.hasAttribute('data-csanadi-component')||body.hasAttribute('data-bs-target'))return ()=>{};
+ const id='article-scrollspy57-'+(++articleSpyCounter),nav=el('nav',{className:'nav article-scrollspy57',attributes:{id,'aria-label':'Az oldal szakaszai'}}),assigned=[];let disposed=false;
+ for(const [i,{h,label,focus}] of headings.entries()){
+  let target=h.getAttribute('id');if(!target||!/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(target)||document.getElementById(target)!==h){const old=target;target=id+'-'+i;h.setAttribute('id',target);assigned.push({h,old,target});}
+  const a=el('a',{className:'nav-link',text:label,attributes:{href:'#'+target}});
+  a.addEventListener('click',e=>{e.preventDefault();if(disposed||!main.isConnected||!main.contains(h))return;h.scrollIntoView({block:'start'});const old=focus.getAttribute('tabindex');if(focus===h&&old===null)focus.setAttribute('tabindex','-1');focus.focus({preventScroll:true});if(focus===h&&old===null)focus.removeAttribute('tabindex');});nav.append(a);
+ }
+ article.prepend(nav);body.setAttribute('data-csanadi-component','publicScrollspy');body.setAttribute('data-csanadi-plugin','scrollspy');body.setAttribute('data-bs-target','#'+id);
+ return ()=>{if(disposed)return;disposed=true;if(body.getAttribute('data-bs-target')==='#'+id){for(const k of ['data-csanadi-component','data-csanadi-plugin','data-bs-target'])body.removeAttribute(k);}nav.remove();for(const {h,old,target} of assigned)if(h.getAttribute('id')===target){if(old===null)h.removeAttribute('id');else h.setAttribute('id',old);}};
+}
 export function mountWayfinding(root,config,route){
  if(route==='gate'||config.gateOnly)return ()=>{};
  const header=root.querySelector('.desktop-header,.mobile-header'),main=root.querySelector('main');if(!header||!main)return ()=>{};
@@ -217,5 +233,6 @@ export function mountWayfinding(root,config,route){
  }
  const provideContext=e=>{if(!e.detail)return;const context=e.detail;currentHelpContext=context;context.views=[{id:'location',label:'Itt jársz',render:()=>locationPanel(context)},...(sectionPanel?[{id:'sections',label:'Szakaszok',filter:true,render:()=>sectionPanel}]:[]),...(here?[{id:'topic',label:'Témakör',filter:true,render:()=>el('section',{className:'context-topic'},el('h3',{text:'Szülőtémakör: '+here.group.title}),topicPanel())}]:[]),{id:'map',label:'Oldaltérkép',filter:true,render:mapPanel}];};
  document.addEventListener('csanadi:help-context',provideContext);
- return ()=>{document.removeEventListener('csanadi:help-context',provideContext);document.removeEventListener('csanadi:open-wayfinding',openFromHelp);persistPosition();window.removeEventListener('pagehide',persistPosition);if(entry!==null){positions.set(entry,lastY);if(positions.size>100)positions.delete(positions.keys().next().value);}window.removeEventListener('scroll',onPosition);window.removeEventListener('wheel',markReading);window.removeEventListener('touchmove',markReading);window.removeEventListener('keydown',keyReading);tocCleanup();destroyed=true;if(dialog.open)dialog.close();homeShortcut?.remove();if(crestWrap?.isConnected){const crest=crestWrap.querySelector('.shell-crest-toggle');if(crest)crestWrap.before(crest);crestWrap.remove();}sectionWarning?.remove();dialog.remove();crumbs?.remove();end?.remove();notice?.remove();main.querySelector('.wayfinding-side')?.remove();main.querySelector('.wayfinding-toc')?.remove();};
+ const articleSpyCleanup=here?mountArticleScrollspy(main,{handheld}):()=>{};
+ return ()=>{articleSpyCleanup();document.removeEventListener('csanadi:help-context',provideContext);document.removeEventListener('csanadi:open-wayfinding',openFromHelp);persistPosition();window.removeEventListener('pagehide',persistPosition);if(entry!==null){positions.set(entry,lastY);if(positions.size>100)positions.delete(positions.keys().next().value);}window.removeEventListener('scroll',onPosition);window.removeEventListener('wheel',markReading);window.removeEventListener('touchmove',markReading);window.removeEventListener('keydown',keyReading);tocCleanup();destroyed=true;if(dialog.open)dialog.close();homeShortcut?.remove();if(crestWrap?.isConnected){const crest=crestWrap.querySelector('.shell-crest-toggle');if(crest)crestWrap.before(crest);crestWrap.remove();}sectionWarning?.remove();dialog.remove();crumbs?.remove();end?.remove();notice?.remove();main.querySelector('.wayfinding-side')?.remove();main.querySelector('.wayfinding-toc')?.remove();};
 }

@@ -1,10 +1,10 @@
-import { reducedMotion } from "./layout-controller.js?v=5.6";
-import { createHomeCenter } from "./home-centers.js?v=5.6";
-import { createPersonalWidgets } from "./personal-widgets.js?v=5.6";
-import { element } from "./dom.js?v=5.6";
-import { checkedHomeCarousel } from "./carousel-data.js?v=5.6";
-import { createNewsPanel } from "./news-panel.js?v=5.6";
-import { menuPageHref } from "./menu-data.js?v=5.6";
+import { reducedMotion } from "./layout-controller.js?v=5.8";
+import { createHomeCenter } from "./home-centers.js?v=5.8";
+import { createPersonalWidgets } from "./personal-widgets.js?v=5.8";
+import { element } from "./dom.js?v=5.8";
+import { checkedHomeCarousel } from "./carousel-data.js?v=5.8";
+import { createNewsPanel } from "./news-panel.js?v=5.8";
+import { menuPageHref } from "./menu-data.js?v=5.8";
 
 /** JSON-vezérelt, állapottartó panelváltó; nem a v6 scroll-snap Carousel. */
 export function createHomeCarousel(config, successesSection, makeCalendar, platform) {

@@ -1,11 +1,11 @@
-import {cleanDashboard} from "./dashboard30.js?v=5.6";
-import {cleanDocumentPosition} from "./document-bookmarks.js?v=5.6";
-import {calendarEntries} from "../calendar-data.js?v=5.6";
-import {allowedPages,getPersonal,sanitizePersonal,cleanIds,clearPersonalMemory,getHistoryPreference,PROFILES} from './personal-preferences.js?v=5.6';
-import {widgetCatalog,cleanWidgetSizes,readWidgetPreferences,clearWidgetMemory} from '../personal-widgets.js?v=5.6';
-import {preferences,normalizePreference,importedViewPreference} from '../layout-controller.js?v=5.6';
-import {clearLocalListMemory,readLocalList} from '../components/local-files.js?v=5.6';
-import {currentAppearanceMode,clearAppearanceMemory} from '../appearance.js?v=5.6';
+import {cleanDashboard} from "./dashboard30.js?v=5.8";
+import {cleanDocumentPosition} from "./document-bookmarks.js?v=5.8";
+import {calendarEntries} from "../calendar-data.js?v=5.8";
+import {allowedPages,getPersonal,sanitizePersonal,cleanIds,clearPersonalMemory,getHistoryPreference,PROFILES} from './personal-preferences.js?v=5.8';
+import {widgetCatalog,cleanWidgetSizes,readWidgetPreferences,clearWidgetMemory} from '../personal-widgets.js?v=5.8';
+import {preferences,normalizePreference,importedViewPreference} from '../layout-controller.js?v=5.8';
+import {clearLocalListMemory,readLocalList} from '../components/local-files.js?v=5.8';
+import {currentAppearanceMode,clearAppearanceMemory} from '../appearance.js?v=5.8';
 const keys={personal:'csanadi.personal-settings.v1',favorites:'csanadi.page-favorites.v1',history:'csanadi.page-history.v1',historyEnabled:'csanadi.page-history.enabled.v1',widgets:'csanadi.personal-widgets.v1',sizes:'csanadi.personal-widget-sizes.v1',grouped:'csanadi.widget-grouped.v1',documents:'csanadi.document-favorites.v1',events:'csanadi-calendar-saved-v1',news:'csanadi.news-saved.v1',layout:'csanadi-adaptive-preferences-v1',bookmarks:'csanadi.document-bookmarks.v1'};
 const newsIds=config=>new Set((config.publicNews||[]).map(x=>x.id));
 const eventIds=config=>new Set(calendarEntries(config).map(x=>x.id));
@@ -55,4 +55,11 @@ export function writeBundle(config,raw,store=localStorage,session=sessionStorage
 export function deletePersonalBundle(config,store=localStorage,session=sessionStorage){
  const changes=new Map([...Object.values(keys),config.appearance.storageKey].map(k=>[k,null]));
  commitPersonalChanges(config,store,session,changes,null,'A helyi adatok törlése sikertelen.');return true;
+}
+
+/** Coordinate cooperating bulk actions across tabs; non-cooperating writers still need optimistic checks. */
+export async function withPersonalTransaction(operation,{nav=globalThis.navigator,isCurrent=()=>true}={}){
+ const run=()=>{if(!isCurrent())throw Error('A személyes művelet megszakadt.');return operation();};
+ if(typeof nav?.locks?.request==='function')return nav.locks.request('csanadi-personal-bulk-v1',{mode:'exclusive'},run);
+ return run();
 }

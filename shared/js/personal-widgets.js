@@ -1,12 +1,12 @@
-import {createPersonalDashboard} from "./components/personal-dashboard30.js?v=5.6";
-import {getPersonal,patchPersonal} from './state/personal-preferences.js?v=5.6';
-import {fold as norm} from "./components/search-text.js?v=5.6";
-import {downloadLocal,importLocalJSON} from "./components/local-files.js?v=5.6";
-import { reservedWidgetPages } from "./carousel-data.js?v=5.6";
-import { element as el } from './dom.js?v=5.6';
-import { recommendationPreview } from './recommendations.js?v=5.6';
-import { menuPageHref } from './menu-data.js?v=5.6';
-import { openContentDialog } from './content-expansion.js?v=5.6';
+import {createPersonalDashboard} from "./components/personal-dashboard30.js?v=5.8";
+import {getPersonal,patchPersonal} from './state/personal-preferences.js?v=5.8';
+import {fold as norm} from "./components/search-text.js?v=5.8";
+import {downloadLocal,importLocalJSON} from "./components/local-files.js?v=5.8";
+import { reservedWidgetPages } from "./carousel-data.js?v=5.8";
+import { element as el } from './dom.js?v=5.8';
+import { recommendationPreview } from './recommendations.js?v=5.8';
+import { menuPageHref } from './menu-data.js?v=5.8';
+import { openContentDialog } from './content-expansion.js?v=5.8';
 
 const storageKey='csanadi.personal-widgets.v1';
 const widgetPending=new WeakMap(),widgetWithoutStore=new Map();

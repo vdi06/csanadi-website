@@ -10,9 +10,9 @@ export function readDocumentPosition(item,store){try{const records=read(store??g
 export function saveDocumentPosition(item,state,store){
  if(!validId(item?.id))return false;
  const p=cleanDocumentPosition({...state,file:item.file,version:item.date||''},item);if(!p)return false;
- try{store=store??globalThis.localStorage;const positions=read(store);delete positions[item.id];positions[item.id]=p;store.setItem(KEY,JSON.stringify(Object.fromEntries(Object.entries(positions).filter(([id])=>validId(id)).slice(-100))));return true;}catch{return false;}
+ try{store=store??globalThis.localStorage;const positions=read(store);delete positions[item.id];positions[item.id]=p;const next=JSON.stringify(Object.fromEntries(Object.entries(positions).filter(([id])=>validId(id)).slice(-100)));store.setItem(KEY,next);return store.getItem(KEY)===next;}catch{return false;}
 }
-export function removeDocumentPosition(item,store){if(!validId(item?.id))return false;try{store=store??globalThis.localStorage;const positions=read(store);delete positions[item.id];store.setItem(KEY,JSON.stringify(positions));return true;}catch{return false;}}
+export function removeDocumentPosition(item,store){if(!validId(item?.id))return false;try{store=store??globalThis.localStorage;const positions=read(store);delete positions[item.id];const next=JSON.stringify(positions);store.setItem(KEY,next);return store.getItem(KEY)===next;}catch{return false;}}
 
 /** Read-only recovery proposal for structurally damaged but parseable stores.
  * Invalid raw JSON is preserved; never guess missing document positions. */
@@ -29,5 +29,5 @@ export function applyBookmarkRecovery(items,expectedOriginal,store=globalThis.lo
  if(approved!==true)throw Error('A helyreállítást külön jóvá kell hagyni.');
  const plan=inspectBookmarkRecovery(items,store);if(plan.original!==expectedOriginal)throw Error('A könyvjelzőtár időközben változott.');
  if(!plan.recoverable||plan.original===null)throw Error('Nem helyreállítható könyvjelzőtár.');
- if(plan.rejected===0)return plan;store.setItem(KEY,JSON.stringify(plan.records));return plan;
+ if(plan.rejected===0)return plan;const next=JSON.stringify(plan.records);store.setItem(KEY,next);if(store.getItem(KEY)!==next)throw Error('A tároló nem igazolta vissza a könyvjelző-helyreállítást.');return plan;
 }

@@ -1,4 +1,4 @@
-import {CONTENT_RELEASE} from './data/release-check.js?v=5.6';
+import {CONTENT_RELEASE} from './data/release-check.js?v=5.8';
 const base=new URL('../../',import.meta.url),limit=4000000;
 export function offlineAssetUrl(path,siteBase=base){
  if(typeof path!=='string'||!/^\.\/shared\/assets\/(?:media|documents)\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+\.(?:webp|png|jpe?g|pdf|txt)$/i.test(path))return null;
@@ -19,8 +19,8 @@ export async function saveOfflineAsset(path,{siteBase=base,nav=globalThis.naviga
 }
 /** Caller sets a URL only for publicly downloadable records. Stale callbacks cannot alter a newer view. */
 export function createOfflineSaveControl({save=saveOfflineAsset}={}){
- const host=document.createElement('span'),button=document.createElement('button'),status=document.createElement('span');host.className='offline-save-control';button.type='button';button.className='adaptive-control btn-outline theme-secondary';button.textContent='Mentés offline olvasásra';status.setAttribute('role','status');status.className='offline-save-status';host.append(button,status);let path=null,serial=0,controller=null,disposed=false;
- const setPath=value=>{if(disposed)return;serial++;controller?.abort();controller=null;path=offlineAssetUrl(value)?value:null;host.hidden=!path;button.disabled=!path;status.textContent='';};
- button.addEventListener('click',async()=>{if(disposed||!path||button.disabled)return;const ticket=++serial;controller=new AbortController();button.disabled=true;status.textContent='Mentés…';try{await save(path,{signal:controller.signal});if(ticket===serial&&!disposed&&host.isConnected)status.textContent='Offline másolat mentve.';}catch(error){if(ticket===serial&&!disposed&&host.isConnected)status.textContent=error.message||'Offline mentés sikertelen.';}finally{if(ticket===serial&&!disposed){button.disabled=false;controller=null;}}});setPath(null);
+ const host=document.createElement('span'),button=document.createElement('button'),status=document.createElement('span'),spinner=document.createElement('span');spinner.className='spinner-border spinner-sm';spinner.setAttribute('data-csanadi-component','publicSpinner');spinner.setAttribute('aria-hidden','true');spinner.hidden=true;host.className='offline-save-control';button.type='button';button.className='adaptive-control btn-outline theme-secondary';button.textContent='Mentés offline olvasásra';status.setAttribute('role','status');status.className='offline-save-status';host.append(button,spinner,status);const busy=value=>{host.setAttribute('aria-busy',String(value));spinner.hidden=!value;};let path=null,serial=0,controller=null,disposed=false;
+ const setPath=value=>{if(disposed)return;serial++;controller?.abort();controller=null;path=offlineAssetUrl(value)?value:null;host.hidden=!path;button.disabled=!path;status.textContent='';busy(false);};
+ button.addEventListener('click',async()=>{if(disposed||!path||button.disabled)return;const ticket=++serial;controller=new AbortController();button.disabled=true;busy(true);status.textContent='Mentés…';try{await save(path,{signal:controller.signal});if(ticket===serial&&!disposed&&host.isConnected)status.textContent='Offline másolat mentve.';}catch(error){if(ticket===serial&&!disposed&&host.isConnected)status.textContent=error.message||'Offline mentés sikertelen.';}finally{if(ticket===serial&&!disposed){button.disabled=false;busy(false);controller=null;}}});setPath(null);
  return {element:host,setPath,destroy(){if(disposed)return;setPath(null);disposed=true;}};
 }

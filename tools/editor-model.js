@@ -1,8 +1,8 @@
-import {checkedMediaCenter,albumDimensions,hasDocumentedRights} from '../shared/js/media-data.js?v=5.6';
-import {checkedDocumentCenter} from '../shared/js/document-data.js?v=5.6';
-import {expandMediaCatalog,galleryVariants} from '../shared/js/data/media-catalog.js?v=5.6';
-import {validateSearchDetails} from '../shared/js/search-index.js?v=5.6';
-import {checkedAsset,sha256,zipStore,blobToBase64,base64ToBlob,safePath,MAX_STAGED,MAX_BACKUP} from './editor-files.js?v=5.6';
+import {checkedMediaCenter,albumDimensions,hasDocumentedRights} from '../shared/js/media-data.js?v=5.8';
+import {checkedDocumentCenter} from '../shared/js/document-data.js?v=5.8';
+import {expandMediaCatalog,galleryVariants} from '../shared/js/data/media-catalog.js?v=5.8';
+import {validateSearchDetails} from '../shared/js/search-index.js?v=5.8';
+import {checkedAsset,sha256,zipStore,blobToBase64,base64ToBlob,safePath,MAX_STAGED,MAX_BACKUP} from './editor-files.js?v=5.8';
 const copy=structuredClone,plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x),id=x=>typeof x==='string'&&/^[a-z0-9-]{1,120}$/.test(x)&&!['constructor','prototype'].includes(x);
 const text=(x,max)=>typeof x==='string'&&x.trim()&&x.length<=max;
 const kindOk=k=>['pdf','txt','jpg','png','webp'].includes(k);
