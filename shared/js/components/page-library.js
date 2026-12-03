@@ -1,10 +1,10 @@
-import {inspectPersonalRecovery,applyPersonalRecovery} from '../state/personal-recovery54.js?v=5.4';
-import {inspectBookmarkRecovery,applyBookmarkRecovery} from '../state/document-bookmarks.js?v=5.4';
-import {ensureDocuments} from '../data/domain-loader.js?v=5.4';
-import {bundleSnapshot,validateBundle,writeBundle,deletePersonalBundle} from '../state/personal-bundle.js?v=5.4';
-import {getPersonal,setPersonal,patchPersonal,PROFILES,personalRecommendations,cleanIds,HOME_ORDERS,getHistoryPreference,setHistoryPreference} from '../state/personal-preferences.js?v=5.4';
-import {element as el} from '../dom.js?v=5.4';
-import {downloadLocal,importLocalJSON,readLocalList,saveLocalList} from './local-files.js?v=5.4';
+import {inspectPersonalRecovery,applyPersonalRecovery} from '../state/personal-recovery54.js?v=5.6';
+import {inspectBookmarkRecovery,applyBookmarkRecovery} from '../state/document-bookmarks.js?v=5.6';
+import {ensureDocuments} from '../data/domain-loader.js?v=5.6';
+import {bundleSnapshot,validateBundle,writeBundle,deletePersonalBundle} from '../state/personal-bundle.js?v=5.6';
+import {getPersonal,setPersonal,patchPersonal,PROFILES,personalRecommendations,cleanIds,HOME_ORDERS,getHistoryPreference,setHistoryPreference} from '../state/personal-preferences.js?v=5.6';
+import {element as el} from '../dom.js?v=5.6';
+import {downloadLocal,importLocalJSON,readLocalList,saveLocalList} from './local-files.js?v=5.6';
 const favKey='csanadi.page-favorites.v1',histKey='csanadi.page-history.v1';
 let historyEnabled=true;
 function historyPreference(){historyEnabled=getHistoryPreference();return historyEnabled;}

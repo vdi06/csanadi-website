@@ -1,4 +1,4 @@
-import {dataSaving, adaptiveBreakpoints} from './layout-controller.js?v=5.4';
+import {dataSaving, adaptiveBreakpoints} from './layout-controller.js?v=5.6';
 let registry=new Map();
 // A mobil kompakt képek variánsai két további alkönyvtárban találhatók.
 const validPath=s=>typeof s==='string'&&/^\.\/shared\/assets\/media\/(?:web\/[A-Za-z0-9_-]+\/(?:[A-Za-z0-9_-]+\/){0,2}|gallery\/covers\/(?:[A-Za-z0-9_-]+\/)?)[A-Za-z0-9_-]+\.webp$/.test(s);

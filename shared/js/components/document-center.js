@@ -1,10 +1,10 @@
-import {createOfflineSaveControl} from '../offline-assets54.js?v=5.4';
-import {optionalData} from '../data/optional-data.js?v=5.4';
-import {readLocalList,saveLocalList} from "./local-files.js?v=5.4";
-import {element as el} from "../dom.js?v=5.4";
-import {checkedDocumentCenter,documentResults} from "../document-data.js?v=5.4";
-import {createDocumentReader} from "../document-reader.js?v=5.4";
-import {registerAdaptiveState} from "../state/component-state.js?v=5.4";
+import {createOfflineSaveControl} from '../offline-assets54.js?v=5.6';
+import {optionalData} from '../data/optional-data.js?v=5.6';
+import {readLocalList,saveLocalList} from "./local-files.js?v=5.6";
+import {element as el} from "../dom.js?v=5.6";
+import {checkedDocumentCenter,documentResults} from "../document-data.js?v=5.6";
+import {createDocumentReader} from "../document-reader.js?v=5.6";
+import {registerAdaptiveState} from "../state/component-state.js?v=5.6";
 /** Shared behavior; platform-specific markup remains distinct. */
 export function createDocumentCenter(config,platform){
  const desktop=platform==="desktop",settings=checkedDocumentCenter(config),pageSize=settings[platform+"PageSize"];

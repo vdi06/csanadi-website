@@ -1,2 +1,2 @@
-import {createSearchDialog} from "../shared/js/components/search-dialog.js?v=5.4";
+import {createSearchDialog} from "../shared/js/components/search-dialog.js?v=5.6";
 export function createDesktopSearch(config,trigger,beforeOpen){return createSearchDialog("desktop",config,trigger,beforeOpen);}

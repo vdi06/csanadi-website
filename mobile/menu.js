@@ -1,9 +1,9 @@
-import {tabletPanorama} from "../tablet/components/navigation.js?v=5.4";
-import {visibleMenu,menuRouteState,markMenuRoute} from '../shared/js/data/hub-router.js?v=5.4';
-import { element } from "../shared/js/dom.js?v=5.4";
-import { trapTab } from "../shared/js/focus.js?v=5.4";
-import { isolateModal } from "../shared/js/modal.js?v=5.4";
-import { menuPageHref } from "../shared/js/menu-data.js?v=5.4";
+import {tabletPanorama} from "../tablet/components/navigation.js?v=5.6";
+import {visibleMenu,menuRouteState,markMenuRoute} from '../shared/js/data/hub-router.js?v=5.6';
+import { element } from "../shared/js/dom.js?v=5.6";
+import { trapTab } from "../shared/js/focus.js?v=5.6";
+import { isolateModal } from "../shared/js/modal.js?v=5.6";
+import { menuPageHref } from "../shared/js/menu-data.js?v=5.6";
 
 /** Mobilos iránytű: kizárólag főpontok és egyetlen almenürács. */
 export function createMobileMenu(config, trigger, beforeOpen = () => {}, presentation = "mobile") {
@@ -35,6 +35,7 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}, present
   let currentRoot = -1;
   let secondControls = [];
   let previousOverflow;
+  let destroyed = false;
   let releaseIsolation = () => {};
 
   function clearRoot() {
@@ -128,8 +129,9 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}, present
     if (restoreFocus) trigger.focus({ preventScroll:true });
   }
   function open() {
+    if (destroyed || !overlay.hidden) return;
     beforeOpen();
-    if (!overlay.hidden) return;
+    if (destroyed || !overlay.hidden) return;
     previousOverflow = document.body?.style.overflow;
     if (document.body) document.body.style.overflow = "hidden";
     overlay.hidden = false;
@@ -143,7 +145,8 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}, present
     window.addEventListener("hashchange",syncCurrentRoute);
     centerButton.focus({ preventScroll:true });
   }
-  trigger.addEventListener("click", () => overlay.hidden ? open() : close());
+  const toggle = () => { if (!destroyed) overlay.hidden ? open() : close(); };
+  trigger.addEventListener("click", toggle);
   centerButton.addEventListener("click", () => close());
   dialog.addEventListener("keydown", (event) => {
     if (event.key === "Escape") { event.preventDefault(); close(); return; }
@@ -164,5 +167,5 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}, present
     }
     close();
   });
-  return { overlay, close, destroy: () => close(false) };
+  return { overlay, close, destroy: () => { if (destroyed) return; destroyed = true; trigger.removeEventListener("click", toggle); close(false); } };
 }

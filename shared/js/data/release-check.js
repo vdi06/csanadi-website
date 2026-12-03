@@ -1,5 +1,5 @@
 // A nyilvános kiadás és az URL-ek verziójelölése egységes.
-export const CONTENT_RELEASE = "5.4";
+export const CONTENT_RELEASE = "5.6";
 export const ASSET_REVISION = CONTENT_RELEASE;
 export function normalizeReleaseUrl(href) {
   const url = new URL(href);

@@ -1,24 +1,24 @@
-import { createHomeDataStrip } from "../shared/js/home-data-strip.js?v=5.4";
-import { activityView } from "../shared/js/page-activities.js?v=5.4";
-import { relatedView, practicalView } from "../shared/js/content-expansion.js?v=5.4";
-import { installMobilePanelDialogs } from "../shared/js/content-expansion.js?v=5.4";
-import { createMobileFeatureCenter } from "./centers.js?v=5.4";
-import { centerRouteKind } from "../shared/js/feature-centers-data.js?v=5.4";
-import { element } from "../shared/js/dom.js?v=5.4";
-import { mountGate } from "../shared/js/gate.js?v=5.4";
-import { makeFooter } from "../shared/js/footer.js?v=5.4";
-import { makeMobileHeader } from "./header.js?v=5.4";
-import { createMobilePage } from "./page.js?v=5.4";
-import { createMobileStory } from "./story.js?v=5.4";
-import { createMobileSuccesses } from "./successes.js?v=5.4";
-import { createMobileCalendar } from "./calendar.js?v=5.4";
-import { createHomeCarousel } from "../shared/js/home-carousel.js?v=5.4";
-import { createNewsArchivePage } from "../shared/js/news-page.js?v=5.4";
-import { createMobileInformation } from "./information.js?v=5.4";
-import { createMobileMedia } from "./gallery.js?v=5.4";
-import { createMobileTimetable } from "./timetable.js?v=5.4";
-import { createMobileDocuments } from "./documents.js?v=5.4";
-import { createMobileAdmissions, createMobileAdmissionLinks } from "./admissions.js?v=5.4";
+import { createHomeDataStrip } from "../shared/js/home-data-strip.js?v=5.6";
+import { activityView } from "../shared/js/page-activities.js?v=5.6";
+import { relatedView, practicalView } from "../shared/js/content-expansion.js?v=5.6";
+import { installMobilePanelDialogs } from "../shared/js/content-expansion.js?v=5.6";
+import { createMobileFeatureCenter } from "./centers.js?v=5.6";
+import { centerRouteKind } from "../shared/js/feature-centers-data.js?v=5.6";
+import { element } from "../shared/js/dom.js?v=5.6";
+import { mountGate } from "../shared/js/gate.js?v=5.6";
+import { makeFooter } from "../shared/js/footer.js?v=5.6";
+import { makeMobileHeader } from "./header.js?v=5.6";
+import { createMobilePage } from "./page.js?v=5.6";
+import { createMobileStory } from "./story.js?v=5.6";
+import { createMobileSuccesses } from "./successes.js?v=5.6";
+import { createMobileCalendar } from "./calendar.js?v=5.6";
+import { createHomeCarousel } from "../shared/js/home-carousel.js?v=5.6";
+import { createNewsArchivePage } from "../shared/js/news-page.js?v=5.6";
+import { createMobileInformation } from "./information.js?v=5.6";
+import { createMobileMedia } from "./gallery.js?v=5.6";
+import { createMobileTimetable } from "./timetable.js?v=5.6";
+import { createMobileDocuments } from "./documents.js?v=5.6";
+import { createMobileAdmissions, createMobileAdmissionLinks } from "./admissions.js?v=5.6";
 
 /** Önálló mobilos nézet: saját fejléc, JSON-vázlatos aloldal és kompakt lábléc. */
 export function mount(root, config, page, enterGate=()=>{location.hash=config.routes.home;}, presentation="mobile") {

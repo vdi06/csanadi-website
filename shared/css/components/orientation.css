@@ -86,3 +86,11 @@ html body .wayfinding-dialog{box-sizing:border-box;width:min(900px,calc(100% - 2
 :is(.desktop-header,.mobile-header) .shell-crest-toggle .shell-crest{width:96%;height:96%;object-fit:contain;}
 :is(.desktop-header,.mobile-header) .shell-crest-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 @media(max-height:480px){.header-home-shortcut{min-height:44px}.wayfinding-trail:not(.wayfinding-missing) ol :is(a,button){min-height:32px;}}
+
+/* 5.5: supplemental Bootstrap navigation, not a second wheel controller. */
+.wayfinding-bootstrap-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block:8px;min-width:0;color:inherit;}
+.wayfinding-bootstrap-nav>.nav-overflow{flex:1 1 260px;min-width:0;}
+.wayfinding-bootstrap-nav[hidden]{display:none!important;}
+.wayfinding-accordion-heading{cursor:pointer;min-height:44px;font-weight:700;padding:8px 10px;color:inherit;}
+.wayfinding-accordion-heading:focus-visible,.wayfinding-bootstrap-nav :is(button,a):focus-visible{outline:2px solid var(--dialog-focus);outline-offset:-2px;}
+.wayfinding-category>.accordion-body{padding:8px 10px;}

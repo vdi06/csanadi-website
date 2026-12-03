@@ -1,7 +1,7 @@
-import { assignHeroImage } from "../shared/js/responsive-media.js?v=5.4";
-import { reducedMotion } from "../shared/js/layout-controller.js?v=5.4";
-import { crest, element } from "../shared/js/dom.js?v=5.4";
-import { getMenuPage, menuPageHref } from "../shared/js/menu-data.js?v=5.4";
+import { assignHeroImage } from "../shared/js/responsive-media.js?v=5.6";
+import { reducedMotion } from "../shared/js/layout-controller.js?v=5.6";
+import { crest, element } from "../shared/js/dom.js?v=5.6";
+import { getMenuPage, menuPageHref } from "../shared/js/menu-data.js?v=5.6";
 
 const clamp = (value) => Math.max(0, Math.min(1, value));
 const mediaRoot = "./shared/assets/media/web/desktop-hero/";

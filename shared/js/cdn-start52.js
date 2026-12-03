@@ -1,4 +1,4 @@
-import { startComponentRegistry } from './bootstrap-runtime52.js?v=5.4';
+import { startComponentRegistry } from './bootstrap-runtime52.js?v=5.6';
 /** The application must not initialize before both verified CDN resources are ready. */
 export async function bootWithCDN({ready,loadBootstrap,onFailure,initialize,startRegistry}) {
   if(await ready!==true)return false;
@@ -17,5 +17,5 @@ if(typeof window!=="undefined"&&typeof document!=="undefined"&&window.csanadiCDN
     startRegistry:bootstrap=>{
       if(editor&&(!['localhost','127.0.0.1','[::1]'].includes(host)||location.protocol!=='http:'))return;
       watchRegistry(window,startComponentRegistry(document.body,{loadBootstrap:async()=>bootstrap})).catch(e=>console.warn('Komponensregiszter:',e.message));
-    },initialize:()=>editor?import('../../tools/editor-app.js?v=5.4'):import('./entry.js?v=5.4')});
+    },initialize:()=>editor?import('../../tools/editor-app.js?v=5.6'):import('./entry.js?v=5.6')});
 }

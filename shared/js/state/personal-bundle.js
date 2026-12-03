@@ -1,11 +1,11 @@
-import {cleanDashboard} from "./dashboard30.js?v=5.4";
-import {cleanDocumentPosition} from "./document-bookmarks.js?v=5.4";
-import {calendarEntries} from "../calendar-data.js?v=5.4";
-import {allowedPages,getPersonal,sanitizePersonal,cleanIds,clearPersonalMemory,getHistoryPreference,PROFILES} from './personal-preferences.js?v=5.4';
-import {widgetCatalog,cleanWidgetSizes,readWidgetPreferences,clearWidgetMemory} from '../personal-widgets.js?v=5.4';
-import {preferences,normalizePreference,importedViewPreference} from '../layout-controller.js?v=5.4';
-import {clearLocalListMemory,readLocalList} from '../components/local-files.js?v=5.4';
-import {currentAppearanceMode,clearAppearanceMemory} from '../appearance.js?v=5.4';
+import {cleanDashboard} from "./dashboard30.js?v=5.6";
+import {cleanDocumentPosition} from "./document-bookmarks.js?v=5.6";
+import {calendarEntries} from "../calendar-data.js?v=5.6";
+import {allowedPages,getPersonal,sanitizePersonal,cleanIds,clearPersonalMemory,getHistoryPreference,PROFILES} from './personal-preferences.js?v=5.6';
+import {widgetCatalog,cleanWidgetSizes,readWidgetPreferences,clearWidgetMemory} from '../personal-widgets.js?v=5.6';
+import {preferences,normalizePreference,importedViewPreference} from '../layout-controller.js?v=5.6';
+import {clearLocalListMemory,readLocalList} from '../components/local-files.js?v=5.6';
+import {currentAppearanceMode,clearAppearanceMemory} from '../appearance.js?v=5.6';
 const keys={personal:'csanadi.personal-settings.v1',favorites:'csanadi.page-favorites.v1',history:'csanadi.page-history.v1',historyEnabled:'csanadi.page-history.enabled.v1',widgets:'csanadi.personal-widgets.v1',sizes:'csanadi.personal-widget-sizes.v1',grouped:'csanadi.widget-grouped.v1',documents:'csanadi.document-favorites.v1',events:'csanadi-calendar-saved-v1',news:'csanadi.news-saved.v1',layout:'csanadi-adaptive-preferences-v1',bookmarks:'csanadi.document-bookmarks.v1'};
 const newsIds=config=>new Set((config.publicNews||[]).map(x=>x.id));
 const eventIds=config=>new Set(calendarEntries(config).map(x=>x.id));
@@ -22,18 +22,17 @@ function commitPersonalChanges(config,store,session,changes,sessionValue,message
  const oldSession=session.getItem(handoff),attempted=[];let sessionAttempted=false;
  const put=(target,key,value)=>value===null?target.removeItem(key):target.setItem(key,value);
  try{
-  for(const [key,value] of changes){attempted.push(key);put(store,key,value);}
-  sessionAttempted=true;put(session,handoff,sessionValue);
+  for(const [key,value] of changes){if(store.getItem(key)!==old.get(key))throw Error('A mentés időközben változott.');attempted.push(key);put(store,key,value);if(store.getItem(key)!==value)throw Error('A tároló nem igazolta vissza az írást.');}
+  if(session.getItem(handoff)!==oldSession)throw Error('A munkamenet időközben változott.');sessionAttempted=true;put(session,handoff,sessionValue);
+  if(session.getItem(handoff)!==sessionValue)throw Error('A munkamenet nem igazolta vissza az írást.');
+  for(const [key,value] of changes)if(store.getItem(key)!==value)throw Error('A mentés időközben változott.');
  }catch(error){
   let incomplete=false;
-  const restore=(target,key,value)=>{
-   // If the failed operation never changed a key, do not attempt an
-   // unnecessary write that could itself fail and mask successful rollback.
-   try{if(target.getItem(key)===value)return;}catch{}
-   try{put(target,key,value);}catch{incomplete=true;}
+  const restore=(target,key,value,written)=>{
+   try{const actual=target.getItem(key);if(actual===value)return;if(actual!==written){incomplete=true;return;}put(target,key,value);if(target.getItem(key)!==value)incomplete=true;}catch{incomplete=true;}
   };
-  if(sessionAttempted)restore(session,handoff,oldSession);
-  for(const key of attempted.reverse())restore(store,key,old.get(key));
+  if(sessionAttempted)restore(session,handoff,oldSession,sessionValue);
+  for(const key of attempted.reverse())restore(store,key,old.get(key),changes.get(key));
   if(incomplete)throw Error(message+' A korábbi állapot teljes visszaállítása nem sikerült.',{cause:error});
   throw Error(message,{cause:error});
  }

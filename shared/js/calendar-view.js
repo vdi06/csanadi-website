@@ -1,8 +1,8 @@
-import { layoutNow } from "./layout-controller.js?v=5.4";
-import { element } from "./dom.js?v=5.4";
-import { eventsOnDay, fullDayLabel, monthLabel, eventLastDay, validDay, isCalendarPeriod, schoolMonths } from "./calendar-data.js?v=5.4";
-import { todayBudapest } from "./information-data.js?v=5.4";
-import { newsStoryHref } from "./news-panel.js?v=5.4";
+import { layoutNow } from "./layout-controller.js?v=5.6";
+import { element } from "./dom.js?v=5.6";
+import { eventsOnDay, fullDayLabel, monthLabel, eventLastDay, validDay, isCalendarPeriod, schoolMonths } from "./calendar-data.js?v=5.6";
+import { todayBudapest } from "./information-data.js?v=5.6";
+import { newsStoryHref } from "./news-panel.js?v=5.6";
 
 export function addCalendarDays(day, count) {
   if (!validDay(day) || !Number.isSafeInteger(count)) throw new RangeError("Érvénytelen naptári dátum vagy napeltolás.");

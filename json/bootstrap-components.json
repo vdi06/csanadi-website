@@ -1,6 +1,6 @@
 {
   "schema": "csanadi-bootstrap-components-1",
-  "release": "5.4",
+  "release": "5.6",
   "roles": {
     "recordStatus": "badge",
     "documentDisclosure": "accordionItem",
@@ -58,6 +58,13 @@
     "publicSpinner": "spinner",
     "publicChip": "chip",
     "publicClose": "close",
-    "editorSubmenu": "submenu"
+    "editorSubmenu": "submenu",
+    "publicMenu": "menu",
+    "publicSubmenu": "submenu",
+    "publicOverflow": "navOverflow",
+    "publicAccordion": "accordionItem",
+    "publicDialog": "dialog",
+    "publicCombobox": "combobox",
+    "publicScrollspy": "scrollspy"
   }
 }

@@ -1,8 +1,8 @@
-import {visibleMenu,menuRouteState,markMenuRoute} from '../shared/js/data/hub-router.js?v=5.4';
-import { element } from "../shared/js/dom.js?v=5.4";
-import { trapTab } from "../shared/js/focus.js?v=5.4";
-import { isolateModal } from "../shared/js/modal.js?v=5.4";
-import { menuPageHref } from "../shared/js/menu-data.js?v=5.4";
+import {visibleMenu,menuRouteState,markMenuRoute} from '../shared/js/data/hub-router.js?v=5.6';
+import { element } from "../shared/js/dom.js?v=5.6";
+import { trapTab } from "../shared/js/focus.js?v=5.6";
+import { isolateModal } from "../shared/js/modal.js?v=5.6";
+import { menuPageHref } from "../shared/js/menu-data.js?v=5.6";
 
 /** Asztali kétgyűrűs menü: az almenük valós, JSON-vázlatos belső oldalakra visznek. */
 export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
@@ -34,6 +34,7 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
   let rootIndex = -1;
   let secondControls = [];
   let previousOverflow;
+  let destroyed = false;
   let openOrigin = trigger;
   let releaseIsolation = () => {};
 
@@ -121,8 +122,9 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
     openOrigin = trigger;
   }
   function open(origin = trigger) {
+    if (destroyed || !overlay.hidden) return;
     beforeOpen();
-    if (!overlay.hidden) return;
+    if (destroyed || !overlay.hidden) return;
     openOrigin = origin;
     previousOverflow = document.body?.style.overflow;
     if (document.body) document.body.style.overflow = "hidden";
@@ -137,7 +139,8 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
     window.addEventListener("hashchange",syncCurrentRoute);
     rootButtons[Math.max(0, rootIndex)].focus({ preventScroll: true });
   }
-  trigger.addEventListener("click", () => overlay.hidden ? open() : close());
+  const toggle = () => { if (!destroyed) overlay.hidden ? open() : close(); };
+  trigger.addEventListener("click", toggle);
   centerButton.addEventListener("click", () => close());
   dialog.addEventListener("keydown", (event) => {
     if (event.key === "Escape") { event.preventDefault(); close(); }
@@ -160,5 +163,5 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
     }
     close();
   });
-  return { overlay, open, close, destroy: () => close(false) };
+  return { overlay, open, close, destroy: () => { if (destroyed) return; destroyed = true; trigger.removeEventListener("click", toggle); close(false); } };
 }

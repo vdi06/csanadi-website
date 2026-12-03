@@ -1,7 +1,7 @@
-import {makePagePoints} from "../shared/js/components/page-points.js?v=5.4";
-import { collectionView, relatedView, openContentDialog } from "../shared/js/content-expansion.js?v=5.4";
-import { element } from "../shared/js/dom.js?v=5.4";
-import { getMenuPage } from "../shared/js/menu-data.js?v=5.4";
+import {makePagePoints} from "../shared/js/components/page-points.js?v=5.6";
+import { collectionView, relatedView, openContentDialog } from "../shared/js/content-expansion.js?v=5.6";
+import { element } from "../shared/js/dom.js?v=5.6";
+import { getMenuPage } from "../shared/js/menu-data.js?v=5.6";
 
 const cls = (part) => `desktop-page-${part}`;
 const {details:detailsList,point:classicPoint}=makePagePoints(cls);

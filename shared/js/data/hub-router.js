@@ -1,5 +1,5 @@
-import {ASSET_REVISION} from "./release-check.js?v=5.4";
-import {fetchJSON} from './json-transport.js?v=5.4';
+import {ASSET_REVISION} from "./release-check.js?v=5.6";
+import {fetchJSON} from './json-transport.js?v=5.6';
 const own=(o,k)=>Object.hasOwn(o||{},k);
 const validId=id=>typeof id==='string'&&/^[a-z0-9-]+$/.test(id);
 const label=value=>typeof value==='string'&&value.trim().length>0;

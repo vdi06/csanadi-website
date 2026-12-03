@@ -1,11 +1,11 @@
 /* Public content only. No CDN, editor, personal storage, or private files. */
-import {CONTENT_RELEASE as RELEASE} from './shared/js/data/release-check.js?v=5.4';
+import {CONTENT_RELEASE as RELEASE} from './shared/js/data/release-check.js?v=5.6';
 export {RELEASE};
 export function cachePolicy(scope){
  const base=new URL(scope);const prefix='csanadi-public:'+base.href+':';
  const pagePattern=/^shared\/data\/pages\/([a-z0-9-]{1,120})\.json$/;
  function classify(request){
-  if(request.method!=='GET'||request.headers?.has('authorization')||request.headers?.has('range'))return null;
+  if(request.method!=='GET'||['authorization','range','if-range','if-match','if-none-match','if-modified-since','if-unmodified-since'].some(name=>request.headers?.has(name)))return null;
   const u=new URL(request.url);if(u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return null;
   const path=u.pathname.slice(base.pathname.length);
   if(request.mode==='navigate'&&!u.search&&['','index.html','offline.html'].includes(path))return {type:'navigation',path};
@@ -14,7 +14,12 @@ export function cachePolicy(scope){
   if(asset&&request.cache !== 'no-store'&&u.search==='?v='+RELEASE+'&offline=1'&&((asset[1]==='media'&&/^(webp|png|jpe?g)$/i.test(asset[2]))||(asset[1]==='documents'&&/^(pdf|txt)$/i.test(asset[2]))))return {type:'asset',ext:asset[2].toLowerCase()};
   return null;
  }
- return {base,prefix,shell:prefix+RELEASE+':shell',pages:prefix+RELEASE+':pages',assets:prefix+RELEASE+':assets',offline:new URL('offline.html',base).href,classify};
+ function classifyRange(request){
+  const range=request.headers?.get('range');if(!range||request.headers.has('if-range')||!/^bytes=(?:\d+-\d*|-\d+)$/i.test(range))return null;
+  const headers=new Headers(request.headers);headers.delete('range');const c=classify({url:request.url,method:request.method,mode:request.mode,cache:request.cache,headers});
+  return c?.type==='asset'&&c.ext==='pdf'?range:null;
+ }
+ return {base,prefix,shell:prefix+RELEASE+':shell',pages:prefix+RELEASE+':pages',assets:prefix+RELEASE+':assets',offline:new URL('offline.html',base).href,classify,classifyRange};
 }
 const MAX_BYTES=1000000,MAX_PAGES=80,MAX_ASSET_BYTES=4000000,MAX_ASSETS=24;
 function publicResponse(response){return response?.ok&&response.status===200&&response.type!=='opaque'&&!response.redirected&&!/(?:^|,)\s*(?:private|no-store)(?:\s*[,=]|\s*$)/i.test(response.headers.get('cache-control')||'')&&!/(?:^|,)\s*(?:\*|cookie|authorization)\s*(?:,|$)/i.test(response.headers.get('vary')||'');}
@@ -34,7 +39,7 @@ export function createOfflineHandler({scope,storage,fetcher}){
  async function activate(){for(const key of await storage.keys())if(key.startsWith(p.prefix)&&key!==p.shell&&key!==p.pages&&key!==p.assets)await storage.delete(key);}
  async function handle(request){const c=p.classify(request);if(!c)return fetcher(request);
   let response;try{response=await fetcher(request);}catch(error){
-   try{const cache=await storage.open(c.type==='page'?p.pages:c.type==='asset'?p.assets:p.shell);const cached=await cache.match(c.type==='navigation'?p.offline:request);if(cached)return cached;}catch{}
+   try{const cache=await storage.open(c.type==='page'?p.pages:c.type==='asset'?p.assets:p.shell);const cached=await cache.match(c.type==='navigation'?p.offline:request);if(cached&&(c.type==='navigation'||(c.type==='page'?await validPage(cached,c.id):await validAsset(cached,c.ext))))return cached;}catch{}
    throw error;
   }
   // HTTP errors are never hidden by a stale cached page. A private/no-store
@@ -45,12 +50,20 @@ export function createOfflineHandler({scope,storage,fetcher}){
   if(c.type==='asset'){const clone=response.clone();const task=writes.then(async()=>{const cache=await storage.open(p.assets);if(await validAsset(clone,c.ext)){await cache.put(request,clone);const keys=await cache.keys();for(const key of keys.slice(0,Math.max(0,keys.length-MAX_ASSETS)))await cache.delete(key);}else await cache.delete(request);});writes=task.catch(()=>{});await writes;}
   return response;
  }
- return {policy:p,install,activate,handle};
+ async function handleRange(request){const range=p.classifyRange(request);if(!range)return fetcher(request);
+  try{return await fetcher(request);}catch(error){
+   let cached;try{const headers=new Headers(request.headers);headers.delete('range');cached=await (await storage.open(p.assets)).match(new Request(request.url,{headers}));}catch{}if(!cached||!await validAsset(cached,'pdf'))throw error;
+   const bytes=new Uint8Array(await cached.arrayBuffer()),size=bytes.length,parts=/^bytes=(\d*)-(\d*)$/i.exec(range);let start,end;
+   if(!parts[1]){const n=Number(parts[2]);if(!Number.isSafeInteger(n)||n<1)return new Response(null,{status:416,headers:{'Content-Range':`bytes */${size}`}});start=Math.max(0,size-n);end=size-1;}else{start=Number(parts[1]);end=parts[2]?Number(parts[2]):size-1;if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>=size||end<start)return new Response(null,{status:416,headers:{'Content-Range':`bytes */${size}`}});end=Math.min(end,size-1);}
+   return new Response(bytes.slice(start,end+1),{status:206,headers:{'Content-Type':'application/pdf','Accept-Ranges':'bytes','Content-Range':`bytes ${start}-${end}/${size}`,'Content-Length':String(end-start+1)}});
+  }
+ }
+ return {policy:p,install,activate,handle,handleRange};
 }
 if(typeof self!=='undefined'&&typeof self.skipWaiting==='function'&&self.registration?.scope){
  const offline=createOfflineHandler({scope:self.registration.scope,storage:self.caches,fetcher:(...args)=>self.fetch(...args)});
  self.addEventListener('install',event=>event.waitUntil(offline.install()));
  // No skipWaiting: an old open application must not switch release mid-session.
  self.addEventListener('activate',event=>event.waitUntil(offline.activate().then(()=>self.clients.claim())));
- self.addEventListener('fetch',event=>{if(offline.policy.classify(event.request))event.respondWith(offline.handle(event.request));});
+ self.addEventListener('fetch',event=>{if(offline.policy.classify(event.request))event.respondWith(offline.handle(event.request));else if(offline.policy.classifyRange(event.request))event.respondWith(offline.handleRange(event.request));});
 }

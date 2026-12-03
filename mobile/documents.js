@@ -1,2 +1,2 @@
-import {createDocumentCenter} from "../shared/js/components/document-center.js?v=5.4";
+import {createDocumentCenter} from "../shared/js/components/document-center.js?v=5.6";
 export const createMobileDocuments=config=>createDocumentCenter(config,"mobile");

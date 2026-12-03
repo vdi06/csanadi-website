@@ -1,12 +1,12 @@
-import {registerAdaptiveState} from '../state/component-state.js?v=5.4';
-import {createDataTable} from './data-table30.js?v=5.4';
-import {downloadLocal} from "./local-files.js?v=5.4";
-import { element } from "../dom.js?v=5.4";
-import { trapTab } from "../focus.js?v=5.4";
-import { isolateModal } from "../modal.js?v=5.4";
+import {registerAdaptiveState} from '../state/component-state.js?v=5.6';
+import {createDataTable} from './data-table30.js?v=5.6';
+import {downloadLocal} from "./local-files.js?v=5.6";
+import { element } from "../dom.js?v=5.6";
+import { trapTab } from "../focus.js?v=5.6";
+import { isolateModal } from "../modal.js?v=5.6";
 import { checkedSportSuccesses, featuredSportSuccesses, orderedSportSuccesses,
-  successImageRoot, successDateText, sportDetailReturnHash } from "../successes-data.js?v=5.4";
-import { archiveView, readArchiveState, saveArchiveState, archiveCSV, archiveExport } from "../archive-data.js?v=5.4";
+  successImageRoot, successDateText, sportDetailReturnHash } from "../successes-data.js?v=5.6";
+import { archiveView, readArchiveState, saveArchiveState, archiveCSV, archiveExport } from "../archive-data.js?v=5.6";
 
 /** Közös sportsiker- és archívummotor. A platform csak a CSS-osztályokat, a mobil szűrőt és a lapozó nézetét határozza meg. */
 export function createSuccesses(config, { archive = false } = {}, platform="desktop") {

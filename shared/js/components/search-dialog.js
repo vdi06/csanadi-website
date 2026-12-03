@@ -1,11 +1,11 @@
-import {ensureDocuments} from "../data/domain-loader.js?v=5.4";
-import {currentMenuLocation} from './wayfinding.js?v=5.4';
-import {highlightText} from "./search-text.js?v=5.4";
-import { element } from "../dom.js?v=5.4";
-import { trapTab } from "../focus.js?v=5.4";
-import { isolateModal } from "../modal.js?v=5.4";
-import { searchSiteResults, prepareSearchIndex, searchIndexReady } from "../search-index.js?v=5.4";
-import { filterSearchItems, navLink, searchItems } from "../shell.js?v=5.4";
+import {ensureDocuments} from "../data/domain-loader.js?v=5.6";
+import {currentMenuLocation} from './wayfinding.js?v=5.6';
+import {highlightText} from "./search-text.js?v=5.6";
+import { element } from "../dom.js?v=5.6";
+import { trapTab } from "../focus.js?v=5.6";
+import { isolateModal } from "../modal.js?v=5.6";
+import { searchSiteResults, prepareSearchIndex, searchIndexReady } from "../search-index.js?v=5.6";
+import { filterSearchItems, navLink, searchItems } from "../shell.js?v=5.6";
 
 /** One shared Spotlight implementation; platform-specific CSS and IDs are selected at mount. */
 export function createSearchDialog(platform, config, trigger, beforeOpen = () => {}) {
@@ -48,9 +48,15 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     });
     return button;
   });
+  // Supplemental Bootstrap picker; the existing text field and quick buttons remain usable independently.
+  const quickOptions=[...new Set(searchItems(config).map(item=>item.short).filter(x=>typeof x==='string'&&x.trim()&&x.length<=120))];
+  const comboId=`${platform}-search-quick-combobox`,menuId=`${comboId}-options`;
+  const combo=element('button',{className:'form-control combobox-toggle',attributes:{id:comboId,type:'button','data-bs-toggle':'combobox','data-bs-search':'true','data-bs-placeholder':'Válassz keresőkifejezést','aria-haspopup':'listbox','aria-expanded':'false','aria-controls':menuId,'data-csanadi-component':'publicCombobox','data-csanadi-plugin':'combobox'}},element('span',{className:'combobox-value',text:'Válassz keresőkifejezést'}));
+  const comboMenu=element('div',{className:'menu search-combo-menu56',attributes:{id:menuId,role:'listbox','aria-label':'Gyors keresőkifejezések'}},element('input',{className:'form-control',attributes:{type:'search','aria-label':'Keresőkifejezések szűrése',placeholder:'Szűrés…'}}),...quickOptions.map(value=>element('button',{className:'menu-item',text:value,attributes:{type:'button',role:'option','aria-selected':'false','data-bs-value':value}})));
+  combo.addEventListener('change.bs.combobox',event=>{if(destroyed||overlay.hidden||!quickOptions.includes(event.value))return;searchInput.value=event.value;activeCategory='all';visibleLimit=12;indexFailed=false;render();searchInput.focus({preventScroll:true});});
   const quickArea = element("div", {className:`${platform}-search-quick`},
     element("span",{className:`${platform}-search-quick-title`,text:data.searchQuickTitle}),
-    element("div",{className:`${platform}-search-quick-list`},...quickButtons));
+    element("div",{className:`${platform}-search-quick-list`},...quickButtons),element("div",{className:"search-quick-picker56"},element("label",{text:"Gyors keresőkifejezések",attributes:{for:comboId}}),combo,comboMenu));
   const searchDialog = element("section", { className: `${platform}-search-dialog`, attributes: {
     role: "dialog", "aria-modal": "true", "aria-label": data.searchTitle
   } }, element("div", { className: `${platform}-search-ambient`, attributes: { "aria-hidden": "true" } }),
@@ -98,6 +104,8 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     }
   }
   function render() {
+    if(destroyed||overlay.hidden)return;
+    searchResults.setAttribute("aria-busy","false");
     const query = String(searchInput.value || "").trim();
     const searching = Boolean(query);
     quickArea.hidden = searching;suggestions.hidden=true;suggestions.replaceChildren();
@@ -111,8 +119,9 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
         retry.addEventListener("click",()=>{indexFailed=false;render();searchInput.focus({preventScroll:true});});
         searchResults.replaceChildren(retry);return;
       }
+      searchResults.setAttribute("aria-busy","true");
       searchCount.textContent="Keresőindex betöltése…";
-      searchResults.replaceChildren(element("p",{text:"A teljes keresőindex betöltése…",attributes:{role:"status"}}));
+      searchResults.replaceChildren(element('div',{className:'search-loading55',attributes:{role:'status'}},element('span',{className:'spinner-border spinner-sm',attributes:{'aria-hidden':'true','data-csanadi-component':'publicSpinner'}}),element('span',{text:'A teljes keresőindex betöltése…'}),element('div',{className:'placeholder-glow',attributes:{'aria-hidden':'true'}},...Array.from({length:3},()=>element('span',{className:'placeholder d-block w-100 mb-2',attributes:{'data-csanadi-component':'publicPlaceholder'}})))));
       if(!indexPending){indexPending=true;prepareSearchIndex(config).then(()=>{indexPending=false;indexFailed=false;renderAfterLoad();},()=>{indexPending=false;indexFailed=true;renderAfterLoad();});}return;
     }
     if(searching&&!config.documentCenter&&!documentsPending&&!documentsFailed){documentsPending=true;ensureDocuments(config).then(()=>{documentsPending=false;documentsFailed=false;renderAfterLoad();},()=>{documentsPending=false;documentsFailed=true;renderAfterLoad();});}
@@ -169,6 +178,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
   function close(restoreFocus = true) {
     if (overlay.hidden) return;
     overlay.hidden = true;
+    searchResults.setAttribute("aria-busy","false");
     releaseIsolation();
     releaseIsolation = () => {};
     if (document.body) document.body.style.overflow = previousOverflow || "";
@@ -211,7 +221,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     if (event.key === "Escape") { event.preventDefault(); close(); return; }
     trapTab(event, [closeButton, searchInput,
       ...(!clearButton.hidden ? [clearButton] : []),
-      ...quickButtons,
+      ...(!quickArea.hidden?[...quickButtons,combo,...Array.from(comboMenu.querySelectorAll("input,button"))]:[]),
       ...Array.from(suggestions.querySelectorAll("button")),
       ...Array.from(categoryFilters.querySelectorAll("button")),
       ...Array.from(searchResults.querySelectorAll("a[href],button")),loadMore]);
@@ -222,5 +232,5 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     if(target?.startsWith('#/')&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();close(false);location.hash=target;}
     else close(false);
   });
-  overlay.dataset.adaptiveState='search';overlay.adaptiveSnapshot=()=>({query:searchInput.value,category:activeCategory,limit:visibleLimit,open:!overlay.hidden,start:searchInput.selectionStart,end:searchInput.selectionEnd});overlay.adaptiveRestore=(state)=>{if(destroyed)return;searchInput.value=state.query;activeCategory=state.category;visibleLimit=state.limit;if(state.open){open();try{searchInput.setSelectionRange(state.start,state.end);}catch{}}};return { overlay, close, destroy: () => {if(destroyed)return;destroyed=true;document.removeEventListener("keydown",shortcut);trigger.removeEventListener("click",toggle);close(false);} };
+  overlay.dataset.adaptiveState='search';overlay.adaptiveSnapshot=()=>({query:searchInput.value,category:activeCategory,limit:visibleLimit,open:!overlay.hidden,start:searchInput.selectionStart,end:searchInput.selectionEnd});overlay.adaptiveRestore=(state)=>{if(destroyed||!state||typeof state.query!=="string"||state.query.length>120||typeof state.category!=="string"||!Number.isSafeInteger(state.limit)||state.limit<1||typeof state.open!=="boolean")return;searchInput.value=state.query;activeCategory=state.category;visibleLimit=state.limit;if(state.open){open();try{searchInput.setSelectionRange(state.start,state.end);}catch{}}};return { overlay, close, destroy: () => {if(destroyed)return;destroyed=true;document.removeEventListener("keydown",shortcut);trigger.removeEventListener("click",toggle);close(false);} };
 }
