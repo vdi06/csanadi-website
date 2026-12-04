@@ -291,3 +291,6 @@ html[data-layout-family=mobile] .settings59-dialog{width:calc(100vw - 1rem);max-
 .settings59 :is(button,a,summary):focus-visible,.search59-disclosure summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .settings59-density>button{min-width:0;overflow-wrap:anywhere}.settings59-map a{min-height:44px;display:flex;align-items:center}.settings59-map details{min-width:0}.search59-disclosure summary{overflow-wrap:anywhere}.search59-disclosure[open]{margin-block-end:.35rem}
 @media(max-width:360px){.settings59-density{grid-template-columns:1fr}.settings59-density:has(> :nth-child(2):last-child){grid-template-columns:1fr}}
+
+/* K – kizárólag az új logóválasztó; a többi panel változatlan. */
+.settings59-logo{grid-template-columns:repeat(2,minmax(0,1fr))}.settings59-logo button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;min-height:44px}.settings59-logo img{width:64px;height:64px;object-fit:contain}.settings59-logo button:disabled{opacity:.65;cursor:not-allowed}@media(max-width:360px){.settings59-logo{grid-template-columns:1fr}}

@@ -1,9 +1,10 @@
+import {ASSET_REVISION} from "./release-check.js?v=5.9";
 // Közös, korlátozott UTF-8 szállítás a helyi adatokhoz.
 // A takarítás nem írhatja felül az eredeti betöltési hibát.
-function cancelBody(target){try{void Promise.resolve(target?.cancel?.()).catch(()=>{});}catch{/* Best effort. */}}
+export function cancelBody(target){try{void Promise.resolve(target?.cancel?.()).catch(()=>{});}catch{/* Best effort. */}}
 // A fetch-adapter vagy olvasó megszakítás után is függőben maradhat.
 // Minden várakozás saját, azonnal eltávolított figyelőt kap; késői hiba nem lesz kezeletlen.
-function awaitAbortable(operation,signal,onLate){
+export function awaitAbortable(operation,signal,onLate){
  return new Promise((resolve,reject)=>{
   let done=false;const finish=(fn,value)=>{if(done)return;done=true;signal.removeEventListener('abort',abort);fn(value);};
   const abort=()=>finish(reject,signal.reason??new DOMException('Aborted','AbortError'));
@@ -35,13 +36,19 @@ export async function fetchText(url,{timeout=8000,maxBytes=4000000,refresh=false
    text=await awaitAbortable(()=>response.text(),ctl.signal);ctl.signal.throwIfAborted();bytes=new TextEncoder().encode(text).length;if(bytes>maxBytes)throw Error('Túl nagy JSON vagy szöveg.');
   }
   ctl.signal.throwIfAborted();
-  return {text,bytes,elapsed:performance.now()-start};
+  return {text,bytes,elapsed:performance.now()-start,offlineDomain:response.headers?.get?.('x-csanadi-offline')==='domain'};
  }catch(error){cancelBody(reader??response?.body);throw error;}
  finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);try{reader?.releaseLock();}catch{/* Az eredeti eredmény vagy hiba megmarad. */}}
 }
 export async function fetchJSON(url,options={}){
- const {text,bytes,elapsed:fetchMs}=await fetchText(url,options),start=performance.now();
+ const {text,bytes,elapsed:fetchMs,offlineDomain}=await fetchText(url,options),start=performance.now();
  options.signal?.throwIfAborted();
  const data=JSON.parse(text,(key,value)=>{if(['__proto__','constructor','prototype'].includes(key))throw Error('Tiltott JSON-kulcs.');if(typeof value==='number'&&!Number.isFinite(value))throw Error('Nem véges JSON-szám.');return value;});
- const parseMs=performance.now()-start;return {data,bytes,fetchMs,parseMs,elapsed:fetchMs+parseMs};
+ const parseMs=performance.now()-start;return {data,bytes,fetchMs,parseMs,elapsed:fetchMs+parseMs,offlineDomain};
+}
+
+// A nyilvános indulási konfiguráció lekérése különbözik a no-store élő frissítéstől.
+export function fetchStartupConfig(url,{signal}={}){
+ const target=new URL(url,import.meta.url);target.search='';target.hash='';target.searchParams.set('v',ASSET_REVISION);target.searchParams.set('startup','1');
+ return fetchJSON(target,{cache:'reload',signal});
 }

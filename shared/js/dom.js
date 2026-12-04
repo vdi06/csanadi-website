@@ -1,3 +1,4 @@
+import { registerLogo } from "./logo-selection.js?v=5.9";
 import { responsiveMediaAttributes } from "./responsive-media.js?v=5.9";
 /** Kis DOM-építő: feliratok és útvonalak kizárólag JSON-adatokból érkeznek. */
 export function element(tag, { className = "", text, attributes = {} } = {}, ...children) {
@@ -32,14 +33,8 @@ export function element(tag, { className = "", text, attributes = {} } = {}, ...
   return node;
 }
 
-export function crest(config, className = "school-crest") {
-  return element("img", { className, attributes: {
-    src: className === "shell-crest" ? (config.site.headerCrest || config.site.crest) : config.site.crest,
-    alt: config.site.crestAlt,
-    width: 512,
-    height: 512,
-    decoding: "async"
-  } });
+export function crest(config, className = "school-crest",role=className === "shell-crest"?'header':'standard') {
+  return registerLogo(element("img", { className, attributes: {width:512,height:512,decoding:"async"} }),config,role);
 }
 
 /** Az intézménynév egyetlen JSON-mezőből adja a kapu és a fejlécek feliratait. */

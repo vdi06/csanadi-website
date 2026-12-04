@@ -19,6 +19,45 @@ def read_json(p):
   return out
  return json.loads(p.read_bytes(),object_pairs_hook=pairs,parse_constant=lambda k:(_ for _ in ()).throw(ValueError('Hibás JSON-szám')))
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+# Regenerate only the existing reviewed local core set, never discover CDN or new paths.
+CORE_PATTERN=re.compile(r'const CORE_DIGESTS=Object\.freeze\((\{[^\n]*?\})\);')
+REV_PATTERN=re.compile(r'const CORE_CACHE_REVISION="([0-9a-f]{20})";')
+CORE_PATH=re.compile(r'(?:shared|desktop|tablet|mobile)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.(?:js|css)\Z')
+def core_inventory(root):
+ sw=root/'sw.js';source=sw.read_text(encoding='utf-8');matches=list(CORE_PATTERN.finditer(source));revisions=list(REV_PATTERN.finditer(source))
+ require(len(matches)==len(revisions)==1,'Hiányzó vagy többszörös offline core-leltár')
+ def pairs(seq):
+  out={}
+  for k,v in seq:
+   require(k not in out,'Duplikált core-leltári útvonal: '+k);out[k]=v
+  return out
+ original=json.loads(matches[0][1],object_pairs_hook=pairs)
+ require(isinstance(original,dict) and {'index.html','json/bootstrap-components.json'}<=set(original),'Hiányos core-leltár')
+ actual={}
+ for name,digest in original.items():
+  require(name in ('index.html','json/bootstrap-components.json') or CORE_PATH.fullmatch(name),'Nem engedélyezett core útvonal: '+name)
+  require(isinstance(digest,str) and re.fullmatch(r'[0-9a-f]{64}',digest),'Hibás core-lenyomat: '+name)
+  path=root/name;require(path.is_file() and path.resolve().is_relative_to(root.resolve()) and not path.is_symlink() and path.stat().st_size<=1000000,'Hiányzó vagy túl nagy core fájl: '+name)
+  actual[name]=sha(path)
+ raw=json.dumps(actual,ensure_ascii=False,separators=(',',':'));revision=hashlib.sha256(raw.encode('utf-8')).hexdigest()[:20]
+ return sw,source,matches[0],revisions[0],original,actual,raw,revision
+
+def verify_core(root):
+ _,_,_,rev,original,actual,_,revision=core_inventory(root)
+ require(original==actual and rev[1]==revision,'Elavult vagy sérült offline core-leltár; a kiadás nem csomagolható')
+ return {'files':len(actual),'revision':revision}
+
+def regenerate_core(root):
+ sw,source,match,rev,original,actual,raw,revision=core_inventory(root)
+ edits=[(match.start(1),match.end(1),raw),(rev.start(1),rev.end(1),revision)]
+ for start,end,value in sorted(edits,reverse=True):source=source[:start]+value+source[end:]
+ sw.write_text(source,encoding='utf-8');return verify_core(root)
+
+def replace_release_tokens(data,old,new):
+ # A version token is a complete query value, not a prefix of 5.90 etc.
+ data=re.sub(rb'([?&]v=)'+re.escape(old)+rb"(?=$|[&#\s\"'<>\)])",lambda m:m.group(1)+new,data)
+ return re.sub(rb'("release"\s*:\s*)"'+re.escape(old)+rb'"',lambda m:m.group(1)+b'"'+new+b'"',data).replace(b'CONTENT_RELEASE = "'+old+b'"',b'CONTENT_RELEASE = "'+new+b'"')
+
 def safe_extract(z,root,limit):
  seen=set();total=0
  for i in z.infolist():
@@ -43,6 +82,7 @@ def main():
   with zipfile.ZipFile(a.base) as z:base_names=safe_extract(z,b,MAX_TOTAL)
   with zipfile.ZipFile(a.patch) as z:patch_names=safe_extract(z,p,MAX_PATCH)
   root=b/'weboldal' if (b/'weboldal/json/config.json').is_file() else b;prefix='weboldal/' if root!=b else ''
+  verify_core(root)
   cfg=read_json(root/'json/config.json');inventory=read_json(root/'tools/editor-inventory.json');manifest=read_json(p/'manifest.json');release=cfg['release']
   require(manifest.get('schema')=='csanadi-editor-overlay-1' and manifest.get('release')==release and inventory.get('release')==release,'Eltérő kiadás');require(manifest['baseFiles']==inventory['baseFiles'],'Eltérő alapkiadás-lenyomatok');
   for name,h in manifest['baseFiles'].items():require(name in CATALOGS|{'json/config.json','json/structure.json','shared/data/site.json'} and sha(root/name)==h,'Eltérő alapfájl: '+name)
@@ -62,11 +102,13 @@ def main():
    v=a.next_release;require(re.fullmatch(r'\d+\.\d+',v) and tuple(map(int,v.split('.')))>tuple(map(int,release.split('.'))),'Az új verziónak nagyobbnak kell lennie');old=release.encode();new=v.encode()
    for f in root.rglob('*'):
     if f.is_file() and f.suffix in ('.js','.css','.html','.json'):
-     x=f.read_bytes();y=x.replace(b'?v='+old,b'?v='+new).replace(b'&v='+old,b'&v='+new);y=re.sub(rb'("release"\s*:\s*)"'+re.escape(old)+rb'"',lambda m:m.group(1)+b'"'+new+b'"',y).replace(b'CONTENT_RELEASE = "'+old+b'"',b'CONTENT_RELEASE = "'+new+b'"')
+     x=f.read_bytes();y=replace_release_tokens(x,old,new)
      if f==root/'offline.html':y=y.replace(b'data-release="'+old+b'"',b'data-release="'+new+b'"').replace('Helyi tartalékoldal · '.encode()+old,'Helyi tartalékoldal · '.encode()+new)
      if f==root/'tools/index.html':y=re.sub(rb'(SZERKESZT\xc5\x90ESZK\xc3\x96Z \xc2\xb7 )\d+\.\d+',lambda m:m.group(1)+new,y)
      if y!=x:f.write_bytes(y)
   subprocess.run([sys.executable,str(root/'tools/editor_inventory.py'),str(root)],check=True,timeout=120)
+  if a.next_release:print('Offline core újragenerálva:',regenerate_core(root))
+  else:print('Offline core ellenőrizve:',verify_core(root))
   # The final ZIP is written to a sibling temporary file and atomically moved; no in-place extraction onto the project.
   fd,name=tempfile.mkstemp(prefix='csanadi-',suffix='.zip',dir=a.output.parent);os.close(fd);tmpout=P(name)
   try:

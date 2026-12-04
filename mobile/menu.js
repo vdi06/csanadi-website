@@ -1,6 +1,6 @@
 import {tabletPanorama} from "../tablet/components/navigation.js?v=5.9";
 import {visibleMenu,menuRouteState,markMenuRoute} from '../shared/js/data/hub-router.js?v=5.9';
-import { element } from "../shared/js/dom.js?v=5.9";
+import { element, crest as createCrest } from "../shared/js/dom.js?v=5.9";
 import { trapTab } from "../shared/js/focus.js?v=5.9";
 import { isolateModal } from "../shared/js/modal.js?v=5.9";
 import { menuPageHref } from "../shared/js/menu-data.js?v=5.9";
@@ -9,8 +9,7 @@ import { menuPageHref } from "../shared/js/menu-data.js?v=5.9";
 export function createMobileMenu(config, trigger, beforeOpen = () => {}, presentation = "mobile") {
   const data = visibleMenu(config);
   const tablet = presentation === "tablet";
-  const crest = element("img", { className:"mobile-compass-crest-image",
-    attributes: { src:tablet?(config.site.headerCrest||config.site.crest):config.site.crest, alt:config.site.crestAlt, width:512, height:512 } });
+  const crest = createCrest(config,"mobile-compass-crest-image",tablet?"header":"standard");
   const centerButton = element("button", { className:"mobile-compass-center",
     attributes: { type:"button", "aria-label":data.closeLabel, title:data.closeLabel } }, crest);
   const homeLink = element("a", { className:"mobile-compass-home", text:data.homeGlyph,

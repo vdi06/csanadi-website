@@ -1,6 +1,7 @@
 import {createGateState,gateTransition,portableFamily,resolveGateChoice,defaultMode} from "./state/gate-policy.js?v=5.9";
 import {trapTab} from "./focus.js?v=5.9";
 import {dataSaving,layoutNow,physicalDeviceFamily,updatePreference} from "./layout-controller.js?v=5.9";
+import {withLocalPersonalLock} from "./components/local-files.js?v=5.9";
 import { element, crest, schoolDisplayNames } from "./dom.js?v=5.9";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -51,7 +52,7 @@ export function mountGate(root, config, platform, enter) {
   const settings = config.gate;
   let state=createGateState(physicalDeviceFamily());
   const frames = [];
-  let destroyed = false;
+  let destroyed = false,choiceBusy=false;
   let opening = false;
   let entered = false;
   let animationFrame = 0;
@@ -144,17 +145,22 @@ export function mountGate(root, config, platform, enter) {
     const b=element('button',{className:'gate-choice-card',attributes:{type:'button','data-mode':mode,'data-recommended':String(recommended),'aria-label':`${label} – belépés${recommended?', ajánlott nézet':''}`} },
       deviceIcon(mode),element('span',{className:'gate-choice-label',text:label}),element('span',{className:'gate-choice-description',text:detail}),
       element('span',{className:'gate-choice-recommendation',text:recommended?'Ajánlott nézet':'',attributes:{'aria-hidden':'true'}}));
-    b.addEventListener('click',()=>{
-      if(destroyed||entered||state.phase!=='choice')return;
-      const viewport=window.visualViewport;
-      const width=Math.floor(viewport?.width??window.innerWidth),height=Math.floor(viewport?.height??window.innerHeight);
-      let result=resolveGateChoice(state.family,mode,width,height);
-      try{updatePreference({mode:result.mode});}
-      catch{
-        result={mode:defaultMode(state.family),reason:'error'};
+    b.addEventListener('click',async()=>{
+      if(destroyed||entered||state.phase!=='choice'||choiceBusy||!b.isConnected)return;
+      choiceBusy=true;choices.setAttribute('aria-busy','true');
+      const current=()=>!destroyed&&!entered&&state.phase==='choice'&&b.isConnected;
+      let width,height,result;
+      const commitChoice=()=>{
+        const viewport=window.visualViewport;
+        width=Math.floor(viewport?.width??window.innerWidth);height=Math.floor(viewport?.height??window.innerHeight);
+        result=resolveGateChoice(state.family,mode,width,height);
         try{updatePreference({mode:result.mode});}
-        catch{status.textContent='A nézet beállítása nem sikerült. Próbáld újra.';status.dataset.warning='true';return;}
-      }
+        catch{result={mode:defaultMode(state.family),reason:'error'};updatePreference({mode:result.mode});}
+      };
+      try{
+        if(typeof globalThis.navigator?.locks?.request==='function')await withLocalPersonalLock(commitChoice,{isCurrent:current});else commitChoice();
+      }catch{if(current()){status.textContent='A nézet beállítása nem sikerült. Próbáld újra.';status.dataset.warning='true';}return;}finally{choiceBusy=false;choices.removeAttribute('aria-busy');}
+      if(!current())return;
       const selected=gateTransition(state,{type:'SELECT',mode:result.mode});if(selected===state)return;
       const next=gateTransition(selected,{type:'CONFIRM'});if(next===selected)return;
       state=next;

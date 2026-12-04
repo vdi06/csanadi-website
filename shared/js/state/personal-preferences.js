@@ -28,6 +28,11 @@ export function setHistoryPreference(enabled,store=browserStore()){
  try{store.setItem(HISTORY_KEY,String(enabled));if(store.getItem(HISTORY_KEY)!==String(enabled))throw Error("Storage write not confirmed");historyPending.delete(store);return true;}
  catch{historyPending.set(store,{value:enabled,raw,observed});return false;}
 }
+/** Coordinated explicit history preference for callers that require the bulk lock. */
+export async function setHistoryPreferenceLocked(enabled,{store=browserStore(),nav=globalThis.navigator,isCurrent=()=>true}={}){
+ if(typeof enabled!=='boolean')throw Error('Érvénytelen előzménybeállítás.');
+ return withLocalPersonalLock(()=>setHistoryPreference(enabled,store),{nav,isCurrent});
+}
 // Missing preference uses the original default; malformed values fail closed.
 export const historyStorageEnabled=value=>value===null||value==='true';
 export const cleanName=v=>typeof v==='string'?v.replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,60).trimEnd():'';
@@ -68,10 +73,11 @@ const rolePages={visitor:['information-contact','news-latest','sports-results'],
 export function personalRecommendations(config,profile,excluded=[]){const allowed=allowedPages(config);const primary=ownString(rolePages,profile)?rolePages[profile]:rolePages.visitor;const neighbors=primary.flatMap(id=>config.pagePreview.catalog?.[id]?.contentMeta?.related||[]).filter(id=>typeof id==='string');return [...new Set([...primary,...neighbors,...(config.contentExpansion?.recommendations?.priorityOrder||[])])].filter(id=>allowed.has(id)&&!excluded.includes(id)).slice(0,3);}
 export function cleanIds(value,allowed,max){if(!Array.isArray(value)||value.length>max||new Set(value).size!==value.length||value.some(id=>!allowed.has(id)))throw Error('Érvénytelen oldalazonosítók.');return [...value];}
 
-export function patchPersonal(config,update){const p=getPersonal(config);update(p);return setPersonal(config,p);}
+// Legacy synchronous API. New UI writes must use patchPersonalLocked.
+export function patchPersonal(config,update){if(typeof update!=='function')throw Error('Érvénytelen személyes művelet.');const p=getPersonal(config);const result=update(p);if(result&&typeof result.then==='function'){void Promise.resolve(result).catch(()=>{});throw Error('A személyes módosítás csak szinkron művelet lehet.');}return setPersonal(config,p);}
 
 // Field-level operations run against the latest snapshot under the same lock as bulk deletion.
 export async function patchPersonalLocked(config,update,{store=browserStore(),nav=globalThis.navigator,isCurrent=()=>true}={}){
  if(typeof update!=='function')throw Error('Érvénytelen személyes művelet.');
- return withLocalPersonalLock(()=>{const p=getPersonal(config,store);update(p);return setPersonal(config,p,store);},{nav,isCurrent});
+ return withLocalPersonalLock(()=>{let original,observed=false;try{original=store.getItem(KEY);observed=true;}catch{}const p=getPersonal(config,store);const result=update(p);if(result&&typeof result.then==='function'){void Promise.resolve(result).catch(()=>{});throw Error('A zárolt személyes módosítás csak szinkron művelet lehet.');}if(!isCurrent())throw Error('A személyes művelet megszakadt.');if(observed&&store.getItem(KEY)!==original)throw Error('A személyes beállítások időközben változtak.');return setPersonal(config,p,store);},{nav,isCurrent});
 }

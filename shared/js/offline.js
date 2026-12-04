@@ -1,8 +1,8 @@
-import { element } from "./dom.js?v=5.9";
+import { element, crest } from "./dom.js?v=5.9";
 
 /** Vészhelyzeti, JSON-tól független nézet. Csak a minimális tartalékfeliratok
  * élnek itt: a normál iskolai tartalom továbbra is kizárólag JSON-alapú. */
-export function mountOffline(root, retry) {
+export function mountOffline(root, retry,config) {
   const retryButton = element("button", { className: "offline-retry",
     text: "Próbálkozás most", attributes: { type: "button" } });
   const status = element("p", { className: "offline-status",
@@ -18,10 +18,7 @@ export function mountOffline(root, retry) {
       "aria-labelledby": "offline-heading"
     } },
     element("div", { className: "offline-brand" },
-      element("img", { className: "offline-crest", attributes: {
-        src: "./shared/assets/media/logo/csanadi-crest-512.webp", alt: "Csanádi Sportiskola címere",
-        width: "96", height: "96"
-      } }),
+      config?.site?crest(config,"offline-crest"):element("img", { className: "offline-crest", attributes: {src: "./shared/assets/media/logo/csanadi-crest-512.webp", alt: "Csanádi Sportiskola címere",width: "96", height: "96"} }),
       element("span", { text: "CSANÁDI SPORTISKOLA" })),
     element("div", { className: "offline-signal", text: "KAPCSOLAT-ELLENŐRZÉS" }),
     heading,

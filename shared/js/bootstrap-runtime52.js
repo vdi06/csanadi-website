@@ -1,3 +1,4 @@
+import {awaitAbortable,cancelBody} from './data/json-transport.js?v=5.9';
 import {CONTENT_RELEASE} from './data/release-check.js?v=5.9';
 // Closed role vocabulary: JSON cannot set selectors, URLs, HTML, handlers or plugin options.
 const kinds=Object.freeze({badge:['badge','badge-subtle','theme-secondary'],accordionItem:['accordion-item'],button:['btn-outline','theme-secondary'],field:['form-control'],select:['form-control'],card:['card'],alert:['alert'],tooltip:[],spinner:['spinner-border','spinner-sm'],stack:['vstack'],horizontalStack:['hstack'],list:['list-group'],stepper:['stepper'],close:['btn-close'],iconLink:['icon-link'],check:['check'],nav:['nav'],grid:['row'],chip:['chip'],progress:['progress'],toast:['toast'],popover:[],dialog:['dialog'],drawer:['drawer'],menu:[],tab:['nav-link'],collapse:['collapse'],datepicker:[],range:['form-range'],combobox:[],toggler:[],scrollspy:[],carousel:['carousel'],navOverflow:['nav-overflow'],breadcrumb:['breadcrumb'],navbar:['navbar'],table:['table'],pagination:['pagination'],placeholder:['placeholder'],focusRing:['focus-ring'],hoverLift:['hover-lift'],stretchedLink:['stretched-link'],verticalRule:['vr'],truncate:['text-truncate'],hidden:['visually-hidden'],gutters:['g-3'],submenu:['submenu']});
@@ -41,8 +42,17 @@ export function mountComponentRegistry(root,config,{bootstrap=null,Observer=glob
  scan(root);const observer=typeof Observer==='function'?new Observer(records=>{if(stopped)return;for(const record of records){if(record.type==="attributes")scan(record.target);for(const node of record.addedNodes||[])scan(node);}sweep();}):null;observer?.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:["data-csanadi-component","data-csanadi-plugin","data-bs-target","data-csanadi-popover","data-bs-attribute","data-bs-value"]});
  return {scan,sweep,destroy(){if(stopped)return;stopped=true;observer?.disconnect();for(const [el,rec] of nodes)dispose(el,rec);},get size(){return nodes.size;}};
 }
-export async function startComponentRegistry(root,{fetcher=globalThis.fetch,loadBootstrap=()=>import('csanadi-bootstrap'),Observer=globalThis.MutationObserver}={}){
- const response=await fetcher(new URL('../../json/bootstrap-components.json?v='+CONTENT_RELEASE,import.meta.url),{credentials:'same-origin',cache:'no-cache'});if(!response.ok)throw Error('Komponenskonfiguráció nem elérhető.');const config=await response.json();validateComponentConfig(config);
- let bootstrap=null;try{bootstrap=await loadBootstrap();}catch{/* No local Bootstrap copy; native controls remain functional. */}
- return mountComponentRegistry(root,config,{bootstrap,Observer});
+export async function startComponentRegistry(root,{fetcher=globalThis.fetch,loadBootstrap=()=>import('csanadi-bootstrap'),Observer=globalThis.MutationObserver,signal,timeout=8000}={}){
+ if(!Number.isFinite(timeout)||timeout<=0||timeout>60000)throw Error('Érvénytelen komponensbetöltési időkorlát.');
+ const controller=new AbortController(),abort=()=>controller.abort(signal?.reason);
+ if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});
+ const timer=setTimeout(()=>controller.abort(),timeout),wait=(operation,onLate)=>awaitAbortable(operation,controller.signal,onLate);
+ let response;
+ try{
+  response=await wait(()=>fetcher(new URL('../../json/bootstrap-components.json?v='+CONTENT_RELEASE,import.meta.url),{credentials:'same-origin',cache:'no-cache',signal:controller.signal}),late=>cancelBody(late?.body));
+  if(!response.ok)throw Error('Komponenskonfiguráció nem elérhető.');const config=await wait(()=>response.json());validateComponentConfig(config);
+  let bootstrap=null;try{bootstrap=await wait(()=>loadBootstrap());}catch(error){controller.signal.throwIfAborted();/* No local Bootstrap copy; native controls remain functional. */}
+  controller.signal.throwIfAborted();return mountComponentRegistry(root,config,{bootstrap,Observer});
+ }catch(error){cancelBody(response?.body);throw error;}
+ finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
 }

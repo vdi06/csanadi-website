@@ -13,7 +13,7 @@ export function createMediaEditor(scope,config,onUpdate){
   toolbar.append(open,el("a",{text:"Teljes média- és dokumentumkezelő",attributes:{href:"./tools/"}}),el("p",{text:config.mediaCenter.editorNotice}));scope.append(toolbar);
   const dialog=el("dialog",{className:"media-editor-dialog",attributes:{"aria-labelledby":"media-editor-heading"}});
   const heading=el("h2",{text:"Médiatár szerkesztői ellenőrzése",attributes:{id:"media-editor-heading"}});
-  const itemSelect=el("select",{attributes:{"aria-label":"Szerkesztendő kép"}});
+  const itemSelect=el("select",{className:"form-control",attributes:{"aria-label":"Szerkesztendő kép"}});
   for(const item of draft.mediaCenter.items)itemSelect.append(el("option",{text:`${item.id} – ${item.title}`,attributes:{value:item.id}}));
   const preview=el("img",{className:"media-editor-preview",attributes:{alt:"Kép előnézete"}});
   const status=el("p",{className:"media-editor-status",attributes:{role:"status","aria-live":"polite"}});
@@ -21,7 +21,7 @@ export function createMediaEditor(scope,config,onUpdate){
   const form=el("form",{className:"media-editor-form"});
   const textFields=[['title','Kép címe','text'],['alt','Alternatív szöveg','text'],['caption','Képleírás','textarea']];
   for(const [field,label,kind] of textFields){
-    const input=el(kind==='textarea'?'textarea':'input',{attributes:kind==='textarea'?{rows:3,maxlength:350,required:""}:{type:"text",maxlength:350,required:""}});
+    const input=el(kind==='textarea'?'textarea':'input',{className:"form-control",attributes:kind==='textarea'?{rows:3,maxlength:350,required:""}:{type:"text",maxlength:350,required:""}});
     fields[field]=input;form.append(el("label",{},el("span",{text:label}),input));
   }
   const dropdowns=[
@@ -30,7 +30,7 @@ export function createMediaEditor(scope,config,onUpdate){
     ['href','Kapcsolódó oldal',draft.menu.items.flatMap(x=>x.children).map(x=>({id:`#/oldal/${x.id}`,label:x.label}))]
   ];
   for(const [field,label,options] of dropdowns){
-    const input=el("select",{attributes:{"aria-label":label}});
+    const input=el("select",{className:"form-control",attributes:{"aria-label":label}});
     for(const item of options)input.append(el("option",{text:item.label,attributes:{value:item.id}}));
     fields[field]=input;form.append(el("label",{},el("span",{text:label}),input));
   }
@@ -38,10 +38,12 @@ export function createMediaEditor(scope,config,onUpdate){
   const exportButton=el("button",{text:"Ellenőrzött médiakatalógus letöltése",attributes:{type:"button"}});
   const dismiss=el("button",{text:"Bezárás",attributes:{type:"button"}});
   form.append(save);
+  const live=node=>!destroyed&&scope.isConnected&&scope.contains(dialog)&&dialog.open&&dialog.contains(node)&&node.isConnected&&!node.closest("[hidden],[inert]");
+  let selected;
   const getItem=()=>draft.mediaCenter.items.find(i=>i.id===itemSelect.value);
   function load(){
     if(destroyed)return;
-    const item=getItem();if(!item)return;
+    const item=getItem();if(!item)return;selected=item.id;
     preview.src=item.responsive['400'];preview.alt=item.alt;
     for(const key of ['title','alt','caption','category','href'])fields[key].value=item[key];
     for(const key of ['sport','schoolYear','event'])fields[key].value=item.album[key];
@@ -54,18 +56,18 @@ export function createMediaEditor(scope,config,onUpdate){
     for(const key of ['title','alt','caption','category','href'])item[key]=fields[key].value.trim();
     for(const key of ['sport','schoolYear','event'])item.album[key]=fields[key].value;
     checkedMediaCenter(candidate);const before=draft;draft=candidate;try{onUpdate?.();}catch(error){draft=before;throw error;}
-    itemSelect.selectedOptions[0].textContent=`${item.id} – ${item.title}`;
+    const option=[...itemSelect.children].find(o=>o.getAttribute("value")===item.id);if(option)option.textContent=`${item.id} – ${item.title}`;
     status.textContent='Sikeresen ellenőrizve. Az exportálás külön művelet, feltöltés nem történt.';
   }
-  itemSelect.addEventListener('change',load);
-  form.addEventListener('submit',ev=>{ev.preventDefault();if(destroyed)return;try{apply();}catch(e){status.textContent=`Hibás adat: ${e.message}`;}});
+  itemSelect.addEventListener('change',()=>{if(!live(itemSelect)||!getItem()){itemSelect.value=selected??'';return;}load();});
+  form.addEventListener('submit',ev=>{ev.preventDefault();if(!live(form))return;try{apply();}catch(e){status.textContent=`Hibás adat: ${e.message}`;}});
   exportButton.addEventListener('click',()=>{
-    if(destroyed)return;
-    try{apply();downloadLocal('catalog.json',JSON.stringify({release:config.release,id:'media',schema:'domain-1',data:packMediaCatalog(draft.mediaCenter)},null,2)+'\n');
+    if(!live(exportButton))return;
+    try{apply();if(!live(exportButton))return;downloadLocal('catalog.json',JSON.stringify({release:config.release,id:'media',schema:'domain-1',data:packMediaCatalog(draft.mediaCenter)},null,2)+'\n');
     status.textContent='Médiakatalógus létrehozva (shared/data/media/catalog.json). Ellenőrzés, képi variánsépítés és kézi telepítés szükséges.';}catch(e){status.textContent=`Exportálási hiba: ${e.message}`;}
   });
-  dismiss.addEventListener('click',()=>dialog.close());
-  open.addEventListener('click',()=>{if(destroyed)return;load();dialog.showModal();});
+  dismiss.addEventListener('click',()=>{if(live(dismiss))dialog.close();});
+  open.addEventListener('click',()=>{if(destroyed||dialog.open||!open.isConnected||!scope.contains(open)||open.closest('[hidden],[inert]')||!scope.contains(dialog))return;load();dialog.showModal();});
   dialog.append(heading,el('p',{text:'A fájlok és képek csak ellenőrizhetők, a képfeltöltés nem automatikus. A szerkesztés a kiadott ZIP-et nem módosítja.'}),
     el('label',{},el('span',{text:'Kép kiválasztása'}),itemSelect),preview,form,status,
     el('div',{className:'media-editor-actions'},exportButton,dismiss));

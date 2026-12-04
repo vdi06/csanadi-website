@@ -1,17 +1,17 @@
-import {validatePalette,applyRootAppearance} from "./appearance.js?v=5.9";
+import {applyRootAppearance} from "./appearance.js?v=5.9";
 import {refreshIntervals,stageRefresh} from "./data/live-refresh30.js?v=5.9";
 import {resolveRoute,sportDetailRoute} from "./data/app-route.js?v=5.9";
 import {mountNotFound} from "./components/not-found.js?v=5.9";
-import {attachStructure,resolveHub} from "./data/hub-router.js?v=5.9";
+import {resolveHub} from "./data/hub-router.js?v=5.9";
 import {mountHubNavigation} from "./components/hub-navigation.js?v=5.9";
 import {mountCenteredCollections} from "./components/center-collections.js?v=5.9";
 import {mountChoiceControls} from "./components/choice-controls.js?v=5.9";
 import {mountWayfinding} from "./components/wayfinding.js?v=5.9";
-import {fetchJSON} from "./data/json-transport.js?v=5.9";
+import {awaitAbortable} from "./data/json-transport.js?v=5.9";
 import {mountViewportAdaptation} from "./components/viewport-adaptation.js?v=5.9";
-import {hydrateStartupDomains,ensureDocuments} from "./data/domain-loader.js?v=5.9";
+import {ensureDocuments,loadFullStartupConfig,loadInitialStartupConfig} from "./data/domain-loader.js?v=5.9";
 import {ensurePage} from "./data/page-loader.js?v=5.9";
-import {installHealth,recordConfig} from "./layout-health.js?v=5.9";
+import {installHealth} from "./layout-health.js?v=5.9";
 installHealth();
 import { trackLiveState, resetSwitchState, switchBlocked, captureState, restoreState, noteDeferred } from "./layout-state.js?v=5.9";
 import { configureLegacyMedia } from "./layout-controller.js?v=5.9";
@@ -19,11 +19,12 @@ import { configureResponsiveMedia } from "./responsive-media.js?v=5.9";
 import { initLayout, layoutNow } from "./layout-controller.js?v=5.9";
 import { loadActivity } from "./page-activities.js?v=5.9";
 /** Egyetlen HTML, közvetlen kezdőlap és valódi menüvégpont-útvonalak. */
-import { validateMenu, getMenuPage } from "./menu-data.js?v=5.9";
+import { getMenuPage } from "./menu-data.js?v=5.9";
 import { featuredSportSuccesses, archivedSportSuccesses } from "./successes-data.js?v=5.9";
 import { eventById } from "./calendar-data.js?v=5.9";
+import { bindLogoUpdates } from "./logo-selection.js?v=5.9";
 import { mountOffline } from "./offline.js?v=5.9";
-import {ASSET_REVISION, validateContentRelease, normalizeReleaseUrl} from "./data/release-check.js?v=5.9";
+import {ASSET_REVISION, normalizeReleaseUrl} from "./data/release-check.js?v=5.9";
 // A régi verzióparamétert már induláskor egységesítjük, offline állapotban is.
 if (window.location?.href && window.history?.replaceState) {
   const current = new URL(window.location.href);
@@ -37,9 +38,10 @@ const wantedRenderer = () => layoutNow().family;
 const settingsUrl = new URL("../data/site.json", import.meta.url); // Legacy relative base for activity files
 const canonicalSettingsUrl = new URL("../../json/config.json", import.meta.url);
 let config;
+bindLogoUpdates(()=>config);
 let fullConfigPromise=null;
 import {gateRoutePolicy} from "./state/gate-policy.js?v=5.9";
-import {physicalDeviceFamily,updatePreference} from "./layout-controller.js?v=5.9";
+import {physicalDeviceFamily,updatePreference,updatePreferenceLocked} from "./layout-controller.js?v=5.9";
 let visualGateActive=false,gateConfirmed=false,pendingGateTarget=null;
 const gateHash=()=>!location.hash||location.hash==="#/"||location.hash==="#/kapu";
 let destroyCurrent = () => {};
@@ -223,9 +225,9 @@ async function renderActual(structural=false) {
   stylesheet.href = `./${platform === "tablet" ? "mobile" : platform}/styles.css?v=${encodeURIComponent(ASSET_REVISION)}`;
   stylesheet.dataset.platformStyle = platform;
   stylesheet.media="not all";
-  let cssTimeout;
+  let cssTimeout;const resourceController=new AbortController();
   const loaded = new Promise((resolve, reject) => {
-    cssTimeout = setTimeout(() => reject(new Error("A platformstílus betöltése túllépte az időkorlátot.")), 8000);
+    cssTimeout = setTimeout(() => {const error=new Error("A platform erőforrásainak betöltése túllépte az időkorlátot.");resourceController.abort(error);reject(error);}, 8000);
     stylesheet.addEventListener("load", resolve, { once: true });
     stylesheet.addEventListener("error", () => reject(new Error("A platformstílus nem tölthető be.")), { once: true });
   });
@@ -234,10 +236,10 @@ async function renderActual(structural=false) {
   try {
     // A CSS-betöltés hibáját azonnal figyeljük: egy gyors hálózati elutasítás
     // ne okozzon külön kezeletlen Promise-rejectiont a JS-import ideje alatt.
-    const [module] = await Promise.all([
+    const [module] = await awaitAbortable(()=>Promise.all([
       import(`../../${platform}/app.js?v=${encodeURIComponent(ASSET_REVISION)}`),
       loaded
-    ]);
+    ]),resourceController.signal);
     rendererLoaded=true;
     if (isStale()) { stylesheet.remove(); return; }
     if(structural && switchBlocked(root,selectedRoute)){stylesheet.remove();noteDeferred(switchBlocked(root,selectedRoute));return;}
@@ -258,7 +260,7 @@ async function renderActual(structural=false) {
     if(!rendererLoaded&&!isStale()&&platform!==physicalDeviceFamily()){
       const own=physicalDeviceFamily();const name={desktop:'Számítógép',tablet:'Tablet',mobile:'Telefon'}[own];
       window.alert(`A kiválasztott nézet nem tölthető be. ${name} nézet lesz használva.`);
-      updatePreference({mode:own});return render(structural);
+      if(typeof globalThis.navigator?.locks?.request==='function')await updatePreferenceLocked({mode:own},{isCurrent:()=>!isStale()});else updatePreference({mode:own});return render(structural);
     }
     if (initialized && version === serial && activeModule) {
       platformRetryFailures++;
@@ -274,11 +276,10 @@ async function ensureFullConfig(){
   if(!config?.gateOnly)return;
   if(!fullConfigPromise)fullConfigPromise=(async()=>{
     const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),8000);
-    try{const u=new URL(canonicalSettingsUrl);u.searchParams.set('check',String(Date.now()));
-      const {data:parsed,bytes,fetchMs,parseMs}=await fetchJSON(u,{cache:'no-store',signal:controller.signal});recordConfig(bytes,fetchMs,parseMs);validateContentRelease(parsed);const next=await attachStructure(await hydrateStartupDomains(parsed));
-      validateContentRelease(next);
-      if(next.release!==config.release||next.schemaVersion!==config.schemaVersion||next.gateOnly)throw Error('Eltérő tartalmi kiadás.');
-      validatePalette(next);await ensurePage(next,"information-timetable");validateMenu(next,{deferDocuments:true});Object.defineProperty(next,'__staticContent',{value:true});config=next;configureResponsiveMedia(config.adaptiveLayout?.responsiveMedia);
+    try{
+      const gate=config;const next=await loadFullStartupConfig(gate,canonicalSettingsUrl,{signal:controller.signal});
+      controller.signal.throwIfAborted();if(config!==gate)throw Error('Elavult tartalmi konfiguráció.');
+      config=next;configureResponsiveMedia(config.adaptiveLayout?.responsiveMedia);
     }finally{clearTimeout(timer);}
   })().finally(()=>{fullConfigPromise=null;});
   return fullConfigPromise;
@@ -306,7 +307,7 @@ function showOffline(error) {
     document.documentElement.dataset.platform = "offline";
     document.documentElement.dataset.route = "offline";
     document.title = "Csanádi – Átmeneti offline nézet";
-    offlineView = mountOffline(root, () => { clearRetry(); void loadConfig(); });
+    offlineView = mountOffline(root, () => { clearRetry(); void loadConfig(); },config);
   }
   offlineView.setChecking(false);
   offlineView.setReason(error);
@@ -328,19 +329,12 @@ async function loadConfig() {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
   try {
-    const freshSettings = new URL(gateHash()?"gate-config.json":canonicalSettingsUrl,settingsUrl);
-    freshSettings.searchParams.set("check", String(Date.now()));
-    
-    const {data:parsed,bytes,fetchMs,parseMs}=await fetchJSON(freshSettings,{cache:"no-store",signal:controller.signal});recordConfig(bytes,fetchMs,parseMs);validateContentRelease(parsed);const nextConfig=await attachStructure(await hydrateStartupDomains(parsed));
-    if (nextConfig?.schemaVersion !== "2.30" || !nextConfig.routes?.home ||
-      nextConfig.routes.gate !== "#/" || nextConfig.gate?.frames !== 30) {
-      throw new Error("A honlap JSON-beállításai hibásak.");
-    }
-    if(nextConfig.gateOnly===true){if(!nextConfig.site?.fullName||!nextConfig.site?.crest||!nextConfig.adaptiveLayout||!nextConfig.theme)throw Error("Hiányos kapukonfiguráció.");}else {await ensurePage(nextConfig,"information-timetable");validateMenu(nextConfig,{deferDocuments:true});}
-    validateContentRelease(nextConfig);
-    // A betöltött kiadás nem írható vissza szerverre; a kereső gyorsítótárát
-    // csak teljes, validált új JSON-betöltéskor szabad cserélni.
-    Object.defineProperty(nextConfig, "__staticContent", { value:true });
+    const gateOnly=gateHash();
+    const freshSettings = new URL(gateOnly?"gate-config.json":canonicalSettingsUrl,settingsUrl);
+    const nextConfig=await loadInitialStartupConfig(freshSettings,{signal:controller.signal,gateOnly});
+    controller.signal.throwIfAborted();
+    // The configuration budget ends before platform mounting (separate budget).
+    clearTimeout(timeout);
     config = nextConfig;
     configureResponsiveMedia(config.adaptiveLayout?.responsiveMedia);
     initLayout(config, () => {
@@ -348,7 +342,6 @@ async function loadConfig() {
       else if(initialized && wantedRenderer()!==activePlatform)requestStructural();
     });
     document.title = config.site.fullName;
-    validatePalette(config);
     applyRootAppearance(config);
     // A kapu külön kezdőútvonalon jelenik meg; a közvetlen oldalhivatkozások nem sérülnek.
     document.documentElement.style.setProperty("--home-reveal-duration", `${config.gate.homeRevealMs}ms`);

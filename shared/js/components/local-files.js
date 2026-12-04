@@ -28,8 +28,10 @@ export async function withLocalPersonalLock(operation,{nav=globalThis.navigator,
 export async function setLocalListMembership(key,id,include,allowed,max,{store=browserStore(),nav=globalThis.navigator,isCurrent=()=>true}={}){
  if(typeof id!=='string'||!allowed.has(id)||typeof include!=='boolean'||!Number.isSafeInteger(max)||max<1)throw Error('Érvénytelen személyes listaelem.');
  return withLocalPersonalLock(()=>{
-  const values=readLocalList(key,allowed,max,store);const next=include?(values.includes(id)?values:[...values,id]):values.filter(value=>value!==id);
+  if(!allowed.has(id))throw Error('A személyes listaelem már nem elérhető.');let original,observed=false;try{original=store.getItem(key);observed=true;}catch{}const values=readLocalList(key,allowed,max,store);const next=include?(values.includes(id)?values:[...values,id]):values.filter(value=>value!==id);
   if(next.length>max)throw Error('A személyes lista megtelt.');
+  if(!isCurrent())throw Error('A személyes művelet megszakadt.');
+  if(observed&&store.getItem(key)!==original)throw Error('A személyes lista időközben változott.');
   return {values:next,stored:saveLocalList(key,next,store)};
  },{nav,isCurrent});
 }

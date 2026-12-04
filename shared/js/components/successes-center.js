@@ -16,7 +16,7 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
   const items = archive ? orderedSportSuccesses(config) : featuredSportSuccesses(config);
   const ui = data.archiveUi;
   let destroyed=false;
-  const live=node=>!destroyed&&node.isConnected&&!node.disabled;
+  const live=node=>!destroyed&&(section.contains(node)||overlay.contains(node))&&node.isConnected&&!node.disabled&&!node.closest('[hidden],[inert],dialog:not([open]),details:not([open])');
   let archiveState = archive ? readArchiveState() : null;
   let visibleIds = [];
   const baseRoute = archive ? "#/oldal/sports-results" : config.routes.home;
@@ -35,7 +35,7 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
   const photoFallback = element("div", { className: `${platform}-successes-detail-fallback` },
         photoFallbackSport);
   photoFallback.hidden = true;
-  photo.addEventListener("error", () => { photo.hidden = true; photoFallback.hidden = false; });
+  photo.addEventListener("error", () => { if(!live(photo)||overlay.hidden)return;photo.hidden = true; photoFallback.hidden = false; });
   const link = element("a", { className: `${platform}-successes-detail-link`, text: data.linkLabel });
   const previousDetail = element("button", { className:`${platform}-archive-detail-button`, text:ui.previousDetail,
     attributes:{ type:"button", "aria-label":ui.previousDetail } });
@@ -104,13 +104,13 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
   let searchInput, sportSelect, yearSelect, yearField, orderSelect, sizeSelect, countLabel;
   if (archive) {
     const options = archiveView(config,archiveState).options;
-    searchInput = element("input", { className:`${platform}-archive-search`, attributes:{
+    searchInput = element("input", { className:`${platform}-archive-search form-control`, attributes:{
       type:"search", "aria-label":ui.searchLabel, placeholder:ui.searchPlaceholder, maxlength:120
     } });
     searchInput.value = archiveState.query;
     function selector(className,label,values) {
       return element("label", { className }, element("span", { text:label }),
-        element("select", {}, ...values.map(([value,title]) =>
+        element("select", {className:"form-control"}, ...values.map(([value,title]) =>
           element("option", { text:title, attributes:{ value } }))));
     }
     const sportField = selector(`${platform}-archive-field`,ui.sportLabel,
@@ -135,19 +135,19 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
       element("label", { className:`${platform}-archive-search-label` },
         element("span", { text:ui.searchLabel }),searchInput),
       toggle,fields,element("div", { className:`${platform}-archive-status` },countLabel,clear));
-    const csv=element('button',{className:'adaptive-control',text:'Szűrt lista – CSV',attributes:{type:'button'}}),json=element('button',{className:'adaptive-control',text:'Szűrt lista – JSON',attributes:{type:'button'}});csv.addEventListener('click',()=>live(csv)&&downloadLocal('csanadi-sportsikerek.csv',archiveCSV(archiveView(config,archiveState)),'text/csv;charset=utf-8'));json.addEventListener('click',()=>live(json)&&downloadLocal('csanadi-sportsikerek.json',JSON.stringify({scope:'helyi nyilvántartás, státusszal',items:archiveExport(archiveView(config,archiveState))},null,2)));toolbar.append(element('div',{className:'utility-actions'},csv,json));
+    const csv=element('button',{className:'adaptive-control',text:'Szűrt lista – CSV',attributes:{type:'button'}}),json=element('button',{className:'adaptive-control',text:'Szűrt lista – JSON',attributes:{type:'button'}});csv.addEventListener('click',()=>live(csv)&&toolbar.contains(csv)&&overlay.hidden&&downloadLocal('csanadi-sportsikerek.csv',archiveCSV(archiveView(config,archiveState)),'text/csv;charset=utf-8'));json.addEventListener('click',()=>live(json)&&toolbar.contains(json)&&overlay.hidden&&downloadLocal('csanadi-sportsikerek.json',JSON.stringify({scope:'helyi nyilvántartás, státusszal',items:archiveExport(archiveView(config,archiveState))},null,2)));toolbar.append(element('div',{className:'utility-actions'},csv,json));
     paginator = element("nav", { className:`${platform}-archive-pagination`, attributes:{ "aria-label":ui.pageLabel } });
-    const update = (patch) => {
-      if(destroyed||!toolbar.isConnected)return;
+    const update = (control,patch) => {
+      if(!live(control)||!toolbar.contains(control)||!overlay.hidden)return;
       archiveState = saveArchiveState({ ...archiveState,...patch,page:1 });
       renderArchive();
     };
-    searchInput.addEventListener("input", () => update({ query:searchInput.value }));
-    sizeSelect.addEventListener("change",()=>update({size:Number(sizeSelect.value)}));
-    sportSelect.addEventListener("change", () => update({ sport:sportSelect.value }));
-    yearSelect.addEventListener("change", () => update({ year:yearSelect.value }));
-    orderSelect.addEventListener("change", () => update({ order:orderSelect.value }));
-    clear.addEventListener("click", () => update({ query:"",sport:"",year:"",order:"newest" }));
+    searchInput.addEventListener("input", () => update(searchInput, { query:searchInput.value }));
+    sizeSelect.addEventListener("change",()=>update(sizeSelect, {size:Number(sizeSelect.value)}));
+    sportSelect.addEventListener("change", () => update(sportSelect, { sport:sportSelect.value }));
+    yearSelect.addEventListener("change", () => update(yearSelect, { year:yearSelect.value }));
+    orderSelect.addEventListener("change", () => update(orderSelect, { order:orderSelect.value }));
+    clear.addEventListener("click", () => update(clear, { query:"",sport:"",year:"",order:"newest" }));
   }
   const section = element("section", { className: archive ? `${platform}-successes-section is-archive` : `${platform}-successes-section`, attributes: {
     "aria-label": archive ? data.archiveTitle : data.ariaLabel
@@ -161,7 +161,7 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
     ...(archive ? [toolbar] : []),grid,...(archive ? [paginator] : [])));
 
   let tableExplorer=null;
-  if(archive){const tableDetails=element("details",{className:"data-table30-wrapper"},element("summary",{text:"Szűrt eredmények – összehasonlítható adattábla"}));section.append(tableDetails);const ensureTable=()=>{if(tableExplorer)return tableExplorer;tableExplorer=createDataTable({title:"Sporteredmények",rows:archiveExport(archiveView(config,archiveState)),columns:[{key:"id",label:"Azonosító",type:"text"},{key:"date",label:"Dátum",type:"date"},{key:"name",label:"Név",type:"text"},{key:"sport",label:"Sportág",type:"text"},{key:"result",label:"Eredmény",type:"text"},{key:"competition",label:"Verseny",type:"text"},{key:"verified",label:"Ellenőrzött",type:"boolean"}],onOpen:(row,trigger)=>{const index=indices.get(row.id)??-1;if(index>=0&&!destroyed&&tableDetails.isConnected&&trigger?.isConnected){visibleIds=archiveView(config,archiveState).items.map(x=>x.id);open(index);origin=trigger;}}});tableDetails.append(tableExplorer.root);return tableExplorer;};tableDetails.addEventListener("toggle",()=>{if(!destroyed&&tableDetails.isConnected&&tableDetails.open)ensureTable();});registerAdaptiveState(tableDetails,"sport-results-table",{snapshot:()=>({open:tableDetails.open,table:tableExplorer?.snapshot()}),restore:saved=>{if(destroyed||!saved)return;tableDetails.open=!!saved.open;if(saved.table||saved.open){const widget=ensureTable();if(saved.table)widget.restore(saved.table);}}});}
+  if(archive){const tableDetails=element("details",{className:"data-table30-wrapper"},element("summary",{text:"Szűrt eredmények – összehasonlítható adattábla"}));section.append(tableDetails);const ensureTable=()=>{if(tableExplorer)return tableExplorer;tableExplorer=createDataTable({title:"Sporteredmények",rows:archiveExport(archiveView(config,archiveState)),columns:[{key:"id",label:"Azonosító",type:"text"},{key:"date",label:"Dátum",type:"date"},{key:"name",label:"Név",type:"text"},{key:"sport",label:"Sportág",type:"text"},{key:"result",label:"Eredmény",type:"text"},{key:"competition",label:"Verseny",type:"text"},{key:"verified",label:"Ellenőrzött",type:"boolean"}],onOpen:(row,trigger)=>{const index=indices.get(row.id)??-1;if(index>=0&&tableDetails.open&&overlay.hidden&&live(trigger)&&tableDetails.contains(trigger)){visibleIds=archiveView(config,archiveState).items.map(x=>x.id);open(index);origin=trigger;}}});tableDetails.append(tableExplorer.root);return tableExplorer;};tableDetails.addEventListener("toggle",()=>{if(!destroyed&&tableDetails.isConnected&&tableDetails.open)ensureTable();});registerAdaptiveState(tableDetails,"sport-results-table",{snapshot:()=>({open:tableDetails.open,table:tableExplorer?.snapshot()}),restore:saved=>{if(destroyed||!saved)return;tableDetails.open=!!saved.open;if(saved.table||saved.open){const widget=ensureTable();if(saved.table)widget.restore(saved.table);}}});}
   function renderArchive() {
     if (!archive||destroyed) return;
     const view = archiveView(config,archiveState);
@@ -216,16 +216,16 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
     paginator.replaceChildren(pageList,
       element("span", { className:`${platform}-archive-range`, text:view.total
         ? `${view.start+1}–${view.start+view.visible.length} / ${view.total}` : `0 / 0` }));
-    const jump=element("input",{attributes:{type:"number",min:1,max:view.pageCount,value:view.state.page,"aria-label":"Ugrás a találatok oldalára"}});
+    const jump=element("input",{className:"form-control",attributes:{type:"number",min:1,max:view.pageCount,value:view.state.page,"aria-label":"Ugrás a találatok oldalára"}});
     const jumpButton=element("button",{className:`${platform}-archive-page`,text:"Ugrás",attributes:{type:"button"}});
-    const go=()=>{if(!live(jump)||!paginator.contains(jump))return;const p=Number(jump.value);if(Number.isInteger(p)&&p>=1&&p<=view.pageCount)changePage(p);};
-    jumpButton.addEventListener("click",go);jump.addEventListener("keydown",e=>{if(e.key==="Enter")go();});
+    const go=control=>{if(!live(control)||!paginator.contains(control)||!live(jump)||!paginator.contains(jump)||!overlay.hidden)return;const p=Number(jump.value);if(Number.isInteger(p)&&p>=1&&p<=view.pageCount)changePage(p);};
+    jumpButton.addEventListener("click",()=>go(jumpButton));jump.addEventListener("keydown",e=>{if(e.key==="Enter")go(jump);});
     if(view.pageCount>5)paginator.append(jump,jumpButton);
-    if(view.state.page===1&&view.state.size<48&&view.total>view.state.size){const more=element("button",{className:"adaptive-control",text:"További találatok megjelenítése",attributes:{type:"button"}});more.addEventListener("click",()=>{if(!live(more)||!paginator.contains(more))return;archiveState=saveArchiveState({...archiveState,size:view.state.size*2});renderArchive();paginator.querySelector("button:last-of-type")?.focus({preventScroll:true});});paginator.append(more);}
+    if(view.state.page===1&&view.state.size<48&&view.total>view.state.size){const more=element("button",{className:"adaptive-control",text:"További találatok megjelenítése",attributes:{type:"button"}});more.addEventListener("click",()=>{if(!live(more)||!paginator.contains(more)||!overlay.hidden)return;archiveState=saveArchiveState({...archiveState,size:view.state.size*2});renderArchive();paginator.querySelector("button:last-of-type")?.focus({preventScroll:true});});paginator.append(more);}
     paginator.hidden = view.total <= view.state.size;
   }
   function changePage(page) {
-    if(destroyed||!section.isConnected)return;
+    if(destroyed||!section.isConnected||!overlay.hidden||!Number.isSafeInteger(page)||page<1||page>archiveView(config,archiveState).pageCount)return;
     archiveState = saveArchiveState({ ...archiveState,page });
     renderArchive();
     section.scrollIntoView?.({ block:"start", behavior:"instant" });
@@ -270,7 +270,7 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
     photo.hidden = !item.image;
     photoFallback.hidden = Boolean(item.image);
     photoFallbackSport.textContent = item.sport;
-    if (item.image) photo.setAttribute("src", `${successImageRoot}${item.image}`);
+    if (item.image) photo.setAttribute("src", `${successImageRoot}${item.image}`);else photo.removeAttribute("src");
     photo.setAttribute("alt", `${item.sport} – sportpillanat`);
     description.replaceChildren(...(!item.verified ? [element("p", { className:"successes-verification-warning", text:data.verificationNotice })] : []), ...item.details.map((text) => element("p", { text })));
     if (!archive) link.setAttribute("href", item.href);
@@ -286,23 +286,23 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
     closeButton.focus({ preventScroll: true });
   }
   function moveDetail(step) {
-    if(destroyed||overlay.hidden)return;
+    if(destroyed||overlay.hidden||!overlay.isConnected)return;
     const position = visibleIds.indexOf(items[activeIndex]?.id);
     const nextId = visibleIds[position+step];
     const nextIndex = indices.get(nextId) ?? -1;
     if (position >= 0 && nextIndex >= 0) open(nextIndex,true);
   }
-  previousDetail.addEventListener("click", () => moveDetail(-1));
-  nextDetail.addEventListener("click", () => moveDetail(1));
-  backdrop.addEventListener("click", () => close());
-  closeButton.addEventListener("click", () => close());
+  previousDetail.addEventListener("click", () => {if(live(previousDetail))moveDetail(-1);});
+  nextDetail.addEventListener("click", () => {if(live(nextDetail))moveDetail(1);});
+  backdrop.addEventListener("click", () => {if(live(backdrop))close();});
+  closeButton.addEventListener("click", () => {if(live(closeButton))close();});
   dialog.addEventListener("keydown", (event) => {
     if(destroyed||overlay.hidden)return;
     if (event.key === "Escape") { event.preventDefault(); close(); }
     else trapTab(event, archive ? [closeButton,previousDetail,nextDetail] : [closeButton,link]);
   });
   link.addEventListener("click", (event) => {
-    if(destroyed||overlay.hidden||!link.isConnected){event.preventDefault();return;}
+    if(!live(link)||overlay.hidden||!dialog.contains(link)){event.preventDefault();return;}
     const href = link.getAttribute("href");
     if (href?.startsWith("#/")) { event.preventDefault(); location.hash = href; }
     close(false);

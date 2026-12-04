@@ -16,7 +16,7 @@ for p in sorted([*data.rglob('*.json'),*(root/'json').glob('*.json'),*(root/'sha
    ident=re.escape(item['id']);
    if re.search(r'/'+segment+r'/'+ident+r'(?![a-z0-9-])',text) or re.search(r'"(?:mediaId|imageId|documentId)"\s*:\s*"'+ident+r'"',text):refs[kind].setdefault(item['id'],[]).append(rel)
  # Normalize literal relative, root and absolute URL references to the same asset key.
- for match in re.finditer(r'(?<![A-Za-z0-9_-])shared/assets/(?:media|documents)/[a-zA-Z0-9_./-]+\.(?:webp|jpg|png|pdf|txt)',text):
+ for match in re.finditer(r'(?<![A-Za-z0-9_-])shared/assets/(?:media|documents)/[a-zA-Z0-9_./-]+\.(?:webp|jpg|png|pdf|txt|svg)',text,re.I):
   candidate='./'+match.group()
   if (root/candidate).is_file():assets.setdefault(candidate,[]).append(rel)
 files={}
