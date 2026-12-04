@@ -21,6 +21,53 @@
     <link rel="alternate" type="application/rss+xml" title="Csanádi – helyi hírcsatorna" href="./rss.xml">
     <link rel="alternate" type="application/atom+xml" title="Csanádi – helyi Atom" href="./atom.xml">
     <meta name="color-scheme" content="light dark">
+    <!-- Critical, self-contained startup presentation: no JSON, icon, font or CDN dependency. -->
+    <style id="startup-loading59-css">
+      #app > .startup-loading59 {
+        position: fixed; inset: 0; z-index: 10000; overflow: auto;
+        display: flex; padding: 1.5rem; box-sizing: border-box;
+        padding: max(1.5rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
+        background: radial-gradient(ellipse at 50% 42%, #17364f 0%, #0b2238 45%, #071b2f 80%);
+        color: #fff7e8; color-scheme: dark; text-align: center;
+        font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      }
+      .startup-loading59 .startup-content59 { margin: auto; width: min(100%, 32rem); }
+      .startup-loading59 .startup-ring59 {
+        position: relative; width: clamp(5.5rem, min(34vw, 32vh), 12rem); aspect-ratio: 1;
+        margin: 0 auto clamp(1rem, 3vh, 2rem); border-radius: 50%;
+        box-shadow: 0 0 2.5rem #dbb77226, inset 0 0 1.5rem #dbb77215;
+      }
+      .startup-loading59 .startup-ring59::before,
+      .startup-loading59 .startup-ring59::after {
+        content: ""; position: absolute; inset: 0; box-sizing: border-box;
+        border: .3rem solid #dbb77238; border-top-color: #f3cf86; border-right-color: #dbb772;
+        border-radius: 50%; animation: startup-spin59 1.35s linear infinite;
+      }
+      .startup-loading59 .startup-ring59::after {
+        inset: 13%; border-width: .2rem; border-color: #fff7e824;
+        border-bottom-color: #fff7e8; border-left-color: #fff7e8b3;
+        animation: startup-spin59 2.1s linear infinite reverse;
+      }
+      .startup-loading59 .startup-ring-core59 {
+        position: absolute; inset: 30%; border: 1px solid #dbb77280; border-radius: 50%;
+        background: radial-gradient(circle, #dbb77238 0%, transparent 72%);
+      }
+      .startup-loading59 .startup-brand59 { margin: 0 0 .55rem; font-size: .82rem; font-weight: 750; letter-spacing: .13em; color: #f3cf86; }
+      .startup-loading59 .startup-status59 { margin: 0; font-size: clamp(1.15rem, 2.5vw, 1.65rem); line-height: 1.4; font-weight: 700; }
+      .startup-loading59 .startup-fallback59 { display: inline-block; margin-top: 1rem; padding: .65rem .85rem; color: #fff7e8; font-size: .9rem; text-decoration: underline; text-underline-offset: .2em; }
+      .startup-loading59 .startup-fallback59:focus-visible { outline: 3px solid #f3cf86; outline-offset: 3px; border-radius: .25rem; }
+      @keyframes startup-spin59 { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        .startup-loading59 .startup-ring59::before, .startup-loading59 .startup-ring59::after { animation: none; }
+      }
+      @media (forced-colors: active) {
+        #app > .startup-loading59 { background: Canvas; color: CanvasText; }
+        .startup-loading59 .startup-ring59::before, .startup-loading59 .startup-ring59::after { border-color: GrayText; border-top-color: CanvasText; }
+        .startup-loading59 .startup-brand59, .startup-loading59 .startup-fallback59 { color: CanvasText; }
+        .startup-loading59 .startup-fallback59:focus-visible { outline-color: Highlight; }
+      }
+    </style>
+    <noscript><style>#app > .startup-loading59 { display: none; }</style></noscript>
     <script src="./shared/js/theme-bootstrap40.js?v=5.9"></script>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <!-- Verzióhoz kötött, ellenőrzött Bootstrap; a honlapon nincs helyi Bootstrap-másolat. -->
@@ -54,7 +101,17 @@
     
 </head>
   <body>
-    <div id="app"><p role="status" class="cdn-startup-status">A weboldal betöltése… <a href="./offline.html">Tartalékoldal</a></p></div><noscript><p>A weboldal JavaScriptet igényel. <a href="./offline.html">Tartalékoldal megnyitása</a>.</p></noscript>
+    <div id="app">
+      <div class="startup-loading59">
+        <div class="startup-content59">
+          <div class="startup-ring59" aria-hidden="true"><span class="startup-ring-core59"></span></div>
+          <p class="startup-brand59">CSANÁDI SPORTISKOLA</p>
+          <p class="startup-status59" role="status">A weboldal tartalmának betöltése…</p>
+          <a class="startup-fallback59" href="./offline.html">Tartalékoldal megnyitása</a>
+        </div>
+      </div>
+    </div>
+    <noscript><p>A weboldal JavaScriptet igényel. <a href="./offline.html">Tartalékoldal megnyitása</a>.</p></noscript>
     
   <script id="csanadi-bootstrap-js" type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script><script type="module" src="./shared/js/cdn-start52.js?v=5.9"></script><script type="module" src="./shared/js/offline-register53.js?v=5.9"></script></body>
 </html>
