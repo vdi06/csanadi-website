@@ -1,7 +1,7 @@
 import {tabletPanorama} from "../tablet/components/navigation.js?v=5.9";
 import {visibleMenu,menuRouteState,markMenuRoute} from '../shared/js/data/hub-router.js?v=5.9';
 import { element, crest as createCrest } from "../shared/js/dom.js?v=5.9";
-import { trapTab } from "../shared/js/focus.js?v=5.9";
+import { trapTab, moveGroupFocus } from "../shared/js/focus.js?v=5.9";
 import { isolateModal } from "../shared/js/modal.js?v=5.9";
 import { menuPageHref } from "../shared/js/menu-data.js?v=5.9";
 
@@ -33,7 +33,7 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}, present
 
   let currentRoot = -1;
   let secondControls = [];
-  let previousOverflow;
+
   let destroyed = false;
   let releaseIsolation = () => {};
   const live=()=>!destroyed&&!overlay.hidden&&overlay.isConnected;
@@ -130,15 +130,14 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}, present
     clearRoot();
     trigger.setAttribute("aria-expanded", "false");
     trigger.setAttribute("aria-label", config.home.header.menuOpenLabel);
-    if (document.body) document.body.style.overflow = previousOverflow || "";
+
     if (restoreFocus && trigger.isConnected && !trigger.closest?.('[hidden],[inert],[aria-hidden="true"]')) trigger.focus({ preventScroll:true });
   }
   function open() {
     if (destroyed || !overlay.hidden || !overlay.isConnected || !trigger.isConnected) return;
     beforeOpen();
     if (destroyed || !overlay.hidden || !overlay.isConnected || !trigger.isConnected) return;
-    previousOverflow = document.body?.style.overflow;
-    if (document.body) document.body.style.overflow = "hidden";
+
     overlay.hidden = false;
     releaseIsolation = isolateModal(overlay);
     clearRoot();
@@ -156,7 +155,7 @@ export function createMobileMenu(config, trigger, beforeOpen = () => {}, present
   dialog.addEventListener("keydown", (event) => {
     if(!live())return;
     if (event.key === "Escape") { event.preventDefault(); close(); return; }
-    if(tablet&&rootButtons.includes(document.activeElement)&&["ArrowLeft","ArrowRight","Home","End"].includes(event.key)){event.preventDefault();const i=rootButtons.indexOf(document.activeElement);rootButtons[event.key==="Home"?0:event.key==="End"?rootButtons.length-1:(i+(event.key==="ArrowLeft"?-1:1)+rootButtons.length)%rootButtons.length].focus();return;}
+    if(moveGroupFocus(event,rootButtons)||moveGroupFocus(event,secondControls))return;
     trapTab(event, [centerButton, homeLink, ...rootButtons, ...secondControls]);
   });
   overlay.addEventListener("click", (event) => {

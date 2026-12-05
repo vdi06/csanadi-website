@@ -21,6 +21,7 @@ def validated(root,options,site):
   value=options.get(name);require(isinstance(value,str) and 0<len(value.strip())<=120 and len(value)<=120,'Hibás logófelirat: '+name)
  path=options.get('alternative');require(path is None or isinstance(path,str) and PATTERN.fullmatch(path) and '..' not in path,'Az alternatív útvonal csak helyi SVG, PNG vagy WebP lehet a logo mappában.')
  if path is None:
+  require(options.get('preview') is None,'Logóelőnézethez forrás szükséges.')
   require(options['default']!='alternative' or not options['enabled'],'Alternatív alapértelmezéshez szükséges egy fájl.');return None,None
  require(path not in (site.get('crest'),site.get('headerCrest')),'A második logó nem lehet az eredeti fájl.')
  folder=root/'shared/assets/media/logo';candidate=root/path;file=candidate.resolve();require(folder.resolve().is_relative_to(root) and file.is_relative_to(folder.resolve()) and not candidate.is_symlink() and file.is_file(),'Hiányzó alternatív logófájl: '+path)
@@ -51,7 +52,7 @@ def validated(root,options,site):
     size=re.fullmatch(r'\s*([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)(?:px|pt|pc|mm|cm|in|em|ex|rem|ch|vw|vh|vmin|vmax|%)?\s*',svg.attrib[dimension])
     require(size is not None and math.isfinite(float(size.group(1))) and float(size.group(1))>0,'Érvénytelen SVG gyökérméret: '+dimension)
   # Conservative basic checks only. This is not a general SVG sanitizer.
-  ids=set()
+  ids=set();references=set()
   for node in svg.iter():
    if "id" in node.attrib:
     identifier=node.attrib["id"];require(bool(identifier) and not any(c.isspace() for c in identifier) and identifier not in ids,"Üres, szóközös vagy ismételt SVG azonosító.");ids.add(identifier)
@@ -60,9 +61,17 @@ def validated(root,options,site):
     n=k.rsplit('}',1)[-1].lower();require(not n.startswith('on'),'SVG eseménykezelő nem engedélyezett.');require(n!='base','SVG bázis-URL nem engedélyezett.')
     require('\\' not in v and '/*' not in v and not re.search(r'@import',v,re.I),'SVG CSS-escape vagy import nem engedélyezett.')
     require(not re.search(r'(?:-webkit-)?(?:image-set|cross-fade|image|paint|src)\s*\(',v,re.I),'Nem ellenőrizhető SVG CSS képforrás.')
-    if n=='href':require(v.startswith('#'),'Külső SVG-hivatkozás nem engedélyezett.')
+    if n=='href':
+     require(v.startswith('#'),'Külső SVG-hivatkozás nem engedélyezett.');references.add(v[1:])
     for match in re.finditer(r"url\(\s*([^)]*)\)",v,re.I):
-     target=match.group(1).strip().strip('\"\'').strip();require(target.startswith('#'),'Külső SVG URL nem engedélyezett.')
+     target=match.group(1).strip().strip('\"\'').strip();require(target.startswith('#'),'Külső SVG URL nem engedélyezett.');references.add(target[1:])
+  missing=references-ids;require(not missing,'Nem létező belső SVG-hivatkozás: '+repr(sorted(missing)[:5]))
+ preview=options.get('preview')
+ if preview is not None:
+  require(isinstance(preview,dict) and preview.get('source')==path and preview.get('sourceSha256')==hashlib.sha256(raw).hexdigest(),'A logóelőnézet forráslenyomata eltér; készíts új előnézetet vagy töröld a preview mezőt.')
+  candidate=preview.get('path');require(isinstance(candidate,str) and PATTERN.fullmatch(candidate) and candidate.lower().endswith('.webp') and '..' not in candidate and candidate!=path and candidate not in (site.get('crest'),site.get('headerCrest')),'Hibás logóelőnézet útvonala.')
+  target=root/candidate;require(target.is_file() and not target.is_symlink() and target.resolve().is_relative_to(folder.resolve()) and 0<target.stat().st_size<=4_000_000,'Hiányzó vagy túl nagy logóelőnézet.')
+  data=target.read_bytes();require(data[:4]==b'RIFF' and data[8:12]==b'WEBP' and preview.get('sha256')==hashlib.sha256(data).hexdigest(),'Hibás logóelőnézet vagy lenyomat.')
  if len(raw)>4_000_000: print('FIGYELEM: 4 MB felett az offline logógyorsítótár nem garantált.',file=sys.stderr)
  return path,hashlib.sha256(raw).hexdigest()
 
@@ -84,6 +93,10 @@ def check(root,options,asset,asset_sha,canonical_sha):
   require(sha(root/asset)==asset_sha,'Az ellenőrzött logófájl időközben megváltozott.')
   require(inv['assets'].get(asset)=={'size':(root/asset).stat().st_size,'sha256':sha(root/asset)},'Az alternatív logó nincs a szerkesztői leltárban.')
   require(set((CANONICAL,*DERIVED))<=set(inv['assetReferences'].get(asset,[])),'Hiányos logóhivatkozás a szerkesztői leltárban.')
+
+ if options.get('preview'):
+  preview=options['preview'];path=preview['path'];require(sha(root/path)==preview['sha256'],'A logóelőnézet időközben változott.')
+  require(inv['assets'].get(path)=={'size':(root/path).stat().st_size,'sha256':preview['sha256']},'A logóelőnézet nincs a szerkesztői leltárban.')
 
 def main():
  ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--root',type=pathlib.Path,default=pathlib.Path(__file__).resolve().parents[1]);ap.add_argument('--check',action='store_true');args=ap.parse_args();root=args.root.resolve()

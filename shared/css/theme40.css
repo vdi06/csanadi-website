@@ -294,3 +294,46 @@ html[data-layout-family=mobile] .settings59-dialog{width:calc(100vw - 1rem);max-
 
 /* K – kizárólag az új logóválasztó; a többi panel változatlan. */
 .settings59-logo{grid-template-columns:repeat(2,minmax(0,1fr))}.settings59-logo button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;min-height:44px}.settings59-logo img{width:64px;height:64px;object-fit:contain}.settings59-logo button:disabled{opacity:.65;cursor:not-allowed}@media(max-width:360px){.settings59-logo{grid-template-columns:1fr}}
+
+/* 5.9/30 – azonos navigációs célok, zsúfolt ablakban tördelhető rács. */
+@media (max-height:720px),(max-width:740px){
+ html body .desktop-wheel-overlay:not([hidden]) > .desktop-wheel-dialog[role=dialog]{max-height:calc(100dvh - 24px)!important;width:min(760px,100%)!important;padding:12px!important;scroll-padding-block:12px;}
+ html body .desktop-wheel-stage{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;width:100%;aspect-ratio:auto;min-width:0;}
+ html body .desktop-wheel-stage::before{display:none;}
+ html body .desktop-wheel-center-group{position:relative;inset:auto;transform:none;width:84px;margin:0 auto 18px;}
+ html body :is(.desktop-wheel-ring-main,.desktop-wheel-ring-sub){position:relative;inset:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;pointer-events:auto;}
+ html body :is(.desktop-wheel-node,.desktop-wheel-sub-node){position:relative;inset:auto!important;transform:none;width:100%;min-height:56px;font-size:clamp(.875rem,1.3vw,1rem);line-height:1.35;}
+}
+html[data-layout-font-scale=larger] body .desktop-wheel-stage{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;width:min(100%,760px);aspect-ratio:auto;}
+html[data-layout-font-scale=larger] body .desktop-wheel-stage::before{display:none;}
+html[data-layout-font-scale=larger] body .desktop-wheel-center-group{position:relative;inset:auto;transform:none;width:84px;margin:0 auto 18px;}
+html[data-layout-font-scale=larger] body :is(.desktop-wheel-ring-main,.desktop-wheel-ring-sub){position:relative;inset:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;pointer-events:auto;}
+html[data-layout-font-scale=larger] body :is(.desktop-wheel-node,.desktop-wheel-sub-node){position:relative;inset:auto!important;transform:none;width:100%;min-height:60px;font-size:1rem;line-height:1.4;}
+html body :is(.desktop-wheel-dialog,.mobile-menu-dialog){overscroll-behavior:contain;scroll-padding-block:16px;}
+html body :is(.desktop-wheel-node,.desktop-wheel-sub-node,.mobile-compass-node,.mobile-compass-grid-target,.tablet-panorama-node):focus-visible{outline:3px solid var(--focus)!important;outline-offset:3px;z-index:5;}
+/* Six published targets per hub: preserve long Hungarian labels without narrowing the ring. */
+@media (min-height:721px) and (min-width:741px){
+ html:not([data-layout-font-scale=larger]) body .desktop-wheel-ring-sub:has(> :nth-child(6):last-child) .desktop-wheel-sub-node{width:clamp(164px,16vw,180px);}
+}
+@media (max-height:720px),(max-width:740px){
+ html body :is(.desktop-wheel-ring-main,.desktop-wheel-ring-sub){grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@media (max-width:620px){
+ html body :is(.desktop-wheel-ring-main,.desktop-wheel-ring-sub){grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:420px){
+ html body :is(.desktop-wheel-ring-main,.desktop-wheel-ring-sub){grid-template-columns:minmax(0,1fr);}
+}
+
+/* 5.9/31 – a fejlécek, kezdőlap és lábléc finomítása; az arculati tokenek változatlanok. */
+html body :is(.desktop-brand,.mobile-brand){min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere;}
+html body :is(.desktop-brand,.mobile-brand) :is(strong,small){max-inline-size:100%;white-space:normal;overflow-wrap:anywhere;}
+html body :is(.desktop-header,.mobile-header) :is(.shell-tool,.shell-crest-toggle):focus-visible{outline:3px solid var(--focus);outline-offset:3px;}
+html body .home-feature-carousel{min-inline-size:0;max-inline-size:100%;}
+html body .home-feature-carousel .home-carousel-tab .home-tab-label{min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere;text-wrap:pretty;}
+html body .home-feature-carousel .home-carousel-tab:focus-visible{outline:3px solid var(--focus);outline-offset:2px;}
+html body .site-footer .footer-brand-label{white-space:normal;overflow-wrap:anywhere;}
+html body .site-footer .footer-exit-row{display:flex;justify-content:center;align-items:center;width:100%;margin-block:4px 0;}
+html body .site-footer .footer-exit-row .footer-gate-exit{min-width:44px;min-height:44px;background:transparent!important;border:0!important;box-shadow:none!important;}
+@media (max-width:480px){html body .site-footer .footer-contact{gap:5px;}html body .site-footer .footer-status{row-gap:4px;}html body .home-feature-carousel .home-carousel-tabs{gap:8px;}}
+@media (forced-colors:active){html body :is(.desktop-header,.mobile-header,.home-feature-carousel,.site-footer) :focus-visible{outline-color:Highlight!important;}}

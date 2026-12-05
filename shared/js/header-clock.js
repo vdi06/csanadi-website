@@ -24,7 +24,7 @@ export function createHeaderClock(config){
   const accessible=element('time',{className:'visually-hidden'});
   const dateLabel=element('span',{className:'school-clock-date',attributes:{'aria-hidden':'true'}});
   clock.append(svg,dateLabel,accessible);
-  let timer=0,disposed=false,lastTime='',lastDate='';
+  let timer=0,disposed=false,lastTime='',lastDate='',lastAnnouncement='';
   function tick(){
     if(disposed)return;
     clearTimeout(timer);const now=new Date(),reading=clockReading(now,zone);
@@ -35,7 +35,8 @@ export function createHeaderClock(config){
     }
     if(reading.date!==lastDate){dateLabel.textContent=reading.date;lastDate=reading.date;}
     // Nem élő régió: a felolvasó nem szakítja meg a böngészést minden másodpercben.
-    accessible.dateTime=reading.iso;accessible.textContent=`${settings.label||'Budapesti idő'}: ${reading.date}, ${reading.time}`;
+    const announcement=`${settings.label||'Budapesti idő'}: ${reading.date}, ${reading.time}`;
+    if(announcement!==lastAnnouncement){accessible.dateTime=reading.iso;accessible.textContent=announcement;lastAnnouncement=announcement;}
     if(!document.hidden)timer=setTimeout(tick,Math.max(20,1000-now.getMilliseconds()+5));
   }
   tick();document.addEventListener('visibilitychange',tick);
@@ -45,8 +46,8 @@ export function createHeaderClock(config){
 const headerOwners=new WeakMap();
 export function trackHeaderHeight(header,home){
   const root=document.documentElement;
-  let disposed=false;const owner={};headerOwners.set(root,owner);
-  const update=()=>{if(disposed||headerOwners.get(root)!==owner||!header.isConnected)return;const h=Math.ceil(header.getBoundingClientRect().height);if(!Number.isFinite(h)||h<=0)return;home.style.setProperty('--school-header-height',`${h}px`);root.style.setProperty('--school-header-height',`${h}px`);};
+  let disposed=false,lastHeight=0;const owner={};headerOwners.set(root,owner);
+  const update=()=>{if(disposed||headerOwners.get(root)!==owner||!header.isConnected)return;const h=Math.ceil(header.getBoundingClientRect().height);if(!Number.isFinite(h)||h<=0||h===lastHeight)return;lastHeight=h;home.style.setProperty('--school-header-height',`${h}px`);root.style.setProperty('--school-header-height',`${h}px`);};
   const observer=typeof ResizeObserver==='function'?new ResizeObserver(update):null;observer?.observe(header);
   window.addEventListener('resize',update);const frame=requestAnimationFrame(update);
   return ()=>{if(disposed)return;disposed=true;observer?.disconnect();window.removeEventListener('resize',update);cancelAnimationFrame(frame);if(headerOwners.get(root)===owner){headerOwners.delete(root);root.style.removeProperty('--school-header-height');}};

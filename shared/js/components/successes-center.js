@@ -62,7 +62,7 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
   overlay.hidden = true;
 
   let activeIndex = -1;
-  let previousOverflow = "";
+
   let origin = null;
   let releaseIsolation = () => {};
   const makeCard = (item, index) => {
@@ -240,7 +240,7 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
     releaseIsolation = () => {};
     if (activeIndex >= 0) cardAt(activeIndex)?.setAttribute("aria-expanded", "false");
     activeIndex = -1;
-    document.body.style.overflow = previousOverflow;
+
     if (restoreFocus) {
       if (origin?.isConnected === false && archive) grid.focus({ preventScroll:true });
       else if (origin?.isConnected !== false && origin) origin.focus({ preventScroll:true });
@@ -256,8 +256,7 @@ export function createSuccesses(config, { archive = false } = {}, platform="desk
     const wasHidden = overlay.hidden;
     if (wasHidden) {
       origin = cardAt(index);
-      previousOverflow = document.body.style.overflow || "";
-      document.body.style.overflow = "hidden";
+
     } else if (!fromNavigation) origin = cardAt(index);
     if (activeIndex >= 0) cardAt(activeIndex)?.setAttribute("aria-expanded","false");
     name.textContent = item.name;

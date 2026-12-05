@@ -17,3 +17,15 @@ export function trapTab(event, controls) {
     : (current + (event.shiftKey ? -1 : 1) + available.length) % available.length;
   available[next].focus();
 }
+
+/** A gyűrű/rács vizuális sorrendjében léptet; az aktiválás Enter/Space marad. */
+export function moveGroupFocus(event, controls, active=document.activeElement) {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return false;
+  if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)) return false;
+  const available=[...new Set(controls)].filter(isFocusableControl);
+  const i=available.indexOf(active);
+  if(i<0) return false;
+  const next=event.key==='Home'?0:event.key==='End'?available.length-1:
+    (i+(['ArrowLeft','ArrowUp'].includes(event.key)?-1:1)+available.length)%available.length;
+  event.preventDefault();available[next].focus();return true;
+}

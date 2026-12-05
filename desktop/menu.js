@@ -1,6 +1,6 @@
 import {visibleMenu,menuRouteState,markMenuRoute} from '../shared/js/data/hub-router.js?v=5.9';
 import { element, crest as createCrest } from "../shared/js/dom.js?v=5.9";
-import { trapTab } from "../shared/js/focus.js?v=5.9";
+import { trapTab, moveGroupFocus } from "../shared/js/focus.js?v=5.9";
 import { isolateModal } from "../shared/js/modal.js?v=5.9";
 import { menuPageHref } from "../shared/js/menu-data.js?v=5.9";
 
@@ -31,7 +31,7 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
   overlay.hidden = true;
   let rootIndex = -1;
   let secondControls = [];
-  let previousOverflow;
+
   let destroyed = false;
   let openOrigin = trigger;
   let releaseIsolation = () => {};
@@ -67,11 +67,12 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
       button.setAttribute("aria-pressed", String(i === index));
       button.setAttribute("aria-expanded", String(i === index));
     }
+    const here=menuRouteState(config,location.hash).here;
     secondControls = [];
     outerRing.replaceChildren(...(selected.children || []).map((item, i, items) => {
       const node = itemNode(item, "desktop-wheel-sub-node");
       secondControls.push(node);
-      const here=menuRouteState(config,location.hash).here;markMenuRoute(node,here?.page.id===item.id?(here.current.id===item.id?"page":"location"):null);
+      markMenuRoute(node,here?.page.id===item.id?(here.current.id===item.id?"page":"location"):null);
       // Minden külső gyűrűn pontosan 360/n szögköz: nincs aszimmetrikus ív.
       const angle = -90 + i * 360 / items.length;
       const radians = angle * Math.PI / 180;
@@ -119,7 +120,7 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
     trigger.setAttribute("aria-expanded", "false");
     trigger.setAttribute("aria-label", config.home.header.menuOpenLabel);
     if (openOrigin !== trigger) openOrigin.setAttribute("aria-expanded", "false");
-    if (document.body) document.body.style.overflow = previousOverflow || "";
+
     const target=openOrigin.isConnected?openOrigin:trigger;
     if (restoreFocus && target.isConnected && !target.closest?.('[hidden],[inert],[aria-hidden="true"]')) target.focus({preventScroll:true});
     openOrigin = trigger;
@@ -129,8 +130,7 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
     beforeOpen();
     if (destroyed || !overlay.hidden || !overlay.isConnected || !trigger.isConnected) return;
     openOrigin = origin;
-    previousOverflow = document.body?.style.overflow;
-    if (document.body) document.body.style.overflow = "hidden";
+
     overlay.hidden = false;
     releaseIsolation = isolateModal(overlay);
     trigger.setAttribute("aria-expanded", "true");
@@ -148,7 +148,7 @@ export function createDesktopMenu(config, trigger, beforeOpen = () => {}) {
   dialog.addEventListener("keydown", (event) => {
     if(!live())return;
     if (event.key === "Escape") { event.preventDefault(); close(); }
-    else trapTab(event, [centerButton, homeLink, ...rootButtons,
+    else if (!moveGroupFocus(event,rootButtons) && !moveGroupFocus(event,secondControls)) trapTab(event, [centerButton, homeLink, ...rootButtons,
       ...secondControls]);
   });
   overlay.addEventListener("click", (event) => {

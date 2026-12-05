@@ -12,7 +12,13 @@
       "originalLabel": "Eredeti logó",
       "alternativeLabel": "Alternatív logó",
       "alternative": "./shared/assets/media/logo/csanadi-alternativ.svg",
-      "alternativeAlt": "A Csanádi Árpád Sportiskola alternatív címere"
+      "alternativeAlt": "A Csanádi Árpád Sportiskola alternatív címere",
+      "preview": {
+        "source": "./shared/assets/media/logo/csanadi-alternativ.svg",
+        "sourceSha256": "65cac0d711344aaf6fb9a3c552ce6792bbb4fb4a2a0ee8d5360cf5b0f2c657e9",
+        "path": "./shared/assets/media/logo/csanadi-alternativ-1024.webp",
+        "sha256": "40618508ce0af18b5dae86038bffbac50c5dfb99158c52f6bf6d7b8e63bf9e2c"
+      }
     }
   },
   "routes": {

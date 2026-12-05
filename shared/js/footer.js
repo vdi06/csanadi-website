@@ -79,9 +79,8 @@ export function makeFooter(config, platform) {
   const exit=element('button',{className:'footer-gate-exit',attributes:{type:'button','aria-label':'Kilépés a kapuhoz',title:'Kilépés a kapuhoz'}});
   const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 32 32');icon.setAttribute('aria-hidden','true');icon.setAttribute('fill','none');icon.setAttribute('stroke','currentColor');icon.setAttribute('stroke-width','1.8');icon.setAttribute('stroke-linecap','round');icon.setAttribute('stroke-linejoin','round');
   const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M5 28V12a10 10 0 0 1 20 0v5 M5 28h12 M15 8v20 M19 22h11 M26 18l4 4-4 4');icon.append(path);exit.append(icon);exit.addEventListener('click',()=>{if(active&&exit.isConnected)location.replace(config.routes.gate);});
-  brand.append(element("span", { className: "footer-brand-separator", text: "·", attributes: { "aria-hidden": "true" } }), exit);
   const footer = element("footer", { className: `${platform}-footer site-footer` },
-    element("div", { className: "footer-inner" }, contactPanel), modal);
+    element("div", { className: "footer-inner" }, contactPanel, element("div",{className:"footer-exit-row"},exit)), modal);
   let active = true;
   let pending = false;
   let requestController = null;
@@ -89,7 +88,7 @@ export function makeFooter(config, platform) {
   let currentTrigger = null;
   let noticeById = new Map();
   let triggerById = new Map();
-  let previousOverflow;
+
   let releaseIsolation = () => {};
 
   function closeModal(restoreFocus = true, restoreRoute = true) {
@@ -99,7 +98,7 @@ export function makeFooter(config, platform) {
     releaseIsolation();
     releaseIsolation = () => {};
     currentNoticeId = null;
-    if (document.body) document.body.style.overflow = previousOverflow || "";
+
     if (restoreFocus && currentTrigger?.isConnected) currentTrigger.focus({ preventScroll:true });
     currentTrigger = null;
     if (restoreRoute && closingId &&
@@ -114,8 +113,7 @@ export function makeFooter(config, platform) {
     modalTitle.textContent = item.title;
     modalContent.textContent = item.body;
     if(modal.hidden){
-      previousOverflow = document.body?.style.overflow;
-      if (document.body) document.body.style.overflow = "hidden";
+
       modal.hidden = false;
       releaseIsolation = isolateModal(modal);
     }

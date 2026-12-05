@@ -34,4 +34,5 @@
   const timer = win.setTimeout(() => fail('timeout'), 12000);
   // Module evaluation errors can be surfaced only by the explicit import.
   win.csanadiCDNModuleFailure = () => redirect('js');
+  win.csanadiAppModuleFailure = () => redirect('app');
 })(window, document);

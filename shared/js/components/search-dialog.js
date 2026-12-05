@@ -88,7 +88,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
   const overlay = element("div", { className: `${platform}-search-overlay`,
     attributes: { id: (mobile ? "mobile-search-view" : "desktop-floating-search") } }, backdrop, searchDialog);
   overlay.hidden = true;
-  let previousOverflow;
+
   let releaseIsolation = () => {};
 
   let indexPending=false,indexFailed=false,documentsPending=false,documentsFailed=false,destroyed=false,suggestionGeneration=0;
@@ -198,7 +198,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     searchResults.setAttribute("aria-busy","false");
     releaseIsolation();
     releaseIsolation = () => {};
-    if (document.body) document.body.style.overflow = previousOverflow || "";
+
     trigger.setAttribute("aria-expanded", "false");
     trigger.setAttribute("aria-label", data.searchOpenLabel);
     if (restoreFocus) trigger.focus({ preventScroll: true });
@@ -208,8 +208,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     beforeOpen();
     if (destroyed || !overlay.hidden) return;
     indexFailed=false;
-    previousOverflow = document.body?.style.overflow;
-    if (document.body) document.body.style.overflow = "hidden";
+
     overlay.hidden = false;
     releaseIsolation = isolateModal(overlay);
     trigger.setAttribute("aria-expanded", "true");

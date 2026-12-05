@@ -127,7 +127,7 @@ export function createHomeCarousel(config, successesSection, makeCalendar, platf
     if (canHover?.matches && (pointerInside || section.matches?.(":hover"))) { pause(); return; }
     const active = document.activeElement;
     if (active && section.contains?.(active)) { pause(); return; }
-    if (instances[current].isOpen?.() || document.querySelector("dialog[open], [role=dialog][aria-modal=true]:not([hidden])") && [...document.querySelectorAll("dialog[open], [role=dialog][aria-modal=true]")].some(n=>!n.closest("[hidden]")&&n.getClientRects().length&&getComputedStyle(n).visibility!=="hidden")) { pause(); return; }
+    if (instances[current].isOpen?.() || [...document.querySelectorAll("dialog[open], [role=dialog][aria-modal=true]")].some(n=>!n.closest("[hidden]")&&n.getClientRects().length&&getComputedStyle(n).visibility!=="hidden")) { pause(); return; }
     if(now >= nextAt) show((current + 1) % slides.length);
   },250);
 
