@@ -89,10 +89,12 @@ export function bindAppearance(config, home, themeButton) {
   const live=()=>!disposed&&themeButton.isConnected;
   const cycleTheme=()=>{if(!live())return;const change=()=>chooseAppearanceMode(config,nextAppearanceMode(appearance.cycle,initialPreference(config)));const nav=globalThis.navigator;if(typeof nav?.locks?.request==='function'){withLocalPersonalLock(change,{nav,isCurrent:live}).catch(()=>{if(live())apply();});}else change();};
   const onStorage=event=>{if(!disposed&&(event.key===appearance.storageKey||event.key===null)&&(!event.storageArea||event.storageArea===browserStore()))apply();};
+  const onRestore=event=>{if(!disposed&&event.persisted)apply();};
   const destroy=()=>{
     if(disposed)return;disposed=true;
     themeButton.removeEventListener('click',cycleTheme);
     window.removeEventListener('storage',onStorage);
+    window.removeEventListener('pageshow',onRestore);
     subscribers.delete(apply);
     if (typeof media.removeEventListener === "function") media.removeEventListener("change", apply);
     else if (typeof media.removeListener === "function") media.removeListener(apply);
@@ -102,6 +104,7 @@ export function bindAppearance(config, home, themeButton) {
     else if (typeof media.addListener === "function") media.addListener(apply);
     themeButton.addEventListener('click',cycleTheme);
     window.addEventListener('storage',onStorage);
+    window.addEventListener('pageshow',onRestore);
     subscribers.add(apply);
     apply();
   }catch(error){try{destroy();}catch{/* Az eredeti hiba marad. */}throw error;}

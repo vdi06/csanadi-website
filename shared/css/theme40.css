@@ -337,3 +337,15 @@ html body .site-footer .footer-exit-row{display:flex;justify-content:center;alig
 html body .site-footer .footer-exit-row .footer-gate-exit{min-width:44px;min-height:44px;background:transparent!important;border:0!important;box-shadow:none!important;}
 @media (max-width:480px){html body .site-footer .footer-contact{gap:5px;}html body .site-footer .footer-status{row-gap:4px;}html body .home-feature-carousel .home-carousel-tabs{gap:8px;}}
 @media (forced-colors:active){html body :is(.desktop-header,.mobile-header,.home-feature-carousel,.site-footer) :focus-visible{outline-color:Highlight!important;}}
+
+/* 5.9/32: shared surface rhythm; the hero and navigation geometry are unchanged. */
+html[data-layout-family] :is(.content-recommendation,.personal-widget-card,.home-data-card,.desktop-media-card,.mobile-media-tile,.school-news-card,.center-tile){min-inline-size:0;overflow-wrap:anywhere;border-radius:clamp(12px,1.3vw,18px);box-shadow:0 3px 12px #00000014, inset 0 1px 0 color-mix(in srgb,var(--accent) 12%,transparent);}
+html[data-layout-family] :is(.content-recommendation,.personal-widget-card,.home-data-card,.desktop-media-card,.mobile-media-tile,.school-news-card,.center-tile) :is(h2,h3,h4){line-height:1.28;text-wrap:pretty;}
+html[data-layout-family] :is(.content-recommendation,.personal-widget-card,.home-data-card,.school-news-card,.center-tile) p{line-height:1.55;}
+html[data-layout-family] :is(.content-recommendation,.personal-widget-card,.home-data-card,.desktop-media-card,.mobile-media-tile,.school-news-card,.center-tile):focus-within{outline:2px solid var(--focus,var(--borderStrong));outline-offset:3px;}
+@media (prefers-reduced-motion:reduce){html[data-layout-family] :is(.content-recommendation,.personal-widget-card,.home-data-card,.desktop-media-card,.mobile-media-tile,.school-news-card,.center-tile){animation:none!important;transition:none!important;}}
+@media (forced-colors:active){html[data-layout-family] :is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid Highlight!important;outline-offset:3px!important;}}
+
+html[data-layout-low=true] :is(.content-recommendation,.personal-widget-card,.home-data-card,.desktop-media-card,.mobile-media-tile,.school-news-card,.center-tile){box-shadow:none;}
+@media (forced-colors:active),(prefers-reduced-transparency:reduce){html[data-layout-family] :is(.content-recommendation,.personal-widget-card,.home-data-card,.desktop-media-card,.mobile-media-tile,.school-news-card,.center-tile){box-shadow:none;background:var(--surface)!important;}}
+@media (forced-colors:active){html[data-layout-family] :is(.content-recommendation,.personal-widget-card,.home-data-card,.desktop-media-card,.mobile-media-tile,.school-news-card,.center-tile){background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important;}}
