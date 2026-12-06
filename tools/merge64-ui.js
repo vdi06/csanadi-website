@@ -1,0 +1,7 @@
+/* Shared quarantine recovery. No second editor or parallel database. */
+const M64=globalThis.CsanadiMerge64;let recovery64=null;
+$('recover64file').onchange=()=>{recovery64=null;$('recover64apply').disabled=true;$('recover64result').textContent='Ellenőrzés szükséges.';};
+$('recover64inspect').onclick=()=>task('Régi bináris mentés ellenőrzése…',async(w,o)=>{recovery64=null;$('recover64apply').disabled=true;const f=$('recover64file').files[0];if(!f||f.size>24*1024*1024)throw Error('Legfeljebb 24 MiB-os mentés szükséges.');recovery64=await M64.inspect(w,vault41,S8.parse(await f.text()),o);$('recover64result').textContent=JSON.stringify(recovery64.report,null,2);$('recover64apply').disabled=false;status('Ellenőrzött karanténátvételi előnézet; törlés és katalógusmódosítás nem történt.');});
+$('recover64apply').onclick=()=>{if(busy||!recovery64||!confirm('A bináris fájlok a közös karanténba kerülnek. A régi katalógus és törlések nem kerülnek alkalmazásra. Folytatod?'))return;try{const n=M64.apply(ws,vault41,recovery64);download(recovery64.report,'Csanadi_regi_binaris_atvetel.json');recovery64=null;$('recover64apply').disabled=true;changes();status(n+' fájl átvéve a közös karanténba.');}catch(e){status(e.message);}};
+
+$('relationships64').onclick=()=>task('Albumborítók és dokumentumverziók ellenőrzése…',async(w,o)=>{const r=await M64.relationships(w,o);download(r,'Csanadi_album_dokumentum_kapcsolatok.json');status(r.rows.length+' kapcsolati rekord ellenőrizve. A fájl nem törlési engedély.');});
