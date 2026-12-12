@@ -1,0 +1,14 @@
+# Biztonságos kezdeti állapot Apache alatt. Ne távolítsd el ellenőrizetlenül.
+Options -Indexes
+DirectoryIndex index.html
+Require all denied
+Header always set Cache-Control "no-store, private"
+Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "DENY"
+Header always set Referrer-Policy "no-referrer"
+
+# Rejtett hitelesítési konfiguráció nem szolgálható ki.
+<FilesMatch "^\.ht">
+    Require all denied
+</FilesMatch>

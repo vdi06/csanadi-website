@@ -1,0 +1,61 @@
+# Csanádi Árpád Sportiskola, Általános Iskola és Gimnázium
+
+**Weboldal 5.9 · 89. munkapéldány · Csanádi Stúdió 0.9.51**
+
+Statikus FTP-tárhelyre tervezett, JSON-adatvezérelt, reszponzív intézményi SPA és önálló grafikus szerkesztői munkakörnyezet. A csomag fejlesztői állapotú, nem RC1 és nem engedélyezett éles kiadás.
+
+## Tartalom és funkciók
+
+| Tartalom | Rekordok |
+| --- | ---: |
+| Aloldal | 63 |
+| Hír | 160 |
+| Esemény | 176 |
+| Média | 180 |
+| Dokumentum | 80 |
+
+A katalógusok között bemutatóadatok találhatók; azok nem igazolt intézményi hírek vagy események. A hivatalos dokumentumokat és a médiajogokat élesítés előtt ellenőrizni kell.
+
+- Nyilvános weboldal: adaptív navigáció, gyűrűmenü, keresés, hírek, naptár, média- és dokumentumközpont, világos és sötét téma.
+- Csanádi Stúdió: 29 modul, ZIP/mappaimport, új fájlbehúzó felület, parancsközpont, grafikus szerkesztők, sablonpéldányok, képműhely, audit, helyi kiadási jelöltek.
+- Bootstrap: két rögzített verziójú 6.0.0-alpha.2 CDN; ellenőrzött helyi 5.3.6 tartalék, korlátozott kompatibilitással. Azonos 6-os helyi fájl még nem áll rendelkezésre.
+
+## Mappaszerkezet
+
+```text
+weboldal/
+  README.md
+  index.html
+  offline.html
+  sw.js
+  desktop/
+  mobile/
+  json/
+  shared/
+  tools/                  # privát fejlesztői/szerkesztői eszközök
+    Weboldalkezelo.html   # önálló, közvetlenül megnyitható alkalmazás
+  admintools/             # egybeépített online Stúdió, alapból tiltott
+    index.html
+    .htaccess
+dokumentacio/
+  Teljes_kezikonyv.docx
+  Teljes_kezikonyv.pdf
+```
+
+## Használat és telepítés
+
+A Stúdió közvetlenül a `weboldal/tools/Weboldalkezelo.html` fájl megnyitásával használható; nincs szükség helyi kiszolgálóra. A képi rúnazár nem hitelesítés; a sikeres aktiválás után csak ZIP-import látható, és a 29 modul kizárólag sikeres beolvasás után nyílik meg. A későbbi mappaimport helyben továbbra is használható. A ZIP- és mappaimport helyben történik, az alkalmazás nem ír automatikusan az FTP-tárhelyre.
+
+A nyilvános honlap kizárólag ellenőrzött, engedélyezett webroot-exportból telepíthető. A teljes projektet ne másold ki egy az egyben a nyilvános webrootba. A tools/ és a privát naplók, mentések nem szolgálhatók ki nyilvánosan; az admintools/ csak külön igazolt könyvtárszintű védelemmel érhető el. Jelenleg a mintatartalmak miatt az éles kiadás blokkolt.
+
+Az online szerkesztő címe `https://SAJAT-DOMAIN/admintools`. A teljes HTML a weboldal mappáján belül található; Apache 2.4 alatt az alapértelmezett .htaccess minden hozzáférést tilt. A kézikönyv 4/BF fejezete szerint a tárhely kezelőpaneljén HTTPS és valódi könyvtárszintű jelszóvédelem szükséges. A tools/ mappát tilos nyilvánosan kiszolgálni; a védelmet az éles fájlok feltöltése előtt ártalmatlan tesztfájllal ellenőrizd. GitHub Pages vagy más, valódi hozzáférés-védelmet nem biztosító statikus tárhely esetén az admintools/ nem telepíthető. A faragott belépőkapu nem hitelesítés.
+
+## GitHub
+
+A README-t a GitHub a repository gyökérmappájából (a weboldal/ legyen a repository gyökere) automatikusan megjeleníti. A teljes fejlesztői projektet célszerű privát repositoryban tartani. Nyilvános repositoryba csak külön ellenőrzött, közzétételre jogosult anyagok kerülhetnek; ne tölts fel jelszavakat, személyes adatokat, privát szerkesztői csomagokat vagy bizonytalan jogállású tartalmakat.
+
+## Átadás és tesztelés
+
+Az aktuális állapot és az összes nyitott 48/D követelmény a `tools/ATADAS.txt` fájlban és a teljes kézikönyvben szerepel. A futtatható regressziós programok, korábbi naplók és a célzott bizonyítékok külön regressziós ZIP-ben találhatók. A fejlesztői tesztek sikere nem azonos a teljes natív böngészős, biztonsági, WCAG 2.2 AA és éles tárhely-átvétellel.
+
+A Bootstrap helyi fájljaihoz mellékelt MIT-licenc a `shared/vendor/bootstrap-5.3.6/LICENSE.txt` fájlban található; ez nem állapít meg licencet a teljes projektre.

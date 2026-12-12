@@ -54,8 +54,11 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
   const comboId=`${platform}-search-quick-combobox`,menuId=`${comboId}-options`;
   const combo=element('button',{className:'form-control combobox-toggle',attributes:{id:comboId,type:'button','data-bs-toggle':'combobox','data-bs-search':'true','data-bs-placeholder':'Válassz keresőkifejezést','aria-haspopup':'listbox','aria-expanded':'false','aria-controls':menuId,'data-csanadi-component':'publicCombobox','data-csanadi-plugin':'combobox'}},element('span',{className:'combobox-value',text:'Válassz keresőkifejezést'}));
   const comboMenu=element('div',{className:'menu search-combo-menu56',attributes:{id:menuId,role:'listbox','aria-label':'Gyors keresőkifejezések'}},element('input',{className:'form-control',attributes:{type:'search','aria-label':'Keresőkifejezések szűrése',placeholder:'Szűrés…'}}),...quickOptions.map(value=>element('button',{className:'menu-item',text:value,attributes:{type:'button',role:'option','aria-selected':'false','data-bs-value':value}})));
-  combo.addEventListener('change.bs.combobox',event=>{if(destroyed||overlay.hidden||quickArea.hidden||!quickPicker.open||!quickOptions.includes(event.value))return;searchInput.value=event.value;activeCategory='all';visibleLimit=12;indexFailed=false;render();searchInput.focus({preventScroll:true});});
-  const quickPicker=element("details",{className:"search59-disclosure"},element("summary",{text:"Keresőkifejezések kiválasztása"}),element("div",{className:"search-quick-picker56"},element("label",{text:"Gyors keresőkifejezések",attributes:{for:comboId}}),combo,comboMenu));
+  const localBootstrap=document.documentElement?.dataset?.bootstrapSource==='local';
+  const chooseQuick=value=>{if(destroyed||overlay.hidden||quickArea.hidden||!quickPicker.open||!quickOptions.includes(value))return;searchInput.value=value;activeCategory='all';visibleLimit=12;indexFailed=false;render();searchInput.focus({preventScroll:true});};
+  combo.addEventListener('change.bs.combobox',event=>chooseQuick(event.value));
+  const nativePicker=(id,placeholder,values,choose)=>{const select=element('select',{className:'form-control',attributes:{id,'aria-label':placeholder}},element('option',{text:placeholder,attributes:{value:''}}),...values.map(value=>element('option',{text:value,attributes:{value}})));select.addEventListener('change',()=>{const value=select.value;select.value='';choose(value);});return select;};
+  const quickPicker=element("details",{className:"search59-disclosure"},element("summary",{text:"Keresőkifejezések kiválasztása"}),element("div",{className:"search-quick-picker56"},element("label",{text:"Gyors keresőkifejezések",attributes:{for:comboId}}),...(localBootstrap?[nativePicker(comboId,'Válassz keresőkifejezést',quickOptions,chooseQuick)]:[combo,comboMenu])));
   const quickArea = element("div", {className:`${platform}-search-quick`},
     element("span",{className:`${platform}-search-quick-title`,text:data.searchQuickTitle}),
     element("div",{className:`${platform}-search-quick-list`},...quickButtons),quickPicker);
@@ -161,7 +164,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
         const picker=element('button',{className:'form-control combobox-toggle',attributes:{id,type:'button','data-bs-toggle':'combobox','data-bs-search':'true','data-bs-search-normalize':'true','data-bs-placeholder':'További javaslatok','aria-haspopup':'listbox','aria-expanded':'false','aria-controls':menuId,'data-csanadi-component':'publicCombobox','data-csanadi-plugin':'combobox'}},element('span',{className:'combobox-value',text:'További javaslatok'}));
         const menu=element('div',{className:'menu search-combo-menu56',attributes:{id:menuId,role:'listbox','aria-label':'Találati javaslatok'}},element('input',{className:'form-control',attributes:{type:'search','aria-label':'Javaslatok szűrése',placeholder:'Szűrés…'}}),...labels.map(value=>element('button',{className:'menu-item',text:value,attributes:{type:'button',role:'option','aria-selected':'false','data-bs-value':value}})));
         picker.addEventListener('change.bs.combobox',event=>choose(event.value));
-        if(labels.length>3)suggestions.append(element("details",{className:"search59-disclosure"},element("summary",{text:"További javaslatok"}),element('div',{className:'search-quick-picker56'},element('label',{text:'Találatokból képzett javaslatok',attributes:{for:id}}),picker,menu)));
+        if(labels.length>3)suggestions.append(element("details",{className:"search59-disclosure"},element("summary",{text:"További javaslatok"}),element('div',{className:'search-quick-picker56'},element('label',{text:'Találatokból képzett javaslatok',attributes:{for:id}}),...(localBootstrap?[nativePicker(id,'További javaslatok',labels,choose)]:[picker,menu]))));
       }
     }
     const visible = matches.slice(0, visibleLimit);
@@ -237,8 +240,8 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     if (event.key === "Escape") { event.preventDefault(); close(); return; }
     trapTab(event, [closeButton, searchInput,
       ...(!clearButton.hidden ? [clearButton] : []),
-      ...(!quickArea.hidden?[...quickButtons,quickPicker.querySelector("summary"),...(quickPicker.open?[combo,...Array.from(comboMenu.querySelectorAll("input,button"))]:[])]:[]),
-      ...Array.from(suggestions.querySelectorAll("button,input,summary")),
+      ...(!quickArea.hidden?[...quickButtons,quickPicker.querySelector("summary"),...(localBootstrap?(quickPicker.open?[quickPicker.querySelector("select")]:[]):(quickPicker.open?[combo,...Array.from(comboMenu.querySelectorAll("input,button"))]:[]))]:[]),
+      ...Array.from(suggestions.querySelectorAll("button,input,summary,select")),
       ...Array.from(categoryFilters.querySelectorAll("button")),
       ...Array.from(searchResults.querySelectorAll("a[href],button")),loadMore,searchDialog.querySelector(".search-bottom summary, .desktop-search-bottom summary, .mobile-search-bottom summary")]);
   });

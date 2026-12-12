@@ -37,7 +37,7 @@ if(typeof window!=="undefined"&&typeof document!=="undefined"&&window.csanadiCDN
   const bootController=new AbortController();
   const cancelBoot=event=>{if(!event.persisted)bootController.abort();};
   window.addEventListener('pagehide',cancelBoot);
-  try{await bootWithCDN({signal:bootController.signal,ready:window.csanadiCDNReady,loadBootstrap:()=>import('csanadi-bootstrap'),onFailure:()=>window.csanadiCDNModuleFailure?.(),onAppFailure:()=>window.csanadiAppModuleFailure?.(),
+  try{await bootWithCDN({signal:bootController.signal,ready:window.csanadiCDNReady,timeout:editor?15000:25000,loadBootstrap:()=>window.csanadiBootstrap87|| (window.csanadiBootstrapMirror?import('csanadi-bootstrap-fallback'):import('csanadi-bootstrap')),onFailure:()=>window.csanadiCDNModuleFailure?.(),onAppFailure:()=>window.csanadiAppModuleFailure?.(),
     startRegistry:bootstrap=>{
       if(editor&&(!['localhost','127.0.0.1','[::1]'].includes(host)||!['http:','https:'].includes(location.protocol)))return;
       const controller=new AbortController();

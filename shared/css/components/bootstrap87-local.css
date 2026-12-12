@@ -1,0 +1,14 @@
+/* Only the degraded local 5.3.6 mode. Original v6 presentation is untouched. */
+#bootstrap-status87 { padding:.65rem 1rem; margin:0; color:#fff; background:#233e56; font:600 .85rem/1.45 system-ui,sans-serif; text-align:center; }
+#bootstrap-status87[hidden] {display:none!important;}
+html[data-bootstrap-source="local"] { --bs-body-bg:var(--background,#fff); --bs-body-color:var(--text,#212529); }
+/* Supplemental v6 widgets have native alternatives. Do not expose inert toggles. */
+html[data-bootstrap-source="local"] [data-bs-toggle="combobox"],
+html[data-bootstrap-source="local"] [data-bs-toggle="combobox"] + .menu,
+html[data-bootstrap-source="local"] [data-bs-toggle="menu"],
+html[data-bootstrap-source="local"] [data-bs-toggle="menu"] + .menu {display:none!important;}
+html[data-bootstrap-source="local"] .tooltip {--bs-tooltip-color:#fff; --bs-tooltip-bg:#233e56;}
+
+#bootstrap-status87 a{display:inline-block;color:#fff;text-decoration:underline;text-underline-offset:.2em;margin:.2rem .4rem;padding:.25rem .4rem;border:1px solid #ffffff85;border-radius:.45rem;}
+#bootstrap-status87 a:focus-visible,#startupLocal88:focus-visible{outline:2px solid currentColor;outline-offset:3px;}
+#startupLocal88[hidden]{display:none!important;}

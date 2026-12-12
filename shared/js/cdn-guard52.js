@@ -6,7 +6,15 @@
   const base = new URL('../../', script.src);
   const editor = script.getAttribute('data-entry') === 'editor';
   const required = new Set(['csanadi-bootstrap-css', 'csanadi-bootstrap-js']);
-  const seen = new Set();
+  const seen = new Set(), retried = new Set();
+  // Public site: alternate CDN serves the identical version, with the same SRI.
+  const cdn = 'https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/';
+  const mirror = 'https://unpkg.com/bootstrap@6.0.0-alpha.2/dist/';
+  const pinned = {
+    'csanadi-bootstrap-css': ['css/bootstrap.min.css','sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ'],
+    'csanadi-bootstrap-js': ['js/bootstrap.bundle.min.js','sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+']
+  };
+  win.csanadiBootstrapMirror = false;
   let settled = false, redirected = false, finish;
   win.csanadiCDNReady = new Promise(resolve => { finish = resolve; });
   const cleanup = () => { win.clearTimeout(timer); doc.removeEventListener('load', onLoad, true); doc.removeEventListener('error', onError, true); };
@@ -28,7 +36,22 @@
     seen.add(id);
     if (seen.size === required.size) { settled = true; cleanup(); finish(true); }
   }
-  function onError(event) { const id=resourceId(event);if(id)fail(id.endsWith('-css')?'css':'js'); }
+  function retry(id,node) {
+    if (editor || retried.has(id)) return false;
+    const css=id.endsWith('-css'), [path,integrity]=pinned[id], attr=css?'href':'src';
+    if(node[attr]!==cdn+path || typeof node.replaceWith!=='function')return false;
+    const next=doc.createElement(css?'link':'script');
+    retried.add(id); seen.delete(id);
+    next.id=id;next.integrity=integrity;next.crossOrigin='anonymous';
+    if(css){next.rel='stylesheet';next.href=mirror+path;}
+    else{next.type='module';next.src=mirror+path;win.csanadiBootstrapMirror=true;}
+    node.replaceWith(next);return true;
+  }
+  function onError(event) {
+    const id=resourceId(event);if(settled||!id||seen.has(id))return;
+    try{if(retry(id,event.target))return;}catch{/* Fail closed. */}
+    fail(id.endsWith('-css')?'css':'js');
+  }
   doc.addEventListener('load', onLoad, true);
   doc.addEventListener('error', onError, true);
   const timer = win.setTimeout(() => fail('timeout'), 12000);
