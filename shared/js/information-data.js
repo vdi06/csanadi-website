@@ -58,7 +58,7 @@ export function todayBudapest(now = new Date()) {
 export function informationView(config, date=todayBudapest()) {
   const info=checkedInformationCenter(config);
   if (!isISODate(date)) throw new Error("Érvénytelen vizsgált nap.");
-  const events=calendarEntries(config,date).filter((e)=>e.status!=="cancelled"&&eventLastDay(e)>=date)
+  const events=calendarEntries(config,date).filter((e)=>e.category!=="demo"&&e.status!=="cancelled"&&eventLastDay(e)>=date)
     .sort((a,b)=>compareEventStart(a,b)||a.title.localeCompare(b.title,"hu"))
     .slice(0,info.eventsLimit);
   const news=config.publicNews.filter(n=>newsVisible(n,date)).sort((a,b)=>b.date.localeCompare(a.date))

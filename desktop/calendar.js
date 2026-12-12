@@ -8,7 +8,7 @@ export {calendarStart};
 /** Asztalon: azonos adatú heti / havi / éves nézet; a hónapok 6 hetes, azonos rácsban. */
 export function createDesktopCalendar(config,onInteract=()=>{}) {
   const calendar = checkedCalendar(config);
-  const entries=calendarEntries(config);
+  const entries=calendarEntries(config).filter(e=>e.category!=="demo");
   const months=schoolMonths(calendar);
   const weeks=schoolWeeks(calendar);
   const popover=createCalendarPopover(config,"desktop",onInteract);

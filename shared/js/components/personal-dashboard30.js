@@ -15,7 +15,7 @@ const link=(text,href)=>el('a',{text,attributes:{href}});
 const list=(rows,empty='Még nincs mentett elem.')=>rows.length?el('ul',{},...rows.slice(0,8).map(([text,href])=>el('li',{},link(text,href)))):el('p',{text:empty});
 // DOM-független adatvetületek a műszerfalhoz.
 export function dashboardHistory(config){return getHistoryPreference()?readLocalList('csanadi.page-history.v1',allowedPages(config),20):[];}
-export function dashboardUpcoming(events,today=budapestDay()){return events.filter(e=>eventLastDay(e)>=today&&e.status!=='cancelled').sort(compareEventStart);}
+export function dashboardUpcoming(events,today=budapestDay()){return events.filter(e=>e.category!=='demo'&&eventLastDay(e)>=today&&e.status!=='cancelled').sort(compareEventStart);}
 export function dashboardSavedNews(config,news,ids,today=budapestDay()){return news.filter(n=>ids.includes(n.id)&&newsVisible(n,today)).map(n=>[n.title,newsStoryHref(config,n,today)]);}
 export function createPersonalDashboard(config,platform,hold){
  const mode=['desktop','tablet','mobile'].includes(platform)?platform:'desktop';let editing=false,destroyed=false,loading=false,error='';

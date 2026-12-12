@@ -8,7 +8,7 @@ export {calendarStart};
 /** Telefonon kizárólag heti és havi mód, jól olvasható, kattintható napokkal. */
 export function createMobileCalendar(config,onInteract=()=>{}) {
   const calendar=checkedCalendar(config);
-  const entries=calendarEntries(config);
+  const entries=calendarEntries(config).filter(e=>e.category!=="demo");
   const months=schoolMonths(calendar);
   const weeks=schoolWeeks(calendar);
   const popover=createCalendarPopover(config,"mobile",onInteract);

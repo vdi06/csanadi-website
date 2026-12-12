@@ -1688,6 +1688,1806 @@
         "license": "Eredeti grafika, a Csanádi weboldalhoz átadva",
         "rightsConfirmed": true,
         "verifiedAt": "2026-11-29"
+      },
+      {
+        "id": "ill81-001",
+        "category": "sport",
+        "title": "Bemelegítés – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-001.webp",
+        "alt": "Bemelegítés – Lépések: Fokozatos mozgás, Mozdulatok pontossága, Ráhangolódás értékelése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-002",
+        "category": "sport",
+        "title": "Levezetés – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-002.webp",
+        "alt": "Levezetés – Lépések: Intenzitás csökkentése, Légzés megfigyelése, Terhelés utáni reflexió.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-003",
+        "category": "sport",
+        "title": "Egyensúly – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-003.webp",
+        "alt": "Egyensúly – Lépések: Stabil gyakorlótér, Kontrollált testhelyzet, Stabilitás összevetése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-004",
+        "category": "sport",
+        "title": "Reakcióidő – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-004.webp",
+        "alt": "Reakcióidő – Lépések: Egyszerű jelzés, Ismételt mérés, Mérési szóródás.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-005",
+        "category": "sport",
+        "title": "Koordináció – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-005.webp",
+        "alt": "Koordináció – Lépések: Lassú mozdulatsor, Mozgások összekapcsolása, Ritmus és pontosság.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-006",
+        "category": "sport",
+        "title": "Csapatkommunikáció – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-006.webp",
+        "alt": "Csapatkommunikáció – Lépések: Közös jelzések, Helyzetgyakorlat, Félreértések tisztázása.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-007",
+        "category": "sport",
+        "title": "Fair play – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-007.webp",
+        "alt": "Fair play – Lépések: Sportszerű döntés, Vitás helyzet elemzése, Döntés indoklása.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-008",
+        "category": "sport",
+        "title": "Taktikai megfigyelés – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-008.webp",
+        "alt": "Taktikai megfigyelés – Lépések: Játékhelyzet kiválasztása, Helyzetrajz, Alternatív megoldások.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-009",
+        "category": "sport",
+        "title": "Edzésnapló – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-009.webp",
+        "alt": "Edzésnapló – Lépések: Cél és gyakorlat, Terhelés megfigyelése, Következő cél.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-010",
+        "category": "sport",
+        "title": "Mozgás és ritmus – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-010.webp",
+        "alt": "Mozgás és ritmus – Lépések: Egyenletes ritmus, Egyszerű mozdulatsor, Ritmusváltás.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-011",
+        "category": "tanulas",
+        "title": "Időbeosztás – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-011.webp",
+        "alt": "Időbeosztás – Lépések: Heti feladatlista, Határidők és szabadidő, Reális terv ellenőrzése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-012",
+        "category": "tanulas",
+        "title": "Jegyzetelés – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-012.webp",
+        "alt": "Jegyzetelés – Lépések: Kulcsfogalmak, Saját példa, Ellenőrző kérdések.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-013",
+        "category": "tanulas",
+        "title": "Forráskritika – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-013.webp",
+        "alt": "Forráskritika – Lépések: Szerző és dátum, Független források, Bizonytalan állítások.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-014",
+        "category": "tanulas",
+        "title": "Adatvizualizáció – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-014.webp",
+        "alt": "Adatvizualizáció – Lépések: Összehasonlítható adatok, Megfelelő diagram, Ábra értelmezése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-015",
+        "category": "tanulas",
+        "title": "Táblázatkezelés – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-015.webp",
+        "alt": "Táblázatkezelés – Lépések: Oszlopok rendezése, Képletes összesítés, Eredmény ellenőrzése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-016",
+        "category": "tanulas",
+        "title": "Algoritmusok – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-016.webp",
+        "alt": "Algoritmusok – Lépések: Feladat lépésekre bontása, Döntési pontok, Más bemenet kipróbálása.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-017",
+        "category": "tanulas",
+        "title": "Digitális biztonság – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-017.webp",
+        "alt": "Digitális biztonság – Lépések: Feladó ellenőrzése, Adatérzékenység, Biztonságos válasz.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-018",
+        "category": "tanulas",
+        "title": "Prezentáció – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-018.webp",
+        "alt": "Prezentáció – Lépések: Fő üzenet, Olvasható dia, Időkeretes próba.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-019",
+        "category": "tanulas",
+        "title": "Szövegértés – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-019.webp",
+        "alt": "Szövegértés – Lépések: Teljes szöveg elolvasása, Fő állítás és érvek, Rövid összefoglaló.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-020",
+        "category": "tanulas",
+        "title": "Önellenőrzés – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-020.webp",
+        "alt": "Önellenőrzés – Lépések: Fogalmak felidézése, Válaszok összevetése, Gyakorlandó részek.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-021",
+        "category": "kozosseg",
+        "title": "Közös cél – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-021.webp",
+        "alt": "Közös cél – Lépések: Mérhető cél, Szerepek elosztása, Közös értékelés.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-022",
+        "category": "kozosseg",
+        "title": "Visszajelzés – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-022.webp",
+        "alt": "Visszajelzés – Lépések: Megfigyelhető erősség, Konkrét fejlesztési ötlet, Másik nézőpontja.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-023",
+        "category": "kozosseg",
+        "title": "Konfliktuskezelés – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-023.webp",
+        "alt": "Konfliktuskezelés – Lépések: Tények és érzések, Másik fél meghallgatása, Közös megállapodás.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-024",
+        "category": "kozosseg",
+        "title": "Projekttervezés – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-024.webp",
+        "alt": "Projekttervezés – Lépések: Elérendő eredmény, Felelősök és feladatok, Ellenőrzési pontok.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-025",
+        "category": "kozosseg",
+        "title": "Befogadó közösség – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-025.webp",
+        "alt": "Befogadó közösség – Lépések: Részvételi akadályok, Többféle részvétel, Érintettek visszajelzése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-026",
+        "category": "kozosseg",
+        "title": "Környezeti tudatosság – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-026.webp",
+        "alt": "Környezeti tudatosság – Lépések: Mindennapi szokás, Takarékos megoldás, Változás követése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-027",
+        "category": "kozosseg",
+        "title": "Önkéntesség – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-027.webp",
+        "alt": "Önkéntesség – Lépések: Közösségi igény, Feladat egyeztetése, Segítség értékelése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-028",
+        "category": "kozosseg",
+        "title": "Médiatudatosság – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-028.webp",
+        "alt": "Médiatudatosság – Lépések: Tény és vélemény, Cím és tartalom, Pontosabb cím.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-029",
+        "category": "iskola",
+        "title": "Iskolai tájékozódás – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-029.webp",
+        "alt": "Iskolai tájékozódás – Lépések: Hivatalos információforrás, Frissítés dátuma, Megerősítés kérése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-030",
+        "category": "iskola",
+        "title": "Könyvtári keresés – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-030.webp",
+        "alt": "Könyvtári keresés – Lépések: Pontos keresőszavak, Találatok rendszerezése, Bibliográfiai adatok.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-031",
+        "category": "iskola",
+        "title": "Tanulási környezet – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-031.webp",
+        "alt": "Tanulási környezet – Lépések: Zavartalan munkatér, Eszközök rendezése, Koncentráció értékelése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-032",
+        "category": "iskola",
+        "title": "Fenntartható iskola – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-032.webp",
+        "alt": "Fenntartható iskola – Lépések: Mérhető erőforrás, Megfigyelési adatok, Javítási javaslat.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-033",
+        "category": "iskola",
+        "title": "Pályaorientáció – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-033.webp",
+        "alt": "Pályaorientáció – Lépések: Érdeklődési területek, Képzési információk, Kérdéslista.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-034",
+        "category": "iskola",
+        "title": "Akadálymentes tartalom – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-034.webp",
+        "alt": "Akadálymentes tartalom – Lépések: Címsorok vizsgálata, Szöveg olvashatósága, Értelmes képleírás.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-035",
+        "category": "iskola",
+        "title": "Digitális rendszerezés – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-035.webp",
+        "alt": "Digitális rendszerezés – Lépések: Következetes fájlnevek, Tematikus mappák, Mentések ellenőrzése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-036",
+        "category": "iskola",
+        "title": "Tanévi célok – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-036.webp",
+        "alt": "Tanévi célok – Lépések: Elérhető cél, Kisebb mérföldkövek, Heti értékelés.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-037",
+        "category": "sport",
+        "title": "Versenyfelkészülés – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-037.webp",
+        "alt": "Versenyfelkészülés – Lépések: Felszerelési lista, Indulás előtti teendők, Edzői egyeztetés.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-038",
+        "category": "tanulas",
+        "title": "Sport és tanulás – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-038.webp",
+        "alt": "Sport és tanulás – Lépések: Heti naptár, Pihenés és utazás, Túlterhelt napok.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-039",
+        "category": "kozosseg",
+        "title": "Közösségi eseményterv – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-039.webp",
+        "alt": "Közösségi eseményterv – Lépések: Célcsoport és cél, Szükséges eszközök, Visszajelzés módja.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-040",
+        "category": "iskola",
+        "title": "Dokumentumellenőrzés – Lépések",
+        "src": "./shared/assets/media/web/imported/ill81-040.webp",
+        "alt": "Dokumentumellenőrzés – Lépések: Cím és verzió, Hivatalos vagy segédlet, Ellenőrzési forrás.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-041",
+        "category": "sport",
+        "title": "Bemelegítés – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-041.webp",
+        "alt": "Bemelegítés – Ellenőrzés: Fokozatos mozgás, Mozdulatok pontossága, Ráhangolódás értékelése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-042",
+        "category": "sport",
+        "title": "Levezetés – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-042.webp",
+        "alt": "Levezetés – Ellenőrzés: Intenzitás csökkentése, Légzés megfigyelése, Terhelés utáni reflexió.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-043",
+        "category": "sport",
+        "title": "Egyensúly – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-043.webp",
+        "alt": "Egyensúly – Ellenőrzés: Stabil gyakorlótér, Kontrollált testhelyzet, Stabilitás összevetése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-044",
+        "category": "sport",
+        "title": "Reakcióidő – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-044.webp",
+        "alt": "Reakcióidő – Ellenőrzés: Egyszerű jelzés, Ismételt mérés, Mérési szóródás.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-045",
+        "category": "sport",
+        "title": "Koordináció – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-045.webp",
+        "alt": "Koordináció – Ellenőrzés: Lassú mozdulatsor, Mozgások összekapcsolása, Ritmus és pontosság.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-046",
+        "category": "sport",
+        "title": "Csapatkommunikáció – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-046.webp",
+        "alt": "Csapatkommunikáció – Ellenőrzés: Közös jelzések, Helyzetgyakorlat, Félreértések tisztázása.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-047",
+        "category": "sport",
+        "title": "Fair play – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-047.webp",
+        "alt": "Fair play – Ellenőrzés: Sportszerű döntés, Vitás helyzet elemzése, Döntés indoklása.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-048",
+        "category": "sport",
+        "title": "Taktikai megfigyelés – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-048.webp",
+        "alt": "Taktikai megfigyelés – Ellenőrzés: Játékhelyzet kiválasztása, Helyzetrajz, Alternatív megoldások.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-049",
+        "category": "sport",
+        "title": "Edzésnapló – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-049.webp",
+        "alt": "Edzésnapló – Ellenőrzés: Cél és gyakorlat, Terhelés megfigyelése, Következő cél.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-050",
+        "category": "sport",
+        "title": "Mozgás és ritmus – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-050.webp",
+        "alt": "Mozgás és ritmus – Ellenőrzés: Egyenletes ritmus, Egyszerű mozdulatsor, Ritmusváltás.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-051",
+        "category": "tanulas",
+        "title": "Időbeosztás – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-051.webp",
+        "alt": "Időbeosztás – Ellenőrzés: Heti feladatlista, Határidők és szabadidő, Reális terv ellenőrzése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-052",
+        "category": "tanulas",
+        "title": "Jegyzetelés – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-052.webp",
+        "alt": "Jegyzetelés – Ellenőrzés: Kulcsfogalmak, Saját példa, Ellenőrző kérdések.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-053",
+        "category": "tanulas",
+        "title": "Forráskritika – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-053.webp",
+        "alt": "Forráskritika – Ellenőrzés: Szerző és dátum, Független források, Bizonytalan állítások.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-054",
+        "category": "tanulas",
+        "title": "Adatvizualizáció – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-054.webp",
+        "alt": "Adatvizualizáció – Ellenőrzés: Összehasonlítható adatok, Megfelelő diagram, Ábra értelmezése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-055",
+        "category": "tanulas",
+        "title": "Táblázatkezelés – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-055.webp",
+        "alt": "Táblázatkezelés – Ellenőrzés: Oszlopok rendezése, Képletes összesítés, Eredmény ellenőrzése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-056",
+        "category": "tanulas",
+        "title": "Algoritmusok – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-056.webp",
+        "alt": "Algoritmusok – Ellenőrzés: Feladat lépésekre bontása, Döntési pontok, Más bemenet kipróbálása.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-057",
+        "category": "tanulas",
+        "title": "Digitális biztonság – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-057.webp",
+        "alt": "Digitális biztonság – Ellenőrzés: Feladó ellenőrzése, Adatérzékenység, Biztonságos válasz.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-058",
+        "category": "tanulas",
+        "title": "Prezentáció – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-058.webp",
+        "alt": "Prezentáció – Ellenőrzés: Fő üzenet, Olvasható dia, Időkeretes próba.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-059",
+        "category": "tanulas",
+        "title": "Szövegértés – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-059.webp",
+        "alt": "Szövegértés – Ellenőrzés: Teljes szöveg elolvasása, Fő állítás és érvek, Rövid összefoglaló.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-060",
+        "category": "tanulas",
+        "title": "Önellenőrzés – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-060.webp",
+        "alt": "Önellenőrzés – Ellenőrzés: Fogalmak felidézése, Válaszok összevetése, Gyakorlandó részek.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-061",
+        "category": "kozosseg",
+        "title": "Közös cél – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-061.webp",
+        "alt": "Közös cél – Ellenőrzés: Mérhető cél, Szerepek elosztása, Közös értékelés.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-062",
+        "category": "kozosseg",
+        "title": "Visszajelzés – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-062.webp",
+        "alt": "Visszajelzés – Ellenőrzés: Megfigyelhető erősség, Konkrét fejlesztési ötlet, Másik nézőpontja.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-063",
+        "category": "kozosseg",
+        "title": "Konfliktuskezelés – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-063.webp",
+        "alt": "Konfliktuskezelés – Ellenőrzés: Tények és érzések, Másik fél meghallgatása, Közös megállapodás.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-064",
+        "category": "kozosseg",
+        "title": "Projekttervezés – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-064.webp",
+        "alt": "Projekttervezés – Ellenőrzés: Elérendő eredmény, Felelősök és feladatok, Ellenőrzési pontok.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-065",
+        "category": "kozosseg",
+        "title": "Befogadó közösség – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-065.webp",
+        "alt": "Befogadó közösség – Ellenőrzés: Részvételi akadályok, Többféle részvétel, Érintettek visszajelzése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-066",
+        "category": "kozosseg",
+        "title": "Környezeti tudatosság – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-066.webp",
+        "alt": "Környezeti tudatosság – Ellenőrzés: Mindennapi szokás, Takarékos megoldás, Változás követése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-067",
+        "category": "kozosseg",
+        "title": "Önkéntesség – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-067.webp",
+        "alt": "Önkéntesség – Ellenőrzés: Közösségi igény, Feladat egyeztetése, Segítség értékelése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-068",
+        "category": "kozosseg",
+        "title": "Médiatudatosság – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-068.webp",
+        "alt": "Médiatudatosság – Ellenőrzés: Tény és vélemény, Cím és tartalom, Pontosabb cím.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-069",
+        "category": "iskola",
+        "title": "Iskolai tájékozódás – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-069.webp",
+        "alt": "Iskolai tájékozódás – Ellenőrzés: Hivatalos információforrás, Frissítés dátuma, Megerősítés kérése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-070",
+        "category": "iskola",
+        "title": "Könyvtári keresés – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-070.webp",
+        "alt": "Könyvtári keresés – Ellenőrzés: Pontos keresőszavak, Találatok rendszerezése, Bibliográfiai adatok.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-071",
+        "category": "iskola",
+        "title": "Tanulási környezet – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-071.webp",
+        "alt": "Tanulási környezet – Ellenőrzés: Zavartalan munkatér, Eszközök rendezése, Koncentráció értékelése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-072",
+        "category": "iskola",
+        "title": "Fenntartható iskola – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-072.webp",
+        "alt": "Fenntartható iskola – Ellenőrzés: Mérhető erőforrás, Megfigyelési adatok, Javítási javaslat.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-073",
+        "category": "iskola",
+        "title": "Pályaorientáció – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-073.webp",
+        "alt": "Pályaorientáció – Ellenőrzés: Érdeklődési területek, Képzési információk, Kérdéslista.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-074",
+        "category": "iskola",
+        "title": "Akadálymentes tartalom – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-074.webp",
+        "alt": "Akadálymentes tartalom – Ellenőrzés: Címsorok vizsgálata, Szöveg olvashatósága, Értelmes képleírás.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-075",
+        "category": "iskola",
+        "title": "Digitális rendszerezés – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-075.webp",
+        "alt": "Digitális rendszerezés – Ellenőrzés: Következetes fájlnevek, Tematikus mappák, Mentések ellenőrzése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-076",
+        "category": "iskola",
+        "title": "Tanévi célok – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-076.webp",
+        "alt": "Tanévi célok – Ellenőrzés: Elérhető cél, Kisebb mérföldkövek, Heti értékelés.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-077",
+        "category": "sport",
+        "title": "Versenyfelkészülés – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-077.webp",
+        "alt": "Versenyfelkészülés – Ellenőrzés: Felszerelési lista, Indulás előtti teendők, Edzői egyeztetés.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-078",
+        "category": "tanulas",
+        "title": "Sport és tanulás – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-078.webp",
+        "alt": "Sport és tanulás – Ellenőrzés: Heti naptár, Pihenés és utazás, Túlterhelt napok.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-079",
+        "category": "kozosseg",
+        "title": "Közösségi eseményterv – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-079.webp",
+        "alt": "Közösségi eseményterv – Ellenőrzés: Célcsoport és cél, Szükséges eszközök, Visszajelzés módja.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-080",
+        "category": "iskola",
+        "title": "Dokumentumellenőrzés – Ellenőrzés",
+        "src": "./shared/assets/media/web/imported/ill81-080.webp",
+        "alt": "Dokumentumellenőrzés – Ellenőrzés: Cím és verzió, Hivatalos vagy segédlet, Ellenőrzési forrás.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/school-values",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-081",
+        "category": "sport",
+        "title": "Bemelegítés – Tervezés",
+        "src": "./shared/assets/media/web/imported/ill81-081.webp",
+        "alt": "Bemelegítés – Tervezés: Fokozatos mozgás, Mozdulatok pontossága, Ráhangolódás értékelése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-082",
+        "category": "sport",
+        "title": "Levezetés – Tervezés",
+        "src": "./shared/assets/media/web/imported/ill81-082.webp",
+        "alt": "Levezetés – Tervezés: Intenzitás csökkentése, Légzés megfigyelése, Terhelés utáni reflexió.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-083",
+        "category": "sport",
+        "title": "Egyensúly – Tervezés",
+        "src": "./shared/assets/media/web/imported/ill81-083.webp",
+        "alt": "Egyensúly – Tervezés: Stabil gyakorlótér, Kontrollált testhelyzet, Stabilitás összevetése.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-084",
+        "category": "sport",
+        "title": "Reakcióidő – Tervezés",
+        "src": "./shared/assets/media/web/imported/ill81-084.webp",
+        "alt": "Reakcióidő – Tervezés: Egyszerű jelzés, Ismételt mérés, Mérési szóródás.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-085",
+        "category": "sport",
+        "title": "Koordináció – Tervezés",
+        "src": "./shared/assets/media/web/imported/ill81-085.webp",
+        "alt": "Koordináció – Tervezés: Lassú mozdulatsor, Mozgások összekapcsolása, Ritmus és pontosság.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-086",
+        "category": "sport",
+        "title": "Csapatkommunikáció – Tervezés",
+        "src": "./shared/assets/media/web/imported/ill81-086.webp",
+        "alt": "Csapatkommunikáció – Tervezés: Közös jelzések, Helyzetgyakorlat, Félreértések tisztázása.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-087",
+        "category": "sport",
+        "title": "Fair play – Tervezés",
+        "src": "./shared/assets/media/web/imported/ill81-087.webp",
+        "alt": "Fair play – Tervezés: Sportszerű döntés, Vitás helyzet elemzése, Döntés indoklása.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-088",
+        "category": "sport",
+        "title": "Taktikai megfigyelés – Tervezés",
+        "src": "./shared/assets/media/web/imported/ill81-088.webp",
+        "alt": "Taktikai megfigyelés – Tervezés: Játékhelyzet kiválasztása, Helyzetrajz, Alternatív megoldások.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-089",
+        "category": "sport",
+        "title": "Edzésnapló – Tervezés",
+        "src": "./shared/assets/media/web/imported/ill81-089.webp",
+        "alt": "Edzésnapló – Tervezés: Cél és gyakorlat, Terhelés megfigyelése, Következő cél.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
+      },
+      {
+        "id": "ill81-090",
+        "category": "sport",
+        "title": "Mozgás és ritmus – Tervezés",
+        "src": "./shared/assets/media/web/imported/ill81-090.webp",
+        "alt": "Mozgás és ritmus – Tervezés: Egyenletes ritmus, Egyszerű mozdulatsor, Ritmusváltás.",
+        "caption": "Eredeti, programozott oktatási grafika, nem intézményi fénykép.",
+        "href": "#/oldal/sports-disciplines",
+        "album": {
+          "sport": "nincs",
+          "schoolYear": "nincs",
+          "event": "nincs"
+        },
+        "provenance": "illustration",
+        "publication": "published",
+        "sourceNote": "A 81. munkapéldányhoz készült eredeti szöveg és geometriai grafika; külső kép nélkül. Reprodukálható: expand_content81.py.",
+        "license": "Saját készítésű grafika; az átadott anyag felhasználható a weboldalon. Betűkészlet: DejaVu.",
+        "rightsConfirmed": true,
+        "verifiedAt": "2026-12-12"
       }
     ],
     "desktopInitialCount": 9,
