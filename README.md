@@ -1,6 +1,6 @@
 # Csanádi Árpád Sportiskola, Általános Iskola és Gimnázium
 
-**Weboldal 5.9 · 89. munkapéldány · Csanádi Stúdió 0.9.51**
+**Weboldal 5.9 · 92. munkapéldány · Csanádi Stúdió 0.9.54**
 
 Statikus FTP-tárhelyre tervezett, JSON-adatvezérelt, reszponzív intézményi SPA és önálló grafikus szerkesztői munkakörnyezet. A csomag fejlesztői állapotú, nem RC1 és nem engedélyezett éles kiadás.
 
@@ -19,6 +19,12 @@ A katalógusok között bemutatóadatok találhatók; azok nem igazolt intézmé
 - Nyilvános weboldal: adaptív navigáció, gyűrűmenü, keresés, hírek, naptár, média- és dokumentumközpont, világos és sötét téma.
 - Csanádi Stúdió: 29 modul, ZIP/mappaimport, új fájlbehúzó felület, parancsközpont, grafikus szerkesztők, sablonpéldányok, képműhely, audit, helyi kiadási jelöltek.
 - Bootstrap: két rögzített verziójú 6.0.0-alpha.2 CDN; ellenőrzött helyi 5.3.6 tartalék, korlátozott kompatibilitással. Azonos 6-os helyi fájl még nem áll rendelkezésre.
+
+A 90. kör új funkciói: tartalmi élesítési teendők (370 ellenőrizendő rekord), kötegelt forrásintegritás és TXT-dokumentumon belüli keresés. A kapcsolati, jogi és intézményi ellenőrzés nem egyenértékű a kiadási engedéllyel.
+
+A 91. kör intézményi Campus Studio arculata: modern belépőillusztráció, hárompaneles mezőszerkesztő és élő oldalterv-előnézet. A nyilvános weboldal 90. körben javított forrása változatlan.
+
+A 92. körben a hárompaneles szerkesztő 30 mezős, ellenőrzött változtatási tálcával és közös helyi mentéssel bővült. A nyilvános TXT-dokumentumkereső találatai közvetlenül a kiemelt szövegsorra vezetnek.
 
 ## Mappaszerkezet
 
@@ -44,7 +50,7 @@ dokumentacio/
 
 ## Használat és telepítés
 
-A Stúdió közvetlenül a `weboldal/tools/Weboldalkezelo.html` fájl megnyitásával használható; nincs szükség helyi kiszolgálóra. A képi rúnazár nem hitelesítés; a sikeres aktiválás után csak ZIP-import látható, és a 29 modul kizárólag sikeres beolvasás után nyílik meg. A későbbi mappaimport helyben továbbra is használható. A ZIP- és mappaimport helyben történik, az alkalmazás nem ír automatikusan az FTP-tárhelyre.
+A Stúdió közvetlenül a `weboldal/tools/Weboldalkezelo.html` fájl megnyitásával használható; nincs szükség helyi kiszolgálóra. A sportiskolai domborművekkel kialakított képi vizuális zár nem hitelesítés; a sikeres aktiválás után csak ZIP-import látható, és a 29 modul kizárólag sikeres beolvasás után nyílik meg. A későbbi mappaimport helyben továbbra is használható. A ZIP- és mappaimport helyben történik, az alkalmazás nem ír automatikusan az FTP-tárhelyre.
 
 A nyilvános honlap kizárólag ellenőrzött, engedélyezett webroot-exportból telepíthető. A teljes projektet ne másold ki egy az egyben a nyilvános webrootba. A tools/ és a privát naplók, mentések nem szolgálhatók ki nyilvánosan; az admintools/ csak külön igazolt könyvtárszintű védelemmel érhető el. Jelenleg a mintatartalmak miatt az éles kiadás blokkolt.
 

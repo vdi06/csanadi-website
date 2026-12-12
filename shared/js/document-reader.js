@@ -4,6 +4,7 @@ import {readDocumentPosition,saveDocumentPosition,removeDocumentPosition} from "
 import {fetchJSON,fetchText,awaitAbortable} from "./data/json-transport.js?v=5.9";
 import {ASSET_REVISION,CONTENT_RELEASE} from "./data/release-check.js?v=5.9";
 import {recordDataLoad} from "./layout-health.js?v=5.9";
+import {fold} from "./components/search-text.js?v=5.9";
 import { element } from "./dom.js?v=5.9";
 /** A dokumentumot NEM új lapon, hanem saját vezérlésű <dialog> olvasóban nyitja. */
 const el=element;
@@ -33,6 +34,12 @@ export async function documentText(item){
  try{return (await job).slice();}catch(e){if(textCache.get(id)===entry)textCache.delete(id);throw e;}
 }
 
+/** Literal accent-insensitive line search; bounded output, never interprets document markup. */
+export function findDocumentLines(contents,query){
+ if(typeof contents!=='string'||contents.length>300000||typeof query!=='string'||query.length>160)throw Error('Érvénytelen keresés.');
+ const needle=fold(query.trim());if(!needle)return {count:0,lines:[]};let count=0;const lines=[];
+ for(const [index,line] of contents.split(/\r\n|\n|\r/).entries()){if(!fold(line).includes(needle))continue;count++;if(lines.length<100)lines.push({number:index+1,text:line.length>500?line.slice(0,500)+'…':line});}return {count,lines};
+}
 const getPdfModule=()=> pdfModulePromise??=import(pdfModuleUrl).catch((err)=>{pdfModulePromise=null;throw err;});
 export function createDocumentReader(scope,platform,{loadPdfModule=getPdfModule,timeout=15000}={}){
   const deadline=Number.isFinite(timeout)&&timeout>0?Math.min(timeout,60000):15000;
@@ -106,22 +113,24 @@ export function createDocumentReader(scope,platform,{loadPdfModule=getPdfModule,
     textToggle.setAttribute("aria-pressed",String(plain));
     textToggle.disabled=!!current && current.kind==="pdf" && !doc && !current.pageTexts?.length && !current.pageTextSource;
   }
-  async function render(){
+  async function render(retry=false){
     renderController?.abort();const controller=new AbortController();renderController=controller;
     const timer=setTimeout(()=>controller.abort(),deadline),ticket=openSeq;
-    const pending=renderContent(controller.signal),turn=seq;
+    const pending=renderContent(controller.signal,retry),turn=seq;
     try{await pending;}finally{clearTimeout(timer);if(renderController===controller)renderController=null;applyRestoredPosition(ticket,turn);}
   }
-  async function renderContent(signal){
+  async function renderContent(signal,retry=false){
     if(!current||!dialog.open)return;
     const turn=++seq;try{task?.cancel?.();}catch{}task=null;releaseCanvases();stage.replaceChildren(); updateButtons();
     if(current.kind==="txt") {
       showStatus("Szöveges dokumentum betöltése…",true);
       try{
-        const {text:contents}=await fetchText(current.file,{cache:"force-cache",maxBytes:1200000,signal}); if(turn!==seq||!dialog.open)return;
+        const {text:contents}=await fetchText(current.file,{cache:retry?"no-store":"force-cache",maxBytes:1200000,signal}); if(turn!==seq||!dialog.open)return;
         if(contents.length>300000)throw new Error("A fájl túlságosan nagy az előnézethez.");
-        stage.append(el("pre",{className:"document-reader-text",text:contents}));showStatus("");
-      }catch(err){if(turn===seq)showStatus("A dokumentum nem tölthető be. Ellenőrizd a fájlt, vagy használd a letöltést.");}
+        const query=el('input',{className:'form-control',attributes:{type:'search',maxlength:'160','aria-label':'Keresés a szöveges dokumentumban',placeholder:'Keresés a dokumentumban'}}),search=el('button',{className:'document-reader-action',text:'Keresés',attributes:{type:'button'}}),found=el('div',{className:'document-reader-find-result'}),countLabel=el('p',{attributes:{role:'status','aria-live':'polite'}});
+        const textView=el('pre',{className:'document-reader-text',text:contents});const sourceLines=contents.match(/[^\r\n]*(?:\r\n|\r|\n|$)/g)||[];const jump=row=>{if(!liveReader()||turn!==seq||!textView.isConnected)return;const index=row.number-1,raw=sourceLines[index]??'';const mark=el('mark',{className:'document-reader-line-focus',text:raw,attributes:{tabindex:'-1','aria-label':`${row.number}. sor`}});textView.replaceChildren(document.createTextNode(sourceLines.slice(0,index).join('')),mark,document.createTextNode(sourceLines.slice(index+1).join('')));mark.focus?.({preventScroll:true});mark.scrollIntoView?.({block:'center',behavior:'instant'});};const run=()=>{if(!liveReader()||turn!==seq||!query.isConnected)return;found.replaceChildren();if(!query.value.trim()){countLabel.textContent='Írj be egy keresőkifejezést.';return;}try{const hits=findDocumentLines(contents,query.value);countLabel.textContent=`${hits.count} találati sor${hits.count>100?' (az első 100 látható)':''}.`;for(const row of hits.lines){const hit=el('button',{className:'document-reader-hit',text:`${row.number}. sor: ${row.text}`,attributes:{type:'button'}});hit.addEventListener('click',()=>jump(row));found.append(hit);}}catch(e){countLabel.textContent=e.message;}};search.addEventListener('click',run);query.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();run();}});query.addEventListener('input',()=>{found.replaceChildren();countLabel.textContent='';textView.textContent=contents;});
+        stage.append(el('div',{className:'document-reader-find'},query,search,countLabel,found),textView);showStatus("");
+      }catch(err){if(turn===seq&&dialog.open){showStatus("A dokumentum nem tölthető be. Próbáld újra, vagy használd a letöltést.");const button=el('button',{className:'document-reader-action',text:'Újrapróbálás',attributes:{type:'button'}});button.addEventListener('click',()=>{if(liveReader()&&turn===seq&&button.isConnected)void render(true);});stage.append(button);}}
       return;
     }
     if(current.kind!=="pdf"){

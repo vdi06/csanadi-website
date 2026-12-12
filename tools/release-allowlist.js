@@ -14,3 +14,9 @@ globalThis.CsanadiReleaseBaseline88=Object.freeze({...globalThis.CsanadiReleaseB
 
 // 89 public recovery diagnostic.
 globalThis.CsanadiReleaseBaseline89=Object.freeze({...globalThis.CsanadiReleaseBaseline88,...{"shared/js/bootstrap-start87.js":"b8af64a47c607175c5fce971430471307720c4402ac863eeaa60aeb90935403a","offline.html":"c33e370e4141a2b5a551fafb31b36b60f0e04549fdf9298322cccba9e583f24b","sw.js":"b19990f8616d35f1225ff25a6e1a2459dff68bf84065d1fa9f34e0d2cb679f6c"}});
+
+// 90 document reader.
+globalThis.CsanadiReleaseBaseline90=Object.freeze({...globalThis.CsanadiReleaseBaseline89,...{"shared/js/document-reader.js":"0d82d82e5a7035d08ae07bbbd073be5d8e07f8f811a05b2d75391857b68e92ef","shared/css/components/dialogs-centers.css":"ee7265a5f8b2d25ab5d11ebb65c508cdd367715eb87b47377836fcfbc1c1f93b","offline.html":"6dc66b326d311af7bee68f2893ad866194d6b13d6ae58b25403d0e6dc4b23633","sw.js":"651b543518c97be9d871c37cba867ce8077a722c4103e22c9e07479a5280da2e"}});
+
+// 92 TXT navigation.
+globalThis.CsanadiReleaseBaseline92=Object.freeze({...globalThis.CsanadiReleaseBaseline90,...{"shared/js/document-reader.js":"22c2963694695c4b77c32fba75d7716efc70ad657c15b48ce0ad3d29bc68e315","shared/css/components/dialogs-centers.css":"7c3968e232604c76a123c198f6f2f5ce684d9184ab86e13c228c6deda4ec3087","sw.js":"5a15029176764088b2d75c2a378db928fda2ac49c7f5b605e1047c337e2fb122"}});
