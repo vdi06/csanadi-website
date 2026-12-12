@@ -1,6 +1,6 @@
 # Csanádi Árpád Sportiskola, Általános Iskola és Gimnázium
 
-**Weboldal 5.9 · 92. munkapéldány · Csanádi Stúdió 0.9.54**
+**Weboldal 5.9 · 93. munkapéldány · Csanádi Stúdió 0.9.55**
 
 Statikus FTP-tárhelyre tervezett, JSON-adatvezérelt, reszponzív intézményi SPA és önálló grafikus szerkesztői munkakörnyezet. A csomag fejlesztői állapotú, nem RC1 és nem engedélyezett éles kiadás.
 
@@ -25,6 +25,8 @@ A 90. kör új funkciói: tartalmi élesítési teendők (370 ellenőrizendő re
 A 91. kör intézményi Campus Studio arculata: modern belépőillusztráció, hárompaneles mezőszerkesztő és élő oldalterv-előnézet. A nyilvános weboldal 90. körben javított forrása változatlan.
 
 A 92. körben a hárompaneles szerkesztő 30 mezős, ellenőrzött változtatási tálcával és közös helyi mentéssel bővült. A nyilvános TXT-dokumentumkereső találatai közvetlenül a kiemelt szövegsorra vezetnek.
+
+A 93. körben az oldaltervek vizuális kártyavásznat kaptak, a többmezős változtatási tálca külön privát JSON-fájlba menthető, a nyilvános TXT-találatok között rögzített navigációval lehet lépkedni.
 
 ## Mappaszerkezet
 

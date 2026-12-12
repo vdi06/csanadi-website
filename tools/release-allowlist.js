@@ -20,3 +20,6 @@ globalThis.CsanadiReleaseBaseline90=Object.freeze({...globalThis.CsanadiReleaseB
 
 // 92 TXT navigation.
 globalThis.CsanadiReleaseBaseline92=Object.freeze({...globalThis.CsanadiReleaseBaseline90,...{"shared/js/document-reader.js":"22c2963694695c4b77c32fba75d7716efc70ad657c15b48ce0ad3d29bc68e315","shared/css/components/dialogs-centers.css":"7c3968e232604c76a123c198f6f2f5ce684d9184ab86e13c228c6deda4ec3087","sw.js":"5a15029176764088b2d75c2a378db928fda2ac49c7f5b605e1047c337e2fb122"}});
+
+// 93 TXT hit navigation
+globalThis.CsanadiReleaseBaseline93=Object.freeze({...globalThis.CsanadiReleaseBaseline92,...{"shared/js/document-reader.js":"3cb7b24077988f6365e9d130781cf7c47fd1b9e7c9b68ae1387dcd9275e0847b","shared/css/components/dialogs-centers.css":"c8d600938ef6dee5ad5b15513627edc6d603bcae7c296a7a1a46d7ff246e3491","sw.js":"a93e6f08dc0c289562e61c9661e2b9cbeef5d235ff0993e4285c59d3b7be186c","offline.html":"b846af7b16ab20bf5cf3cdb6c8174c069bc19cd0526d8c7050347bcf951ffaa7"}});
