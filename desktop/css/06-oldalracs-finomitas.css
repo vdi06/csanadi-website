@@ -110,7 +110,7 @@
  .desktop-calendar-section .calendar-view-tab{flex:1 1 58px;min-width:0;padding:7px 5px;font-size:12px;}
 }
 
-/* 5.9.63 – editorial subpages only. Header, hero, gate, home and navigation are untouched. */
+/* 5.9.64 – editorial subpages only. Header, hero, gate, home and navigation are untouched. */
 .desktop-main[data-campus94] .desktop-page-preview{width:min(1200px,calc(100% - 48px));margin-block:clamp(22px,3vw,44px)}
 .desktop-main[data-campus94] .desktop-page-title{text-align:left;margin:0 0 16px;max-width:100%;font-size:clamp(30px,3.8vw,52px);line-height:1.13;padding-block:0 .45em;border-bottom:1px solid var(--borderStrong);letter-spacing:-.032em}
 .desktop-main[data-campus94] .desktop-page-intro{text-align:left;margin:0 0 26px;max-width:850px;font-size:clamp(16px,1.45vw,20px);line-height:1.6}
@@ -124,21 +124,21 @@
 .desktop-main[data-campus94=media] .media-premium-cover{border-radius:16px;overflow:hidden}.desktop-main[data-campus94=information] .desktop-page-card-group-title{padding-block-end:8px;border-bottom:1px solid var(--borderStrong)}
 @media(max-width:850px){.desktop-main[data-campus94] .desktop-page-cards,.desktop-main[data-campus94=news] .school-news-page-grid{grid-template-columns:minmax(0,1fr)}.desktop-main[data-campus94] .desktop-page-preview{width:calc(100% - 24px)}}
 
-/* 5.9.63 – article section index, only subpages. */
+/* 5.9.64 – article section index, only subpages. */
 .desktop-main[data-campus94] .campus95-guide{margin:0 0 24px;padding:14px 18px;border:1px solid var(--borderStrong);border-radius:16px;background:var(--surface);text-align:left}
 .desktop-main[data-campus94] .campus95-guide>summary{font-size:1.02rem;font-weight:750;cursor:pointer;min-height:44px;display:list-item;padding:10px 0}
 .desktop-main[data-campus94] .campus95-guide-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
 .desktop-main[data-campus94] .campus95-guide-link{display:grid;grid-template-columns:2rem minmax(0,1fr) 1rem;gap:8px;align-items:center;text-align:left;width:100%;min-height:48px;color:inherit;background:var(--background);border:1px solid var(--borderStrong);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere}
 .desktop-main[data-campus94] .campus95-guide-number{font-size:.8rem;font-weight:800;color:var(--accent)}.desktop-main[data-campus94] .campus95-guide-arrow{text-align:right}.desktop-main[data-campus94] .campus95-guide-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.desktop-main[data-campus94] :is(.desktop-page-card,.mobile-page-card){scroll-margin-top:120px}
 
-/* 5.9.63 – searchable local section directory. */
+/* 5.9.64 – searchable local section directory. */
 .desktop-main[data-campus94] .campus96-guide-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0}
 .desktop-main[data-campus94] .campus96-guide-query,.desktop-main[data-campus94] .campus96-guide-reset{min-width:0;min-height:44px;border:1px solid var(--borderStrong);border-radius:10px;padding:8px 12px;color:inherit;background:var(--background)}
 .desktop-main[data-campus94] .campus96-guide-query:focus-visible,.desktop-main[data-campus94] .campus96-guide-reset:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .desktop-main[data-campus94] .campus96-guide-status{font-size:.86rem;color:inherit;margin:4px 0 10px}
 .desktop-main[data-campus94] .campus95-guide-link[hidden]{display:none!important}
 
-/* 5.9.63 – scoped album search. */
+/* 5.9.64 – scoped album search. */
 .desktop-main .media97-filters{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0 6px;max-width:680px}
 .desktop-main .media97-filters[hidden],.desktop-main .media97-count[hidden]{display:none!important}
 .desktop-main :is(.media97-query,.media97-clear){min-width:0;min-height:44px;padding:10px 14px;border:1px solid var(--borderStrong);border-radius:12px;background:var(--background);color:inherit}
@@ -146,6 +146,14 @@
 .desktop-main .media97-count{font-size:.86rem;margin:4px 0 10px}
 .desktop-main .media97-empty{grid-column:1/-1;padding:20px;border:1px dashed var(--borderStrong);border-radius:12px}
 
-/* 5.9.63 – document format selector, scoped to document centre. */
+/* 5.9.64 – document format selector, scoped to document centre. */
 .desktop-main .document98-kind{min-width:0;max-width:100%;min-height:44px}
 .desktop-main .document98-kind:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* 5.9.64 – active gallery filters only */
+.desktop-main .media99-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;margin:1rem 0;padding:.8rem;border:1px solid var(--line,rgba(128,128,128,.32));border-radius:14px}
+.desktop-main .media99-summary{display:flex;flex:1 1 240px;flex-wrap:wrap;align-items:center;gap:.5rem;min-width:0}
+.desktop-main .media99-chip,.desktop-main .media99-clear{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:999px;padding:.45rem .8rem;min-height:44px;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.desktop-main .media99-label{font-weight:700;font-size:.86rem}
+.desktop-main .media99-clear:disabled{opacity:.55}
+.desktop-main .media99-chip:focus-visible,.desktop-main .media99-clear:focus-visible{outline:2px solid currentColor;outline-offset:3px}

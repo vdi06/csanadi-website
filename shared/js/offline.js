@@ -1,4 +1,4 @@
-import { element, crest } from "./dom.js?v=5.9.63";
+import { element, crest } from "./dom.js?v=5.9.64";
 
 /** Vészhelyzeti, JSON-tól független nézet. Csak a minimális tartalékfeliratok
  * élnek itt: a normál iskolai tartalom továbbra is kizárólag JSON-alapú. */

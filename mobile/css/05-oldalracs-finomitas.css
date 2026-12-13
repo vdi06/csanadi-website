@@ -148,7 +148,7 @@
 .mobile-motto{margin-top:5px;}
 @media (min-width:350px) and (max-width:369px){.mobile-links-left,.mobile-links-right{grid-template-columns:repeat(3,minmax(44px,1fr));gap:2px;}.mobile-toolbar .shell-tool{min-height:44px;}}
 
-/* 5.9.63: touch-first mobile content, separately from desktop. */
+/* 5.9.64: touch-first mobile content, separately from desktop. */
 html[data-layout-family=mobile] .mobile-main[data-campus94] .mobile-page-preview{width:calc(100% - 24px);max-width:650px;margin-inline:auto}
 html[data-layout-family=mobile] .mobile-main[data-campus94] .mobile-page-title{text-align:left;line-height:1.16;font-size:clamp(25px,6.6vw,36px);text-wrap:balance}
 html[data-layout-family=mobile] .mobile-main[data-campus94] .mobile-page-intro{text-align:left;font-size:1rem;line-height:1.6}
@@ -159,21 +159,21 @@ html[data-layout-family=mobile] .mobile-main[data-campus94] .content-tile-arrow{
 html[data-layout-family=mobile] .mobile-main[data-campus94] :is(.content-filters,.calendar-toolbar,.media-premium-tabs){display:flex;flex-wrap:wrap;gap:8px;min-width:0}
 html[data-layout-family=mobile] .mobile-main[data-campus94] :is(.content-filters,.calendar-toolbar,.media-premium-tabs) :is(button,input,select){min-height:44px;max-width:100%;min-width:0}
 
-/* 5.9.63 – article section index, only subpages. */
+/* 5.9.64 – article section index, only subpages. */
 .mobile-main[data-campus94] .campus95-guide{margin:0 0 24px;padding:14px 18px;border:1px solid var(--borderStrong);border-radius:16px;background:var(--surface);text-align:left}
 .mobile-main[data-campus94] .campus95-guide>summary{font-size:1.02rem;font-weight:750;cursor:pointer;min-height:44px;display:list-item;padding:10px 0}
 .mobile-main[data-campus94] .campus95-guide-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
 .mobile-main[data-campus94] .campus95-guide-link{display:grid;grid-template-columns:2rem minmax(0,1fr) 1rem;gap:8px;align-items:center;text-align:left;width:100%;min-height:48px;color:inherit;background:var(--background);border:1px solid var(--borderStrong);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere}
 .mobile-main[data-campus94] .campus95-guide-number{font-size:.8rem;font-weight:800;color:var(--accent)}.mobile-main[data-campus94] .campus95-guide-arrow{text-align:right}.mobile-main[data-campus94] .campus95-guide-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.mobile-main[data-campus94] :is(.desktop-page-card,.mobile-page-card){scroll-margin-top:120px}
 
-/* 5.9.63 – searchable local section directory. */
+/* 5.9.64 – searchable local section directory. */
 .mobile-main[data-campus94] .campus96-guide-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0}
 .mobile-main[data-campus94] .campus96-guide-query,.mobile-main[data-campus94] .campus96-guide-reset{min-width:0;min-height:44px;border:1px solid var(--borderStrong);border-radius:10px;padding:8px 12px;color:inherit;background:var(--background)}
 .mobile-main[data-campus94] .campus96-guide-query:focus-visible,.mobile-main[data-campus94] .campus96-guide-reset:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .mobile-main[data-campus94] .campus96-guide-status{font-size:.86rem;color:inherit;margin:4px 0 10px}
 .mobile-main[data-campus94] .campus95-guide-link[hidden]{display:none!important}
 
-/* 5.9.63 – scoped album search. */
+/* 5.9.64 – scoped album search. */
 .mobile-main .media97-filters{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0 6px;max-width:680px}
 .mobile-main .media97-filters[hidden],.mobile-main .media97-count[hidden]{display:none!important}
 .mobile-main :is(.media97-query,.media97-clear){min-width:0;min-height:44px;padding:10px 14px;border:1px solid var(--borderStrong);border-radius:12px;background:var(--background);color:inherit}
@@ -181,6 +181,14 @@ html[data-layout-family=mobile] .mobile-main[data-campus94] :is(.content-filters
 .mobile-main .media97-count{font-size:.86rem;margin:4px 0 10px}
 .mobile-main .media97-empty{grid-column:1/-1;padding:20px;border:1px dashed var(--borderStrong);border-radius:12px}
 
-/* 5.9.63 – document format selector, scoped to document centre. */
+/* 5.9.64 – document format selector, scoped to document centre. */
 .mobile-main .document98-kind{min-width:0;max-width:100%;min-height:44px}
 .mobile-main .document98-kind:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* 5.9.64 – active gallery filters only */
+.mobile-main .media99-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;margin:1rem 0;padding:.8rem;border:1px solid var(--line,rgba(128,128,128,.32));border-radius:14px}
+.mobile-main .media99-summary{display:flex;flex:1 1 240px;flex-wrap:wrap;align-items:center;gap:.5rem;min-width:0}
+.mobile-main .media99-chip,.mobile-main .media99-clear{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:999px;padding:.45rem .8rem;min-height:44px;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.mobile-main .media99-label{font-weight:700;font-size:.86rem}
+.mobile-main .media99-clear:disabled{opacity:.55}
+.mobile-main .media99-chip:focus-visible,.mobile-main .media99-clear:focus-visible{outline:2px solid currentColor;outline-offset:3px}

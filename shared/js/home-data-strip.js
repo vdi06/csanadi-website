@@ -1,15 +1,15 @@
-import {newsVisible} from "./data/news-lifecycle.js?v=5.9.63";
-import {createDataTable} from './components/data-table30.js?v=5.9.63';
-import {createMatrixExplorer} from './components/matrix-charts30.js?v=5.9.63';
-import {selectFooterTimeline,budapestDay,timelineStatusLabel} from './components/footer-timeline-model.js?v=5.9.63';
-import {ensureDocuments} from './data/domain-loader.js?v=5.9.63';
-import {addTimelineControls} from './components/timeline-controls.js?v=5.9.63';
-import {createHistoryExplorer} from './components/history-explorer.js?v=5.9.63';
-import {createChartPanel,animateCounter} from './components/svg-charts.js?v=5.9.63';
-import {getPersonal,patchPersonalLocked} from './state/personal-preferences.js?v=5.9.63';
-import {verifiedSports,filterSports,loadHistory,schoolYear} from "./components/number-model.js?v=5.9.63";
-import { element as el } from './dom.js?v=5.9.63';
-import { openContentDialog } from './content-expansion.js?v=5.9.63';
+import {newsVisible} from "./data/news-lifecycle.js?v=5.9.64";
+import {createDataTable} from './components/data-table30.js?v=5.9.64';
+import {createMatrixExplorer} from './components/matrix-charts30.js?v=5.9.64';
+import {selectFooterTimeline,budapestDay,timelineStatusLabel} from './components/footer-timeline-model.js?v=5.9.64';
+import {ensureDocuments} from './data/domain-loader.js?v=5.9.64';
+import {addTimelineControls} from './components/timeline-controls.js?v=5.9.64';
+import {createHistoryExplorer} from './components/history-explorer.js?v=5.9.64';
+import {createChartPanel,animateCounter} from './components/svg-charts.js?v=5.9.64';
+import {getPersonal,patchPersonalLocked} from './state/personal-preferences.js?v=5.9.64';
+import {verifiedSports,filterSports,loadHistory,schoolYear} from "./components/number-model.js?v=5.9.64";
+import { element as el } from './dom.js?v=5.9.64';
+import { openContentDialog } from './content-expansion.js?v=5.9.64';
 
 // Every number is derived from the current JSON, never from a decorative sample.
 export function homeDataMetrics(config) {

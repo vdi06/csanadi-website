@@ -1,7 +1,7 @@
-import {createOfflineSaveControl} from './offline-assets54.js?v=5.9.63';
-import {attachWindowTools} from "./components/window-tools30.js?v=5.9.63";
-import { element } from "./dom.js?v=5.9.63";
-import { responsiveImageAttributes, canDownloadMedia } from "./media-data.js?v=5.9.63";
+import {createOfflineSaveControl} from './offline-assets54.js?v=5.9.64';
+import {attachWindowTools} from "./components/window-tools30.js?v=5.9.64";
+import { element } from "./dom.js?v=5.9.64";
+import { responsiveImageAttributes, canDownloadMedia } from "./media-data.js?v=5.9.64";
 /** Natív képnéző: billentyűzet, simítás, valódi kétujjas nagyítás és egyujjas panorámázás. */
 export function createGalleryDialog(scope, platform) {
   const el=element;
