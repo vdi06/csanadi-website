@@ -1,4 +1,4 @@
-import {ASSET_REVISION} from "./release-check.js?v=5.9.78";
+import {ASSET_REVISION} from "./release-check.js?v=5.9.79";
 // Közös, korlátozott UTF-8 szállítás a helyi adatokhoz.
 // A takarítás nem írhatja felül az eredeti betöltési hibát.
 export function cancelBody(target){try{void Promise.resolve(target?.cancel?.()).catch(()=>{});}catch{/* Best effort. */}}
