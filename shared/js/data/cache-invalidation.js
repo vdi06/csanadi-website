@@ -1,4 +1,4 @@
-import {CONTENT_RELEASE} from './release-check.js?v=5.9.65';
+import {CONTENT_RELEASE} from './release-check.js?v=5.9.78';
 /** Durable, scope/release-specific invalidation markers. No data bodies are stored here. */
 export function cacheInvalidationJournal(storage,scope){
  const base=new URL(scope),name='csanadi-public:'+base.href+':'+CONTENT_RELEASE+':invalidations';

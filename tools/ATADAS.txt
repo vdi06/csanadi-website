@@ -1,5 +1,38 @@
-CSANÁDI SPORTISKOLA 5.9.65 – 100. munkapéldány / Stúdió 0.9.62
-Részleges fejlesztői kiadás; NEM RC1. Következő: 101 / 5.9.66 / Stúdió 0.9.63.
+CSANÁDI SPORTISKOLA 5.9.78 – 113. munkapéldány / Műhely 0.9.75
+Privát ZIP-bájttároló, szakaszos visszaállítási jelzés, helyi szövegpont áthelyezése, tablet tartalomrész-választó. Nem RC1; teljes átvétel nyitott.
+
+Történeti 112. átadás:
+CSANÁDI SPORTISKOLA 5.9.77 – 112. munkapéldány / Műhely 0.9.74
+Stabil helyi ZIP-beolvasás és megszakítás, ellenőrzött adatpozíciók, egyszeri bináris előkészítés, helyi szövegpont másolása és adaptív újramérés. Nem RC1; teljes átvétel nyitott.
+
+Történeti 111. átadás:
+CSANÁDI SPORTISKOLA 5.9.76 – 111. munkapéldány / Műhely 0.9.73
+PDF-verzió visszaállításának ismételt biztonsági szűrése; ZIP ellenőrzési végállapot; Page Up/Page Down a parancsközpontban; katalógus és címer késleltetett betöltésekor kisebb munkalapok, újramérés. Teljes bináris CRUD, egyedi grafikai átvétel, natív offline és 48/D átvétel nyitott. Nem RC1; éles feltöltés nincs.
+
+Történeti 110. átadás: ellenőrzött helyi visszaállítási kártya, megosztás, forrásintegritás.
+Történeti 109. átadás: JPEG-megosztási változatok és kisebb memóriaigényű ellenőrzés, újratördelt kézikönyv.
+
+Történeti 108. átadás:
+CSANÁDI SPORTISKOLA 5.9.73 – 108. munkapéldány / Műhely 0.9.70
+Helyi album-megosztási metaadatok és ellenőrzött ZIP-piszkozat visszaállítása az eredeti forrásra; rövid blokklista, adaptív megjelenés. Nem RC1; teljes bináris CRUD és 48/D átvétel nyitott. Éles feltöltés nincs.
+
+Történeti 107. átadás:
+CSANÁDI SPORTISKOLA 5.9.72 – 107. munkapéldány / Műhely 0.9.69
+Új album, borítócsere és törlés célalbumba; helyi export, kompakt betöltött könyvtárak, offline revízió egységesítése. Nem RC1, teljes CRUD és 48/D átvétel nyitott; éles feltöltés nincs.
+
+Történeti 106. átadás:
+CSANÁDI SPORTISKOLA 5.9.71 – 106. munkapéldány / Műhely 0.9.68
+A parancsválasztó méretfüggő lapozása, tablet szerkesztett rács, eredeti címer tartalék, explicit képváltás élő állapotjelzése, meglévő albumok közötti visszavonható helyi képtagság módosítása. Teljes CRUD és 48/D átvétel nyitott; nem RC1, éles publikálás nincs.
+
+Történeti 105. átadás:
+CSANÁDI SPORTISKOLA 5.9.70 – 105. munkapéldány / Műhely 0.9.67
+Kompakt nézetválasztó, mért munkalapok, tabletprofilok, mobil képállapotok és katalógusszűrők törlése. A kivételes hozzáférési tartalék fennmaradt, teljes 48/D átvétel és natív regresszió nyitott. Nem RC1, éles publikálás nincs.
+
+Történeti 103. átadás:
+CSANÁDI SPORTISKOLA 5.9.68 – 103. munkapéldány / Stúdió 0.9.65
+Részleges fejlesztői kiadás; NEM RC1. Következő: 104 / 5.9.69 / Stúdió 0.9.66.
+103: mért lapozás, olvasónézet, Alt+PageUp/PageDown, tablet önálló szerkesztett címsáv és kártyarács, mobil felső képfolyamatjelző, módosított mezők ellenőrzése és mentési megerősítés. 63 oldal négy méretben izolált renderpróba. A teljes görgetésmentesség és 29 egyedi modulátépítés nyitott; a túlméretes lapoknál átmeneti hozzáférési tartalék megmarad.
+102: önálló tabletpanoráma, új tabletfejléc és tartalmi elrendezés; mobilos, átugorható ötállapotú képtörténet. Műhely: lapozható munkafeladatok, kijelölt listák és olvasónézetek, beállítások, parancskereső. A 29 modul teljes, minden nézetre kiterjedő görgetésmentes átvétele nyitott. A 101-es és korábbi történeti leírások az akkori állapotot rögzítik.
 99: új értékjelképes intézményi belépőkép sportpálya nélkül, kétirányú rombusz animáció, nyitott táskás kötelező ZIP-import, sikeres import utáni átmenet a nagy munkatáblára; alsó modulválasztó, külön görgethető teljes szélességű tartalom. A szöveg-, oldal-, kép-, dokumentum- és albumadatlapokon elkülönített felső feladatnézetek. Grafikus albumkezelő és kötegelt képaláírás, nyilvános galéria képszűrő-címkék és közös törlés. A 29 modul, 63 oldal, 160 hír, 176 esemény, 180 média, 80 dokumentum megőrizve. Asztali kezdőlap, fejléc, gyűrűmenü, kapu nem újratervezve. Védett /admintools. Teljes CRUD, WYSIWYG, 29 önálló modulátépítés, natív HTTP/SW, WCAG, teljesítmény és biztonsági átvétel nyitott. Helyi Bootstrap 5.3.6. Nincs FTP/GitHub feltöltés.
 
 22 MUNKACSOMAG AKTUÁLIS ÁLLAPOTA
@@ -252,3 +285,15 @@ Q – Mobil: munkatábla és dokkoló, hírszűrő tördelés, teljes optimaliz�
 R – Közös műszaki és grafikai fejlesztések: forráspinek, offline digest, animáció; teljes natív átvétel nyitott.
 S – 22 korábbi munkacsomag: mind megőrzendő, folytatandó.
 T – ZIP, DOCX/PDF, regresszió, külön Markdown-átadó: aktuális fejlesztői csomag, nem RC1.
+
+
+101. kör: Campus Atelier – új belépő, import és munkatábla. A munkatábla belső téglalapja x=36..1612, y=78..902 az 1648×928 képen. Feladaton belüli lapozás, a nem osztható nagy elemekhez külön részletes nézet. A nyilvános aloldalak új szerkesztett, sportakadémiai arculatot kapnak; az asztali kezdőlap, fejléc, gyűrűmenü és kapu változatlan. Következő: 102 / 5.9.67 / 0.9.64. Nem RC1; teljes átvétel nyitott.
+
+101: 806/806 aktualizált történeti nyilvános próba, 71/71 korábbi motorpróba, 45/45 izolált renderelési próba. A 29 modul teljes egyedi, görgetésmentes belső átépítése nem zárult le. A nagy oszthatatlan vezérlőkhöz explicit részletes nézet, a korábbi modulbeállításokhoz külön nézet szükséges. A történeti kézikönyv teljes méretű egyenkénti átvétele nyitott.
+
+
+105: belső nézetváltás előtti lapállapot-tisztítás és mélyebb munkalapfelbontás; felfedezőpanel automatikus betöltése; tablet három tartalmi elrendezése; kompakt mobilfejléc és képléptető; média-, album- és dokumentumrendezés. Fejlesztői állapot, teljes átvétel nyitott.
+
+109. munkapéldány / 5.9.74 / 0.9.71: az aktuális átadó és regresszió a külön csomagban. A teljes éles átvétel nyitott, nem RC1.
+
+110. munkapéldány / 5.9.75 / 0.9.72: helyi visszaállítási kártya és megszakítás, ellenőrzésből származó forrásazonosító, statikus JPEG és dinamikus album Twitter-metaadat, adaptív tördelés. A külön 110-es regressziós csomag és Markdown átadó az irányadó. Nem RC1, teljes átvétel nyitott.

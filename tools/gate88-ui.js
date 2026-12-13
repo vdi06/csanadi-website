@@ -1,6 +1,7 @@
 /* Visual session gate only; not authentication. Never persists unlocked state. */
 (()=>{'use strict';const gate=document.getElementById('gate88'),status=document.getElementById('gateStatus88'),buttons=[...gate.querySelectorAll('[data-gate88]')],steps=[...gate.querySelectorAll('.gate-steps88 span')],pattern=[2,4,6,8];let pos=0,unlocked=false,finishing=false,feedback=0,finishTimer=0;
 const stage=gate.querySelector('.rune-frame89'),binary=Uint8Array.from(atob('/*RUNE89_IMAGE*/'),c=>c.charCodeAt(0)),imageURL=URL.createObjectURL(new Blob([binary],{type:'image/webp'}));stage.style.setProperty('--rune-image89',`url("${imageURL}")`);
+const brand=document.createElement('div');brand.className='atelier101-brand';brand.textContent='CSANÁDI MŰHELY';const tagline=document.createElement('small');tagline.textContent='TUDÁS · SPORT · KÖZÖSSÉG';brand.append(tagline);gate.append(brand);
 const importScreen=$('import89'),mount=$('importMount89'),drop=$('drop88'),home=document.createComment('import89 home');drop.before(home);
 const particles=gate.querySelector('.rune-particles89');for(let i=0;i<36;i++){const dot=document.createElement('i'),a=i*Math.PI*2/36,d=70+(i%6)*22;dot.style.setProperty('--dx',`${Math.cos(a)*d}px`);dot.style.setProperty('--dy',`${Math.sin(a)*d}px`);dot.style.setProperty('--delay',`${1.2+(i%7)*.09}s`);particles.append(dot);}
 function showImport(){document.body.classList.add('importing89');mount.append(drop);importScreen.hidden=false;$('importTitle89').focus();}

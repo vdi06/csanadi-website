@@ -1,10 +1,10 @@
-import { createHeaderClock, trackHeaderHeight } from "../shared/js/header-clock.js?v=5.9.65";
-import { crest, element, schoolDisplayNames } from "../shared/js/dom.js?v=5.9.65";
-import { bindAppearance } from "../shared/js/appearance.js?v=5.9.65";
-import { bindSiteHelp } from "../shared/js/site-help.js?v=5.9.65";
-import { makeSocialLink } from "../shared/js/shell.js?v=5.9.65";
-import { createMobileMenu } from "./menu.js?v=5.9.65";
-import { createMobileSearch } from "./search.js?v=5.9.65";
+import { createHeaderClock, trackHeaderHeight } from "../shared/js/header-clock.js?v=5.9.78";
+import { crest, element, schoolDisplayNames } from "../shared/js/dom.js?v=5.9.78";
+import { bindAppearance } from "../shared/js/appearance.js?v=5.9.78";
+import { bindSiteHelp } from "../shared/js/site-help.js?v=5.9.78";
+import { makeSocialLink } from "../shared/js/shell.js?v=5.9.78";
+import { createMobileMenu } from "./menu.js?v=5.9.78";
+import { createMobileSearch } from "./search.js?v=5.9.78";
 
 /** Csak mobilos fejléc: középső címerből nyíló harmonikamenü, külön kereső. */
 export function makeMobileHeader(config, home, presentation="mobile") {
@@ -38,11 +38,10 @@ export function makeMobileHeader(config, home, presentation="mobile") {
 
   const clock = own(createHeaderClock(config));
   const header = element("header", { className: "mobile-header" },
-    presentation==="tablet" ? element("div",{className:"tablet-brand-row"},crestToggle,brand) : brand,
+    element("div",{className:presentation==="tablet"?"tablet-brand-row":"mobile105-brand-row"},crestToggle,brand),
     element("div", { className: "mobile-toolbar" },
       element("nav", { className: "mobile-links-left", attributes: { "aria-label": data.socialLabel } },
         ...data.social.map((item) => makeSocialLink(item, "mobile-social shell-tool"))),
-      presentation==="tablet" ? null : crestToggle,
       element("div", { className: "mobile-links-right" }, searchToggle, themeToggle, helpToggle), clock.node),
     element("p", { className: "mobile-motto", text: data.motto }),
     menu.overlay, search.overlay);

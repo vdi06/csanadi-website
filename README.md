@@ -1,6 +1,6 @@
 # Csanádi Árpád Sportiskola, Általános Iskola és Gimnázium
 
-**Weboldal 5.9.65 · 100. munkapéldány · Csanádi Stúdió 0.9.62**
+**Weboldal 5.9.78 · 113. munkapéldány · Csanádi Stúdió 0.9.75**
 
 Statikus FTP-tárhelyre tervezett, JSON-adatvezérelt, reszponzív intézményi SPA és önálló grafikus szerkesztői munkakörnyezet. A csomag fejlesztői állapotú, nem RC1 és nem engedélyezett éles kiadás.
 
@@ -75,3 +75,40 @@ A Bootstrap helyi fájljaihoz mellékelt MIT-licenc a `shared/vendor/bootstrap-5
 
 ### 100. munkapéldány
 Képhez igazított, lekerekített munkatábla, tágas nézet, tíz szerkeszthető kártyaminta és a nyilvános hírközpont aktív szűrői, kiemelt vezető kártyája. Fejlesztői kiadás, nem RC1.
+
+
+### 101. munkapéldány
+Campus Atelier: új háromjelenetes arculat, képhez igazított lekerekített munkatábla, lapozható munkanézetek, aloldali tipográfia és adaptív tartalmi arculat. Fejlesztői kiadás, nem RC1.
+
+### 102. munkapéldány
+Önálló tabletpanoráma és fejléc, saját tablet aloldali elrendezés, a meglévő menü megtartásával. Telefonon a nyitó képtörténet a fejléc alatti hasznos területet tölti ki, öt állapotban a saját rövid görgetési szakaszán belül, átugorható. A Műhelyben a görgethető részletes munkanézet helyett feladatonkénti lapozás, a kijelölt listák, előnézetek, parancskereső és a beállítások külön lapjai. A teljes görgetésmentes és natív átvétel még nem igazolt. Nem RC1; éles telepítés nem történt.
+
+
+### 103. munkapéldány – Adaptive Campus
+Mért munkalapok, billentyűs lapozás, követelményszöveg-olvasó, tablet szerkesztett címsáv és kártyarács, mobil képtörténet felső jelzője, módosítás előtti megerősítés. 63 oldal négy méretben izolált DOM-próbán. A görgetésmentes és egyedi 29-modulos átvétel nyitott; rendkívüli túlméret esetén a hozzáférés érdekében figyelmeztetés és átmeneti görgetés engedélyezett. Natív HTTP, SW, teljes CRUD és RC1 nyitott.
+
+### 105. munkapéldány – kompakt munkanézetek
+
+A Műhely a meglévő nézetparancsokat kompakt választóban kínálja, külön munkalapozással. Tabletprofilok, mobil képtörténet finomítása, három katalógusszűrő visszaállítása. Fejlesztői kiadás, nem RC1; teljes átvétel nyitott. A 103. történeti bejegyzése megmarad.
+
+
+105: belső nézetváltás előtti lapállapot-tisztítás; felfedezőpanel automatikus betöltése; tablet három tartalmi elrendezése; mobil képléptető; média- és dokumentumrendezés. Fejlesztői állapot, teljes átvétel nyitott.
+
+## 106. munkapéldány
+Mért parancsválasztó, tablet szerkesztett aszimmetrikus rács és tantestületi profil, eredeti címer tartalék, képléptetési akadálymentes állapotjelzés és meglévő albumok közötti helyi képtagság-tranzakció. A borítók áthelyezése tiltott; az eredeti képállományok változatlanok. Nem RC1; teljes átvétel nyitott.
+
+## 107. munkapéldány – albuméletciklus
+
+Új album, borítócsere, törlés célalbumba, visszavonható helyi képtagság-tranzakciók. Teljes és változás-ZIP exportban ellenőrzött WebP és egyszerű album-megosztási oldal. Betöltött könyvtárak kompakt lapozása, tablet szövegtördelés, telefon fókuszjelzés, offline revízió egységesítése. Nem RC1; teljes bináris CRUD és átvétel nyitott.
+
+## 109. munkapéldány – 5.9.74 / 0.9.71
+Helyi JPEG megosztási képek; ellenőrzés második ZIP nélkül; előformázott szöveglapozás és PDF-előkészítés. A teljes átvétel nyitott, publishable=false.
+
+## 110. munkapéldány / 5.9.75 / Műhely 0.9.72
+Ellenőrzött helyi ZIP-visszaállítás: saját állapotjelzés és megszakítás. Az export forrásazonosítója a kötelező teljes integritásvizsgálat adataiból készül. A statikus megosztási oldalak JPEG MIME-metaadata és az albumgenerátor Twitter-metaadata egységesült. A tabletes kártyák és a mobilos képtörténet gombjai finomított tördelést kaptak. A külön regresszió és átadó tartalmazza a futtatott teszteket és a nyitott feladatokat. Nem RC1; nincs éles kiadás.
+
+## 112. munkapéldány
+Megszakítható ZIP-beolvasás; a kiválasztott fájl megőrzése az ellenőrzés végéig; ellenőrzött ZIP-adatpozíciók; egyszeri bináris beolvasás; helyi szövegpont másolása. A teljes átvétel nyitott, publishable=false.
+
+
+113. munkapéldány: privát bájttároló a helyi ZIP-ekhez, szakaszos ellenőrzési állapot, helyi szövegpont másik szakaszba helyezése és tabletes tartalomrész-választó. Teljes átvétel nyitott, nem RC1.

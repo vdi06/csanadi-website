@@ -1,7 +1,7 @@
-import {downloadLocal} from "./components/local-files.js?v=5.9.65";
-import {packMediaCatalog} from "./data/media-catalog.js?v=5.9.65";
-import { element } from "./dom.js?v=5.9.65";
-import { checkedMediaCenter } from "./media-data.js?v=5.9.65";
+import {downloadLocal} from "./components/local-files.js?v=5.9.78";
+import {packMediaCatalog} from "./data/media-catalog.js?v=5.9.78";
+import { element } from "./dom.js?v=5.9.78";
+import { checkedMediaCenter } from "./media-data.js?v=5.9.78";
 const el=element;
 /** Csak localhost + ?media-editor=1 esetén hívott, offline JSON-exportáló szerkesztő. */
 export function createMediaEditor(scope,config,onUpdate){

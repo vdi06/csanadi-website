@@ -1,7 +1,7 @@
-import {ASSET_REVISION} from "./data/release-check.js?v=5.9.65";
-import {fetchJSON} from "./data/json-transport.js?v=5.9.65";
-import { element as el } from './dom.js?v=5.9.65';
-import { openContentDialog } from './content-expansion.js?v=5.9.65';
+import {ASSET_REVISION} from "./data/release-check.js?v=5.9.78";
+import {fetchJSON} from "./data/json-transport.js?v=5.9.78";
+import { element as el } from './dom.js?v=5.9.78';
+import { openContentDialog } from './content-expansion.js?v=5.9.78';
 const kindLabels={tiles:'Felfedezőpanel',steps:'Lépésenkénti útmutató',timeline:'Idővonal',quiz:'Interaktív tudáspróba',checklist:'Saját ellenőrzőlista',calculator:'Szemléltető kalkulátor'};
 const button=(text)=>el('button',{text,className:'btn activity-button',attributes:{type:'button'}});
 const cache=new WeakMap();
@@ -70,10 +70,11 @@ function calculator(data){
 export function activityView(config,id,platform){
  const context=activityContext(config,id);if(!context)return null;const {meta}=context;
  const section=el('section',{className:`page-activity activity-${platform} activity-${meta.kind}`,attributes:{'data-activity':id,'aria-label':meta.title}});
- const build=(data)=>{const header=el('header',{className:'activity-heading'},el('span',{className:'activity-kicker',text:kindLabels[meta.kind]}),el('h2',{text:meta.title}),el('p',{className:'activity-note',text:data?.source==='generated'?'Saját készítésű gyakorlati segédanyag · nem hivatalos előírás':data?'Források alapján összeállított válogatás':'A modul átmenetileg nem tölthető be.'}));let body;
-  if(!data){const retry=button('Újrapróbálás');retry.addEventListener('click',async()=>{retry.disabled=true;const result=await loadActivity(config,id,new URL('../data/site.json',import.meta.url));if(section.isConnected)build(result);});body=retry;}
+ const build=(data,pending=false)=>{const header=el('header',{className:'activity-heading'},el('span',{className:'activity-kicker',text:kindLabels[meta.kind]}),el('h2',{text:meta.title}),el('p',{className:'activity-note',text:data?.source==='generated'?'Saját készítésű gyakorlati segédanyag · nem hivatalos előírás':data?'Források alapján összeállított válogatás':pending?'A tartalom betöltése…':'A modul átmenetileg nem tölthető be.'}));let body;
+  if(pending){body=el('p',{className:'activity-feedback',text:'Adatok ellenőrzése…',attributes:{role:'status'}});}
+  else if(!data){const retry=button('Újrapróbálás');retry.addEventListener('click',async()=>{retry.disabled=true;const result=await loadActivity(config,id,new URL('../data/site.json',import.meta.url));if(section.isConnected&&sameActivityContext(context,activityContext(config,id)))build(result);});body=retry;}
   else body=data.kind==='quiz'?quiz(data):data.kind==='checklist'?checklist(data):data.kind==='calculator'?calculator(data):cards(data,platform);
   section.replaceChildren(header,body);
  };
- const cached=mapFor(config).get(id),value=sameActivityContext(cached?.context,context)?cached.value:null;build(value&&typeof value.then!=='function'?value:null);return section;
+ const cached=mapFor(config).get(id),value=sameActivityContext(cached?.context,context)?cached.value:null;if(value&&typeof value.then!=='function')build(value);else{build(null,true);const request=value||loadActivity(config,id,new URL('../data/site.json',import.meta.url));Promise.resolve(request).then(result=>{if(section.isConnected&&sameActivityContext(context,activityContext(config,id)))build(result);});}return section;
 }

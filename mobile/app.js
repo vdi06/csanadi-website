@@ -1,28 +1,28 @@
-import { createHomeDataStrip } from "../shared/js/home-data-strip.js?v=5.9.65";
-import { activityView } from "../shared/js/page-activities.js?v=5.9.65";
-import { relatedView, practicalView } from "../shared/js/content-expansion.js?v=5.9.65";
-import { installMobilePanelDialogs } from "../shared/js/content-expansion.js?v=5.9.65";
-import { createMobileFeatureCenter } from "./centers.js?v=5.9.65";
-import { centerRouteKind } from "../shared/js/feature-centers-data.js?v=5.9.65";
-import { element } from "../shared/js/dom.js?v=5.9.65";
-import { mountGate } from "../shared/js/gate.js?v=5.9.65";
-import { makeFooter } from "../shared/js/footer.js?v=5.9.65";
-import { makeMobileHeader } from "./header.js?v=5.9.65";
-import { createMobilePage } from "./page.js?v=5.9.65";
-import { createMobileStory } from "./story.js?v=5.9.65";
-import { createMobileSuccesses } from "./successes.js?v=5.9.65";
-import { createMobileCalendar } from "./calendar.js?v=5.9.65";
-import { createHomeCarousel } from "../shared/js/home-carousel.js?v=5.9.65";
-import { createNewsArchivePage } from "../shared/js/news-page.js?v=5.9.65";
-import { createMobileInformation } from "./information.js?v=5.9.65";
-import { createMobileMedia } from "./gallery.js?v=5.9.65";
-import { createMobileTimetable } from "./timetable.js?v=5.9.65";
-import { createMobileDocuments } from "./documents.js?v=5.9.65";
-import { createMobileAdmissions, createMobileAdmissionLinks } from "./admissions.js?v=5.9.65";
+import { createHomeDataStrip } from "../shared/js/home-data-strip.js?v=5.9.78";
+import { activityView } from "../shared/js/page-activities.js?v=5.9.78";
+import { relatedView, practicalView } from "../shared/js/content-expansion.js?v=5.9.78";
+import { installMobilePanelDialogs } from "../shared/js/content-expansion.js?v=5.9.78";
+import { createMobileFeatureCenter } from "./centers.js?v=5.9.78";
+import { centerRouteKind } from "../shared/js/feature-centers-data.js?v=5.9.78";
+import { element } from "../shared/js/dom.js?v=5.9.78";
+import { mountGate } from "../shared/js/gate.js?v=5.9.78";
+import { makeFooter } from "../shared/js/footer.js?v=5.9.78";
+import { makeMobileHeader } from "./header.js?v=5.9.78";
+import { createMobilePage } from "./page.js?v=5.9.78";
+import { createMobileStory } from "./story.js?v=5.9.78";
+import { createMobileSuccesses } from "./successes.js?v=5.9.78";
+import { createMobileCalendar } from "./calendar.js?v=5.9.78";
+import { createHomeCarousel } from "../shared/js/home-carousel.js?v=5.9.78";
+import { createNewsArchivePage } from "../shared/js/news-page.js?v=5.9.78";
+import { createMobileInformation } from "./information.js?v=5.9.78";
+import { createMobileMedia } from "./gallery.js?v=5.9.78";
+import { createMobileTimetable } from "./timetable.js?v=5.9.78";
+import { createMobileDocuments } from "./documents.js?v=5.9.78";
+import { createMobileAdmissions, createMobileAdmissionLinks } from "./admissions.js?v=5.9.78";
 
 /** Önálló mobilos nézet: saját fejléc, JSON-vázlatos aloldal és kompakt lábléc. */
 export function mount(root, config, page, enterGate=()=>{location.hash=config.routes.home;}, presentation="mobile") {
-  const platformRoot = element("div", { className: "mobile-app" });
+  const platformRoot = element("div", { className: presentation === "tablet" ? "mobile-app tablet-app" : "mobile-app" });
   root.replaceChildren(platformRoot);
   if (page === "gate") {
     return mountGate(platformRoot, config, "mobile", enterGate);
@@ -47,7 +47,7 @@ export function mount(root, config, page, enterGate=()=>{location.hash=config.ro
     main.focus({ preventScroll:true });
     main.scrollIntoView?.({ block:"start", behavior:"instant" });
   });
-  const story = own(page === "home" ? createMobileStory(config) : null);
+  const story = own(page === "home" ? createMobileStory(config, presentation) : null);
   const isNewsPage = ["page:news-latest","page:news-announcements","page:news-archive"].includes(page);
   const newsId = page.slice(5);
   const storyId = /^#\/oldal\/(?:news-latest|news-announcements|news-archive)\/hir\/([a-z0-9-]+)$/.exec(location.hash)?.[1];
@@ -73,7 +73,14 @@ export function mount(root, config, page, enterGate=()=>{location.hash=config.ro
   const successes = own(story || isArchive ? createMobileSuccesses(config, { archive:isArchive }) : null);
   const carousel = own(story ? createHomeCarousel(config,successes.section,
     (onInteract) => createMobileCalendar(config,onInteract),"mobile") : null);
-  if (story) main.append(story.track, carousel.section);
+  if (story) {
+    main.append(story.track, carousel.section);
+    if(presentation === "tablet") {
+      const strip = createHomeDataStrip(config,"mobile");
+      if(strip) {strip.classList.add("tablet102-data");main.insertBefore(strip,carousel.section);}
+      main.classList.add("tablet102-home-main");
+    }
+  }
   else if (isArchive) main.append(successes.section,
     createMobilePage(config, "sports-results", { hideHeading:true }));
   else if (featureCenter) main.append(createMobilePage(config,featurePageId,{hideCards:true,hideIntro:true}),featureCenter.section);
@@ -91,7 +98,7 @@ export function mount(root, config, page, enterGate=()=>{location.hash=config.ro
     if(activity){const article=main.querySelector("article.mobile-page-preview"); const cards=article?.querySelector(".mobile-page-cards"); if(cards) article.insertBefore(activity,cards); else main.append(activity); }
     if(note)main.append(note); if(related)main.append(related);
   }
-  if (story) { const strip = createHomeDataStrip(config,"mobile"); if (strip) mobileFooter.footer.querySelector(".footer-inner").prepend(strip); }
+  if (story && presentation !== "tablet") { const strip = createHomeDataStrip(config,"mobile"); if (strip) mobileFooter.footer.querySelector(".footer-inner").prepend(strip); }
   home.append(skipLink, mobileHeader.header,
     ...(successes ? [successes.overlay] : []),
     main,

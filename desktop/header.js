@@ -1,11 +1,11 @@
-import { layoutNow, subscribeLayout } from "../shared/js/layout-controller.js?v=5.9.65";
-import { createHeaderClock, trackHeaderHeight } from "../shared/js/header-clock.js?v=5.9.65";
-import { crest, element, schoolDisplayNames } from "../shared/js/dom.js?v=5.9.65";
-import { bindAppearance } from "../shared/js/appearance.js?v=5.9.65";
-import { bindSiteHelp } from "../shared/js/site-help.js?v=5.9.65";
-import { makeSocialLink } from "../shared/js/shell.js?v=5.9.65";
-import { createDesktopMenu } from "./menu.js?v=5.9.65";
-import { createDesktopSearch } from "./search.js?v=5.9.65";
+import { layoutNow, subscribeLayout } from "../shared/js/layout-controller.js?v=5.9.78";
+import { createHeaderClock, trackHeaderHeight } from "../shared/js/header-clock.js?v=5.9.78";
+import { crest, element, schoolDisplayNames } from "../shared/js/dom.js?v=5.9.78";
+import { bindAppearance } from "../shared/js/appearance.js?v=5.9.78";
+import { bindSiteHelp } from "../shared/js/site-help.js?v=5.9.78";
+import { makeSocialLink } from "../shared/js/shell.js?v=5.9.78";
+import { createDesktopMenu } from "./menu.js?v=5.9.78";
+import { createDesktopSearch } from "./search.js?v=5.9.78";
 
 /** Asztali fejléc: címerből nyíló körmenü és külön nagy lebegő keresőablak.
  * A mobilmenü és annak DOM-ja itt nem létezik. */

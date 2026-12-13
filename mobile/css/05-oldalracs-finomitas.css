@@ -148,7 +148,7 @@
 .mobile-motto{margin-top:5px;}
 @media (min-width:350px) and (max-width:369px){.mobile-links-left,.mobile-links-right{grid-template-columns:repeat(3,minmax(44px,1fr));gap:2px;}.mobile-toolbar .shell-tool{min-height:44px;}}
 
-/* 5.9.65: touch-first mobile content, separately from desktop. */
+/* 5.9.78: touch-first mobile content, separately from desktop. */
 html[data-layout-family=mobile] .mobile-main[data-campus94] .mobile-page-preview{width:calc(100% - 24px);max-width:650px;margin-inline:auto}
 html[data-layout-family=mobile] .mobile-main[data-campus94] .mobile-page-title{text-align:left;line-height:1.16;font-size:clamp(25px,6.6vw,36px);text-wrap:balance}
 html[data-layout-family=mobile] .mobile-main[data-campus94] .mobile-page-intro{text-align:left;font-size:1rem;line-height:1.6}
@@ -159,21 +159,21 @@ html[data-layout-family=mobile] .mobile-main[data-campus94] .content-tile-arrow{
 html[data-layout-family=mobile] .mobile-main[data-campus94] :is(.content-filters,.calendar-toolbar,.media-premium-tabs){display:flex;flex-wrap:wrap;gap:8px;min-width:0}
 html[data-layout-family=mobile] .mobile-main[data-campus94] :is(.content-filters,.calendar-toolbar,.media-premium-tabs) :is(button,input,select){min-height:44px;max-width:100%;min-width:0}
 
-/* 5.9.65 – article section index, only subpages. */
+/* 5.9.78 – article section index, only subpages. */
 .mobile-main[data-campus94] .campus95-guide{margin:0 0 24px;padding:14px 18px;border:1px solid var(--borderStrong);border-radius:16px;background:var(--surface);text-align:left}
 .mobile-main[data-campus94] .campus95-guide>summary{font-size:1.02rem;font-weight:750;cursor:pointer;min-height:44px;display:list-item;padding:10px 0}
 .mobile-main[data-campus94] .campus95-guide-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
 .mobile-main[data-campus94] .campus95-guide-link{display:grid;grid-template-columns:2rem minmax(0,1fr) 1rem;gap:8px;align-items:center;text-align:left;width:100%;min-height:48px;color:inherit;background:var(--background);border:1px solid var(--borderStrong);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere}
 .mobile-main[data-campus94] .campus95-guide-number{font-size:.8rem;font-weight:800;color:var(--accent)}.mobile-main[data-campus94] .campus95-guide-arrow{text-align:right}.mobile-main[data-campus94] .campus95-guide-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.mobile-main[data-campus94] :is(.desktop-page-card,.mobile-page-card){scroll-margin-top:120px}
 
-/* 5.9.65 – searchable local section directory. */
+/* 5.9.78 – searchable local section directory. */
 .mobile-main[data-campus94] .campus96-guide-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0}
 .mobile-main[data-campus94] .campus96-guide-query,.mobile-main[data-campus94] .campus96-guide-reset{min-width:0;min-height:44px;border:1px solid var(--borderStrong);border-radius:10px;padding:8px 12px;color:inherit;background:var(--background)}
 .mobile-main[data-campus94] .campus96-guide-query:focus-visible,.mobile-main[data-campus94] .campus96-guide-reset:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .mobile-main[data-campus94] .campus96-guide-status{font-size:.86rem;color:inherit;margin:4px 0 10px}
 .mobile-main[data-campus94] .campus95-guide-link[hidden]{display:none!important}
 
-/* 5.9.65 – scoped album search. */
+/* 5.9.78 – scoped album search. */
 .mobile-main .media97-filters{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0 6px;max-width:680px}
 .mobile-main .media97-filters[hidden],.mobile-main .media97-count[hidden]{display:none!important}
 .mobile-main :is(.media97-query,.media97-clear){min-width:0;min-height:44px;padding:10px 14px;border:1px solid var(--borderStrong);border-radius:12px;background:var(--background);color:inherit}
@@ -181,14 +181,96 @@ html[data-layout-family=mobile] .mobile-main[data-campus94] :is(.content-filters
 .mobile-main .media97-count{font-size:.86rem;margin:4px 0 10px}
 .mobile-main .media97-empty{grid-column:1/-1;padding:20px;border:1px dashed var(--borderStrong);border-radius:12px}
 
-/* 5.9.65 – document format selector, scoped to document centre. */
+/* 5.9.78 – document format selector, scoped to document centre. */
 .mobile-main .document98-kind{min-width:0;max-width:100%;min-height:44px}
 .mobile-main .document98-kind:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
-/* 5.9.65 – active gallery filters only */
+/* 5.9.78 – active gallery filters only */
 .mobile-main .media99-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;margin:1rem 0;padding:.8rem;border:1px solid var(--line,rgba(128,128,128,.32));border-radius:14px}
 .mobile-main .media99-summary{display:flex;flex:1 1 240px;flex-wrap:wrap;align-items:center;gap:.5rem;min-width:0}
 .mobile-main .media99-chip,.mobile-main .media99-clear{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:999px;padding:.45rem .8rem;min-height:44px;max-width:100%;overflow-wrap:anywhere;white-space:normal}
 .mobile-main .media99-label{font-weight:700;font-size:.86rem}
 .mobile-main .media99-clear:disabled{opacity:.55}
 .mobile-main .media99-chip:focus-visible,.mobile-main .media99-clear:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+/* 101 – touch-first editorial subpage surfaces; existing navigation/data unchanged. */
+.mobile-main[data-campus94] .mobile-page-title{padding:clamp(13px,3vw,21px);border:1px solid var(--borderStrong);border-inline-start:4px solid var(--accent);border-radius:16px 16px 6px 6px;background:linear-gradient(135deg,var(--surface),var(--background));letter-spacing:-.03em;line-height:1.19;overflow-wrap:anywhere}
+.mobile-main[data-campus94] .mobile-page-intro{padding-inline:5px;line-height:1.65}
+.mobile-main[data-campus94] .mobile-compact-card,.mobile-main[data-campus94] .content-tile{border-radius:18px;box-shadow:0 6px 22px #00000012}
+.mobile-main[data-campus94] .content-tile{border-inline-start:3px solid var(--accent)}
+.mobile-main[data-campus94] .campus95-guide{border-radius:18px;padding:11px 13px}
+.mobile-main[data-campus94=news] .school-news-story{border-radius:17px;overflow:hidden}
+.mobile-main[data-campus94] :is(.content-filters,.calendar-toolbar,.media-premium-tabs){border:1px solid var(--borderStrong);border-radius:16px;padding:10px;background:var(--surface)}
+@media(max-width:390px){.mobile-main[data-campus94] .mobile-page-title{padding:12px;font-size:clamp(23px,6.6vw,29px)}.mobile-main[data-campus94] .content-tile{padding:14px}}
+
+/* 102: bounded visual chapter, not a sticky banner following the whole page. */
+html[data-renderer=mobile] .mobile-main .story102-track {
+ position:relative;top:auto;z-index:1;isolation:auto;width:min(100% - 24px,580px);margin:14px auto 0;
+ height:calc(clamp(250px,46dvh,390px) + 108dvh);background:transparent!important;
+}
+html[data-renderer=mobile] .story102-track .mobile-story-stage {
+ position:sticky;top:clamp(8px,2dvh,20px);height:clamp(250px,46dvh,390px);border:1px solid var(--borderStrong);
+ border-radius:24px;overflow:hidden;box-shadow:0 12px 30px #0003;
+}
+html[data-renderer=mobile] .story102-track .mobile-story-visual {gap:3px;grid-template-columns:1.55fr 1fr;grid-template-rows:1fr 1fr;transform:none;transition:opacity .42s ease;}
+html[data-renderer=mobile] .story102-track .mobile-story-visual[data-mode=trio] .mobile-story-photo:first-child {grid-row:1/3;}
+html[data-renderer=mobile] .story102-track .mobile-story-visual[data-mode=single] {grid-template-columns:1fr;grid-template-rows:1fr;}
+html[data-renderer=mobile] .story102-track .mobile-story-visual[data-active=true] {z-index:1;}
+html[data-renderer=mobile] .story102-track .mobile-story-shade {z-index:2;background:linear-gradient(0deg,#071827ed 0%,#0718279c 33%,transparent 77%);}
+html[data-renderer=mobile] .story102-track .mobile-story-copy {inset:auto 18px 17px;z-index:3;max-width:none;gap:6px;}
+html[data-renderer=mobile] .story102-track .mobile-story-title {font-size:clamp(23px,6.6vw,34px);line-height:1.1;letter-spacing:-.025em;color:#ffdfaa;}
+html[data-renderer=mobile] .story102-track .mobile-story-subtitle {font-size:clamp(13px,3.8vw,16px);color:#fff;font-weight:600;}
+.story102-count {color:#ffdfaa;font-size:.73rem;font-weight:800;letter-spacing:.15em;}
+.story102-progress {display:flex;gap:5px;width:min(155px,100%);margin-top:5px;}
+.story102-progress span {height:3px;border-radius:4px;background:#ffffff65;flex:1;}
+.story102-progress .is-current {background:#ffe0a6;}
+html[data-renderer=mobile][data-route=home] body .story102-track + .home-feature-carousel {margin-block-start:18px!important;}
+@media (max-height:579px),(prefers-reduced-motion:reduce){
+ html[data-renderer=mobile] .mobile-main .story102-track {height:auto;}
+ html[data-renderer=mobile] .story102-track .mobile-story-stage {position:relative;top:auto;height:clamp(200px,55dvh,320px);}
+ html[data-renderer=mobile] .story102-track :is(.story102-count,.story102-progress){display:none;}
+}
+@media (min-height:580px) and (prefers-reduced-motion:no-preference){html[data-renderer=mobile] .story102-track .mobile-story-stage{top:calc(var(--school-header-height,0px) + 8px);height:min(clamp(250px,46dvh,390px),max(190px,calc(100dvh - var(--school-header-height,0px) - 24px)));}}
+/* The chapter fills the usable screen; no empty band beneath the pinned image. */
+@media (min-height:580px) and (prefers-reduced-motion:no-preference){
+ html[data-renderer=mobile] .mobile-main .story102-track{--story102-card:clamp(220px,calc(100dvh - var(--school-header-height,150px) - 25px),760px);height:calc(var(--story102-card) + 85dvh);}
+ html[data-renderer=mobile] .story102-track .mobile-story-stage{height:var(--story102-card);}
+}
+.story102-skip{color:#fff!important;text-decoration:underline;text-underline-offset:3px;background:#0a2335b0;border:1px solid #fff8;border-radius:20px;padding:8px 14px;min-height:40px;font-size:.8rem;margin-top:3px;}
+@media(prefers-reduced-motion:reduce),(max-height:579px){.story102-skip{display:none;}}
+
+/* 103: quiet editorial picture story; no extra scrolling after the five frames. */
+html[data-renderer=mobile] .story102-track .story103-top{position:absolute;top:14px;left:15px;right:15px;z-index:3;display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#071827db,#07182788);padding:9px 12px;border-radius:12px;}
+html[data-renderer=mobile] .story103-top .story102-progress{flex:1;width:auto;margin:0;}
+.story102-progress .is-past{background:#e2c99a99;}
+html[data-renderer=mobile] .story102-track .mobile-story-copy{inset:auto 0 0;padding:24px 18px 18px;gap:8px;background:linear-gradient(0deg,#081b2ce8,transparent);}
+html[data-renderer=mobile] .story102-track .mobile-story-title{font-size:clamp(24px,6.8vw,35px);text-wrap:balance;}
+html[data-renderer=mobile] .story102-track .story102-skip{align-self:flex-start;border-radius:10px;min-height:44px;text-decoration:none;background:#102b3dd9;border-color:#e8c99b99;}
+@media(min-height:580px) and (prefers-reduced-motion:no-preference){html[data-renderer=mobile] .mobile-main .story102-track{height:calc(var(--story102-card) + 70dvh);}}
+@media(prefers-reduced-motion:reduce),(max-height:579px){html[data-renderer=mobile] .story102-track .story103-top{display:none;}}
+
+/* 104: photo-first story, restrained chrome and readable copy. */
+html[data-renderer=mobile] .story102-track .story103-top{top:12px;left:12px;right:12px;padding:7px 10px;border-radius:9px;gap:9px;background:#071827b8;}
+html[data-renderer=mobile] .story102-track .mobile-story-copy{padding:30px 16px 16px;gap:7px;background:linear-gradient(0deg,#071827f5 0%,#071827b0 55%,transparent 100%);}
+html[data-renderer=mobile] .story102-track .story102-skip{min-height:44px;font-size:.78rem;padding:7px 12px;border-radius:9px;}
+html[data-renderer=mobile] .story102-track .mobile-story-subtitle{line-height:1.4;}
+@media(prefers-reduced-motion:reduce){html[data-renderer=mobile] .story102-track .mobile-story-visual{transition:none!important;}}
+
+/* 105: restrained explicit story navigation; keyboard and reduced-motion support. */
+html[data-renderer=mobile] .story105-actions{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;width:100%;}
+html[data-renderer=mobile] .story105-step{background:#102839d9;color:#fff;border:1px solid #e2c48a;border-radius:10px;min-width:44px;min-height:44px;font-size:1.55rem;line-height:1;}
+html[data-renderer=mobile] .story105-step:disabled{opacity:.42;}
+html[data-renderer=mobile] .story105-actions .story102-skip{width:100%;min-width:0;margin:0;}
+html[data-renderer=mobile] .mobile-header .mobile-brand{max-width:100%;}
+
+/* 105 phone masthead: six original controls in one row, crest and name together. */
+html[data-renderer=mobile] .mobile-header{padding:calc(7px + env(safe-area-inset-top)) 8px 7px;}
+html[data-renderer=mobile] .mobile105-brand-row{display:flex;align-items:center;justify-content:center;gap:8px;max-width:650px;margin:0 auto 6px;text-align:left;}
+html[data-renderer=mobile] .mobile105-brand-row .mobile-brand{margin:0;min-width:0;text-align:left;align-items:flex-start;}
+html[data-renderer=mobile] .mobile105-brand-row .shell-crest-toggle{flex:0 0 52px;width:52px;height:52px;min-height:52px;padding:2px;}
+html[data-renderer=mobile] .mobile-header .mobile-toolbar{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;}
+html[data-renderer=mobile] .mobile-header .mobile-links-left,html[data-renderer=mobile] .mobile-header .mobile-links-right{display:contents;}
+html[data-renderer=mobile] .mobile-header .mobile-toolbar .shell-tool{min-height:44px;min-width:0;width:100%;border-radius:8px;padding:3px;}
+html[data-renderer=mobile] .mobile-header .school-header-clock{grid-column:1/-1;justify-self:center;min-height:20px;}
+html[data-renderer=mobile] .mobile-header .mobile-motto{margin:2px auto 0;}
+@media(max-width:299px){html[data-renderer=mobile] .mobile-header .mobile-toolbar{grid-template-columns:repeat(3,minmax(0,1fr));}}

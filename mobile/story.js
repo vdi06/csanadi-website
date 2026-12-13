@@ -1,12 +1,11 @@
-import { assignHeroImage } from "../shared/js/responsive-media.js?v=5.9.65";
-import { dataSaving } from "../shared/js/layout-controller.js?v=5.9.65";
-import { element } from "../shared/js/dom.js?v=5.9.65";
+import { assignHeroImage } from "../shared/js/responsive-media.js?v=5.9.78";
+import { dataSaving } from "../shared/js/layout-controller.js?v=5.9.78";
+import { element } from "../shared/js/dom.js?v=5.9.78";
 
 const imageRoot = "./shared/assets/media/web/mobile-story/";
 const clamp = (value) => Math.max(0, Math.min(1, value));
 
-/** A valóban görgethető oldal hosszán osztjuk el az öt képi állapotot.
- * A sáv alatt nem foglalunk helyet egy láthatatlan animációs pályával. */
+/** Az öt képi állapotot a saját, lezáruló képtörténet útján osztjuk el. */
 export function mobileStoryStateAtScroll(scrollTop, maxScroll) {
   if (!Number.isFinite(scrollTop) || !Number.isFinite(maxScroll) || maxScroll <= 0) return 0;
   const progress = clamp(scrollTop / maxScroll);
@@ -41,7 +40,7 @@ export function selectMobileStoryPhotos(topics, random = Math.random) {
 }
 
 /** Öt képi állapot a normál oldalgörgetésre; a tartalom rögtön alatta indul. */
-export function createMobileStory(config) {
+export function createMobileStory(config, presentation = "mobile") {
   const data = config.home?.mobileStory;
   const ids = ["sport", "tudas", "kozosseg"];
   const required = ["ariaLabel", "introTitle", "introSubtitle", "outroTitle", "outroSubtitle"];
@@ -64,10 +63,24 @@ export function createMobileStory(config) {
     { id: "outro", mode: "trio", title: data.outroTitle, subtitle: data.outroSubtitle,
       photos: picks.map((choice) => choice.outro) }
   ];
+  if (presentation === "tablet") {
+    // Tablet: a szerkesztett panoráma nem a telefon görgetési animációja.
+    const photos = data.topics.map((topic,i) => {
+      const img = element("img", {attributes:{alt:"", decoding:"async", width:"1672", height:"941"}});
+      assignHeroImage(img,imageRoot,picks[i].intro,true,3);
+      return element("article", {className:"tablet102-topic"},img,
+        element("div", {className:"tablet102-topic-copy"},element("h2",{text:topic.title}),element("p",{text:topic.subtitle})));
+    });
+    const track=element("section",{className:"tablet102-hero",attributes:{"aria-label":data.ariaLabel}},
+      element("div",{className:"tablet102-hero-heading"},element("span",{className:"tablet102-eyebrow",text:"CSANÁDI · SPORTISKOLA"}),element("h1",{text:data.introTitle}),element("p",{text:data.introSubtitle})),
+      element("div",{className:"tablet102-panels"},...photos),
+      element("div",{className:"tablet102-hero-end"},element("strong",{text:data.outroTitle}),element("span",{text:data.outroSubtitle})));
+    return {track,updateScroll(){},destroy(){}};
+  }
   // A kilenc kiválasztott képet előre kérjük: görgetéskor a következő
   // állapotot nem üres, még betöltetlen képhelyekre úsztatjuk rá.
   const warmedPhotos = new Map();
-  function warm(state){if(dataSaving())return;for(const file of state?.photos||[]){if(warmedPhotos.has(file))continue;const photo=new Image();photo.decoding="async";photo.fetchPriority="low";assignHeroImage(photo,imageRoot,file,true,state.photos.length);warmedPhotos.set(file,photo);}}
+  function warm(state){if(dataSaving()||/^(slow-2g|2g)$/.test(navigator.connection?.effectiveType||""))return;for(const file of state?.photos||[]){if(warmedPhotos.has(file))continue;const photo=new Image();photo.decoding="async";photo.fetchPriority="low";assignHeroImage(photo,imageRoot,file,true,state.photos.length);warmedPhotos.set(file,photo);}}
   // Kettős képréteg: a témák közötti váltásnál az előző kép megmarad
   // a háttérben, amíg az új fotóréteg finoman ráúszik.
   const imageLayers = Array.from({ length: 2 }, () => Array.from({ length: 3 }, () =>
@@ -79,14 +92,22 @@ export function createMobileStory(config) {
   }, ...photos));
   const title = element("h1", { className: "mobile-story-title" });
   const subtitle = element("p", { className: "mobile-story-subtitle" });
-  const stage = element("div", { className: "mobile-story-stage" },
+  const step = element("span", {className:"story102-count",attributes:{"aria-hidden":"true"}});
+  const progress = element("div", {className:"story102-progress",attributes:{"aria-hidden":"true"}},...states.map(()=>element("span")));
+  const skip=element("button",{className:"story102-skip",text:"Tovább a kezdőlap tartalmához",attributes:{type:"button"}});
+  const back=element("button",{className:"story105-step",text:"‹",attributes:{type:"button","aria-label":"Előző kép"}});
+  const forward=element("button",{className:"story105-step",text:"›",attributes:{type:"button","aria-label":"Következő kép"}});
+  const announcement=element("span",{className:"visually-hidden",attributes:{role:"status","aria-live":"polite"}});
+  const stage = element("div", { className: "mobile-story-stage" },announcement,
     ...layerNodes,
+    element("div", {className:"story103-top",attributes:{"aria-hidden":"true"}},step,progress),
     element("div", { className: "mobile-story-shade", attributes: { "aria-hidden": "true" } }),
-    element("div", { className: "mobile-story-copy" }, title, subtitle));
-  const track = element("section", { className: "mobile-story-track", attributes: {
+    element("div", { className: "mobile-story-copy" }, title, subtitle, element("div",{className:"story105-actions"},back,skip,forward)));
+  const track = element("section", { className: "mobile-story-track story102-track", attributes: {
     "aria-label": data.ariaLabel
   } }, stage);
 
+  skip.addEventListener("click",()=>{const next=track.nextElementSibling;if(!next)return;next.setAttribute("tabindex","-1");next.focus({preventScroll:true});const top=track.getBoundingClientRect().bottom+window.scrollY-(parseFloat(getComputedStyle(stage).top)||0);window.scrollTo({top:Math.max(0,top),behavior:"auto"});});
   let index = -1;
   let activeLayer = 1;
   let disposed = false;
@@ -97,6 +118,11 @@ export function createMobileStory(config) {
     const state = states[index];
     stage.dataset.storyState = state.id;
     stage.dataset.storyMode = state.mode;
+    step.textContent = `${String(index+1).padStart(2,"0")} / 05`;
+    back.disabled=index===0;forward.disabled=index===states.length-1;
+    skip.textContent=index===states.length-1?"Tovább a kezdőlapra":"Képtörténet átugrása";
+    [...progress.children].forEach((n,i)=>n.classList.toggle("is-current",i===index));
+    [...progress.children].forEach((n,i)=>n.classList.toggle("is-past",i<index));
     title.textContent = state.title;
     subtitle.textContent = state.subtitle;
     const nextLayer = 1 - activeLayer;
@@ -111,13 +137,19 @@ export function createMobileStory(config) {
     activeLayer = nextLayer;
     warm(states[index+1]);
   }
+  function stepTo(i){if(i<0||i>=states.length)return;announcement.textContent=`${i+1}. kép / ${states.length}: ${states[i].title}`;const rect=track.getBoundingClientRect(),travel=Math.max(1,rect.height-stage.getBoundingClientRect().height),top=parseFloat(getComputedStyle(stage).top)||0;
+    if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches||window.innerHeight<580){renderState(i);return;}
+    window.scrollTo({top:Math.max(0,window.scrollY+rect.top-top+travel*[0,.26,.48,.68,.9][i]),behavior:"auto"});renderState(i);
+  }
+  back.addEventListener("click",()=>stepTo(index-1));forward.addEventListener("click",()=>stepTo(index+1));
   function updateScroll() {
     if (disposed) return;
-    const pageHeight = Math.max(document.scrollingElement?.scrollHeight || 0,
-      document.documentElement?.scrollHeight || 0, document.body?.scrollHeight || 0);
-    const viewportHeight = window.innerHeight || document.documentElement?.clientHeight || 700;
-    const maxScroll = Math.max(0, pageHeight - viewportHeight);
-    renderState(mobileStoryStateAtScroll(window.scrollY || 0, maxScroll));
+    if (!track.isConnected) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || window.innerHeight < 580) {return;}
+    const rect=track.getBoundingClientRect(), stageRect=stage.getBoundingClientRect();
+    const stickyTop=parseFloat(getComputedStyle(stage).top)||0;
+    const travel=Math.max(1,rect.height-stageRect.height);
+    renderState(mobileStoryStateAtScroll(stickyTop-rect.top, travel));
   }
   const onScroll = () => {
     if (frame !== null || disposed) return;

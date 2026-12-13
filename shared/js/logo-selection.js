@@ -1,5 +1,5 @@
-import {withLocalPersonalLock} from './components/local-files.js?v=5.9.65';
-import {CONTENT_RELEASE} from './data/release-check.js?v=5.9.65';
+import {withLocalPersonalLock} from './components/local-files.js?v=5.9.78';
+import {CONTENT_RELEASE} from './data/release-check.js?v=5.9.78';
 export const LOGO_KEY='csanadi.logo-selection.v1';
 const safePath=p=>typeof p==='string'&&p===p.trim()&&/^\.\/shared\/assets\/media\/logo\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:svg|png|webp)$/i.test(p)&&!p.includes('..');
 const label=(v,f)=>typeof v==='string'&&v.trim()&&v.length<=120?v:f;
@@ -21,7 +21,7 @@ export function applyLogo(node,config,role='standard',selection=selectedLogo(con
 }
 export function registerLogo(node,config,role='standard'){
  node.setAttribute('data-csanadi-logo',role);
- if(!registered.has(node)){registered.add(node);node.addEventListener('error',()=>{const p=states.get(node);if(!p)return;const src=node.getAttribute('src');if(src===p.requested&&src!==p.original){node.setAttribute('src',p.original);node.setAttribute('alt',p.originalAlt||'Iskolai címer');if(node.isConnected)reportLogoFailure(p.config,src);}else if(src===p.original&&src!==p.unversioned){node.setAttribute('src',p.unversioned);}});}
+ if(!registered.has(node)){registered.add(node);node.addEventListener('error',()=>{const p=states.get(node);if(!p)return;const src=node.getAttribute('src');if(src===p.requested&&src!==p.original){node.setAttribute('src',p.original);node.setAttribute('alt',p.originalAlt||'Iskolai címer');if(node.isConnected)reportLogoFailure(p.config,src);}else if(src===p.original&&src!==p.unversioned){node.setAttribute('src',p.unversioned);}else if(src===p.unversioned&&src!=='./shared/assets/media/logo/csanadi-crest-512.webp'){node.setAttribute('src','./shared/assets/media/logo/csanadi-crest-512.webp');}});}
  applyLogo(node,config,role);return node;
 }
 export function refreshLogos(config,root=globalThis.document){if(!config?.site)return;for(const img of root?.querySelectorAll?.('img[data-csanadi-logo]')||[])applyLogo(img,config,img.getAttribute('data-csanadi-logo'));}

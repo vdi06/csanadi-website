@@ -12,7 +12,7 @@
  const sources=[
   {id:'primary',css:primary+'css/bootstrap.min.css',js:primary+'js/bootstrap.bundle.min.js',cssSRI:css6,jsSRI:js6,module:'csanadi-bootstrap'},
   {id:'mirror',css:mirror+'css/bootstrap.min.css',js:mirror+'js/bootstrap.bundle.min.js',cssSRI:css6,jsSRI:js6,module:'csanadi-bootstrap-fallback'},
-  {id:'local',css:new URL('bootstrap.min.css?v=5.9.65',local).href,js:new URL('bootstrap.bundle.min.js?v=5.9.65',local).href,cssSRI:'sha384-4Q6Gf2aSP4eDXB8Miphtr37CMZZQ5oXLH2yaXMJ2w8e2ZtHTl7GptT4jmndRuHDT',jsSRI:'sha384-j1CDi7MgGQ12Z7Qab0qlWQ/Qqz24Gc6BM0thvEMVjHnfYGF0rmFCozFSxQBxwHKO',module:null}
+  {id:'local',css:new URL('bootstrap.min.css?v=5.9.78',local).href,js:new URL('bootstrap.bundle.min.js?v=5.9.78',local).href,cssSRI:'sha384-4Q6Gf2aSP4eDXB8Miphtr37CMZZQ5oXLH2yaXMJ2w8e2ZtHTl7GptT4jmndRuHDT',jsSRI:'sha384-j1CDi7MgGQ12Z7Qab0qlWQ/Qqz24Gc6BM0thvEMVjHnfYGF0rmFCozFSxQBxwHKO',module:null}
  ];
  let redirected=false,closed=false;
  const life=new AbortController();
