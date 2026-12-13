@@ -1,5 +1,5 @@
-import { registerLogo } from "./logo-selection.js?v=5.9.64";
-import { responsiveMediaAttributes } from "./responsive-media.js?v=5.9.64";
+import { registerLogo } from "./logo-selection.js?v=5.9.65";
+import { responsiveMediaAttributes } from "./responsive-media.js?v=5.9.65";
 /** Kis DOM-építő: feliratok és útvonalak kizárólag JSON-adatokból érkeznek. */
 export function element(tag, { className = "", text, attributes = {} } = {}, ...children) {
   const node = document.createElement(tag);

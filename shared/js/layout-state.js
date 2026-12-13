@@ -1,4 +1,4 @@
-import {captureComponents,restoreComponents} from "./state/component-state.js?v=5.9.64";
+import {captureComponents,restoreComponents} from "./state/component-state.js?v=5.9.65";
 /** Structural switching: never discard a live, opaque component's state. */
 let dirty=false, reason='initial', swaps=0, deferred=0;
 const normalized=s=>String(s||'').replace(/\b(?:desktop|mobile|tablet)-/g,'');

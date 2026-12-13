@@ -1,15 +1,15 @@
-CSANÁDI SPORTISKOLA 5.9.64 – 99. munkapéldány / Stúdió 0.9.61
-Részleges fejlesztői kiadás; NEM RC1. Következő: 100 / 5.9.65.
+CSANÁDI SPORTISKOLA 5.9.65 – 100. munkapéldány / Stúdió 0.9.62
+Részleges fejlesztői kiadás; NEM RC1. Következő: 101 / 5.9.66 / Stúdió 0.9.63.
 99: új értékjelképes intézményi belépőkép sportpálya nélkül, kétirányú rombusz animáció, nyitott táskás kötelező ZIP-import, sikeres import utáni átmenet a nagy munkatáblára; alsó modulválasztó, külön görgethető teljes szélességű tartalom. A szöveg-, oldal-, kép-, dokumentum- és albumadatlapokon elkülönített felső feladatnézetek. Grafikus albumkezelő és kötegelt képaláírás, nyilvános galéria képszűrő-címkék és közös törlés. A 29 modul, 63 oldal, 160 hír, 176 esemény, 180 média, 80 dokumentum megőrizve. Asztali kezdőlap, fejléc, gyűrűmenü, kapu nem újratervezve. Védett /admintools. Teljes CRUD, WYSIWYG, 29 önálló modulátépítés, natív HTTP/SW, WCAG, teljesítmény és biztonsági átvétel nyitott. Helyi Bootstrap 5.3.6. Nincs FTP/GitHub feltöltés.
 
 22 MUNKACSOMAG AKTUÁLIS ÁLLAPOTA
 A | Relációs intézményi adatközpont | Korábbi forrás megőrizve, teljes relációs átvétel nyitott
 B | Bináris életciklus | SHA-256 ellenőrzött helyi bélyegképek és eredeti forrás; teljes bináris CRUD nyitott
-C | Rekurzív blokkfa | Hat helyi komponensminta, ellenőrzött séma, undo/redo; teljes rekurzív modell nyitott
-D | Grafikus arculati központ | Új értékjelképes intézményi belépő, rombusz animáció
+C | Rekurzív blokkfa | Tíz helyi komponensminta, ellenőrzött séma, undo/redo; teljes rekurzív modell nyitott
+D | Grafikus arculati központ | Értékjelképes belépő, rombusz, képhez igazított lekerekített tábla
 E | Értesítések és feladatok | 90: szűrhető prioritásos tartalmi teendőlista; automatikus teljes munkafolyamat még nyitott
 F | Audit és visszaállítás | Ellenőrzött, visszavonható média-metaadat tranzakció
-G | Kiadáskezelés | 99 / 5.9.64 saját forráspinek, korábbiak megőrizve
+G | Kiadáskezelés | 100 / 5.9.65 saját forráspinek, korábbiak megőrizve
 H | Biztonság és akadálymentesség | Albumkeresés és törlés, képformátum és SHA ellenőrzés; teljes audit nyitott
 I | 48/D teljesítés | Hiányleírások aktualizálva; mind a 48 részleges
 J | Teljes ZIP és kézikönyv | weboldal/ és dokumentacio/ egységes csomag, teljes DOCX/PDF
@@ -20,10 +20,10 @@ K4 | Régi segédprogramok | Források megőrizve, teljes összeolvasztás nyito
 L1 | 29 modul | Öt kiemelt szerkesztő külön feladatnézetekkel; teljes egyedi átépítés nyitott
 L2 | Vizuális panelek | Albumkezelő és elkülönített feladatnézetek
 L3 | Prémium dizájnrendszer | Intézményi belépő és teljes szélességű feladatpanelek
-N1 | Nyilvános weboldal | Kereshető látogatói albumborítók
-N2 | Navigáció és adaptív megjelenés | Galéria szűrőcímkék, törlés, 5 renderelési méret
-N3 | Bootstrap/SEO/offline | 5.9.63 kiadás és offline digest
-N4 | Regresszió | 806/806 nyilvános, 45/45 izolált renderelés; teljes natív átvétel nyitott
+N1 | Nyilvános weboldal | Kereshető albumborítók, magazinszerű híroldal
+N2 | Navigáció és adaptív megjelenés | Galéria és híroldal szűrőcímkék, törlés, 5 renderelési méret
+N3 | Bootstrap/SEO/offline | 5.9.65 kiadás és 166 offline digest
+N4 | Regresszió | 806/806 nyilvános, 71/71 célzott motor, 45/45 izolált renderelés; teljes natív átvétel nyitott
 N5 | Helyi Bootstrap | 5.3.6 tartalék megőrizve; azonos 6.0.0-alpha.2 helyi fájl még nem áll rendelkezésre
 
 
@@ -227,3 +227,28 @@ Hiány és bizonyíték: Node és izolált tesztek; natív, offline, WCAG, telje
 Követelmény: Fázisos átadás, RC kapuk, hiánylista, verzióengedély, regresszió, helyreállítás, modulonkénti elfogadás és fenntarthatóság.
 Hiány és bizonyíték: RC1 előkészítés és hiánylista; teljes elfogadás nyitott. 0.9.15: az ellenőrzött helyi jelölt továbbra is publishable=false, rc1=false; a 48 részleges követelmény nem teljes átvétel. 0.9.18: Helyi referenciák kézi elfogadása és visszaállítása, publishable=false, rc1=false; teljes átvétel és valódi alapverzió-váltás nyitott. 0.9.19: Tartós helyi referenciák, továbbra is publishable=false, rc1=false; teljes elfogadás nyitott. 0.9.20: Teljes fejlesztői csomag, helyi referenciák publishable=false, rc1=false; teljes átvétel és forrásalapváltás nyitott. 0.9.23: Továbbra is fejlesztői munkapéldány, nem RC1. 0.9.24: Teljes fejlesztői csomag, nem RC1. 0.9.37: 75. fejlesztői munkapéldány, nem RC1. 0.9.38: 76. célzott új funkciók; RC1 továbbra sem engedélyezett. 0.9.40: 78. fejlesztői munkapéldány, öt prioritás új funkciói és dokumentált korlátok; nincs RC1 vagy forrásalapváltás. 0.9.41: 79. részleges fejlesztői átadás, változatlan 48/D, nem RC1. 0.9.42: 80. részleges fejlesztői átadás, változatlan 48/D, nem RC1. 0.9.43: Részleges 81. fejlesztői átadás, 0/48 teljes átvétel. 0.9.44: 82. részleges fejlesztői átadás, 0/48 teljes átvétel. 0.9.45: 83. részleges fejlesztői átadás, 0/48 teljes átvétel. 0.9.46: 84. részleges fejlesztői átadás, 0/48 teljes átvétel, nem RC1. 0.9.47: 85. részleges fejlesztői átadás, 0/48 teljes átvétel, nem RC1. 0.9.48: 86. részleges fejlesztői átadás, 0/48 teljes átvétel; nem RC1. A tartalmi minták élesítési tiltása megmaradt. 0.9.49: 87. részleges fejlesztői átadás, 0/48 teljes átvétel, nem RC1. 0.9.50: 88. részleges fejlesztői átadás, nem RC1. 0.9.51: Integrált /admintools és képi vizuális zár, a logikai webrootból kizárt adminisztráció; a tárhelyoldali hitelesítés és teljes átvétel nyitott. 0.9.51: 89. munkapéldány részleges; éles kiadás továbbra is blokkolt. 99: részleges, nem RC1; mind a 48/D nyitott.
 
+
+
+100. kör: képhez igazított lekerekített munkatábla, tágas nézet, tíz kártyaminta, hírszűrő-címkék és vezető kártya. Mind a 20 új program, 15 és 22 korábbi munkacsomag érvényben, 48/D teljes átvétel 0/48.
+
+20 JÓVÁHAGYOTT PROGRAM – 100. MUNKAPÉLDÁNY
+A – Munkatábla és prémium arculat: képhez igazított lekerekített belső terület, tágas mód; további finomítás nyitott.
+B – Alsó modulnavigáció: közös lekerekített keret és állapot; további ikonok és személyre szabás nyitott.
+C – Belépés, táska és animációk: 99-es belépés és kötelező import megőrizve, teljes új animáció nyitott.
+D – Vizuális oldalszerkesztő: meglévő kártyavászon és új szövegminták; teljes WYSIWYG nyitott.
+E – Komponenskönyvtár: tíz szöveges minta; egy oldalterv max. hat kártya, teljes blokkmodell nyitott.
+F – 29 modul: meglévő 29 modul és öt elkülönített feladatnézet megőrzése; teljes belső átépítés nyitott.
+G – Adatmotor és CRUD: új minták validálása, meglévő tranzakciók; teljes CRUD nyitott.
+H – Intézményi aloldalak: meglévő profil megőrizve, egyedi újratervezés nyitott.
+I – Sportági aloldalak: meglévő profil megőrizve, további sportadatok és arculat nyitott.
+J – Hírközpont: egyenként törölhető aktív szűrők, közös reset, vezető kártya; egyedi cikkoldal nyitott.
+K – Eseményközpont: meglévő funkciók megőrizve, további naptárnézetek nyitottak.
+L – Dokumentumközpont: meglévő funkciók megőrizve, osztott előnézet és teljes életciklus nyitott.
+M – Médiaközpont: 99-es albumkezelő megőrizve, albumtagság és új album még nyitott.
+N – Oktatás és felvételi: meglévő profilok megőrizve, további egyedi elrendezés nyitott.
+O – Tantestület: meglévő funkciók megőrizve, egyedi adatlapok és szervezeti ábra nyitott.
+P – Tablet: lekerekített munkatábla és hírszűrő öt méretben ellenőrizve, teljes optimalizálás nyitott.
+Q – Mobil: munkatábla és dokkoló, hírszűrő tördelés, teljes optimalizálás nyitott.
+R – Közös műszaki és grafikai fejlesztések: forráspinek, offline digest, animáció; teljes natív átvétel nyitott.
+S – 22 korábbi munkacsomag: mind megőrzendő, folytatandó.
+T – ZIP, DOCX/PDF, regresszió, külön Markdown-átadó: aktuális fejlesztői csomag, nem RC1.

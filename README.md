@@ -1,6 +1,6 @@
 # Csanádi Árpád Sportiskola, Általános Iskola és Gimnázium
 
-**Weboldal 5.9.64 · 99. munkapéldány · Csanádi Stúdió 0.9.61**
+**Weboldal 5.9.65 · 100. munkapéldány · Csanádi Stúdió 0.9.62**
 
 Statikus FTP-tárhelyre tervezett, JSON-adatvezérelt, reszponzív intézményi SPA és önálló grafikus szerkesztői munkakörnyezet. A csomag fejlesztői állapotú, nem RC1 és nem engedélyezett éles kiadás.
 
@@ -30,7 +30,7 @@ A 93. körben az oldaltervek vizuális kártyavásznat kaptak, a többmezős vá
 
 A 94. körben egységes 5.9.59-es weboldalkiadás, Campus Studio Pro felső modulcsoportok és fókuszált résznézetek, vizuális kártyamásolás és billentyűzetes találatnavigáció készült. A 63 aloldal kilenc tartalmi profilba sorolt, az asztali kezdőlap és keret vizuális arculata változatlan. A mobil és tablet külön aloldali szabályokat kapott. A 95. munkapéldány weboldalverziója 5.9.60, majd kiadásonként egy patch-számmal nő. A teljes natív grafikus átvétel nyitott.
 
-A 95. körben kompakt felső modulválasztó, aktív munkanézet, legutóbbi modulok és a hosszabb aloldalak szakaszmutatója készült. A 96. körben hat vizuális szövegkártya-minta, hat rögzíthető munkanézet és kereshető szakaszmutató készült. A 97. körben grafikus médiakönyvtár, választható helyi modulrögzítés és kereshető látogatói albumok készültek. A 98. kör: grafikus dokumentumkönyvtár, ellenőrzött TXT-előnézet, visszavonható irat-metaadatok és látogatói PDF/TXT-szűrő. A 99. kör: sportiskolai értékjelképes belépő, a könyvből két irányba induló, lent találkozó rombusz animáció, nyitott táskás ZIP-import és animált átmenet, teljes képernyős bronzkeretes munkatábla alsó modulválasztóval, egymás melletti szerkesztőpanelek helyett elkülönített feladatnézetek, grafikus albumkezelő és kötegelt képaláírás-szerkesztés; látogatói galéria aktív képszűrői. A következő verzió 5.9.65.
+A 95. körben kompakt felső modulválasztó, aktív munkanézet, legutóbbi modulok és a hosszabb aloldalak szakaszmutatója készült. A 96. körben hat vizuális szövegkártya-minta, hat rögzíthető munkanézet és kereshető szakaszmutató készült. A 97. körben grafikus médiakönyvtár, választható helyi modulrögzítés és kereshető látogatói albumok készültek. A 98. kör: grafikus dokumentumkönyvtár, ellenőrzött TXT-előnézet, visszavonható irat-metaadatok és látogatói PDF/TXT-szűrő. A 99. kör: sportiskolai értékjelképes belépő, a könyvből két irányba induló, lent találkozó rombusz animáció, nyitott táskás ZIP-import és animált átmenet, teljes képernyős bronzkeretes munkatábla alsó modulválasztóval, egymás melletti szerkesztőpanelek helyett elkülönített feladatnézetek, grafikus albumkezelő és kötegelt képaláírás-szerkesztés; látogatói galéria aktív képszűrői. A 100. kör verziója 5.9.65; a következő 5.9.66.
 
 ## Mappaszerkezet
 
@@ -71,3 +71,7 @@ A README-t a GitHub a repository gyökérmappájából (a weboldal/ legyen a rep
 Az aktuális állapot és az összes nyitott 48/D követelmény a `tools/ATADAS.txt` fájlban és a teljes kézikönyvben szerepel. A futtatható regressziós programok, korábbi naplók és a célzott bizonyítékok külön regressziós ZIP-ben találhatók. A fejlesztői tesztek sikere nem azonos a teljes natív böngészős, biztonsági, WCAG 2.2 AA és éles tárhely-átvétellel.
 
 A Bootstrap helyi fájljaihoz mellékelt MIT-licenc a `shared/vendor/bootstrap-5.3.6/LICENSE.txt` fájlban található; ez nem állapít meg licencet a teljes projektre.
+
+
+### 100. munkapéldány
+Képhez igazított, lekerekített munkatábla, tágas nézet, tíz szerkeszthető kártyaminta és a nyilvános hírközpont aktív szűrői, kiemelt vezető kártyája. Fejlesztői kiadás, nem RC1.

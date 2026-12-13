@@ -1,5 +1,5 @@
-import { element } from "../shared/js/dom.js?v=5.9.64";
-import { checkedTimetable, currentBell, budapestClock } from "../shared/js/timetable-data.js?v=5.9.64";
+import { element } from "../shared/js/dom.js?v=5.9.65";
+import { checkedTimetable, currentBell, budapestClock } from "../shared/js/timetable-data.js?v=5.9.65";
 const el=element;
 /** Saját mobilos óralista: egy tanítási nap, nagy érintési célok, gyors napváltás. */
 export function createMobileTimetable(config){

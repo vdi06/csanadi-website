@@ -16,7 +16,11 @@ const presets=Object.freeze([
  Object.freeze({id:'steps',label:'Lépésről lépésre',icon:'≡',title:'Lépésről lépésre',summary:'A folyamat áttekintése.',detail:'Írd le a folyamatot és a szükséges feltételeket.'}),
  Object.freeze({id:'questions',label:'Gyakori kérdések',icon:'?',title:'Gyakori kérdések',summary:'A legfontosabb kérdések és válaszok.',detail:'Add meg az ellenőrzött válaszokat és a kapcsolódó tudnivalókat.'}),
  Object.freeze({id:'contact',label:'Kapcsolattartás',icon:'@',title:'Kapcsolattartás',summary:'Az ügyintézéshez szükséges információk.',detail:'Csak jóváhagyott intézményi elérhetőségeket adj meg.'}),
- Object.freeze({id:'summary',label:'Összefoglaló',icon:'✓',title:'Összefoglaló',summary:'A legfontosabb információk röviden.',detail:'Foglalj össze minden lényeges, ellenőrzött információt.'})
+ Object.freeze({id:'summary',label:'Összefoglaló',icon:'✓',title:'Összefoglaló',summary:'A legfontosabb információk röviden.',detail:'Foglalj össze minden lényeges, ellenőrzött információt.'}),
+ Object.freeze({id:'sport-result',label:'Sporteredmény',icon:'★',title:'Sporteredmény',summary:'Verseny, helyezés és eredmény.',detail:'Rögzítsd az ellenőrzött eredményt, időpontot és sportágat.'}),
+ Object.freeze({id:'event-info',label:'Eseményinformáció',icon:'▦',title:'Eseményinformáció',summary:'Időpont, helyszín és program.',detail:'Add meg az esemény jóváhagyott részleteit.'}),
+ Object.freeze({id:'document-info',label:'Dokumentumismertető',icon:'▧',title:'Dokumentumismertető',summary:'Az irat célja és hatálya.',detail:'Tüntesd fel a jóváhagyott dokumentum nevét és elérhetőségét.'}),
+ Object.freeze({id:'education-profile',label:'Képzési profil',icon:'◈',title:'Képzési profil',summary:'Képzés, célok és követelmények.',detail:'Csak ellenőrzött képzési információkat adj meg.'})
 ]);
 function insertPreset(input,key){const rows=M.blocks(input),p=presets.find(x=>x.id===key);ok(p,'Ismeretlen komponensminta.');ok(rows.length<6,'Legfeljebb hat kiegészítő kártya.');let id=p.id,n=1;while(rows.some(b=>b.id===id))id=p.id+'-'+(++n);const card=M.block({id,title:p.title,summary:p.summary,detail:p.detail});return {id,rows:M.blocks([...rows,card])};}
 root.CsanadiExtension93={reorder,move,duplicate,packTray,restoreTray,MAX,presets,insertPreset};if(typeof module!=='undefined')module.exports=root.CsanadiExtension93;
