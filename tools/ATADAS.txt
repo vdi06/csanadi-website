@@ -301,3 +301,5 @@ T – ZIP, DOCX/PDF, regresszió, külön Markdown-átadó: aktuális fejlesztő
 109. munkapéldány / 5.9.74 / 0.9.71: az aktuális átadó és regresszió a külön csomagban. A teljes éles átvétel nyitott, nem RC1.
 
 110. munkapéldány / 5.9.75 / 0.9.72: helyi visszaállítási kártya és megszakítás, ellenőrzésből származó forrásazonosító, statikus JPEG és dinamikus album Twitter-metaadat, adaptív tördelés. A külön 110-es regressziós csomag és Markdown átadó az irányadó. Nem RC1, teljes átvétel nyitott.
+
+115. munkapéldány / 5.9.80 / 0.9.77 – Grand Studio továbbfejlesztés. Saját perspektivikus SVG stúdió, nyolc képi zóna, kapcsolódó fókuszállomások, helyi kép- és rekordelőnézet, szöveglapozás, tranzakciós gyorsszerkesztő, adaptív munkalapok. A teljes 115_ATADO.md és az új tesztek a csomag dokumentacio/ és tesztek/ mappáiban találhatók. Nem RC1; natív file:// próba környezeti blokkolás miatt nem igazolt. Teljes átvétel 0/48, élesítés tiltott.

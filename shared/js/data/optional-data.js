@@ -1,6 +1,6 @@
-import {ASSET_REVISION} from "./release-check.js?v=5.9.79";
-import {fetchJSON} from "./json-transport.js?v=5.9.79";
-import {recordDataLoad} from "../layout-health.js?v=5.9.79";
+import {ASSET_REVISION} from "./release-check.js?v=5.9.80";
+import {fetchJSON} from "./json-transport.js?v=5.9.80";
+import {recordDataLoad} from "../layout-health.js?v=5.9.80";
 const cache=new WeakMap();
 const contextFor=config=>[config.release];
 const sameContext=(a,b)=>a.length===b.length&&a.every((value,i)=>value===b[i]);

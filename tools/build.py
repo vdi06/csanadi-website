@@ -9,6 +9,7 @@ for name in ('BOARD99_IMAGE','BAG99_IMAGE'):
     s=s.replace('/*'+name+'*/',b64encode((p/('campus-board101.webp' if name=='BOARD99_IMAGE' else 'campus-bag99.webp')).read_bytes()).decode('ascii'))
 s=s.replace('/*BOARD101_PORTRAIT*/',b64encode((p/'campus-board101-portrait.webp').read_bytes()).decode('ascii'))
 s=s.replace('/*GRAND114_CREST*/',b64encode((p.parent/'shared/assets/media/logo/csanadi-crest-512.webp').read_bytes()).decode('ascii'))
+s=s.replace('/*GRAND115_ROOM*/',(p/'grand115-room.svg').read_text(encoding='utf-8'))
 (p/'Weboldalkezelo.html').write_text(s,encoding='utf-8')
 a=p.parent/'admintools';a.mkdir(exist_ok=True)
 (a/'index.html').write_text(s,encoding='utf-8')

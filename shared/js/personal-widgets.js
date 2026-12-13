@@ -1,12 +1,12 @@
-import {createPersonalDashboard} from "./components/personal-dashboard30.js?v=5.9.79";
-import {getPersonal,patchPersonalLocked,sanitizePersonal,allowedPages,clearPersonalMemory} from './state/personal-preferences.js?v=5.9.79';
-import {fold as norm} from "./components/search-text.js?v=5.9.79";
-import {downloadLocal,importLocalJSON,withLocalPersonalLock} from "./components/local-files.js?v=5.9.79";
-import { reservedWidgetPages } from "./carousel-data.js?v=5.9.79";
-import { element as el } from './dom.js?v=5.9.79';
-import { recommendationPreview } from './recommendations.js?v=5.9.79';
-import { menuPageHref } from './menu-data.js?v=5.9.79';
-import { openContentDialog } from './content-expansion.js?v=5.9.79';
+import {createPersonalDashboard} from "./components/personal-dashboard30.js?v=5.9.80";
+import {getPersonal,patchPersonalLocked,sanitizePersonal,allowedPages,clearPersonalMemory} from './state/personal-preferences.js?v=5.9.80';
+import {fold as norm} from "./components/search-text.js?v=5.9.80";
+import {downloadLocal,importLocalJSON,withLocalPersonalLock} from "./components/local-files.js?v=5.9.80";
+import { reservedWidgetPages } from "./carousel-data.js?v=5.9.80";
+import { element as el } from './dom.js?v=5.9.80';
+import { recommendationPreview } from './recommendations.js?v=5.9.80';
+import { menuPageHref } from './menu-data.js?v=5.9.80';
+import { openContentDialog } from './content-expansion.js?v=5.9.80';
 
 const storageKey='csanadi.personal-widgets.v1';
 const widgetPending=new WeakMap(),widgetWithoutStore=new Map();

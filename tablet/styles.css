@@ -92,7 +92,7 @@ html[data-layout-font-scale=larger] body .tablet-panorama-dialog .tablet-panoram
 html[data-layout-font-scale=larger] body .tablet-panorama-dialog .tablet-panorama-node{position:relative;inset:auto;transform:none;width:100%;}
 html[data-layout-font-scale=larger] body .tablet-panorama-dialog .mobile-compass-sub-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));}
 
-/* 5.9.79 – independent portrait and landscape reading surfaces. */
+/* 5.9.80 – independent portrait and landscape reading surfaces. */
 html[data-layout-family=tablet] .mobile-main[data-campus94] .mobile-page-preview{width:min(1100px,calc(100% - 44px));margin-inline:auto}
 html[data-layout-family=tablet] .mobile-main[data-campus94] .mobile-page-title{text-align:left;font-size:clamp(30px,4vw,43px);line-height:1.18;border-bottom:1px solid var(--borderStrong);padding-bottom:12px}
 html[data-layout-family=tablet] .mobile-main[data-campus94] .mobile-page-intro{text-align:left;line-height:1.65;max-width:850px;margin-inline:0}

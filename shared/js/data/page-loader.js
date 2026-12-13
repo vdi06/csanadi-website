@@ -1,7 +1,7 @@
-import {ASSET_REVISION} from "./release-check.js?v=5.9.79";
-import {fetchJSON} from "./json-transport.js?v=5.9.79";
-import {validatePageContent} from "../menu-data.js?v=5.9.79";
-import {recordDataLoad} from "../layout-health.js?v=5.9.79";
+import {ASSET_REVISION} from "./release-check.js?v=5.9.80";
+import {fetchJSON} from "./json-transport.js?v=5.9.80";
+import {validatePageContent} from "../menu-data.js?v=5.9.80";
+import {recordDataLoad} from "../layout-health.js?v=5.9.80";
 const pending=new WeakMap();
 const base=new URL("../../data/",import.meta.url);
 // Az aszinkron olvasás ugyanahhoz a kiadáshoz és forrásjegyzékhez tartozzon.
