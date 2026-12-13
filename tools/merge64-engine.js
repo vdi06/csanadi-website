@@ -5,7 +5,7 @@ const ok=(v,m)=>{if(!v)throw Error(m);},same=(a,b)=>JSON.stringify(a)===JSON.str
 const assetPath=p=>typeof p==='string'&&p.startsWith('./shared/assets/')&&C.safePath(p.slice(2))===p.slice(2);
 async function inspect(ws,vault,raw,o={}){
  const rev=ws.rev,vr=vault.rev,inv=await M.legacyInventory(ws.project);
- ok(raw?.schema==='csanadi-editor-backup-1'&&raw.release==='5.9'&&same(raw.baseFiles,inv.baseFiles)&&Number.isSafeInteger(raw.revision)&&raw.revision>=0,'Eltérő régi mentés vagy forrás.');
+ ok(raw?.schema==='csanadi-editor-backup-1'&&raw.release===inv.release&&same(raw.baseFiles,inv.baseFiles)&&Number.isSafeInteger(raw.revision)&&raw.revision>=0,'Eltérő régi mentés vagy forrás.');
  ok(Object.keys(raw).sort().join(',')==='baseFiles,deleted,documents,files,log,media,release,revision,schema','Ismeretlen vagy hiányzó mező.');
  ok(Array.isArray(raw.files)&&raw.files.length<=12&&Array.isArray(raw.deleted)&&raw.deleted.length<=1000&&new Set(raw.deleted).size===raw.deleted.length,'Túl nagy vagy hibás mentés.');
  const paths=new Set(),hashes=new Set(vault.rows.map(x=>x.sha256)),files=[],rows=[];let total=0;

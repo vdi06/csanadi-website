@@ -1,14 +1,14 @@
-import {ASSET_REVISION} from "./release-check.js?v=5.9";
-import {fetchJSON} from "./json-transport.js?v=5.9";
-import {recordDataLoad} from "../layout-health.js?v=5.9";
+import {ASSET_REVISION} from "./release-check.js?v=5.9.63";
+import {fetchJSON} from "./json-transport.js?v=5.9.63";
+import {recordDataLoad} from "../layout-health.js?v=5.9.63";
 const cache=new WeakMap();
 const contextFor=config=>[config.release];
 const sameContext=(a,b)=>a.length===b.length&&a.every((value,i)=>value===b[i]);
 const paths=Object.freeze({documentAudit:"documents/release-audit.json"});
 // Historical comparisons retain their real release numbers. Never represent
 // a preserved old audit as a new comparison of the current release.
-const version=v=>typeof v==='string'&&/^\d{1,6}\.\d{1,6}$/.test(v)?v.split('.').map(Number):null;
-function compare(a,b){return a[0]-b[0]||a[1]-b[1];}
+const version=v=>typeof v==='string'&&/^\d{1,6}\.\d{1,6}(?:\.\d{1,6})?$/.test(v)?v.split('.').map(Number):null;
+function compare(a,b){return a[0]-b[0]||a[1]-b[1]||(a[2]??0)-(b[2]??0);}
 function validAudit(data,release){
  const from=version(data?.from),to=version(data?.to),current=version(release);
  if(!from||!to||!current||compare(from,to)>=0||compare(to,current)>0||data.schema!=='local-document-audit-1'||!Array.isArray(data.items)||data.items.length>300)return false;

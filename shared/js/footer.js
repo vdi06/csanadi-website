@@ -1,13 +1,13 @@
-import {isISODate} from "./data/news-lifecycle.js?v=5.9";
-import {fetchJSON} from "./data/json-transport.js?v=5.9";
-import { element } from "./dom.js?v=5.9";
-import { trapTab } from "./focus.js?v=5.9";
-import { isolateModal } from "./modal.js?v=5.9";
+import {isISODate} from "./data/news-lifecycle.js?v=5.9.63";
+import {fetchJSON} from "./data/json-transport.js?v=5.9.63";
+import { element } from "./dom.js?v=5.9.63";
+import { trapTab } from "./focus.js?v=5.9.63";
+import { isolateModal } from "./modal.js?v=5.9.63";
 
 /** Közös JSON-adatfolyam: a platformok csak a lábléc elrendezését stílusozzák.
  * Az adatok csak ellenőrzött, teljes válasz esetén cserélődnek le. */
 export function validFooter(data, release) {
-  if (!data || typeof release !== "string" || !/^\d+\.\d+$/.test(release)) return false;
+  if (!data || typeof release !== "string" || !/^\d{1,6}\.\d{1,6}(?:\.\d{1,6})?$/.test(release)) return false;
   for (const name of ["brand", "year", "address", "email", "contactTitle",
     "versionLabel", "modalCloseLabel", "updatedLabel", "checkedLabel", "pendingLabel", "errorLabel"]) {
     if (typeof data[name] !== "string" || !data[name].trim() || data[name].length > 500) return false;

@@ -1,5 +1,5 @@
-import {ASSET_REVISION} from "../data/release-check.js?v=5.9";
-import {fetchJSON} from "../data/json-transport.js?v=5.9";
+import {ASSET_REVISION} from "../data/release-check.js?v=5.9.63";
+import {fetchJSON} from "../data/json-transport.js?v=5.9.63";
 /** Counts refer only to verified, dated records, never to missing school years. */
 export const schoolYear=date=>{if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;const t=new Date(date+'T00:00:00Z');if(!Number.isFinite(t.getTime())||t.toISOString().slice(0,10)!==date)return null;const y=Number(date.slice(0,4))-(Number(date.slice(5,7))<9?1:0);return `${y}/${y+1}`;};
 // A sportforrás lehet a katalógus forrásazonosítója vagy közvetlen webcím.
@@ -9,7 +9,7 @@ export function filterSports(items,year='',sport='',academicYear=''){return veri
 export const compareSchoolYears=(a,b)=>parseInt(a,10)-parseInt(b,10);
 export function groupYears(items){const m=new Map();for(const x of verifiedSports(items)){const y=schoolYear(x.date);m.set(y,(m.get(y)||0)+1);}return [...m].sort(([a],[b])=>compareSchoolYears(a,b)).map(([id,value])=>({id,value}));}
 const allowedSources=new Set(['https://ksi.hu/hirek/kozpont/szaz-eve-szuletett-csanadi-arpad','https://hunskate.hu/hirek/szovetseg/25-eves-csanadi-iskola-olimpikon-korcsolyasokat-koszontottek?p=1911']);
-function compatibleHistoryRelease(source,current){const parse=v=>typeof v==='string'&&/^\d{1,6}\.\d{1,6}$/.test(v)?v.split('.').map(Number):null;const a=parse(source),b=parse(current);return !!(a&&b&&(a[0]<b[0]||(a[0]===b[0]&&a[1]<=b[1])));}
+function compatibleHistoryRelease(source,current){const parse=v=>typeof v==='string'&&/^\d{1,6}\.\d{1,6}(?:\.\d{1,6})?$/.test(v)?v.split('.').map(Number):null;const a=parse(source),b=parse(current);return !!(a&&b&&((a[0]-b[0]||a[1]-b[1]||(a[2]??0)-(b[2]??0))<=0));}
 /** A történeti évintervallum mindkét határa befoglaló. */
 export function historyPeriodBounds(period){
  if(typeof period!=='string')return null;

@@ -1,8 +1,8 @@
-import {attachWindowTools} from "./components/window-tools30.js?v=5.9";
-import { element as el } from './dom.js?v=5.9';
+import {attachWindowTools} from "./components/window-tools30.js?v=5.9.63";
+import { element as el } from './dom.js?v=5.9.63';
 const norm = x => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu-HU');
 const btn = (text,cl='content-action')=>el('button',{text,className:cl,attributes:{type:'button'}});
-import { validateRecommendations, recommendPages, recommendationPreview, recommendationRoutes } from './recommendations.js?v=5.9';
+import { validateRecommendations, recommendPages, recommendationPreview, recommendationRoutes } from './recommendations.js?v=5.9.63';
 const expansionRecord=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const expansionText=v=>typeof v==='string'&&v.trim().length>0;
 const expansionId=v=>typeof v==='string'&&/^[a-z0-9-]+$/.test(v);
@@ -127,3 +127,17 @@ export function relatedView(config,id){
 }
 
 export function practicalView(config,id){const n=config.pagePreview.pages[id]?.practicalNote;if(!n)return null;return el('aside',{className:'content-practical'},el('p',{className:'content-kicker',text:'GYAKORLATI ÚTMUTATÓ'}),el('h2',{text:n.title}),el('p',{text:n.text}));}
+
+/** 95: Local section guide for longer article pages. No route/hash changes. */
+export function articleGuide(cards,items,platform){
+ if(!Array.isArray(items)||items.length<3||cards.length!==items.length)return null;
+ const list=el('div',{className:'campus95-guide-list'}),details=el('details',{className:'campus95-guide'},el('summary',{text:'Az oldal tartalma · '+items.length+' szakasz'}));
+ const query=el('input',{className:'campus96-guide-query',attributes:{type:'search',maxlength:'160',placeholder:'Szakasz keresése…','aria-label':'Keresés az oldal szakaszai között'}}),reset=el('button',{className:'campus96-guide-reset',text:'Törlés',attributes:{type:'button'}}),status=el('p',{className:'campus96-guide-status',attributes:{role:'status','aria-live':'polite'}}),entries=[];
+ details.append(el('div',{className:'campus96-guide-controls'},query,reset),status,list);
+ const filter=()=>{const words=norm(query.value).split(/\s+/).filter(Boolean);let count=0;for(const {b,search} of entries){b.hidden=!words.every(w=>search.includes(w));if(!b.hidden)count++;}status.textContent=count?`${count} / ${entries.length} szakasz`:'Nincs megfelelő szakasz.';reset.disabled=!query.value;};query.addEventListener('input',filter);reset.addEventListener('click',()=>{query.value='';filter();query.focus();});
+ if(platform==='desktop')details.setAttribute('open','');
+ items.forEach((item,i)=>{const card=cards[i],target=platform==='desktop'?card.querySelector('h2'):card.querySelector('button.content-tile');if(!target)return;
+ const b=el('button',{className:'campus95-guide-link',attributes:{type:'button'}},el('span',{className:'campus95-guide-number',text:String(i+1).padStart(2,'0')}),el('span',{text:item.title}),el('span',{className:'campus95-guide-arrow',text:'↘',attributes:{'aria-hidden':'true'}}));
+ b.addEventListener('click',()=>{if(!target.isConnected)return;if(platform!=='desktop')details.removeAttribute('open');if(platform==='desktop')target.setAttribute('tabindex','-1');target.focus({preventScroll:true});card.scrollIntoView?.({block:'start',behavior:'instant'});});list.append(b);entries.push({b,search:norm([item.title,item.summary].join(' '))});});filter();
+ return details;
+}

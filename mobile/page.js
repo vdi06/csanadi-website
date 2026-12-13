@@ -1,7 +1,7 @@
-import {makePagePoints} from "../shared/js/components/page-points.js?v=5.9";
-import { collectionView, relatedView, openContentDialog } from "../shared/js/content-expansion.js?v=5.9";
-import { element } from "../shared/js/dom.js?v=5.9";
-import { getMenuPage } from "../shared/js/menu-data.js?v=5.9";
+import {makePagePoints} from "../shared/js/components/page-points.js?v=5.9.63";
+import { collectionView, relatedView, openContentDialog, articleGuide } from "../shared/js/content-expansion.js?v=5.9.63";
+import { element } from "../shared/js/dom.js?v=5.9.63";
+import { getMenuPage } from "../shared/js/menu-data.js?v=5.9.63";
 
 const css = (name) => `mobile-page-${name}`;
 const {details:pointDetails,point:item}=makePagePoints(css);
@@ -67,12 +67,15 @@ function mobileCard(card, config, page) {
 export function createMobilePage(config, id, { hideHeading = false, hideIntro = false, hideCards = false, extraContent = null } = {}) {
   const page = getMenuPage(config,id);
   if (!page) throw new Error("Ismeretlen mobilos oldalazonosító.");
+  const cards=hideCards?[]:page.items.map(card=>mobileCard(card,config,page));
+  const guide=hideCards?null:articleGuide(cards,page.items,"mobile");
   return element("article", { className:css("preview") },
     ...(hideHeading ? [] : [element("h1", { className:css("title"), text:page.title,
       attributes:{tabindex:"-1"} })]),
     ...(hideIntro ? [] : [element("p", { className:css("intro"), text:page.intro })]),
     ...(extraContent ? [extraContent] : []),
     ...(page.collectionId ? [collectionView(config,page.collectionId,"mobile")] : []),
+    ...(guide ? [guide] : []),
     ...(hideCards ? [] : [element("div", { className:`${css("cards")} row` },
-      ...page.items.map((card) => mobileCard(card,config,page)))]) );
+      ...cards)]) );
 }

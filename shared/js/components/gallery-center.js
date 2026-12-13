@@ -1,9 +1,9 @@
-import {registerAdaptiveState} from "../state/component-state.js?v=5.9";
-import { element } from "../dom.js?v=5.9";
-import { checkedMediaCenter, mediaResults, hasDocumentedRights } from "../media-data.js?v=5.9";
-import { createGalleryDialog } from "../gallery-dialog.js?v=5.9";
-import { createAlbumControls, groupedCards, cardImage, allowLocalMediaEditor, createPremiumAlbumShowcase } from "../gallery-ui.js?v=5.9";
-import { createMediaEditor } from "../media-editor.js?v=5.9";
+import {registerAdaptiveState} from "../state/component-state.js?v=5.9.63";
+import { element } from "../dom.js?v=5.9.63";
+import { checkedMediaCenter, mediaResults, hasDocumentedRights } from "../media-data.js?v=5.9.63";
+import { createGalleryDialog } from "../gallery-dialog.js?v=5.9.63";
+import { createAlbumControls, groupedCards, cardImage, allowLocalMediaEditor, createPremiumAlbumShowcase } from "../gallery-ui.js?v=5.9.63";
+import { createMediaEditor } from "../media-editor.js?v=5.9.63";
 const el=element;
 export function createMediaCenter(config,platform){
   const settings=checkedMediaCenter(config);

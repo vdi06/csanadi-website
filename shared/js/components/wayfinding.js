@@ -1,8 +1,8 @@
-import {invokeComponent} from '../bootstrap-runtime52.js?v=5.9';
-import {normalizeSearchText,tokenScore} from '../search-index.js?v=5.9';
-import {element as el} from '../dom.js?v=5.9';
-import {ensureDocuments} from '../data/domain-loader.js?v=5.9';
-import {recommendationTopics,recommendationPreview,relatedRecords} from '../recommendations.js?v=5.9';
+import {invokeComponent} from '../bootstrap-runtime52.js?v=5.9.63';
+import {normalizeSearchText,tokenScore} from '../search-index.js?v=5.9.63';
+import {element as el} from '../dom.js?v=5.9.63';
+import {ensureDocuments} from '../data/domain-loader.js?v=5.9.63';
+import {recommendationTopics,recommendationPreview,relatedRecords} from '../recommendations.js?v=5.9.63';
 const indexes=new WeakMap();
 const viewState=new WeakMap();
 const NAV_KEY='csanadi.wayfinding.session.v1';

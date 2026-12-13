@@ -1,11 +1,11 @@
-import {ensureDocuments} from "../data/domain-loader.js?v=5.9";
-import {currentMenuLocation} from './wayfinding.js?v=5.9';
-import {highlightText} from "./search-text.js?v=5.9";
-import { element } from "../dom.js?v=5.9";
-import { trapTab } from "../focus.js?v=5.9";
-import { isolateModal } from "../modal.js?v=5.9";
-import { searchSiteResults, prepareSearchIndex, searchIndexReady } from "../search-index.js?v=5.9";
-import { filterSearchItems, navLink, searchItems } from "../shell.js?v=5.9";
+import {ensureDocuments} from "../data/domain-loader.js?v=5.9.63";
+import {currentMenuLocation} from './wayfinding.js?v=5.9.63';
+import {highlightText} from "./search-text.js?v=5.9.63";
+import { element } from "../dom.js?v=5.9.63";
+import { trapTab } from "../focus.js?v=5.9.63";
+import { isolateModal } from "../modal.js?v=5.9.63";
+import { searchSiteResults, prepareSearchIndex, searchIndexReady } from "../search-index.js?v=5.9.63";
+import { filterSearchItems, navLink, searchItems } from "../shell.js?v=5.9.63";
 
 /** One shared Spotlight implementation; platform-specific CSS and IDs are selected at mount. */
 export function createSearchDialog(platform, config, trigger, beforeOpen = () => {}) {
@@ -224,6 +224,14 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     if (destroyed||overlay.hidden||event.key !== "ArrowDown") return;
     const first = Array.from(searchResults.children).find((node) => node.tagName === "A");
     if (first) { event.preventDefault(); first.focus({ preventScroll:true }); }
+  });
+  // 94: keyboard navigation across visible results; do not capture keys in input fields.
+  searchResults.addEventListener('keydown',event=>{
+    if(destroyed||overlay.hidden||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.isComposing)return;
+    const links=[...searchResults.querySelectorAll('a[href]')],i=links.indexOf(document.activeElement);
+    if(i<0||!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
+    event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?links.length-1:i+(event.key==='ArrowDown'?1:-1);
+    if(next<0){searchInput.focus();return;}if(next<links.length)links[next].focus();
   });
   clearButton.addEventListener("click", () => {
     if(destroyed||overlay.hidden||clearButton.hidden)return;searchInput.value = ""; activeCategory="all"; visibleLimit=12; indexFailed=false; render(); searchInput.focus({ preventScroll: true });

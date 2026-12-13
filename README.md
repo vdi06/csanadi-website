@@ -1,6 +1,6 @@
 # Csanádi Árpád Sportiskola, Általános Iskola és Gimnázium
 
-**Weboldal 5.9 · 93. munkapéldány · Csanádi Stúdió 0.9.55**
+**Weboldal 5.9.63 · 98. munkapéldány · Csanádi Stúdió 0.9.60**
 
 Statikus FTP-tárhelyre tervezett, JSON-adatvezérelt, reszponzív intézményi SPA és önálló grafikus szerkesztői munkakörnyezet. A csomag fejlesztői állapotú, nem RC1 és nem engedélyezett éles kiadás.
 
@@ -27,6 +27,10 @@ A 91. kör intézményi Campus Studio arculata: modern belépőillusztráció, h
 A 92. körben a hárompaneles szerkesztő 30 mezős, ellenőrzött változtatási tálcával és közös helyi mentéssel bővült. A nyilvános TXT-dokumentumkereső találatai közvetlenül a kiemelt szövegsorra vezetnek.
 
 A 93. körben az oldaltervek vizuális kártyavásznat kaptak, a többmezős változtatási tálca külön privát JSON-fájlba menthető, a nyilvános TXT-találatok között rögzített navigációval lehet lépkedni.
+
+A 94. körben egységes 5.9.59-es weboldalkiadás, Campus Studio Pro felső modulcsoportok és fókuszált résznézetek, vizuális kártyamásolás és billentyűzetes találatnavigáció készült. A 63 aloldal kilenc tartalmi profilba sorolt, az asztali kezdőlap és keret vizuális arculata változatlan. A mobil és tablet külön aloldali szabályokat kapott. A 95. munkapéldány weboldalverziója 5.9.60, majd kiadásonként egy patch-számmal nő. A teljes natív grafikus átvétel nyitott.
+
+A 95. körben kompakt felső modulválasztó, aktív munkanézet, legutóbbi modulok és a hosszabb aloldalak szakaszmutatója készült. A 96. körben hat vizuális szövegkártya-minta, hat rögzíthető munkanézet és kereshető szakaszmutató készült. A 97. körben grafikus médiakönyvtár, választható helyi modulrögzítés és kereshető látogatói albumok készültek. A 98. kör: grafikus dokumentumkönyvtár, ellenőrzött TXT-előnézet, visszavonható irat-metaadatok és látogatói PDF/TXT-szűrő. A következő verzió 5.9.64.
 
 ## Mappaszerkezet
 

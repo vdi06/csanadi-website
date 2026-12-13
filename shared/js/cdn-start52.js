@@ -1,5 +1,5 @@
-import {awaitAbortable} from './data/json-transport.js?v=5.9';
-import { startComponentRegistry } from './bootstrap-runtime52.js?v=5.9';
+import {awaitAbortable} from './data/json-transport.js?v=5.9.63';
+import { startComponentRegistry } from './bootstrap-runtime52.js?v=5.9.63';
 /** The application must not initialize before both verified CDN resources are ready. */
 export async function bootWithCDN({ready,loadBootstrap,onFailure,onAppFailure=onFailure,initialize,startRegistry,signal,timeout=15000}) {
   if(!Number.isFinite(timeout)||timeout<=0||timeout>60000)throw Error('Érvénytelen CDN-időkorlát.');
@@ -42,5 +42,5 @@ if(typeof window!=="undefined"&&typeof document!=="undefined"&&window.csanadiCDN
       if(editor&&(!['localhost','127.0.0.1','[::1]'].includes(host)||!['http:','https:'].includes(location.protocol)))return;
       const controller=new AbortController();
       watchRegistry(window,startComponentRegistry(document.body,{loadBootstrap:async()=>bootstrap,signal:controller.signal}),controller).catch(e=>{if(!controller.signal.aborted)console.warn('Komponensregiszter:',e.message);});
-    },initialize:()=>editor?import('../../tools/editor-app.js?v=5.9'):import('./entry.js?v=5.9')});}finally{window.removeEventListener('pagehide',cancelBoot);}
+    },initialize:()=>editor?import('../../tools/editor-app.js?v=5.9.63'):import('./entry.js?v=5.9.63')});}finally{window.removeEventListener('pagehide',cancelBoot);}
 }

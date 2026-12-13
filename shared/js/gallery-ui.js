@@ -1,5 +1,5 @@
-import { element } from "./dom.js?v=5.9";
-import { albumDimensions, mediaGroups, responsiveImageAttributes, premiumAlbumCards } from "./media-data.js?v=5.9";
+import { element } from "./dom.js?v=5.9.63";
+import { albumDimensions, mediaGroups, responsiveImageAttributes, premiumAlbumCards } from "./media-data.js?v=5.9.63";
 const el=element;
 export function createAlbumControls(config,platform,change){
   const group=el("div",{className:`${platform}-album-controls media-album-controls`,attributes:{"aria-label":"Albumcsoportok és szűrők"}});
@@ -45,14 +45,19 @@ export function createPremiumAlbumShowcase(config,platform,onOpen){
   const grid=el("div",{className:"media-premium-grid"});
   const opened=el("div",{className:"media-premium-opened",attributes:{"aria-live":"polite"}});
   let dimension="featured",active=null;
+  const norm97=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu');
+  const search=el('input',{className:'media97-query',attributes:{type:'search',maxlength:'120',placeholder:'Album keresése…','aria-label':'Keresés az albumok között'}}),clear=el('button',{className:'media97-clear',text:'Törlés',attributes:{type:'button'}}),count=el('p',{className:'media97-count',attributes:{role:'status','aria-live':'polite'}}),filters=el('div',{className:'media97-filters'},search,clear);
+  search.addEventListener('input',()=>{if(wrapper.isConnected&&!filters.hidden)render();});clear.addEventListener('click',()=>{if(!wrapper.isConnected||filters.hidden||clear.disabled)return;search.value='';render();search.focus();});
   const labels={featured:"Kiemelt",sport:"Sportágak",schoolYear:"Tanévek",event:"Rendezvények",all:"Összes album"};
   function render(){
     tabs.replaceChildren(...Object.entries(labels).map(([key,label])=>{
       const button=el("button",{className:"media-premium-tab",text:label,attributes:{type:"button","aria-pressed":String(key===dimension)}});
-      button.addEventListener("click",()=>{if(!wrapper.isConnected||tabs.hidden||!tabs.contains(button))return;dimension=key;active=null;render();});return button;
+      button.addEventListener("click",()=>{if(!wrapper.isConnected||tabs.hidden||!tabs.contains(button))return;dimension=key;active=null;render();tabs.querySelector('[aria-pressed="true"]')?.focus();});return button;
     }));
-    const albums=premiumAlbumCards(config,dimension==="featured"?{featuredOnly:true}:
+    const allAlbums=premiumAlbumCards(config,dimension==="featured"?{featuredOnly:true}:
       {dimension:dimension==="all"?"all":dimension});
+    const words=norm97(search.value).trim().split(/\s+/).filter(Boolean),albums=allAlbums.filter(a=>words.every(w=>norm97(a.label+' '+a.description).includes(w)));
+    count.textContent=`${albums.length} / ${allAlbums.length} album`;clear.disabled=!search.value;
     grid.replaceChildren(...albums.map(album=>{
       const cover=el("button",{className:`media-premium-cover${album.featured?" is-featured":""}`,
         attributes:{type:"button","aria-label":`${album.label} album megnyitása, ${album.count} kép`}},
@@ -64,10 +69,11 @@ export function createPremiumAlbumShowcase(config,platform,onOpen){
       cover.addEventListener("click",()=>{if(wrapper.isConnected&&!grid.hidden&&grid.contains(cover))openAlbum(album);});
       return el("div",{className:"media-premium-tile"},cover);
     }));
-    grid.hidden=Boolean(active);tabs.hidden=Boolean(active);opened.replaceChildren();
+    if(!albums.length)grid.append(el('p',{className:'media97-empty',text:'Nincs megfelelő album. Módosítsd a keresést vagy válassz másik albumtípust.'}));
+    grid.hidden=Boolean(active);tabs.hidden=Boolean(active);filters.hidden=Boolean(active);count.hidden=Boolean(active);opened.replaceChildren();
     if(active){
       const back=el("button",{className:"media-premium-back",text:"Vissza az albumokhoz",attributes:{type:"button"}});
-      back.addEventListener("click",()=>{if(!wrapper.isConnected||opened.hidden||!opened.contains(back))return;active=null;onOpen(null);render();});
+      back.addEventListener("click",()=>{if(!wrapper.isConnected||opened.hidden||!opened.contains(back))return;active=null;onOpen(null);render();search.focus({preventScroll:true});});
       opened.append(back,el("p",{className:"media-premium-eyebrow",text:settings.openedLabel}),
         el("h3",{text:active.label}),el("p",{text:active.description}));
     }
@@ -83,6 +89,6 @@ export function createPremiumAlbumShowcase(config,platform,onOpen){
     if(!album)return false;
     openAlbum(album);return true;
   }
-  wrapper.append(heading,summary,tabs,grid,opened);render();
-  return {wrapper,openById,clear(){active=null;render();},getActive:()=>active,snapshot:()=>({dimension,active:active?{dimension:active.dimension,id:active.id}:null}),restoreState(state){if(!state||typeof state!=="object")return;dimension=Object.hasOwn(labels,state.dimension)?state.dimension:"featured";active=state.active&&["sport","schoolYear","event"].includes(state.active.dimension)?premiumAlbumCards(config,{dimension:state.active.dimension}).find(a=>a.id===state.active.id)||null:null;render();}};
+  wrapper.append(heading,summary,tabs,filters,count,grid,opened);render();
+  return {wrapper,openById,clear(){active=null;render();},getActive:()=>active,snapshot:()=>({dimension,query:search.value,active:active?{dimension:active.dimension,id:active.id}:null}),restoreState(state){if(!state||typeof state!=="object")return;dimension=Object.hasOwn(labels,state.dimension)?state.dimension:"featured";search.value=typeof state.query==='string'?state.query.slice(0,120):'';active=state.active&&["sport","schoolYear","event"].includes(state.active.dimension)?premiumAlbumCards(config,{dimension:state.active.dimension}).find(a=>a.id===state.active.id)||null:null;render();}};
 }

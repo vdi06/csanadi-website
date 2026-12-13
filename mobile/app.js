@@ -1,24 +1,24 @@
-import { createHomeDataStrip } from "../shared/js/home-data-strip.js?v=5.9";
-import { activityView } from "../shared/js/page-activities.js?v=5.9";
-import { relatedView, practicalView } from "../shared/js/content-expansion.js?v=5.9";
-import { installMobilePanelDialogs } from "../shared/js/content-expansion.js?v=5.9";
-import { createMobileFeatureCenter } from "./centers.js?v=5.9";
-import { centerRouteKind } from "../shared/js/feature-centers-data.js?v=5.9";
-import { element } from "../shared/js/dom.js?v=5.9";
-import { mountGate } from "../shared/js/gate.js?v=5.9";
-import { makeFooter } from "../shared/js/footer.js?v=5.9";
-import { makeMobileHeader } from "./header.js?v=5.9";
-import { createMobilePage } from "./page.js?v=5.9";
-import { createMobileStory } from "./story.js?v=5.9";
-import { createMobileSuccesses } from "./successes.js?v=5.9";
-import { createMobileCalendar } from "./calendar.js?v=5.9";
-import { createHomeCarousel } from "../shared/js/home-carousel.js?v=5.9";
-import { createNewsArchivePage } from "../shared/js/news-page.js?v=5.9";
-import { createMobileInformation } from "./information.js?v=5.9";
-import { createMobileMedia } from "./gallery.js?v=5.9";
-import { createMobileTimetable } from "./timetable.js?v=5.9";
-import { createMobileDocuments } from "./documents.js?v=5.9";
-import { createMobileAdmissions, createMobileAdmissionLinks } from "./admissions.js?v=5.9";
+import { createHomeDataStrip } from "../shared/js/home-data-strip.js?v=5.9.63";
+import { activityView } from "../shared/js/page-activities.js?v=5.9.63";
+import { relatedView, practicalView } from "../shared/js/content-expansion.js?v=5.9.63";
+import { installMobilePanelDialogs } from "../shared/js/content-expansion.js?v=5.9.63";
+import { createMobileFeatureCenter } from "./centers.js?v=5.9.63";
+import { centerRouteKind } from "../shared/js/feature-centers-data.js?v=5.9.63";
+import { element } from "../shared/js/dom.js?v=5.9.63";
+import { mountGate } from "../shared/js/gate.js?v=5.9.63";
+import { makeFooter } from "../shared/js/footer.js?v=5.9.63";
+import { makeMobileHeader } from "./header.js?v=5.9.63";
+import { createMobilePage } from "./page.js?v=5.9.63";
+import { createMobileStory } from "./story.js?v=5.9.63";
+import { createMobileSuccesses } from "./successes.js?v=5.9.63";
+import { createMobileCalendar } from "./calendar.js?v=5.9.63";
+import { createHomeCarousel } from "../shared/js/home-carousel.js?v=5.9.63";
+import { createNewsArchivePage } from "../shared/js/news-page.js?v=5.9.63";
+import { createMobileInformation } from "./information.js?v=5.9.63";
+import { createMobileMedia } from "./gallery.js?v=5.9.63";
+import { createMobileTimetable } from "./timetable.js?v=5.9.63";
+import { createMobileDocuments } from "./documents.js?v=5.9.63";
+import { createMobileAdmissions, createMobileAdmissionLinks } from "./admissions.js?v=5.9.63";
 
 /** Önálló mobilos nézet: saját fejléc, JSON-vázlatos aloldal és kompakt lábléc. */
 export function mount(root, config, page, enterGate=()=>{location.hash=config.routes.home;}, presentation="mobile") {
@@ -36,6 +36,9 @@ export function mount(root, config, page, enterGate=()=>{location.hash=config.ro
   const mobileHeader = own(makeMobileHeader(config, home, presentation));
   const mobileFooter = own(makeFooter(config, "mobile"));
   const main = element("main", { className: "mobile-main", attributes: { id: "content", tabindex: "-1" } });
+  if(page.startsWith("page:")){
+    const id=page.slice(5);main.dataset.campus94=id==='school-staff'?'people':id==='sports-gallery'?'media':id==='information-documents'||id==='admission-documents'?'documents':id==='news-calendar'?'events':id.startsWith('news-')?'news':id.startsWith('sports-')?'sport':id.startsWith('admission-')||id.startsWith('education-')?'education':id.startsWith('information-')?'information':'institution';
+  }
   const skipLink = element("a", { className: "skip-to-content", text: config.home.header.skipLinkLabel,
     attributes: { href: "#content" } });
   skipLink.addEventListener("click", (event) => {

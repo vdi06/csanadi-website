@@ -1,11 +1,11 @@
-import {withLocalPersonalLock} from "./components/local-files.js?v=5.9";
-import {attachWindowTools} from "./components/window-tools30.js?v=5.9";
-import {readDocumentPosition,saveDocumentPosition,removeDocumentPosition} from "./state/document-bookmarks.js?v=5.9";
-import {fetchJSON,fetchText,awaitAbortable} from "./data/json-transport.js?v=5.9";
-import {ASSET_REVISION,CONTENT_RELEASE} from "./data/release-check.js?v=5.9";
-import {recordDataLoad} from "./layout-health.js?v=5.9";
-import {fold} from "./components/search-text.js?v=5.9";
-import { element } from "./dom.js?v=5.9";
+import {withLocalPersonalLock} from "./components/local-files.js?v=5.9.63";
+import {attachWindowTools} from "./components/window-tools30.js?v=5.9.63";
+import {readDocumentPosition,saveDocumentPosition,removeDocumentPosition} from "./state/document-bookmarks.js?v=5.9.63";
+import {fetchJSON,fetchText,awaitAbortable} from "./data/json-transport.js?v=5.9.63";
+import {ASSET_REVISION,CONTENT_RELEASE} from "./data/release-check.js?v=5.9.63";
+import {recordDataLoad} from "./layout-health.js?v=5.9.63";
+import {fold} from "./components/search-text.js?v=5.9.63";
+import { element } from "./dom.js?v=5.9.63";
 /** A dokumentumot NEM új lapon, hanem saját vezérlésű <dialog> olvasóban nyitja. */
 const el=element;
 const pdfModuleUrl="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs";
