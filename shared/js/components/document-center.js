@@ -1,17 +1,17 @@
-import {createOfflineSaveControl} from '../offline-assets54.js?v=5.9.80';
-import {optionalData} from '../data/optional-data.js?v=5.9.80';
-import {readLocalList,setLocalListMembership} from "./local-files.js?v=5.9.80";
-import {element as el} from "../dom.js?v=5.9.80";
-import {checkedDocumentCenter,documentResults} from "../document-data.js?v=5.9.80";
-import {createDocumentReader} from "../document-reader.js?v=5.9.80";
-import {registerAdaptiveState} from "../state/component-state.js?v=5.9.80";
+import {createOfflineSaveControl} from '../offline-assets54.js?v=5.9.90';
+import {optionalData} from '../data/optional-data.js?v=5.9.90';
+import {readLocalList,setLocalListMembership} from "./local-files.js?v=5.9.90";
+import {element as el} from "../dom.js?v=5.9.90";
+import {checkedDocumentCenter,documentResults} from "../document-data.js?v=5.9.90";
+import {createDocumentReader} from "../document-reader.js?v=5.9.90";
+import {registerAdaptiveState} from "../state/component-state.js?v=5.9.90";
 /** Shared behavior; platform-specific markup remains distinct. */
 export function createDocumentCenter(config,platform){
  const desktop=platform==="desktop",settings=checkedDocumentCenter(config),pageSize=settings[platform+"PageSize"];
  const favoriteKey="csanadi.document-favorites.v1",allowed=new Set(settings.items.map(d=>d.id));let favorites=new Set(readLocalList(favoriteKey,allowed,settings.items.length)),onlyFavorites=false;
  let category="all",status="all",kind="all",query="",sort=settings.defaultSort,limit=pageSize;
  const requestedId=/^#\/oldal\/information-documents\/dokumentum\/([a-z0-9-]{1,120})$/.exec(location.hash)?.[1];
- let destroyed=false;let selectedId=requestedId&&allowed.has(requestedId)?requestedId:null;let selectionNotice=null;let offlineControls=[];
+ let destroyed=false;let selectedId=requestedId&&allowed.has(requestedId)?requestedId:null;let showMissingLink=!!requestedId&&!selectedId;let selectionNotice=null;let offlineControls=[];
  const section=el("section",{className:`${platform}-document-center document-center`,attributes:{"aria-label":desktop?"Hivatalos dokumentumok és dokumentumnézegető":"Mobil dokumentumközpont"}});
  const reader=createDocumentReader(section,platform);
  const intro=el(desktop?"div":"header",{className:desktop?"document-center-lead":"mobile-document-lead"},el("p",{className:"document-center-eyebrow",text:settings.eyebrow}),el("h2",{text:desktop?"Dokumentumok egy helyen":"Dokumentumtár"}),el("p",{text:settings.intro}));
@@ -29,7 +29,7 @@ export function createDocumentCenter(config,platform){
  const more=el("button",{className:"document-center-more btn",text:"További dokumentumok",attributes:{type:"button"}});
  if(desktop)for(const cat of settings.categories){const button=el("button",{className:"desktop-document-category",text:cat.label,attributes:{type:"button","data-category":cat.id,"aria-pressed":String(cat.id===category)}});button.addEventListener("click",()=>{category=cat.id;reset();});catBox.append(button);}
  else catSelect.addEventListener("change",()=>{category=catSelect.value;reset();});
- function reset(){selectedId=null;selectionNotice?.remove();limit=pageSize;render();}
+ function reset(){selectedId=null;showMissingLink=false;syncSelectionNotice();limit=pageSize;render();}
  search.addEventListener("input",()=>{query=search.value;reset();});statusSelect.addEventListener("change",()=>{status=statusSelect.value;reset();});sortSelect.addEventListener("change",()=>{sort=sortSelect.value;reset();});more.addEventListener("click",()=>{limit+=pageSize;render();});
  function render(){
   if(destroyed)return;favorites=new Set(readLocalList(favoriteKey,allowed,settings.items.length));
@@ -50,11 +50,20 @@ export function createDocumentCenter(config,platform){
   }));
   if(!found.length)grid.append(el("p",{className:"document-center-empty",text:desktop?"Nincs megfelelő dokumentum. Módosítsd a szűrőket vagy a keresést.":"Nincs ilyen dokumentum."}));more.hidden=limit>=found.length;
  }
- if(requestedId){const selected=settings.items.find(d=>d.id===selectedId);selectionNotice=el('div',{className:'document-deep-link'},el('p',{text:selected?'Közvetlen dokumentumhivatkozás: '+selected.title:'A hivatkozott dokumentum nem található. Az összes rekordot mutatjuk.',attributes:{role:'status'}}));const all=el('button',{text:'Összes dokumentum megjelenítése',className:'adaptive-control',attributes:{type:'button'}});all.addEventListener('click',()=>{selectedId=null;selectionNotice.remove();reset();search.focus();});selectionNotice.append(all);section.append(selectionNotice);}
+ // The deep-link notice is derived from the restored selection, not the initial URL.
+ function syncSelectionNotice(){
+  selectionNotice?.remove();selectionNotice=null;
+  if(!selectedId&&!showMissingLink)return;
+  const selected=settings.items.find(d=>d.id===selectedId);
+  selectionNotice=el('div',{className:'document-deep-link'},el('p',{text:selected?'Közvetlen dokumentumhivatkozás: '+selected.title:'A hivatkozott dokumentum nem található. Az összes rekordot mutatjuk.',attributes:{role:'status'}}));
+  const all=el('button',{text:'Összes dokumentum megjelenítése',className:'adaptive-control',attributes:{type:'button'}});
+  all.addEventListener('click',()=>{reset();search.focus();});selectionNotice.append(all);section.prepend(selectionNotice);
+ }
+ syncSelectionNotice();
  const searchLabel=el("label",{className:"visually-hidden",text:"Dokumentum keresése",attributes:{for:`${platform}-document-search`}});
  if(desktop)section.append(intro,el("div",{className:"desktop-document-layout"},catBox,el("div",{className:"desktop-document-main"},el("div",{className:"desktop-document-toolbar"},searchLabel,search,statusSelect,sortSelect,kindSelect,favoriteFilter),activeFilters,count,grid,more)));
  else section.append(intro,el("div",{className:"mobile-document-filters"},searchLabel,search,el("div",{className:"mobile-document-filter-row"},catSelect,statusSelect),sortSelect,kindSelect,favoriteFilter),activeFilters,count,grid,more);
- registerAdaptiveState(section,"documents",{snapshot:()=>({category,status,kind,query,sort,limit,selectedId,onlyFavorites,favorites:[...favorites],reader:reader.snapshot()}),restore:state=>{if(destroyed||!state)return;({category,status,query,sort,limit}=state);kind=['pdf','txt'].includes(state.kind)?state.kind:'all';kindSelect.value=kind;selectedId=allowed.has(state.selectedId)?state.selectedId:null;onlyFavorites=!!state.onlyFavorites;favorites=new Set((state.favorites||[]).filter(id=>allowed.has(id)));favoriteFilter.setAttribute("aria-pressed",String(onlyFavorites));search.value=query;if(catSelect)catSelect.value=category;statusSelect.value=status;sortSelect.value=sort;render();if(state.reader){const item=settings.items.find(d=>d.id===state.reader.id);const trigger=[...section.querySelectorAll("[data-doc-id]")].find(e=>e.dataset.docId===item?.id);if(item)reader.open(item,trigger,state.reader);}}});render();
+ registerAdaptiveState(section,"documents",{snapshot:()=>({category,status,kind,query,sort,limit,selectedId,showMissingLink,onlyFavorites,favorites:[...favorites],reader:reader.snapshot()}),restore:state=>{if(destroyed||!state)return;({category,status,query,sort,limit}=state);kind=['pdf','txt'].includes(state.kind)?state.kind:'all';kindSelect.value=kind;selectedId=allowed.has(state.selectedId)?state.selectedId:null;showMissingLink=!selectedId&&state.showMissingLink===true;syncSelectionNotice();onlyFavorites=!!state.onlyFavorites;favorites=new Set((state.favorites||[]).filter(id=>allowed.has(id)));favoriteFilter.setAttribute("aria-pressed",String(onlyFavorites));search.value=query;if(catSelect)catSelect.value=category;statusSelect.value=status;sortSelect.value=sort;render();if(state.reader){const item=settings.items.find(d=>d.id===state.reader.id);const trigger=[...section.querySelectorAll("[data-doc-id]")].find(e=>e.dataset.docId===item?.id);if(item)reader.open(item,trigger,state.reader);}}});render();
  const onStorage=event=>{
   if(destroyed||!section.isConnected||(event.key!==null&&event.key!==favoriteKey))return;
   let store;try{store=globalThis.localStorage;}catch{return;}

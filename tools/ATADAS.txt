@@ -1,3 +1,36 @@
+CSANÁDI SPORTISKOLA 5.9.90 – 125. munkapéldány / Műhely 0.9.87
+Nyilvános galériaállapot-javítás, 63 oldal tartalmi áttekintője, állomásfeladatok, pontos blokkintervallum. Fejlesztői állapot, nem RC1; publishable=false, rc1=false, 0/48 teljes átvétel. Élesítés tilos. Hatókör: dokumentacio/125_ATADO.md.
+
+Történeti 124. átadás:
+CSANÁDI SPORTISKOLA 5.9.89 – 124. munkapéldány / Műhely 0.9.86
+Modul-munkamenetek és nyilvános honlap dokumentumállapot-javítása. Fejlesztői állapot, nem RC1; publishable=false, rc1=false, 0/48 teljes átvétel. Élesítés tilos. Hatókör: dokumentacio/124_ATADO.md.
+
+Történeti 123. átadás:
+CSANÁDI SPORTISKOLA 5.9.88 – 123. munkapéldány / Műhely 0.9.85
+Katalóguspiszkozat-központ, forrásfájl-kivonat, helyi PDF-csereterv, kötegelt helyi blokkátvitel, fényképes munkaállomás. Fejlesztői állapot, nem RC1; publishable=false, rc1=false, 0/48 teljes átvétel. Élesítés tilos. Hatókör: dokumentacio/123_ATADO.md.
+
+Történeti 122. átadás: 5.9.87 / 0.9.84 – tartós katalóguspiszkozat, forrásfájl és borítókezelés.
+
+Történeti 121. átadás:
+CSANÁDI SPORTISKOLA 5.9.86 – 121. munkapéldány / Műhely 0.9.83
+Nyolc külön új állomástér, közvetlen állomásváltás, kereshető munkatérkép, képi blokkszerkesztés, munkameneti rekordpiszkozat és albumadatok. Fejlesztői állapot, nem RC1; publishable=false, rc1=false, 0/48 teljes átvétel. Éles feltöltés tilos. Hatókör: dokumentacio/121_ATADO.md.
+
+Történeti 120. átadás:
+CSANÁDI SPORTISKOLA 5.9.85 – 120. munkapéldány / Műhely 0.9.82
+Campus Grand Studio: nyolc állomásközelkép, hét munkafelületi profil, oldalak közötti blokkátvitel, projekt-piszkozatkeresés, többmezős katalógusszerkesztés és albumtagság. Fejlesztői állapot, nem RC1; publishable=false, rc1=false, 0/48 teljes átvétel. Éles feltöltés tilos. Hatókör: dokumentacio/120_ATADO.md.
+
+Történeti 119. átadás:
+CSANÁDI SPORTISKOLA 5.9.84 – 119. munkapéldány / Műhely 0.9.81
+Campus Grand Studio: forrásazonosított piszkozatközpont, közvetlen oldalkép-navigáció, katalóguscím-szerkesztés. Fejlesztői állapot, nem RC1; publishable=false, rc1=false, 0/48 teljes átvétel. Éles feltöltés tilos. Hatókör: dokumentacio/119_ATADO.md.
+
+Történeti 118. átadás: 5.9.83 / 0.9.80 – élő vezérlőfal, tartós piszkozat és oldalkép.
+Történeti 117. átadás:
+CSANÁDI SPORTISKOLA 5.9.82 – 117. munkapéldány / Műhely 0.9.79
+Campus Grand Studio: összefüggő fotójellegű stúdiótér, szűrhető album- és irattár, hierarchikus blokkfa, tranzakciós átrendezés és munkameneti piszkozat. Nem RC1; publishable=false, rc1=false, 0/48 teljes átvétel. Éles feltöltés tilos. A teljes hatókört a dokumentacio/117_ATADO.md tartalmazza.
+
+Történeti 116. átadás: 5.9.81 / 0.9.78 – Blokkvászon, többoldalas iratelőnézet.
+Történeti 115. átadás: 5.9.80 / 0.9.77 – élő állomások, helyi szövegszerkesztő.
+Történeti 114. átadás:
 CSANÁDI SPORTISKOLA 5.9.79 – 114. munkapéldány / Műhely 0.9.76
 Campus Grand Studio: első működő, nyolczónás vektoros navigáció; 29 eredeti modul. Nem végleges vizuális arculat, nem RC1; teljes átvétel nyitott. Éles feltöltés tilos.
 
@@ -303,3 +336,12 @@ T – ZIP, DOCX/PDF, regresszió, külön Markdown-átadó: aktuális fejlesztő
 110. munkapéldány / 5.9.75 / 0.9.72: helyi visszaállítási kártya és megszakítás, ellenőrzésből származó forrásazonosító, statikus JPEG és dinamikus album Twitter-metaadat, adaptív tördelés. A külön 110-es regressziós csomag és Markdown átadó az irányadó. Nem RC1, teljes átvétel nyitott.
 
 115. munkapéldány / 5.9.80 / 0.9.77 – Grand Studio továbbfejlesztés. Saját perspektivikus SVG stúdió, nyolc képi zóna, kapcsolódó fókuszállomások, helyi kép- és rekordelőnézet, szöveglapozás, tranzakciós gyorsszerkesztő, adaptív munkalapok. A teljes 115_ATADO.md és az új tesztek a csomag dokumentacio/ és tesztek/ mappáiban találhatók. Nem RC1; natív file:// próba környezeti blokkolás miatt nem igazolt. Teljes átvétel 0/48, élesítés tiltott.
+
+116. munkapéldány / 5.9.81 / 0.9.78
+A teljes előző csomag folytatása. Új fotójellegű dekoráció, állomáskarakter, kapu/import környezet, helyi Blokkvászon, többoldalas iratelőnézet. A 29 modul és az eredeti tranzakciós motor megmarad. A 116_ATADO.md és tesztek dokumentálják a hatókört és korlátokat. Nem RC1, élesítés tilos.
+
+117. munkapéldány / 5.9.82 / 0.9.79: összefüggő fotójellegű stúdiótér, blokkfa, szakaszok közötti áthelyezés, munkameneti piszkozat. A dokumentacio/117_ATADO.md a részletes forrás.
+
+118. munkapéldány / 5.9.83 / 0.9.80: élő vezérlőfal, állomás- és modulárnyalatok, forrásoldalhoz kötött helyi automatikus piszkozat, lapozható oldalkép, katalóguskeresés. A böngészőtár nem titkosított; a mentés nem publikálás és nem teljes projektmentés. Részletes hatókör, tesztek és korlátok: dokumentacio/118_ATADO.md, tesztek/118_eredmenyek/. Fejlesztői állapot, nem RC1; teljes átvétel 0/48; élesítés tilos.
+
+122. munkapéldány / 5.9.87 / 0.9.84: aktív fényképes munkaállomás, munkalaptípus-szűrés, kereshető teljes oldalfa, forráskötött tartós média-, irat- és albumpiszkozat, eredeti fájlleltár-vizsgálat és grafikus albumborítócsere. A helyi tároló nem titkosított. A dokumentacio/122_ATADO.md és tesztek/122_eredmenyek/ pontosan rögzíti a hatókört és a korlátokat. Fejlesztői állapot, nem RC1; teljes átvétel 0/48; élesítés tilos.

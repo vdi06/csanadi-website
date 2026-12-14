@@ -1,8 +1,8 @@
-import {attachWindowTools} from "./components/window-tools30.js?v=5.9.80";
-import { element as el } from './dom.js?v=5.9.80';
+import {attachWindowTools} from "./components/window-tools30.js?v=5.9.90";
+import { element as el } from './dom.js?v=5.9.90';
 const norm = x => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu-HU');
 const btn = (text,cl='content-action')=>el('button',{text,className:cl,attributes:{type:'button'}});
-import { validateRecommendations, recommendPages, recommendationPreview, recommendationRoutes } from './recommendations.js?v=5.9.80';
+import { validateRecommendations, recommendPages, recommendationPreview, recommendationRoutes } from './recommendations.js?v=5.9.90';
 const expansionRecord=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const expansionText=v=>typeof v==='string'&&v.trim().length>0;
 const expansionId=v=>typeof v==='string'&&/^[a-z0-9-]+$/.test(v);
@@ -140,4 +140,19 @@ export function articleGuide(cards,items,platform){
  const b=el('button',{className:'campus95-guide-link',attributes:{type:'button'}},el('span',{className:'campus95-guide-number',text:String(i+1).padStart(2,'0')}),el('span',{text:item.title}),el('span',{className:'campus95-guide-arrow',text:'↘',attributes:{'aria-hidden':'true'}}));
  b.addEventListener('click',()=>{if(!target.isConnected)return;if(platform!=='desktop')details.removeAttribute('open');if(platform==='desktop')target.setAttribute('tabindex','-1');target.focus({preventScroll:true});card.scrollIntoView?.({block:'start',behavior:'instant'});});list.append(b);entries.push({b,search:norm([item.title,item.summary].join(' '))});});filter();
  return details;
+}
+
+/** 125: distinct page context, content counts and a direct first-section jump.
+ * Does not change the route, protected homepage, content or source metadata. */
+export function pageContext125(config,id,page,cards,platform){
+ const groups=config.menu.items,gi=groups.findIndex(g=>g.children?.some(c=>c.id===id));
+ const group=groups[gi],pi=group?.children.findIndex(c=>c.id===id)??-1;
+ const kind=page.items?.[0]?.kind||'card';
+ const box=el('aside',{className:'campus125-context',attributes:{'aria-label':'Oldal áttekintése','data-context-page':id,'data-context-group':String(Math.max(0,gi+1)),'data-context-kind':kind}});
+ const serial=pi>=0?String(gi+1).padStart(2,'0')+'.'+String(pi+1).padStart(2,'0'):'CS';
+ const context=el('div',{className:'campus125-context-text'},el('span',{className:'campus125-context-category',text:group?.label||group?.title||'Iskolai információ'}),el('strong',{text:page.title}));
+ box.append(el('span',{className:'campus125-context-number',text:serial,attributes:{'aria-hidden':'true'}}),context);
+ if(cards.length){const count=page.items.reduce((n,item)=>n+(item.groups?.length||0),0);const metrics=el('div',{className:'campus125-context-metrics'},el('span',{text:cards.length+' tartalmi szakasz'}),el('span',{text:count+' témacsoport'}));context.append(metrics);
+ const target=platform==='desktop'?cards[0].querySelector('h2'):cards[0].querySelector('button.content-tile');if(target){const jump=btn('Első szakasz','campus125-context-jump');jump.addEventListener('click',()=>{if(!target.isConnected)return;if(platform==='desktop')target.tabIndex=-1;target.focus({preventScroll:true});cards[0].scrollIntoView?.({block:'start',behavior:'instant'});});box.append(jump);}}
+ return box;
 }

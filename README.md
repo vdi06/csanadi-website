@@ -1,6 +1,6 @@
 # Csanádi Árpád Sportiskola, Általános Iskola és Gimnázium
 
-**Weboldal 5.9.79 · 114. munkapéldány · Csanádi Stúdió 0.9.76**
+**Weboldal 5.9.86 · 121. munkapéldány · Campus Grand Studio – Műhely 0.9.83**
 
 Statikus FTP-tárhelyre tervezett, JSON-adatvezérelt, reszponzív intézményi SPA és önálló grafikus szerkesztői munkakörnyezet. A csomag fejlesztői állapotú, nem RC1 és nem engedélyezett éles kiadás.
 

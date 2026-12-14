@@ -1,7 +1,7 @@
-import {makePagePoints} from "../shared/js/components/page-points.js?v=5.9.80";
-import { collectionView, relatedView, openContentDialog, articleGuide } from "../shared/js/content-expansion.js?v=5.9.80";
-import { element } from "../shared/js/dom.js?v=5.9.80";
-import { getMenuPage } from "../shared/js/menu-data.js?v=5.9.80";
+import {makePagePoints} from "../shared/js/components/page-points.js?v=5.9.90";
+import { collectionView, relatedView, openContentDialog, articleGuide, pageContext125 } from "../shared/js/content-expansion.js?v=5.9.90";
+import { element } from "../shared/js/dom.js?v=5.9.90";
+import { getMenuPage } from "../shared/js/menu-data.js?v=5.9.90";
 
 const cls = (part) => `desktop-page-${part}`;
 const {details:detailsList,point:classicPoint}=makePagePoints(cls);
@@ -76,6 +76,7 @@ export function createDesktopPage(config, id, { hideHeading = false, hideIntro =
     ...(hideHeading ? [] : [element("h1", { className:cls("title"), text:page.title,
       attributes:{tabindex:"-1"} })]),
     ...(hideIntro ? [] : [element("p", { className:cls("intro"), text:page.intro })]),
+    pageContext125(config,id,page,cards,"desktop"),
     ...(extraContent ? [extraContent] : []),
     ...(page.collectionId ? [collectionView(config,page.collectionId,"desktop")] : []),
     ...(guide ? [guide] : []),

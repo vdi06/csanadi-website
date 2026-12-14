@@ -1,6 +1,6 @@
-import {newsVisible,isISODate} from "./data/news-lifecycle.js?v=5.9.80";
-import { calendarEntries, eventLastDay, compareEventStart } from "./calendar-data.js?v=5.9.80";
-import { newsStoryHref } from "./news-panel.js?v=5.9.80";
+import {newsVisible,isISODate} from "./data/news-lifecycle.js?v=5.9.90";
+import { calendarEntries, eventLastDay, compareEventStart } from "./calendar-data.js?v=5.9.90";
+import { newsStoryHref } from "./news-panel.js?v=5.9.90";
 
 const validText = (v, length=200) => typeof v === "string" && v.trim().length > 0 && v.length <= length;
 const validHref = (v) => typeof v === "string" && /^#\/oldal\/[a-z0-9-]+$/.test(v);
