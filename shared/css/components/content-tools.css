@@ -164,3 +164,8 @@ html{scroll-padding-top:calc(var(--school-header-height,0px) + 8px);}
 /* A digitális óra önálló hátlap nélkül, az aktuális témához igazított felirattal. */
 [data-theme="light"] .school-header-clock{color:var(--goldText);}
 [data-theme="light"] .school-clock-date{color:#40566c;}
+
+/* 126: standalone admission action links must be touchable and readable, including tablet. */
+html[data-layout-family] main a.admission-link{display:inline-flex;align-items:center;min-height:44px;max-width:100%;padding:7px 10px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;text-underline-offset:.2em}
+html[data-layout-family] main a.admission-link:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:500px){html[data-layout-family] main a.admission-link{width:100%;justify-content:flex-start}}

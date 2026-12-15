@@ -1,9 +1,9 @@
-import {createOfflineSaveControl} from './offline-assets54.js?v=5.9.90';
-import {attachWindowTools} from "./components/window-tools30.js?v=5.9.90";
-import { element } from "./dom.js?v=5.9.90";
-import { responsiveImageAttributes, canDownloadMedia } from "./media-data.js?v=5.9.90";
+import {createOfflineSaveControl} from './offline-assets54.js?v=5.9.104';
+import {attachWindowTools} from "./components/window-tools30.js?v=5.9.104";
+import { element } from "./dom.js?v=5.9.104";
+import { responsiveImageAttributes, canDownloadMedia } from "./media-data.js?v=5.9.104";
 /** Natív képnéző: billentyűzet, simítás, valódi kétujjas nagyítás és egyujjas panorámázás. */
-export function createGalleryDialog(scope, platform) {
+export function createGalleryDialog(scope, platform, fallbackFocus=()=>null) {
   const el=element;
   const dialog=el("dialog",{className:`${platform}-media-dialog media-dialog`,attributes:{
     "aria-labelledby":`${platform}-media-dialog-title`,"aria-describedby":`${platform}-media-dialog-description`
@@ -101,7 +101,8 @@ export function createGalleryDialog(scope, platform) {
   // elindított keresőműveletet (mobilon gyors képnézés/kereséstörlés).
   function returnFocus(){
     const target=restore;restore=null;
-    if(target?.isConnected)target.focus({preventScroll:true});
+    const valid=target&&target!==document.body&&target!==document.documentElement&&target.isConnected&&target.getClientRects().length&&!target.closest("[hidden]");
+    const next=valid?target:fallbackFocus();if(next?.isConnected)next.focus({preventScroll:true});
   }
   function close(){
     offline.setPath(null);

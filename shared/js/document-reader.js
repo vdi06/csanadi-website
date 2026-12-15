@@ -1,11 +1,11 @@
-import {withLocalPersonalLock} from "./components/local-files.js?v=5.9.90";
-import {attachWindowTools} from "./components/window-tools30.js?v=5.9.90";
-import {readDocumentPosition,saveDocumentPosition,removeDocumentPosition} from "./state/document-bookmarks.js?v=5.9.90";
-import {fetchJSON,fetchText,awaitAbortable} from "./data/json-transport.js?v=5.9.90";
-import {ASSET_REVISION,CONTENT_RELEASE} from "./data/release-check.js?v=5.9.90";
-import {recordDataLoad} from "./layout-health.js?v=5.9.90";
-import {fold} from "./components/search-text.js?v=5.9.90";
-import { element } from "./dom.js?v=5.9.90";
+import {withLocalPersonalLock} from "./components/local-files.js?v=5.9.104";
+import {attachWindowTools} from "./components/window-tools30.js?v=5.9.104";
+import {readDocumentPosition,saveDocumentPosition,removeDocumentPosition} from "./state/document-bookmarks.js?v=5.9.104";
+import {fetchJSON,fetchText,awaitAbortable} from "./data/json-transport.js?v=5.9.104";
+import {ASSET_REVISION,CONTENT_RELEASE} from "./data/release-check.js?v=5.9.104";
+import {recordDataLoad} from "./layout-health.js?v=5.9.104";
+import {fold} from "./components/search-text.js?v=5.9.104";
+import { element } from "./dom.js?v=5.9.104";
 /** A dokumentumot NEM új lapon, hanem saját vezérlésű <dialog> olvasóban nyitja. */
 const el=element;
 const pdfModuleUrl="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs";
@@ -41,7 +41,7 @@ export function findDocumentLines(contents,query){
  for(const [index,line] of contents.split(/\r\n|\n|\r/).entries()){if(!fold(line).includes(needle))continue;count++;if(lines.length<100)lines.push({number:index+1,text:line.length>500?line.slice(0,500)+'…':line});}return {count,lines};
 }
 const getPdfModule=()=> pdfModulePromise??=import(pdfModuleUrl).catch((err)=>{pdfModulePromise=null;throw err;});
-export function createDocumentReader(scope,platform,{loadPdfModule=getPdfModule,timeout=15000}={}){
+export function createDocumentReader(scope,platform,{loadPdfModule=getPdfModule,timeout=15000,fallbackFocus=null}={}){
   const deadline=Number.isFinite(timeout)&&timeout>0?Math.min(timeout,60000):15000;
   const uid=`${platform}-document-reader`;
   const dialog=el("dialog",{className:`document-reader ${platform}-document-reader`,attributes:{
@@ -228,7 +228,7 @@ export function createDocumentReader(scope,platform,{loadPdfModule=getPdfModule,
 
   }
   function close(){if(dialog.open){if(typeof dialog.close==="function")dialog.close();else dialog.removeAttribute("open");onClosed();}}
-  function onClosed(){if(dialog.open||!current)return;openSeq++;seq++;bookmarkBusy(false);current=null;restoreAfterRender=null;disposePdf();stage.replaceChildren();showStatus("");if(!destroyed&&canFocus(returnFocus))returnFocus.focus({preventScroll:true});returnFocus=null;}
+  function onClosed(){if(dialog.open||!current)return;openSeq++;seq++;bookmarkBusy(false);current=null;restoreAfterRender=null;disposePdf();stage.replaceChildren();showStatus("");if(!destroyed){const target=returnFocus!==document.body&&returnFocus!==document.documentElement&&!dialog.contains(returnFocus)&&canFocus(returnFocus)?returnFocus:typeof fallbackFocus==='function'?fallbackFocus():fallbackFocus;if(canFocus(target))target.focus({preventScroll:true});}returnFocus=null;}
   const move=(n)=>{if(!livePdf()||page+n<1||page+n>count)return;restoreAfterRender=null;page+=n;stage.scrollTop=0;render();};
   prev.addEventListener("click",()=>{if(owned(prev))move(-1);}); next.addEventListener("click",()=>{if(owned(next))move(1);});
   zoomRange.addEventListener("change",()=>{const value=Number(zoomRange.value);if(!livePdf()||!owned(zoomRange)||!Number.isFinite(value)||value<.65||value>2.1)return;restoreAfterRender=null;zoom=value;void render();});

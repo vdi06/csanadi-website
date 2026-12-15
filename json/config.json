@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.30",
-  "release": "5.9.90",
+  "release": "5.9.104",
   "site": {
     "fullName": "Csanádi Árpád Sportiskola, Általános Iskola és Gimnázium",
     "crest": "./shared/assets/media/logo/csanadi-crest-512.webp",
@@ -13990,7 +13990,7 @@
   },
   "navigation30": {
     "schema": "csanadi-config-3.0",
-    "release": "5.9.90",
+    "release": "5.9.104",
     "legacyConfig": "../shared/data/site.json",
     "structure": "structure.json",
     "access": {

@@ -1,9 +1,9 @@
-import {registerAdaptiveState} from "../state/component-state.js?v=5.9.90";
-import { element } from "../dom.js?v=5.9.90";
-import { checkedMediaCenter, mediaResults, hasDocumentedRights } from "../media-data.js?v=5.9.90";
-import { createGalleryDialog } from "../gallery-dialog.js?v=5.9.90";
-import { createAlbumControls, groupedCards, cardImage, allowLocalMediaEditor, createPremiumAlbumShowcase } from "../gallery-ui.js?v=5.9.90";
-import { createMediaEditor } from "../media-editor.js?v=5.9.90";
+import {registerAdaptiveState} from "../state/component-state.js?v=5.9.104";
+import { element } from "../dom.js?v=5.9.104";
+import { checkedMediaCenter, mediaResults, hasDocumentedRights } from "../media-data.js?v=5.9.104";
+import { createGalleryDialog } from "../gallery-dialog.js?v=5.9.104";
+import { createAlbumControls, groupedCards, cardImage, allowLocalMediaEditor, createPremiumAlbumShowcase } from "../gallery-ui.js?v=5.9.104";
+import { createMediaEditor } from "../media-editor.js?v=5.9.104";
 const el=element;
 export function createMediaCenter(config,platform){
   const settings=checkedMediaCenter(config);
@@ -16,7 +16,7 @@ export function createMediaCenter(config,platform){
     selections[initial[1]]=initial[2];
   const desktop=platform==="desktop";
   const section=el("section",{className:`${platform}-media-center`,attributes:{"aria-label":"Képgaléria és médiaközpont"}});
-  const gallery=createGalleryDialog(section,platform);
+  const gallery=createGalleryDialog(section,platform,()=>search);
   const live=node=>!destroyed&&section.isConnected&&section.contains(node);
   const resultCount=el("p",{className:desktop?"desktop-media-counter":"mobile-media-count",attributes:{role:"status","aria-live":"polite"}});
   const search=el("input",{className:`${platform}-media-search form-control`,attributes:{type:"search",...(desktop?{id:"desktop-media-search",autocomplete:"off"}:{}),placeholder:settings.searchPlaceholder,"aria-label":settings.searchLabel}});
@@ -53,7 +53,7 @@ export function createMediaCenter(config,platform){
     button.addEventListener("click",()=>{if(!live(button))return;category=c.id;reset();}); categories.append(button);
   }
   search.addEventListener("input",()=>{if(!live(search))return;query=search.value;reset();});
-  more.addEventListener("click",()=>{if(!live(more)||more.hidden)return;limit+=settings.loadStep;render();});
+  more.addEventListener("click",()=>{if(!live(more)||more.hidden)return;const seen=new Set([...cards.querySelectorAll("[data-media-record127]")].map(b=>b.dataset.mediaRecord127));limit+=settings.loadStep;render();const item=[...cards.querySelectorAll("[data-media-record127]")].find(b=>!seen.has(b.dataset.mediaRecord127));(item||search).focus({preventScroll:true});item?.scrollIntoView({block:"nearest"});});
   const filterSummary=el("div",{className:"media99-summary",attributes:{"aria-label":"Aktív képszűrők"}});
   const clearAll=el("button",{className:"media99-clear",text:"Minden képszűrő törlése",attributes:{type:"button"}});
   function syncControls(){search.value=query;rightsFilter.value=selections.rights;for(const [key,field] of Object.entries(albums.fields))field.value=selections[key];}
@@ -66,7 +66,7 @@ export function createMediaCenter(config,platform){
     categories.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.category===category)));
     cards.replaceChildren(...groupedCards(config,results,shown,selections.groupBy,(item,i)=>{
       const caption=desktop?el("span",{className:"desktop-media-card-caption"},el("strong",{text:item.title}),el("small",{text:settings.categories.find(c=>c.id===item.category)?.label||""})):el("span",{className:"mobile-media-tile-text",text:item.title});
-      const button=el("button",{className:desktop?"desktop-media-card":"mobile-media-tile",attributes:{type:"button","aria-label":`Kép megnyitása: ${item.title}`}},cardImage(item),caption);
+      const button=el("button",{className:desktop?"desktop-media-card":"mobile-media-tile",attributes:{type:"button","data-media-record127":item.id,"aria-label":`Kép megnyitása: ${item.title}`}},cardImage(item),caption);
       const sourceLabel=hasDocumentedRights(item)?"Dokumentált eredetű kép":"Jogállás ellenőrzendő";button.append(el("span",{className:"media-provenance-label",text:sourceLabel}));button.addEventListener("click",()=>{if(live(button))gallery.show(results,i,button);});return button;
     }));
     if(!results.length)cards.append(el("p",{className:`${platform}-media-empty`,text:desktop?"Nincs a keresésnek megfelelő kép. Próbálj másik kifejezést vagy albumot.":"Nincs ilyen kép. Válassz másik kategóriát vagy albumot!"}));

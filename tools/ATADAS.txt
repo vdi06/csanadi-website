@@ -1,3 +1,130 @@
+CSANÁDI SPORTISKOLA 5.9.104 – 139. munkapéldány / Műhely 0.9.101
+
+# 139. munkapéldány – Kártyák és alcsoportok szerkesztési védelme
+
+Weboldal 5.9.104 / Műhely 0.9.101. Alap: a teljes 138. kiadás. Fejlesztői állapot, 0/48 formális átvétel, rc1=false, publishable=false, élesítés nem engedélyezett.
+
+## Tényleges módosítások
+- `tools/blocks54-ui.js` és `tools/groups55-ui.js`: külön nyers mezőalap, nem mentett állapotjelzés, a kártya/alcsoport választásának és új elem megnyitásának megerősítése, megszakításkor mező- és választásmegőrzés. A mentés a meglévő adatmotoron történik. A másik szint nem mentett értékei blokkolják a mentést; a közös kártyaművelet és alcsoportművelet kapuja megakadályozza a nem mentett mezőket felülíró műveleteket. Mentett oldalterv exportja és a korábban bekötött integrációs exportkapuk figyelembe veszik a kártya/alcsoport nem mentett állapotát.
+- `tools/migration44-ui.js`: a felső szintű tervváltási jóváhagyás, exportkapu, metaadatmentés és projektváltási figyelmeztetés kiterjesztése a két új szerkesztési állapotra. Ez munkameneti mezővédelem, nem tartós piszkozatmentés. A külön pontszerkesztő, összes alternatív import- és helyreállítási útvonal nem került teljes körű átvételre.
+- `shared/js/components/personal-dashboard30.js`: az újrarajzolás előtt fókuszban álló blokk címsorához (summary) visszaáll a fókusz; ha az elem már nincs, a szerkesztőgomb a tartalék cél. Nem változtatja a személyes adatok mentését. A többi interaktív mező fókuszának megőrzése nem része ennek a javításnak.
+
+## Bizonyítékok
+- Kártya/alcsoport: 138-as eredeti változat 0/4 (megszakított kártyaváltás, új kártya, alcsoportváltás, új alcsoport). 139-es forrás 18/18: négy javított eset, két nem mentett állapotjelzés, kártya- és alcsoportmentés, két blokkolt JSON-export, szülőkártya és szülőoldal megszakított váltása, blokkolt visszavonás, négy geometriai próba, nulla pageerror. Két kártya és két alcsoport tényleges létrehozása a kezelőgombokkal, izolált Chromium és tényleges forrás-ZIP. A próbák 18 ellenőrzése nem helyettesíti az összes alternatív szerkesztési művelet tesztjét.
+- Nyilvános kezdőlapi műszerfal: eredeti 0/4, javított 4/4 fókuszmegőrzés négy méreten, szimulált storage esemény és izolált DOM. Nem natív többfüles próba; a tartalék fókuszcél külön próbája nyitott.
+- Nyilvános 63 aloldal nyolc méreten: 504/504 alapmegjelenítés, 0 pageerror, 0 vízszintes túlcsordulás, 0 aktivitásbetöltési hiba. Nem teljes funkcionális vagy akadálymentességi átvétel.
+- Statikus ellenőrzés: 269 JavaScript-szintaxis, 166 offline lenyomat, 1843 logikai lenyomat; a két generált HTML bájtazonos. 2078 régi weboldalfájl megmaradt, egy új leltárfájl, összesen 2079. Kézikönyv 121 oldal, 119 régi törzsoldal törzsterülete raszterazonos, borító és új oldal vizuálisan ellenőrizve. A teljes korábbi 406 modulnézet/2775 munkalap és 23 helyreállítási próba nem került újrafuttatásra ebben a körben.
+
+## Állapot és döntési pontok
+A 48 korábbi tervezési döntés változatlan. A további hibajavítás nem igényel új döntést. Nyitott: a teljes rekurzív WYSIWYG, bináris CRUD, modulonkénti teljes belső újraépítés, tartós és titkosított mentés, többfüles működés, natív böngésző és tárhelyes átvétel, teljes 63 aloldali funkcionális és akadálymentességi audit, 370 intézményi tartalmi teendő. Új stúdiógrafika nem készült. Élesítés előtt a hivatalos tartalom, a tényleges tesztkörnyezet és a honlap/Műhely kiadási sorrendje tisztázandó. Ebben a körben natív indítást nem próbáltunk újra; a korábbi környezet blokkolta.
+
+## Átadás
+Teljes weboldal/ és dokumentacio/ DOCX/PDF, gyökér ATADAS.txt. A kumulatív bizonyítékarchívum két önálló ZIP-rész; az I. rész változatlan másolata a 138-as I. résznek, a II. rész az összes korábbi II. részt és a 139-es bizonyítékokat tartalmazza. Mindkét rész külön kibontható azonos gyökérbe.
+
+
+--- KORÁBBI ÁTADÓ ---
+CSANÁDI SPORTISKOLA 5.9.103 – 138. munkapéldány / Műhely 0.9.100
+
+# 138. munkapéldány – oldaltervek és teljes modulnézet-regresszió
+
+Weboldal 5.9.103 / Műhely 0.9.100. A teljes 137-es kiadás folytatása. Fejlesztői kiadás; 0/48 teljes átvétel, rc1=false, publishable=false, élesítés tilos.
+
+## Tényleges javítások
+- `tools/migration44-ui.js`: az öt oldaltervmező (azonosító, cím, összefoglaló, részletes tartalom, témaközpont) nyers alapértékének és aktuális bevitelének összevetése; állapotjelzés. A témaközpontok újratöltése megőrzi a meglévő érvényes választást. A tervlista váltása, új terv, törlés és tervimport előtt a nem mentett bevitel külön elvetési jóváhagyást kap. Megszakított váltáskor a korábbi választás és a mezők megmaradnak. Mentés a meglévő adatmotoron történik. A JSON-export és a már mentett terveket használó két migrációs export blokkolódik, ha nem mentett oldaladat van; az eredeti egyetlen, még nem mentett mintaoldal próbaexportja megmarad. A projektváltás és a lap bezárása figyelembe veszi a nem mentett oldaladatot. Ez munkameneti védelem, nem automatikus/tartós mentés.
+- `tools/integration53-ui.js`: a közös tervlistáról az oldaltervezőbe belépés nem dobja el jóváhagyás nélkül a meglévő bevitelt; a közös integrált helyi kiadási export ellenőrzi a nem mentett oldaladatot. A `tools/integration52-ui.js` korábbi közös exportútvonala ugyanazt a kaput kapta. A közös exportkapuk új negatív végponti próbája nem készült, a két eredeti migrációs exportkaput és a JSON-exportot ellenőriztük.
+- `shared/js/components/personal-dashboard30.js`: tárolási esemény hatására történő újrarajzoláskor az újonnan hozzáadandó blokk érvényes kiválasztása megmarad. A kiválasztás nem kerül a projektadatokba; az eredeti személyes adatkezelési tranzakció változatlan.
+
+## Bizonyítékok
+- Oldaltervező: a kiadott 137-es forrás 4 ellenőrzéséből 1 sikeres, 3 reprodukált hiba (témaközpont újratöltése, tervváltás, új terv). A 138-as tényleges forrás 17/17: két helyi terv mentése, három javított eset, állapotjelzés DOM-szinten, három blokkolt export (JSON és két migrációs export), mentés, export böngészőnek átadása, elvetés, négy méretpróba, megszakított projektváltás és hibamentes JS. Az eredeti mezők és kezelőgombok használatával, izolált Chromium-ban; a teszt a letöltési kezdeményezést ellenőrizte, nem a fizikai fájlrendszeri mentést.
+- Műhely: 29/29 modul mind a hat méreten. 406/406 alapállapotú modul- és alnézetvizsgálat, 2775 munkalap. 320×568: 67/591; 390×844: 67/365; 768×1024: 68/280; 844×390: 68/783; 1024×600: 68/412; 1440×900: 68/344. 0 túlcsordulásjelzés, 0 pageerror, nincs rescue állapot a mért munkalapokon. Belső modulválasztással és tényleges lapválasztóval futott; nem minden művelet vagy adatállapot funkcionális tesztje. A nézetek száma az aktuális dinamikus választó alapján változhat.
+- Nyilvános műszerfal: eredeti 0/8, javított 8/8 (kiválasztás megmaradása és a ténylegesen hozzáadott blokk azonossága négy méreten). A 137-es eltávolítási fókuszregresszió ismét 16/16. Izolált DOM, szimulált storage esemény, szükség szerint helyi tárolóadapter; nem natív többfüles próba.
+- 63 aktív aloldal × 8 profil: 504/504 alapmegjelenítés, 0 vízszintes túlcsordulás, 0 aktivitásbetöltési hibajelzés, 0 pageerror. Tényleges renderelő modulok és CSS, helyi fájlolvasási híddal. Nem teljes funkcionális/tartalmi átvétel.
+- 137-es helyreállítási regresszió új forráson: 23/23, ugyanazon izolált Chromium ablakban. Két bináris terv, hat adatcsoport mentése, projekt újranyitása, értékegyezés, undo, redo, sérült mentés elutasítása változatlan állapottal. Az újramentésben 7/7 korábbi auditbejegyzés megmaradt, 10 összesen; a végső képernyőkép elkészült. A teszt a valódi kezelőgombok mellett belső adatmotorhívásokat használ a tesztállapot felépítéséhez. Verzióközi automatikus migráció nem készült.
+- 269 JS-szintaxis, 166 offline lenyomat, 1843 logikai lenyomat, generált HTML-párok egyezése. A 2077 korábbi weboldalfájl útvonala megmaradt; az új verzió 2078 fájlt tartalmaz. A verzió-, leltár- és buildmódosítások nem önálló funkciók. Natív file:// és localhost HTTP: ERR_BLOCKED_BY_ADMINISTRATOR. Izolált Chromium SHA-256 híddal; natív HTTPS, Web Locks, service worker és tároló átvétele nyitott.
+- Kézikönyv DOCX/PDF 120 oldal. A borító és a 120. oldal vizuálisan ellenőrizve; 118 korábbi törzsoldal törzsterülete 110 dpi-n raszterazonos. Teljes kézi tipográfiai audit nem történt.
+
+## Nyitott
+Az oldaltervek minden alternatív szerkesztési és importútvonalának átvétele, a kiegészítő kártyák és alcsoportok nem mentett mezőinek védelme, tartós mentés, minden modul teljes funkcionális és adatállapot-regressziója, modulonkénti teljes újraépítés, új grafika, rekurzív WYSIWYG, teljes bináris CRUD, titkosított és többfüles mentés, verzióközi migráció, normál animációs és mappás import végponti regressziója, natív böngésző és tárolási átvétel, teljes aloldali funkcionális/akadálymentességi átvétel, 370 intézményi tartalmi teendő. Élesítés nem történt.
+
+## Átadás
+Fő ZIP: teljes weboldal/, dokumentacio/ DOCX/PDF és gyökér ATADAS.txt. A külön kumulatív auditcsomag két önálló ZIP-részben tartalmazza a 137-es teljes történetet és a 138-as új bizonyítékokat; mindkettőt le kell tölteni. A II. részben található ARCHIVUM_INDEX.json az előzményfájlok helyét is jelöli. A két rész nem binárisan darabolt ZIP, külön-külön kibontandó azonos gyökérbe.
+
+
+--- KORÁBBI ÁTADÓ ---
+
+CSANÁDI SPORTISKOLA 5.9.102 – 137. munkapéldány / Műhely 0.9.99
+
+# 137. munkapéldány – ismételt projektimport és személyes műszerfal
+
+Weboldal 5.9.102 / Műhely 0.9.99. A teljes 136-os kiadás folytatása. Fejlesztői kiadás; 0/48 teljes átvétel, rc1=false, publishable=false, élesítés tilos.
+
+## Tényleges javítások
+- `tools/gate88-ui.js`: a közös projektmegnyitási útvonal minden befejezett, sikeres projektcserénél a konkrét új munkaterületet adja át a felületnek. Nem a már meglévő `board99-ready` CSS-osztály változásától függ a stúdió megnyitása. A késleltetett belépési animáció tulajdonos-ellenőrzést és megszakítást kapott. Sikertelen vagy megszakított projektváltáskor nincs új munkaterületi esemény. A közös útvonal a mappás importot is érinti, de ebben a körben külön mappás végponti teszt nem futott.
+- `tools/grand114-ui.js`: az új projekt sikeres megnyitásának eseményére a Grand Studio áttekintő az aktuális munkaterülettel megnyílik. A zárolási állapot megszünteti a stúdió aktív nézetét. Nincs új grafika vagy új adatmotor.
+- `shared/js/components/personal-dashboard30.js`: a személyes műszerfalról eltávolított blokk után a következő, vagy ennek hiányában az előző blokk összefoglaló vezérlője kap fókuszt. Üres műszerfalnál a blokkhozzáadási mező a cél. A módosítás az eredeti profil- és nézetfüggő személyes adatkezelésen keresztül történik.
+
+## Bizonyítékok
+- A 136-os tényleges kiadott ZIP és eredeti kezelőfelület az ismételt import ellenőrzésén 5/6: az új munkaterület sikeresen létrejött, de a stúdió áttekintője rejtve maradt. Megszakított és hibás ZIP esetén a meglévő módosítás megmaradt. Az új kezelőfelület ugyanezzel a 136-os ZIP-pel 6/6; a 137-es teljes weboldal tesztarchívumával szintén 6/6. A negatív előpróba és a pozitív utópróbák naplója és képernyőképei megőrzendők.
+- 137-es teljes weboldal ZIP-import, ugyanabban az izolált Chromium ablakban: 23/23 összetett ellenőrzés, 0 pageerror, a futás végső képernyőképe elkészült. Képcseretervek és PDF-terv, négy geometriai próba, hatcsoportos mentés és ismételt import, üres munkaterület, módosításmentes ellenőrzés, 6/6 csoport értékegyezése (JSON, karantén, oldal, sport, feladat, bináris terv), undo, redo, sérült mentés elutasítása változatlan állapottal, hét korábbi auditbejegyzés megőrzése az újramentésben (10 összesen). A szkript az eredeti UI-gombokat, és a tesztállapot feltöltéséhez belső adatmotorhívásokat használta. Az eredeti forrás- és mentésazonosítás nem változott; automatikus verzióközi migráció nem készült.
+- Nyilvános személyes műszerfal: eredeti forráson 0/16, javított forráson 16/16 a fókuszpróbák eredménye. Mindkét forráson az eltávolítási adatok 16/16 egyeztek. Asztali 1440×1000, tablet 768×1024, telefon 390×844, kis telefon 320×568, mindegyiken első, utolsó, újabb első és az egyetlen megmaradt blokk eltávolítása. Az eredeti személyes műszerfal modult a tényleges konfigurációval önállóan csatoltuk izolált DOM-hoz. A helyi tároláshoz szükség esetén tesztadaptert használtunk; teljes kezdőlapos és natív többfüles tárolási átvétel nem történt.
+- Mind a 63 aktív aloldal nyolc profilban, 504/504 alapmegjelenítési próba. 0 mért vízszintes túlcsordulás, 0 aktivitásbetöltési hibajelzés, 0 pageerror. Ez nem teljes interaktív vagy tartalmi átvétel. A teszt a tényleges modulokat és CSS-t izolált böngészőben, helyi fájlolvasási híddal futtatta.
+- Natív file:// és localhost HTTP-indítás frissen megpróbálva: ERR_BLOCKED_BY_ADMINISTRATOR mindkét esetben. A műhely izolált Chromium-próbája szükség szerint SHA-256 híddal futott; natív HTTPS, Web Locks, service worker és tároló átvétele nyitott.
+- 269 JS-szintaxis, 166 offline lenyomat, 1843 logikai lenyomat, generált HTML-párok egyezése. A 2076 korábbi weboldalfájl útvonala megmaradt, 2077 fájl az új változatban. A verzió-, leltár- és buildmódosítások nem önálló funkciók. A főcsomag weboldali fájljai a sikeres tesztforrással az átadó szövegének kivételével azonosak.
+- A teljes DOCX/PDF kézikönyv 119 oldalas, a borító és a 119. oldal vizuálisan ellenőrizve. A korábbi 117 törzsoldal törzsterülete 110 dpi-n raszterazonos. A történeti törzs szövege megmaradt; teljes kézi tipográfiai audit nem történt.
+
+## Nyitott
+Teljes 29 modulos funkcionális regresszió, 398 nézetes műhely-sweep, minden adatállapot, teljes bináris CRUD, teljes modulonkénti újraépítés, új grafika, rekurzív WYSIWYG, titkosított és többfüles mentés, verzióközi migráció, normál animációs és mappás import külön végponti regressziója, natív böngészős és tárolási átvétel, teljes aloldali funkcionális/akadálymentességi átvétel, 370 intézményi tartalmi teendő. Élesítés nem történt.
+
+## Átadás
+Fő ZIP: teljes weboldal/, dokumentacio/ DOCX/PDF és gyökér ATADAS.txt. Külön kumulatív auditcsomag: a 136-os tesztarchívum összes állománya, plusz a 137-es forrás- és céltesztek, eredmények, hibás előpróbák, képernyőképek és leltárak.
+
+
+--- Korábbi 136-os és történeti átadók (változatlan) ---
+
+CSANÁDI SPORTISKOLA 5.9.101 – 136. munkapéldány / Műhely 0.9.98
+Helyreállítás és privát auditnapló megőrzésének javítása. 0/48; élesítés tilos. Hatókör: gyökér ATADAS.txt.
+
+Történeti 135. átadás:
+CSANÁDI SPORTISKOLA 5.9.100 – 135. munkapéldány / Műhely 0.9.97
+Önálló ZIP-integritásvizsgálat, integrált helyreállítási motorpróba és 504 nyilvános alappróba. 0/48; élesítés tilos. Hatókör: gyökér ATADAS.txt.
+
+Történeti 134. átadás:
+CSANÁDI SPORTISKOLA 5.9.99 – 134. munkapéldány / Műhely 0.9.96
+Helyi képcseretervek, integrált csereexport és 504 nyilvános alappróba. 0/48; élesítés tilos. Hatókör: gyökér ATADAS.txt.
+
+Történeti 133. átadás:
+CSANÁDI SPORTISKOLA 5.9.98 – 133. munkapéldány / Műhely 0.9.95
+PDF-tervek, függőségek, dokumentumnézegető és 504 nyilvános alappróba. 0/48; élesítés tilos. Hatókör: gyökér ATADAS.txt.
+
+Történeti 132. átadás:
+CSANÁDI SPORTISKOLA 5.9.97 – 132. munkapéldány / Műhely 0.9.94
+Ellenőrzött bináris fájlok, galéria-fókusz és 315 nyilvános alappróba. 0/48; élesítés tilos. Hatókör: gyökér ATADAS.txt.
+
+Történeti 131. átadás:
+CSANÁDI SPORTISKOLA 5.9.96 – 131. munkapéldány / Műhely 0.9.93
+Közös bevitelmentő, adattáblati fókusz és 504 nyilvános alappróba. 0/48; élesítés tilos. Hatókör: gyökér ATADAS.txt.
+
+Történeti 130. átadás:
+CSANÁDI SPORTISKOLA 5.9.95 – 130. munkapéldány / Műhely 0.9.92
+Albumbevitel, ellenőrzött eredetikép-mentés, adattáblázati fókusz. 0/48; élesítés tilos. Hatókör: gyökér ATADAS.txt.
+
+Történeti 129. átadás:
+CSANÁDI SPORTISKOLA 5.9.94 – 129. munkapéldány / Műhely 0.9.91
+Grafikus média- és iratkönyvtár rekordbevitele, sporteredmények fókuszjavítása, keskeny fejléc. 0/48; élesítés tilos. Hatókör: gyökér ATADAS.txt.
+
+Történeti 128. átadás:
+CSANÁDI SPORTISKOLA 5.9.93 – 128. munkapéldány / Műhely 0.9.90
+Szövegműhely, munkameneti beviteljegyzék, eseménynaptári fókuszjavítás. 0/48, élesítés tilos. A gyökér ATADAS.txt tartalmazza a hatókört és korlátokat.
+
+Történeti 127. átadás:
+CSANÁDI SPORTISKOLA 5.9.92 – 127. munkapéldány / Műhely 0.9.89
+Új állomásmunkapult, munkafázisok, kapcsolódó dokumentumok és fókuszjavítás. 0/48; élesítés tilos. A gyökér ATADAS.txt tartalmazza a hatókört és korlátokat.
+
+Történeti 126. átadás:
+CSANÁDI SPORTISKOLA 5.9.91 – 126. munkapéldány / Műhely 0.9.88
+Új sportfal, táskás import, kompakt munkatér és nyilvános mobil/tablet javítások. Nem teljes modul-újraépítés. Fejlesztői állapot, 0/48; publishable=false, rc1=false. Élesítés tilos. Hatókör: a csomag gyökér ATADAS.txt fájlja.
+
+Történeti 125. átadás:
 CSANÁDI SPORTISKOLA 5.9.90 – 125. munkapéldány / Műhely 0.9.87
 Nyilvános galériaállapot-javítás, 63 oldal tartalmi áttekintője, állomásfeladatok, pontos blokkintervallum. Fejlesztői állapot, nem RC1; publishable=false, rc1=false, 0/48 teljes átvétel. Élesítés tilos. Hatókör: dokumentacio/125_ATADO.md.
 

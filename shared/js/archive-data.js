@@ -1,5 +1,5 @@
-import { orderedSportSuccesses, featuredSportSuccesses } from "./successes-data.js?v=5.9.90";
-import { searchSportSuccessIds } from "./search-index.js?v=5.9.90";
+import { orderedSportSuccesses, featuredSportSuccesses } from "./successes-data.js?v=5.9.104";
+import { searchSportSuccessIds } from "./search-index.js?v=5.9.104";
 
 const KEY = "csanadi-sports-archive-2.25";
 const defaults = Object.freeze({ query:"", sport:"", year:"", order:"newest", page:1, size:6 });

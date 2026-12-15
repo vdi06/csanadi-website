@@ -1,8 +1,8 @@
-import {attachWindowTools} from "./components/window-tools30.js?v=5.9.90";
-import { element as el } from './dom.js?v=5.9.90';
+import {attachWindowTools} from "./components/window-tools30.js?v=5.9.104";
+import { element as el } from './dom.js?v=5.9.104';
 const norm = x => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu-HU');
 const btn = (text,cl='content-action')=>el('button',{text,className:cl,attributes:{type:'button'}});
-import { validateRecommendations, recommendPages, recommendationPreview, recommendationRoutes } from './recommendations.js?v=5.9.90';
+import { validateRecommendations, recommendPages, recommendationPreview, recommendationRoutes } from './recommendations.js?v=5.9.104';
 const expansionRecord=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const expansionText=v=>typeof v==='string'&&v.trim().length>0;
 const expansionId=v=>typeof v==='string'&&/^[a-z0-9-]+$/.test(v);

@@ -92,7 +92,7 @@ html[data-layout-font-scale=larger] body .tablet-panorama-dialog .tablet-panoram
 html[data-layout-font-scale=larger] body .tablet-panorama-dialog .tablet-panorama-node{position:relative;inset:auto;transform:none;width:100%;}
 html[data-layout-font-scale=larger] body .tablet-panorama-dialog .mobile-compass-sub-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));}
 
-/* 5.9.90 – independent portrait and landscape reading surfaces. */
+/* 5.9.104 – independent portrait and landscape reading surfaces. */
 html[data-layout-family=tablet] .mobile-main[data-campus94] .mobile-page-preview{width:min(1100px,calc(100% - 44px));margin-inline:auto}
 html[data-layout-family=tablet] .mobile-main[data-campus94] .mobile-page-title{text-align:left;font-size:clamp(30px,4vw,43px);line-height:1.18;border-bottom:1px solid var(--borderStrong);padding-bottom:12px}
 html[data-layout-family=tablet] .mobile-main[data-campus94] .mobile-page-intro{text-align:left;line-height:1.65;max-width:850px;margin-inline:0}
@@ -261,3 +261,6 @@ html[data-renderer=tablet] .tablet113-index label{display:grid;gap:.35rem;min-wi
 html[data-renderer=tablet] .tablet113-index :is(select,button){min-height:44px;max-width:100%;border:1px solid var(--borderStrong);border-radius:.5rem;padding:.4rem .8rem;background:var(--surface);color:var(--text);}
 html[data-renderer=tablet] .tablet103-cards .content-tile{scroll-margin-block-start:12rem;}
 html[data-renderer=tablet] .tablet103-cards .content-tile:focus-visible{outline:2px solid var(--goldText);outline-offset:3px;}
+
+/* 126: short tablets, prevent controls overflowing their content grid. */
+@media(max-height:650px){html[data-renderer=tablet] :is(.mobile-menu-dialog,.mobile-search-dialog,.content-dialog,.document-reader-dialog,.gallery-dialog){max-height:calc(100dvh - 16px);max-width:calc(100vw - 16px);overscroll-behavior:contain}}
