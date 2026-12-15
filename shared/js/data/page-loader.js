@@ -1,7 +1,7 @@
-import {ASSET_REVISION} from "./release-check.js?v=5.9.104";
-import {fetchJSON} from "./json-transport.js?v=5.9.104";
-import {validatePageContent} from "../menu-data.js?v=5.9.104";
-import {recordDataLoad} from "../layout-health.js?v=5.9.104";
+import {ASSET_REVISION} from "./release-check.js?v=5.9.113";
+import {fetchJSON} from "./json-transport.js?v=5.9.113";
+import {validatePageContent} from "../menu-data.js?v=5.9.113";
+import {recordDataLoad} from "../layout-health.js?v=5.9.113";
 const pending=new WeakMap();
 const base=new URL("../../data/",import.meta.url);
 // Az aszinkron olvasás ugyanahhoz a kiadáshoz és forrásjegyzékhez tartozzon.
@@ -45,11 +45,11 @@ export async function ensurePage(config,routeId){
 }
 
 // Separate fresh read; validate before replacing the active, cached page.
-export async function readPage(config,id,{refresh=false}={}){
+export async function readPage(config,id,{refresh=false,signal}={}){
  if(typeof id!=='string'||!/^[a-z0-9-]+$/.test(id))throw Error('Érvénytelen oldalazonosító.');
  const meta=config.pagePreview?.catalog?.[id];if(!meta||!Object.hasOwn(config.pagePreview.catalog,id)||!/^[a-z0-9-]+$/.test(id))throw Error("Ismeretlen oldalazonosító.");
  const context=pageContext(config,id);
- const u=new URL(`pages/${id}.json`,base);u.searchParams.set("v",ASSET_REVISION);const {data,bytes,elapsed}=await fetchJSON(u,{maxBytes:1000000,refresh});
+ const u=new URL(`pages/${id}.json`,base);u.searchParams.set("v",ASSET_REVISION);const {data,bytes,elapsed}=await fetchJSON(u,{maxBytes:1000000,refresh,signal});
  if(!sameContext(context,pageContext(config,id)))throw new ObsoletePageReadError();
  if(data.release!==config.release||data.id!==id||!Array.isArray(data.items)||data.items.length!==meta.cardCount)throw Error("Oldalverzió vagy tartalom eltér.");
  const {cardCount,highlights,...fields}=meta;const page={...fields,items:data.items};validateStoredPage(config,id,page);

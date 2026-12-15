@@ -1,9 +1,10 @@
-import {registerAdaptiveState} from "../state/component-state.js?v=5.9.104";
-import { element } from "../dom.js?v=5.9.104";
-import { checkedMediaCenter, mediaResults, hasDocumentedRights } from "../media-data.js?v=5.9.104";
-import { createGalleryDialog } from "../gallery-dialog.js?v=5.9.104";
-import { createAlbumControls, groupedCards, cardImage, allowLocalMediaEditor, createPremiumAlbumShowcase } from "../gallery-ui.js?v=5.9.104";
-import { createMediaEditor } from "../media-editor.js?v=5.9.104";
+import {bindCommittedSearch} from "./search-text.js?v=5.9.113";
+import {registerAdaptiveState} from "../state/component-state.js?v=5.9.113";
+import { element } from "../dom.js?v=5.9.113";
+import { checkedMediaCenter, mediaResults, hasDocumentedRights } from "../media-data.js?v=5.9.113";
+import { createGalleryDialog } from "../gallery-dialog.js?v=5.9.113";
+import { createAlbumControls, groupedCards, cardImage, allowLocalMediaEditor, createPremiumAlbumShowcase } from "../gallery-ui.js?v=5.9.113";
+import { createMediaEditor } from "../media-editor.js?v=5.9.113";
 const el=element;
 export function createMediaCenter(config,platform){
   const settings=checkedMediaCenter(config);
@@ -52,7 +53,7 @@ export function createMediaCenter(config,platform){
     const button=el("button",{className:`${platform}-media-filter`,text:c.label,attributes:{type:"button","data-category":c.id,"aria-pressed":String(category===c.id)}});
     button.addEventListener("click",()=>{if(!live(button))return;category=c.id;reset();}); categories.append(button);
   }
-  search.addEventListener("input",()=>{if(!live(search))return;query=search.value;reset();});
+  bindCommittedSearch(search,value=>{if(!live(search))return;query=value;reset();});
   more.addEventListener("click",()=>{if(!live(more)||more.hidden)return;const seen=new Set([...cards.querySelectorAll("[data-media-record127]")].map(b=>b.dataset.mediaRecord127));limit+=settings.loadStep;render();const item=[...cards.querySelectorAll("[data-media-record127]")].find(b=>!seen.has(b.dataset.mediaRecord127));(item||search).focus({preventScroll:true});item?.scrollIntoView({block:"nearest"});});
   const filterSummary=el("div",{className:"media99-summary",attributes:{"aria-label":"Aktív képszűrők"}});
   const clearAll=el("button",{className:"media99-clear",text:"Minden képszűrő törlése",attributes:{type:"button"}});
@@ -77,10 +78,10 @@ export function createMediaCenter(config,platform){
   const editor=allowLocalMediaEditor()?createMediaEditor(section,config,reset):null;
   render();if(initial)showcase.openById(initial[1],initial[2]);
   const direct=/^#\/oldal\/sports-gallery\/kep\/([a-z0-9-]+)$/.exec(location.hash)?.[1];
-  if(direct){const all=mediaResults(config),at=all.findIndex(i=>i.id===direct);if(at>=0)queueMicrotask(()=>{if(!destroyed&&!adaptiveRestored&&section.isConnected){const trigger=[...cards.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')==='Kép megnyitása: '+all[at].title);gallery.show(all,at,trigger);}});}
+  if(direct){const all=mediaResults(config),at=all.findIndex(i=>i.id===direct);if(at>=0)queueMicrotask(()=>{if(!destroyed&&!adaptiveRestored&&section.isConnected){const visible=mediaResults(config,{category,query,...selections}),index=visible.findIndex(i=>i.id===direct);if(index>=limit){limit=index+1;render();}const trigger=[...cards.querySelectorAll('button')].find(b=>b.dataset.mediaRecord127===all[at].id);gallery.show(all,at,trigger);}});}
   registerAdaptiveState(section,'gallery',{canSwitch:()=>!section.querySelector('.media-editor-dialog[open]'),snapshot:()=>({category,query,limit,selections:{...selections},showcase:showcase.snapshot(),gallery:gallery.snapshot(),editor:editor?.snapshot()}),restore:state=>{if(destroyed||!state||typeof state!=="object")return;adaptiveRestored=true;category=settings.categories.some(c=>c.id===state.category)?state.category:"all";query=typeof state.query==="string"?state.query:"";limit=Number.isSafeInteger(state.limit)&&state.limit>0?state.limit:settings[platform+"InitialCount"];const restored=state.selections;for(const dim of ["sport","schoolYear","event"])selections[dim]=settings.albums[dim].some(a=>a.id===restored?.[dim])?restored[dim]:"all";selections.groupBy=["none","sport","schoolYear","event"].includes(restored?.groupBy)?restored.groupBy:"none";selections.rights=["all","documented","unconfirmed"].includes(restored?.rights)?restored.rights:"all";rightsFilter.value=selections.rights;search.value=query;for(const [k,field] of Object.entries(albums.fields))field.value=selections[k];if(state.showcase)showcase.restoreState(state.showcase);render();editor?.restore(state.editor);if(state.gallery){let data=mediaResults(config,{category,query,...selections});
     // A direct image link may open a record outside the active album/filter.
     if(!data.some(i=>i.id===state.gallery.id))data=mediaResults(config);
-    const item=data.find(i=>i.id===state.gallery.id);const trigger=[...section.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')==='Kép megnyitása: '+item?.title);gallery.restoreState(state.gallery,data,trigger);}}});
+    const trigger=[...cards.querySelectorAll('button')].find(b=>b.dataset.mediaRecord127===state.gallery.id);gallery.restoreState(state.gallery,data,trigger);}}});
   return {section,destroy(){if(destroyed)return;destroyed=true;gallery.destroy();editor?.destroy();}};
 }

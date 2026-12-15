@@ -1,4 +1,4 @@
-import {fold} from "./components/search-text.js?v=5.9.104";
+import {fold} from "./components/search-text.js?v=5.9.113";
 /** Kiadás előtt ellenőrzött helyi dokumentumregiszter, nem külső dokumentumlinkek. */
 const label=(v,max=500)=>typeof v==="string"&&v.trim().length>0&&v.length<=max;
 const id=v=>typeof v==="string"&&/^[a-z0-9-]{1,120}$/.test(v);
@@ -45,6 +45,7 @@ export function checkedDocumentCenter(config) {
   for(const item of src.items)if(item.relatedIds!==undefined&&(!Array.isArray(item.relatedIds)||item.relatedIds.length>100||new Set(item.relatedIds).size!==item.relatedIds.length||Array.from(item.relatedIds).some(ref=>!id(ref)||ref===item.id||!ids.has(ref))))throw Error(`Érvénytelen dokumentumkapcsolat: ${item.id}`);
   return src;
 }
+const titleOrder=new Intl.Collator("hu");
 export const normalizedDocumentText=(s)=>fold(s).trim();
 export function documentResults(config,{query="",category="all",status="all",sort}={}){
   const data=checkedDocumentCenter(config);
@@ -55,9 +56,9 @@ export function documentResults(config,{query="",category="all",status="all",sor
   const categoryLabels=new Map(data.categories.map(c=>[c.id,c.label]));
   return data.items.filter((d)=>(category==="all"||d.category===category)&&
     (status==="all"||status===d.status)&&
-    terms.every((t)=>normalizedDocumentText([d.title,d.summary,d.category,categoryLabels.get(d.category),...d.tags].join(" ")).includes(t)))
+    (!terms.length||(()=>{const haystack=normalizedDocumentText([d.title,d.summary,d.category,categoryLabels.get(d.category),...d.tags].join(" "));return terms.every(t=>haystack.includes(t));})()))
     .sort((a,b)=>sort==="date" ?
-      (b.date||"").localeCompare(a.date||"")||a.title.localeCompare(b.title,"hu") :
-      a.title.localeCompare(b.title,"hu"));
+      (b.date||"").localeCompare(a.date||"")||titleOrder.compare(a.title,b.title) :
+      titleOrder.compare(a.title,b.title));
 }
 export function documentById(config,id){ return checkedDocumentCenter(config).items.find((d)=>d.id===id)||null; }

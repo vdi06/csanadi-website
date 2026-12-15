@@ -1030,3 +1030,8 @@ body.board99-ready.compact126 #workspace64 .catalog65-grid{margin:0;gap:3px}
 
 /* 132: document page preview stays inside the work sheet. */
 .doc132-preview-image{display:block;max-width:100%;max-height:min(260px,38dvh);object-fit:contain;margin-inline:auto;border-radius:.5rem}.doc132-preview-image[hidden]{display:none}
+
+/* Shared recursive form layout: native controls and bounded nesting. */
+.visual143-node{border-inline-start:2px solid currentColor;padding-inline-start:min(2vw,12px);margin-block:12px;min-width:0;overflow-wrap:anywhere}.visual143-point{border-block-start:1px solid currentColor;padding-block:6px;min-width:0}.visual143 input,.visual143 textarea,.visual143 select{max-width:100%;min-width:0;box-sizing:border-box}.visual143 button{white-space:normal;max-width:100%;overflow-wrap:anywhere;margin:3px}.visual143-actions{display:flex;flex-wrap:wrap;gap:4px}
+
+.visual144-preview{border:1px solid currentColor;border-radius:12px;padding:12px;margin-block:12px;min-width:0;overflow-wrap:anywhere}.visual144-preview article>section{border-block-start:1px solid currentColor;padding-block:8px}.visual144-preview ul{padding-inline-start:1.2em}.visual144-preview[hidden]{display:none!important}

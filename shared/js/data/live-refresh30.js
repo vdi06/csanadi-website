@@ -1,7 +1,7 @@
 /** Read-only staging for same-release updates. No mutation before validated commit. */
-import {storedPageId,readPage,ObsoletePageReadError} from './page-loader.js?v=5.9.104';
-import {readStructure,structureContext,sameStructureContext,ObsoleteStructureReadError} from './hub-router.js?v=5.9.104';
-import {invalidateLiveSearch} from '../search-index.js?v=5.9.104';
+import {storedPageId,readPage,ObsoletePageReadError} from './page-loader.js?v=5.9.113';
+import {readStructure,structureContext,sameStructureContext,ObsoleteStructureReadError} from './hub-router.js?v=5.9.113';
+import {invalidateLiveSearch} from '../search-index.js?v=5.9.113';
 export function refreshIntervals(config){
  const value=config?.navigation30?.refresh||{};
  const seconds=x=>Number.isSafeInteger(x)&&x>=10&&x<=3600?x:60;
@@ -17,7 +17,9 @@ export function sameJSON(a,b){return stableJSON(a)===stableJSON(b);}
 // A jelölt csak a saját kiinduló állapotára alkalmazható, és csak a saját
 // sikeres alkalmazását vonhatja vissza. Későbbi állapotot nem ír felül.
 const generations=new WeakMap();
-function beginRefresh(config,key){let map=generations.get(config);if(!map){map=new Map();generations.set(config,map);}const token={};map.set(key,token);return ()=>map.get(key)===token;}
+function beginRefresh(config,key){let map=generations.get(config);if(!map){map=new Map();generations.set(config,map);}map.get(key)?.abort();const controller=new AbortController();map.set(key,controller);const latest=()=>map.get(key)===controller;latest.signal=controller.signal;return latest;}
+// Navigation, renderer changes and hidden documents invalidate in-flight refreshes.
+export function cancelRefresh(config){const map=generations.get(config);if(!map)return;for(const controller of map.values())controller.abort();map.clear();}
 function stagedCandidate(fields,current,write,invalidate,stillCurrent=()=>true,isLatest=()=>true){
  let state='staged';const {previous,next}=fields;
  return {...fields,apply(){
@@ -33,7 +35,7 @@ export async function stageRefresh(config,route,kind){
  if(kind==='structure'){
   const previous=config.structure3;if(!previous)return null;
   const isLatest=beginRefresh(config,'structure'),context=structureContext(config),stillCurrent=()=>sameStructureContext(config,context);
-  let next;try{next=await readStructure(config,{refresh:true});}catch(error){if(error instanceof ObsoleteStructureReadError||!isLatest()||!stillCurrent()||config.structure3!==previous)return null;throw error;}
+  let next;try{next=await readStructure(config,{refresh:true,signal:isLatest.signal});}catch(error){if(error instanceof ObsoleteStructureReadError||!isLatest()||!stillCurrent()||config.structure3!==previous)return null;throw error;}
   if(!isLatest()||!stillCurrent()||config.structure3!==previous)return null;
   // Changes to the route inventory require a coordinated full release. Labels/order
   // can refresh independently; content and section links may never disappear silently.
@@ -48,7 +50,7 @@ export async function stageRefresh(config,route,kind){
  const previous=pages[id];if(!previous)return null;const isLatest=beginRefresh(config,'page:'+id);
  const stillCurrent=()=>config.release===release&&config.pagePreview===preview&&preview.pages===pages&&preview.catalog===catalog&&catalog[id]===meta&&config.structure3===structure;
  let next;
- try{next=await readPage(config,id,{refresh:true});}catch(error){if(error instanceof ObsoletePageReadError||!isLatest()||!stillCurrent()||pages[id]!==previous)return null;throw error;}
+ try{next=await readPage(config,id,{refresh:true,signal:isLatest.signal});}catch(error){if(error instanceof ObsoletePageReadError||!isLatest()||!stillCurrent()||pages[id]!==previous)return null;throw error;}
  if(!isLatest()||!stillCurrent()||pages[id]!==previous||sameJSON(previous,next))return null;
  return stagedCandidate({kind,id,previous,next},()=>pages[id],value=>{pages[id]=value;},()=>invalidateLiveSearch(config,id),stillCurrent,isLatest);
 }

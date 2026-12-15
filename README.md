@@ -1,6 +1,6 @@
 # Csanádi Árpád Sportiskola, Általános Iskola és Gimnázium
 
-**Weboldal 5.9.104 · 139. munkapéldány · Campus Grand Studio – Műhely 0.9.101**
+**Weboldal 5.9.107 · 142. munkapéldány · Campus Grand Studio – Műhely 0.9.104**
 
 Statikus FTP-tárhelyre tervezett, JSON-adatvezérelt, reszponzív intézményi SPA és önálló grafikus szerkesztői munkakörnyezet. A csomag fejlesztői állapotú, nem RC1 és nem engedélyezett éles kiadás.
 
@@ -114,3 +114,16 @@ Megszakítható ZIP-beolvasás; a kiválasztott fájl megőrzése az ellenőrzé
 113. munkapéldány: privát bájttároló a helyi ZIP-ekhez, szakaszos ellenőrzési állapot, helyi szövegpont másik szakaszba helyezése és tabletes tartalomrész-választó. Teljes átvétel nyitott, nem RC1.
 
 A 127. kiadás a nyolc állomás munkapultját szerkezetileg átrendezi, funkció szerint csoportosítja a tényleges munkalapokat, és javítja a dokumentumtár kapcsolódó iratait, valamint a listák továbblapozásának fókuszkezelését.
+
+
+## 140. munkapéldány – fejlesztési összefoglaló
+
+Közös kiadási lenyomat-adatbázis, zárt kompatibilitási szabály, paraméterezett kártya/alcsoport/pont mezővédelem, indexelt ZIP-mappaellenőrzés és a személyes műszerfal szűrésének optimalizálása. A részletes átadás az ATADAS.txt fájlban, a futtatott tesztek a külön auditcsomagban találhatók. Nem RC1; nem élesíthető.
+
+
+## 141. munkapéldány – technológiai korszerűsítés
+
+Tömör bináris kiadási jegyzék, paraméterezett párhuzamos WebCrypto-lenyomatképzés, BroadcastChannel alapú titkosított előzmény-ütközési jelzés, közös biztonságos JSON-feldolgozás és nyilvános kereső/képoptimalizálás. A modern böngészőfunkciók hiánya esetén kompatibilis tartalékág működik. A teljes átvétel nyitott; nem RC1 és nem élesíthető. A tesztbizonyítékok külön archívumban.
+
+
+A 142. kör: különbségalapú kiadási lenyomatjegyzék, újrahasználható korlátozott párhuzamos feldolgozás, választható natív ZIP-tömörítés és megszakítható nyilvános élő adatfrissítés. A formális átvétel nyitott.

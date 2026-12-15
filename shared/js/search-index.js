@@ -1,13 +1,13 @@
-import {ASSET_REVISION} from "./data/release-check.js?v=5.9.104";
-import {fetchJSON} from "./data/json-transport.js?v=5.9.104";
-import {fold,foldedOffsets} from "./components/search-text.js?v=5.9.104";
-import { checkedFeatureCenters } from "./feature-centers-data.js?v=5.9.104";
-import { getMenuPage, menuPageHref, pagePreviewSearchText } from "./menu-data.js?v=5.9.104";
-import { orderedSportSuccesses } from "./successes-data.js?v=5.9.104";
-import { calendarEntries } from "./calendar-data.js?v=5.9.104";
-import {newsVisible,budapestDay,isISODate,newsTagSearchText} from "./data/news-lifecycle.js?v=5.9.104";
-import { newsStoryHref } from "./news-panel.js?v=5.9.104";
-import { checkedAdmissions } from "./admission-data.js?v=5.9.104";
+import {ASSET_REVISION} from "./data/release-check.js?v=5.9.113";
+import {fetchJSON} from "./data/json-transport.js?v=5.9.113";
+import {fold,foldedOffsets} from "./components/search-text.js?v=5.9.113";
+import { checkedFeatureCenters } from "./feature-centers-data.js?v=5.9.113";
+import { getMenuPage, menuPageHref, pagePreviewSearchText } from "./menu-data.js?v=5.9.113";
+import { orderedSportSuccesses } from "./successes-data.js?v=5.9.113";
+import { calendarEntries } from "./calendar-data.js?v=5.9.113";
+import {newsVisible,budapestDay,isISODate,newsTagSearchText} from "./data/news-lifecycle.js?v=5.9.113";
+import { newsStoryHref } from "./news-panel.js?v=5.9.113";
+import { checkedAdmissions } from "./admission-data.js?v=5.9.113";
 
 /** A kereső az aktuálisan betöltött, ellenőrzött site.json-ból épít indexet.
  * A két külön kereső ugyanazt a találati sorrendet használja. */
@@ -18,6 +18,7 @@ export function normalizeSearchText(value) {
 
 const tokenize = (value) => normalizeSearchText(value).split(" ").filter(Boolean);
 const indexCache = new WeakMap();
+const searchLabelOrder = new Intl.Collator('hu');
 const resultCache = new WeakMap();
 const projections=new WeakMap(), pendingSearch=new WeakMap();
 const projectionContext=config=>[config.release,config.pagePreview?.schema,config.pagePreview?.catalog,config.pagePreview?.localPages,config.structure3,config.structure3?.sections];
@@ -178,7 +179,7 @@ function createIndex(config) {
     entries.push({
       label, short, summary, category, href,
       headline:[...headline], description:[...description], extra:[...extra],
-      synonyms:[...synonyms], exactLabel:normalizeSearchText(label), routeAliases:routeAliases.map(normalizeSearchText), previewSource:String(details).slice(0,12000)
+      synonyms:[...synonyms], exactLabel:normalizeSearchText(label), normalizedSummary:normalizeSearchText(summary), routeAliases:routeAliases.map(normalizeSearchText), previewSource:String(details).slice(0,12000)
     });
   };
 
@@ -343,16 +344,18 @@ function matchingEntries(config, query, sportsOnly = false) {
   const phrase = normalizeSearchText(query);
   const matches = [];
   const scores=new Map(words.map(w=>[w,new Map()]));
+  const combinedPhrase=words.join(' ');
   const cachedScore=(word,token)=>{const m=scores.get(word);if(m.has(token))return m.get(token);const v=tokenScore(word,token);if(m.size<4000)m.set(token,v);return v;};
   for (const entry of index) {
     if (sportsOnly && !/\/sportsiker\/[a-z0-9-]+$/.test(entry.href)) continue;
+    const fields=[[entry.headline,4],[entry.description,2],[entry.extra,1],[entry.synonyms,1.7]];
     let score = 0;
     let allMatched = true;
     for (const word of words) {
       // Ne képezzünk nagy argumentumlistát és ideiglenes pontszámtömböket.
       // A hosszú, többoldalas dokumentumok szókincse meghaladhatja a JS hívási korlátját.
       let best = 0;
-      for (const [tokens, weight] of [[entry.headline,4],[entry.description,2],[entry.extra,1],[entry.synonyms,1.7]]) {
+      for (const [tokens, weight] of fields) {
         if (best >= 100 * weight) continue;
         for (const token of tokens) {
           best = Math.max(best, cachedScore(word,token) * weight);
@@ -368,13 +371,13 @@ function matchingEntries(config, query, sportsOnly = false) {
       else if (entry.exactLabel.startsWith(phrase)) score += 220;
       else if (entry.exactLabel.includes(phrase)) score += 160;
       if(words.every(word=>entry.headline.some(token=>token===word)))score+=40;
-      const summary=normalizeSearchText(entry.summary);if(phrase.length>=3&&summary.includes(phrase))score+=25;
-      if(words.length>1&&entry.exactLabel.includes(words.join(' ')))score+=55;
+      const summary=entry.normalizedSummary;if(phrase.length>=3&&summary.includes(phrase))score+=25;
+      if(words.length>1&&entry.exactLabel.includes(combinedPhrase))score+=55;
       if(phrase.length>=3&&summary.startsWith(phrase))score+=12;
       matches.push({ entry, score });
     }
   }
-  matches.sort((a, b) => b.score - a.score || a.entry.label.localeCompare(b.entry.label, "hu"));
+  matches.sort((a, b) => b.score - a.score || searchLabelOrder.compare(a.entry.label,b.entry.label));
   return matches.map(({ entry }) => ({
     label:entry.label, short:entry.short, summary:entry.summary,
     category:entry.category, href:entry.href, group:categoryId(entry), preview:searchPreview(entry.previewSource,words)

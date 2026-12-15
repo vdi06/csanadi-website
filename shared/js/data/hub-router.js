@@ -1,5 +1,5 @@
-import {ASSET_REVISION} from "./release-check.js?v=5.9.104";
-import {fetchJSON} from './json-transport.js?v=5.9.104';
+import {ASSET_REVISION} from "./release-check.js?v=5.9.113";
+import {fetchJSON} from './json-transport.js?v=5.9.113';
 const own=(o,k)=>Object.hasOwn(o||{},k);
 const validId=id=>typeof id==='string'&&/^[a-z0-9-]+$/.test(id);
 const label=value=>typeof value==='string'&&value.trim().length>0;
@@ -34,9 +34,9 @@ export function validateStructure(s,legacy){
 export class ObsoleteStructureReadError extends Error{constructor(){super('Elavult navigációs adatlekérés.');this.name='ObsoleteStructureReadError';}}
 export const structureContext=config=>[config.release,config.gateOnly,config.navigation30,config.menu,config.menu?.items,config.pagePreview,config.pagePreview?.localPages];
 export const sameStructureContext=(config,context)=>structureContext(config).every((value,i)=>value===context[i]);
-export async function readStructure(config,{refresh=false}={}){
+export async function readStructure(config,{refresh=false,signal}={}){
  if(config.gateOnly)return null;
- const load=async path=>{const url=new URL(path,root);url.searchParams.set('v',ASSET_REVISION);if(!refresh)url.searchParams.set('startup','1');return (await fetchJSON(url,{maxBytes:1000000,refresh})).data;};
+ const load=async path=>{const url=new URL(path,root);url.searchParams.set('v',ASSET_REVISION);if(!refresh)url.searchParams.set('startup','1');return (await fetchJSON(url,{maxBytes:1000000,refresh,signal})).data;};
  const context=structureContext(config),settings=config.navigation30;if(settings?.schema!=='csanadi-config-3.0'||settings.release!==config.release||settings.structure!=='structure.json'||settings.access?.id!=='information-access'||settings.access.addressRef!=='home.footer.address')throw Error('Érvénytelen 3.0 konfiguráció.');
  const next=await load('structure.json');if(!sameStructureContext(config,context))throw new ObsoleteStructureReadError();
  return validateStructure(next,config);

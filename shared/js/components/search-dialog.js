@@ -1,11 +1,11 @@
-import {ensureDocuments} from "../data/domain-loader.js?v=5.9.104";
-import {currentMenuLocation} from './wayfinding.js?v=5.9.104';
-import {highlightText} from "./search-text.js?v=5.9.104";
-import { element } from "../dom.js?v=5.9.104";
-import { trapTab } from "../focus.js?v=5.9.104";
-import { isolateModal } from "../modal.js?v=5.9.104";
-import { searchSiteResults, prepareSearchIndex, searchIndexReady } from "../search-index.js?v=5.9.104";
-import { filterSearchItems, navLink, searchItems } from "../shell.js?v=5.9.104";
+import {ensureDocuments} from "../data/domain-loader.js?v=5.9.113";
+import {currentMenuLocation} from './wayfinding.js?v=5.9.113';
+import {highlightText} from "./search-text.js?v=5.9.113";
+import { element } from "../dom.js?v=5.9.113";
+import { trapTab } from "../focus.js?v=5.9.113";
+import { isolateModal } from "../modal.js?v=5.9.113";
+import { searchSiteResults, prepareSearchIndex, searchIndexReady } from "../search-index.js?v=5.9.113";
+import { filterSearchItems, navLink, searchItems } from "../shell.js?v=5.9.113";
 
 /** One shared Spotlight implementation; platform-specific CSS and IDs are selected at mount. */
 export function createSearchDialog(platform, config, trigger, beforeOpen = () => {}) {
@@ -35,6 +35,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
   const loadMore = element("button", { className:`${platform}-search-more`, text:"További találatok megjelenítése",
     attributes:{type:"button", "aria-label":"További keresési találatok megjelenítése"} });
   loadMore.hidden = true;
+  let composing=false;
   let activeCategory = "all";
   let visibleLimit = 12;
   const quickButtons = searchItems(config).map((item) => {
@@ -98,7 +99,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
   // Async completion always renders the current query, never a captured stale result.
   // If a replaced result or filter had focus, restore the equivalent control or the input.
   function renderAfterLoad(){
-    if(destroyed||overlay.hidden)return;
+    if(destroyed||overlay.hidden||composing)return;
     const active=document.activeElement,wasInside=searchDialog.contains(active);
     const href=active?.getAttribute?.('href'),label=active?.textContent?.trim();
     const isFilter=categoryFilters.contains(active);
@@ -197,6 +198,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
   function close(restoreFocus = true) {
     if (overlay.hidden) return;
     suggestionGeneration++;
+    composing=false;
     overlay.hidden = true;
     searchResults.setAttribute("aria-busy","false");
     releaseIsolation();
@@ -219,9 +221,12 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
     render();
     searchInput.focus({ preventScroll: true });
   }
-  searchInput.addEventListener("input", () => { if(destroyed||overlay.hidden)return;activeCategory="all"; visibleLimit=12; indexFailed=false; render(); });
+  function queryChanged(){if(destroyed||overlay.hidden)return;activeCategory="all";visibleLimit=12;indexFailed=false;render();}
+  searchInput.addEventListener("compositionstart",()=>{composing=true;});
+  searchInput.addEventListener("compositionend",()=>{composing=false;queryChanged();});
+  searchInput.addEventListener("input",event=>{if(composing||event.isComposing)return;queryChanged();});
   searchInput.addEventListener("keydown", (event) => {
-    if (destroyed||overlay.hidden||event.key !== "ArrowDown") return;
+    if (destroyed||overlay.hidden||composing||event.isComposing||event.key !== "ArrowDown") return;
     const first = Array.from(searchResults.children).find((node) => node.tagName === "A");
     if (first) { event.preventDefault(); first.focus({ preventScroll:true }); }
   });
@@ -245,6 +250,7 @@ export function createSearchDialog(platform, config, trigger, beforeOpen = () =>
   closeButton.addEventListener("click", () => close());
   backdrop.addEventListener("click", () => close());
   searchDialog.addEventListener("keydown", (event) => {
+    if (composing||event.isComposing)return;
     if (event.key === "Escape") { event.preventDefault(); close(); return; }
     trapTab(event, [closeButton, searchInput,
       ...(!clearButton.hidden ? [clearButton] : []),

@@ -1,5 +1,8 @@
 /* Automatic encrypted history, intentionally exclusive with older autosaves. */
 const P58=globalThis.CsanadiPersistence58;let slot58=null,owner58=null,auto58=null;
+// Advisory only: CAS in IndexedDB remains the authoritative conflict protection.
+const historyChannel141=CsanadiAutosave50.changeChannel('history',({id})=>{if(slot58?.id!==id)return;slot58.seen=false;stop58('Másik ablak módosította a helyi előzményt. Olvasd be újra a tárolót.');changes();});
+window.addEventListener('pagehide',event=>{if(!event.persisted)historyChannel141.close();});
 function stop58(msg='Előzmény-automatikus mentés kikapcsolva.'){auto58=null;$('auto58state').textContent=msg;}
 function getSlot58(){const j=joint52();if(!j)return null;if(owner58!==j){stop58('Új projekt; automatikus előzménymentés kikapcsolva.');owner58=j;slot58=new P58.Slot(j.five.sport.sourceId);}return slot58;}
 function pw58(){const el=$('auto58pw'),p=el.value;el.value='';if(p.length<12||p.length>1024)throw Error('A jelszó 12–1024 karakter lehet.');return p;}

@@ -1,10 +1,10 @@
-import { createHeaderClock, trackHeaderHeight } from "../shared/js/header-clock.js?v=5.9.104";
-import { crest, element, schoolDisplayNames } from "../shared/js/dom.js?v=5.9.104";
-import { bindAppearance } from "../shared/js/appearance.js?v=5.9.104";
-import { bindSiteHelp } from "../shared/js/site-help.js?v=5.9.104";
-import { makeSocialLink } from "../shared/js/shell.js?v=5.9.104";
-import { createMobileMenu } from "./menu.js?v=5.9.104";
-import { createMobileSearch } from "./search.js?v=5.9.104";
+import { createHeaderClock, trackHeaderHeight } from "../shared/js/header-clock.js?v=5.9.113";
+import { crest, element, schoolDisplayNames } from "../shared/js/dom.js?v=5.9.113";
+import { bindAppearance } from "../shared/js/appearance.js?v=5.9.113";
+import { bindSiteHelp } from "../shared/js/site-help.js?v=5.9.113";
+import { makeSocialLink } from "../shared/js/shell.js?v=5.9.113";
+import { createMobileMenu } from "./menu.js?v=5.9.113";
+import { createMobileSearch } from "./search.js?v=5.9.113";
 
 /** Csak mobilos fejléc: középső címerből nyíló harmonikamenü, külön kereső. */
 export function makeMobileHeader(config, home, presentation="mobile") {

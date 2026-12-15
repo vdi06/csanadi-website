@@ -1,14 +1,14 @@
-import {element as el} from '../dom.js?v=5.9.104';
-import {getPersonal,patchPersonalLocked,PROFILES,personalRecommendations,allowedPages,getHistoryPreference} from '../state/personal-preferences.js?v=5.9.104';
-import {DASHBOARD_BLOCKS,dashboardLayout,setDashboardLayout,resetDashboardProfile,dashboardSportSeries} from '../state/dashboard30.js?v=5.9.104';
-import {readLocalList} from './local-files.js?v=5.9.104';
-import {readDocumentPosition} from '../state/document-bookmarks.js?v=5.9.104';
-import {calendarEntries,eventLastDay,compareEventStart} from '../calendar-data.js?v=5.9.104';
-import {newsVisible,budapestDay} from '../data/news-lifecycle.js?v=5.9.104';
-import {newsStoryHref} from '../news-panel.js?v=5.9.104';
-import {ensureDocuments} from '../data/domain-loader.js?v=5.9.104';
-import {createChartPanel} from './svg-charts.js?v=5.9.104';
-import {registerAdaptiveState} from '../state/component-state.js?v=5.9.104';
+import {element as el} from '../dom.js?v=5.9.113';
+import {getPersonal,patchPersonalLocked,PROFILES,personalRecommendations,allowedPages,getHistoryPreference} from '../state/personal-preferences.js?v=5.9.113';
+import {DASHBOARD_BLOCKS,dashboardLayout,setDashboardLayout,resetDashboardProfile,dashboardSportSeries} from '../state/dashboard30.js?v=5.9.113';
+import {readLocalList} from './local-files.js?v=5.9.113';
+import {readDocumentPosition} from '../state/document-bookmarks.js?v=5.9.113';
+import {calendarEntries,eventLastDay,compareEventStart} from '../calendar-data.js?v=5.9.113';
+import {newsVisible,budapestDay} from '../data/news-lifecycle.js?v=5.9.113';
+import {newsStoryHref} from '../news-panel.js?v=5.9.113';
+import {ensureDocuments} from '../data/domain-loader.js?v=5.9.113';
+import {createChartPanel} from './svg-charts.js?v=5.9.113';
+import {registerAdaptiveState} from '../state/component-state.js?v=5.9.113';
 const page=id=>'#/oldal/'+id;
 const makeAction=(text,label,handler)=>{const b=el('button',{className:'adaptive-control',text,attributes:{type:'button','aria-label':label}});b.addEventListener('click',()=>{if(b.isConnected&&!b.disabled)handler();});return b;};
 const link=(text,href)=>el('a',{text,attributes:{href}});
@@ -16,7 +16,7 @@ const list=(rows,empty='Még nincs mentett elem.')=>rows.length?el('ul',{},...ro
 // DOM-független adatvetületek a műszerfalhoz.
 export function dashboardHistory(config){return getHistoryPreference()?readLocalList('csanadi.page-history.v1',allowedPages(config),20):[];}
 export function dashboardUpcoming(events,today=budapestDay()){return events.filter(e=>e.category!=='demo'&&eventLastDay(e)>=today&&e.status!=='cancelled').sort(compareEventStart);}
-export function dashboardSavedNews(config,news,ids,today=budapestDay()){return news.filter(n=>ids.includes(n.id)&&newsVisible(n,today)).map(n=>[n.title,newsStoryHref(config,n,today)]);}
+export function dashboardSavedNews(config,news,ids,today=budapestDay()){const selected=new Set(ids);return news.filter(n=>selected.has(n.id)&&newsVisible(n,today)).map(n=>[n.title,newsStoryHref(config,n,today)]);}
 export function createPersonalDashboard(config,platform,hold){
  const mode=['desktop','tablet','mobile'].includes(platform)?platform:'desktop';let editing=false,destroyed=false,loading=false,error='';
  const action=(text,label,handler)=>makeAction(text,label,()=>{if(!destroyed)handler();});
@@ -27,7 +27,7 @@ export function createPersonalDashboard(config,platform,hold){
  const titleMap=new Map([...config.menu.items.flatMap(g=>g.children.map(p=>[p.id,p.label])),...config.pagePreview.localPages.map(p=>[p.id,p.title]),...Object.values(config.structure3?.primary||{}).map(p=>[p.id,p.title]),...Object.values(config.pagePreview.catalog||{}).filter(x=>x.id).map(x=>[x.id,x.title])]);
  const pageRows=ids=>ids.filter(id=>titleMap.has(id)).map(id=>[titleMap.get(id),page(id)]);
  const personal=()=>getPersonal(config);
- const current=()=>dashboardLayout(personal().dashboard,personal().profile,mode);
+ const current=()=>{const state=personal();return dashboardLayout(state.dashboard,state.profile,mode);};
  const live=()=>!destroyed&&root.isConnected;let operation=0;
  function commit(update,message,focusId,guard=live){if(!guard())return;const ticket=++operation;root.setAttribute('aria-busy','true');patchPersonalLocked(config,update,{isCurrent:guard}).then(ok=>{if(!live()||ticket!==operation)return;hold();activate();notice.textContent=ok?message:message+' Csak ebben a munkamenetben.';if(focusId!==undefined){const target=focusId&&grid.querySelector(`[data-dashboard-block="${focusId}"] summary`);(target||(editing&&!add.disabled?addSelect:edit)).focus();}}).catch(()=>{if(live()&&ticket===operation){activate();notice.textContent='A beállítás időközben megváltozott; próbáld újra.';}}).finally(()=>{if(ticket===operation)root.setAttribute('aria-busy','false');});}
  function change(next,message,focusId){const chosen=personal().profile,expected=JSON.stringify(current());commit(p=>{if(p.profile!==chosen||JSON.stringify(dashboardLayout(p.dashboard,chosen,mode))!==expected)throw Error('A műszerfal megváltozott.');p.dashboard=setDashboardLayout(p.dashboard,chosen,mode,next);},message,focusId);}
@@ -36,9 +36,9 @@ export function createPersonalDashboard(config,platform,hold){
  tools.append(el('label',{},el('span',{text:'Profil'}),profile),edit,reset);editor.append(addSelect,add);
  root.append(el('h3',{text:'Személyes műszerfal'}),el('p',{text:'Saját nézetenkénti elrendezés, közös helyi mentésekkel.'}),tools,editor,notice,grid);
  function bodyFor(id){
-  const today=budapestDay(),allowed=allowedPages(config),fav=readLocalList('csanadi.page-favorites.v1',allowed,100),hist=dashboardHistory(config),events=calendarEntries(config,today),eventIds=new Set(events.map(e=>e.id)),saved=readLocalList('csanadi-calendar-saved-v1',eventIds,eventIds.size),news=(config.publicNews||[]).filter(n=>newsVisible(n,today)),newsIds=new Set(news.map(n=>n.id)),savedNews=readLocalList('csanadi.news-saved.v1',newsIds,newsIds.size),docs=config.documentCenter?.items,media=(config.mediaCenter?.items||[]).filter(x=>x.publication!=='draft'),sports=config.home.sportSuccesses?.items||[],eventRows=arr=>arr.map(e=>[`${e.date} · ${e.title}`,page('news-calendar')+'/esemeny/'+e.id]),docRows=arr=>arr.map(x=>[x.title,page('information-documents')+'/dokumentum/'+x.id]);
+  const today=budapestDay(),allowed=allowedPages(config),fav=readLocalList('csanadi.page-favorites.v1',allowed,100),hist=dashboardHistory(config),events=calendarEntries(config,today),eventIds=new Set(events.map(e=>e.id)),saved=readLocalList('csanadi-calendar-saved-v1',eventIds,eventIds.size),news=(config.publicNews||[]).filter(n=>newsVisible(n,today)),newsIds=new Set(news.map(n=>n.id)),savedNews=readLocalList('csanadi.news-saved.v1',newsIds,newsIds.size),docs=config.documentCenter?.items,media=(config.mediaCenter?.items||[]).filter(x=>x.publication!=='draft'),sports=config.home.sportSuccesses?.items||[],savedSet=new Set(saved),eventRows=arr=>arr.map(e=>[`${e.date} · ${e.title}`,page('news-calendar')+'/esemeny/'+e.id]),docRows=arr=>arr.map(x=>[x.title,page('information-documents')+'/dokumentum/'+x.id]);
   if(id==='favorites')return list(pageRows(fav));if(id==='history')return list(pageRows(hist));if(id==='recommended')return list(pageRows(personalRecommendations(config,personal().profile,fav)),'Nincs új ajánlás.');
-  if(id==='savedEvents')return list(eventRows(events.filter(e=>saved.includes(e.id))));if(id==='upcoming')return list(eventRows(dashboardUpcoming(events,today)),'Nincs közelgő esemény.');if(id==='savedNews')return list(dashboardSavedNews(config,news,savedNews,today));
+  if(id==='savedEvents')return list(eventRows(events.filter(e=>savedSet.has(e.id))));if(id==='upcoming')return list(eventRows(dashboardUpcoming(events,today)),'Nincs közelgő esemény.');if(id==='savedNews')return list(dashboardSavedNews(config,news,savedNews,today));
   if(['savedDocuments','bookmarks','resume'].includes(id)){if(!docs)return el('p',{text:error||'Dokumentumok betöltése…'});const dSaved=readLocalList('csanadi.document-favorites.v1',new Set(docs.map(x=>x.id)),docs.length);if(id==='savedDocuments')return list(docRows(docs.filter(x=>dSaved.includes(x.id))));const positions=docs.map(d=>[d,readDocumentPosition(d)]).filter(x=>x[1]).map(([d,p])=>[`${d.title} · ${p.page}. oldal`,page('information-documents')+'/dokumentum/'+d.id]);return list(id==='resume'?[...positions,...pageRows(hist).slice(0,2)]:positions);}
   if(id==='folders'){const groups=new Map();for(const id of fav){const name=personal().folders[id]||'Mappa nélkül';if(!groups.has(name))groups.set(name,[]);groups.get(name).push(id);}return groups.size?el('div',{},...[...groups].slice(0,8).flatMap(([name,ids])=>[el('h5',{text:name}),list(pageRows(ids))])):el('p',{text:'Nincs kedvenc mappa.'});}
   if(id==='sports'){const ordered=[...sports].sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id,'hu'));return el('div',{},list(ordered.slice(0,6).map(x=>[x.sport+' · '+x.result,page('sports-results')])) ,link('Teljes eredményarchívum',page('sports-results')));}

@@ -15,9 +15,18 @@ function planDirty138(){return !!ws&&planProject44===ws.project&&!!planBase138&&
 const planNotice138=document.createElement('p');planNotice138.id='planNotice138';planNotice138.setAttribute('role','status');planNotice138.className='catalog129-message';$('migration44planstatus').before(planNotice138);
 function planPaint138(){const ready=!!ws&&planProject44===ws.project;const dirty=planDirty138();const message=!ready?'Előbb töltsd be a témaközpontokat.':dirty?'Nem mentett oldaladatok – a mentett terv és az export még nem tartalmazza ezeket.':'Az oldaladatok bevitele és a mentett terv nem tér el.';if(planNotice138.textContent!==message)planNotice138.textContent=message;if(planNotice138.dataset.dirty!==String(dirty))planNotice138.dataset.dirty=String(dirty);}
 function planAccept138(){planBase138=planInput138();planPaint138();}
-function nestedDirty139(){return !!(globalThis.cardInput139?.dirty()||globalThis.groupInput139?.dirty());}
-function nestedRequire139(except=''){if((except!=='card'&&globalThis.cardInput139?.dirty())||(except!=='group'&&globalThis.groupInput139?.dirty()))throw Error('Előbb mentsd vagy vesd el a kártya vagy alcsoport nem mentett mezőit.');}
-function planLeave138(){return !(planDirty138()||nestedDirty139())||confirm('Az oldalterv vagy kártya/alcsoport nem mentett mezői elvesznek. Elveted a bevitelt?');}
+// 140: reusable raw field tracker; no persistence or publication authority.
+function trackRaw140({prefix,keys,noticeId,statusId,active,message}){
+ const fields=keys.map(k=>$(prefix+k)),notice=document.createElement('p');notice.id=noticeId;notice.setAttribute('role','status');$(statusId).before(notice);
+ let baseline=null;const read=()=>JSON.stringify(fields.map(f=>f.value));
+ const dirty=()=>!!active()&&baseline!==null&&read()!==baseline;
+ function paint(){const state=dirty();if(notice.textContent!==(state?message:''))notice.textContent=state?message:'';notice.dataset.dirty=String(state);}
+ fields.forEach(f=>f.addEventListener('input',paint));
+ return Object.freeze({dirty,paint,reset(){baseline=read();paint();},fill(row){fields.forEach((f,i)=>{f.value=row?.[keys[i]]??'';});baseline=read();paint();},values(){return Object.fromEntries(keys.map((k,i)=>[k,fields[i].value.trim()]));}});
+}
+function nestedDirty139(){return !!(globalThis.cardInput139?.dirty()||globalThis.groupInput139?.dirty()||globalThis.pointInput140?.dirty()||globalThis.visual143?.active());}
+function nestedRequire139(except=''){if(except!=='visual'&&globalThis.visual143?.active())throw Error('Előbb mentsd vagy zárd be a vizuális kártyaszerkesztőt.');if((except!=='card'&&globalThis.cardInput139?.dirty())||(except!=='group'&&globalThis.groupInput139?.dirty())||(except!=='point'&&globalThis.pointInput140?.dirty()))throw Error('Előbb mentsd vagy vesd el a kártya, alcsoport vagy pont nem mentett mezőit.');}
+function planLeave138(){if(globalThis.visual143?.active()){status('Előbb zárd be a vizuális szerkesztőt.');return false;}return !(planDirty138()||nestedDirty139())||confirm('Az oldalterv vagy kártya/alcsoport/pont nem mentett mezői elvesznek. Elveted a bevitelt?');}
 function planRequireSaved138(){nestedRequire139();if(planDirty138())throw Error('Előbb mentsd az oldalterv módosításait, vagy válts tervet a bevitel elvetésével.');}
 for(const k of planKeys138){$('migration44'+k).addEventListener('input',planPaint138);$('migration44'+k).addEventListener('change',planPaint138);}
 
