@@ -1,11 +1,11 @@
-import {bindCommittedSearch} from "./search-text.js?v=5.9.113";
-import {createOfflineSaveControl} from '../offline-assets54.js?v=5.9.113';
-import {optionalData} from '../data/optional-data.js?v=5.9.113';
-import {readLocalList,setLocalListMembership} from "./local-files.js?v=5.9.113";
-import {element as el} from "../dom.js?v=5.9.113";
-import {checkedDocumentCenter,documentResults} from "../document-data.js?v=5.9.113";
-import {createDocumentReader} from "../document-reader.js?v=5.9.113";
-import {registerAdaptiveState} from "../state/component-state.js?v=5.9.113";
+import {bindCommittedSearch} from "./search-text.js?v=5.9.123";
+import {createOfflineSaveControl} from '../offline-assets54.js?v=5.9.123';
+import {optionalData} from '../data/optional-data.js?v=5.9.123';
+import {readLocalList,setLocalListMembership} from "./local-files.js?v=5.9.123";
+import {element as el} from "../dom.js?v=5.9.123";
+import {checkedDocumentCenter,documentResults} from "../document-data.js?v=5.9.123";
+import {createDocumentReader} from "../document-reader.js?v=5.9.123";
+import {registerAdaptiveState} from "../state/component-state.js?v=5.9.123";
 /** Shared behavior; platform-specific markup remains distinct. */
 export function createDocumentCenter(config,platform){
  const desktop=platform==="desktop",settings=checkedDocumentCenter(config),pageSize=settings[platform+"PageSize"];

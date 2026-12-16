@@ -1,14 +1,14 @@
-import {bindCommittedSearch} from "./search-text.js?v=5.9.113";
-import {registerAdaptiveState} from "../state/component-state.js?v=5.9.113";
-import { element } from "../dom.js?v=5.9.113";
-import { checkedMediaCenter, mediaResults, hasDocumentedRights } from "../media-data.js?v=5.9.113";
-import { createGalleryDialog } from "../gallery-dialog.js?v=5.9.113";
-import { createAlbumControls, groupedCards, cardImage, allowLocalMediaEditor, createPremiumAlbumShowcase } from "../gallery-ui.js?v=5.9.113";
-import { createMediaEditor } from "../media-editor.js?v=5.9.113";
+import {bindCommittedSearch} from "./search-text.js?v=5.9.123";
+import {registerAdaptiveState} from "../state/component-state.js?v=5.9.123";
+import { element } from "../dom.js?v=5.9.123";
+import { checkedMediaCenter, createMediaQuery, hasDocumentedRights } from "../media-data.js?v=5.9.123";
+import { createGalleryDialog } from "../gallery-dialog.js?v=5.9.123";
+import { createAlbumControls, groupedCards, cardImage, allowLocalMediaEditor, createPremiumAlbumShowcase } from "../gallery-ui.js?v=5.9.123";
+import { createMediaEditor } from "../media-editor.js?v=5.9.123";
 const el=element;
 export function createMediaCenter(config,platform){
-  const settings=checkedMediaCenter(config);
-  let destroyed=false,adaptiveRestored=false,category="all",query="",limit=settings[platform+"InitialCount"];
+  const settings=checkedMediaCenter(config),findMedia=createMediaQuery(config);
+  let renderedResults=[],destroyed=false,adaptiveRestored=false,category="all",query="",limit=settings[platform+"InitialCount"];
   const selections={sport:"all",schoolYear:"all",event:"all",groupBy:"none",rights:"all"};
   // Külső, előnézeti oldalról nyitott album engedélyezett azonosítóval indul.
   const incoming=new URLSearchParams(location.search).get("album")||"";
@@ -63,7 +63,7 @@ export function createMediaCenter(config,platform){
   function renderFilters(){const entries=[];if(query.trim())entries.push(["Keresés: "+query,()=>{query="";}]);if(category!=="all")entries.push([settings.categories.find(c=>c.id===category)?.label||category,()=>{category="all";}]);for(const dim of ["sport","schoolYear","event"]){if(selections[dim]!=="all")entries.push([settings.albums[dim].find(a=>a.id===selections[dim])?.label||selections[dim],()=>{const active=showcase.getActive();selections[dim]="all";if(active?.dimension===dim)clearActiveAlbum();}]);}if(selections.rights!=="all")entries.push([selections.rights==="documented"?"Dokumentált eredet":"Jogállás ellenőrizendő",()=>{selections.rights="all";}]);if(selections.groupBy!=="none")entries.push(["Csoportosítás",()=>{selections.groupBy="none";}]);filterSummary.replaceChildren(el("span",{className:"media99-label",text:entries.length?`${entries.length} aktív beállítás`:"Minden kép"}));for(const [label,remove] of entries){const b=el("button",{className:"media99-chip",text:label+" ×",attributes:{type:"button","aria-label":"Képszűrő eltávolítása: "+label}});b.addEventListener("click",()=>{if(!live(b))return;remove();syncControls();reset();search.focus();});filterSummary.append(b);}clearAll.disabled=!entries.length;}
   function render(){
     renderFilters();
-    const results=mediaResults(config,{category,query,...selections}),shown=results.slice(0,limit);
+    const results=renderedResults=findMedia({category,query,...selections}),shown=results.slice(0,limit);
     categories.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.category===category)));
     cards.replaceChildren(...groupedCards(config,results,shown,selections.groupBy,(item,i)=>{
       const caption=desktop?el("span",{className:"desktop-media-card-caption"},el("strong",{text:item.title}),el("small",{text:settings.categories.find(c=>c.id===item.category)?.label||""})):el("span",{className:"mobile-media-tile-text",text:item.title});
@@ -77,11 +77,12 @@ export function createMediaCenter(config,platform){
   section.append(showcase.wrapper,el("section",{className:`${platform}-media-browser`,attributes:{"aria-label":"Képek keresése és szűrése"}},el("h2",{className:"media-browser-title",text:"Képek keresése és szűrése"}),...controls,el("div",{className:"media-rights-toolbar"},rightsFilter,el("p",{className:"media-source-note",text:"Helyi fejlesztési galéria. Az eredetre vonatkozó címkék tájékoztató jellegűek; a képek helyben megtekinthetők és letölthetők."})),albums.group,el("div",{className:"media99-toolbar"},filterSummary,clearAll),resultCount,cards,more));
   const editor=allowLocalMediaEditor()?createMediaEditor(section,config,reset):null;
   render();if(initial)showcase.openById(initial[1],initial[2]);
+  function triggerFor(id){const index=renderedResults.findIndex(i=>i.id===id);if(index>=limit){limit=index+1;render();}return [...cards.querySelectorAll("[data-media-record127]")].find(b=>b.dataset.mediaRecord127===id);}
   const direct=/^#\/oldal\/sports-gallery\/kep\/([a-z0-9-]+)$/.exec(location.hash)?.[1];
-  if(direct){const all=mediaResults(config),at=all.findIndex(i=>i.id===direct);if(at>=0)queueMicrotask(()=>{if(!destroyed&&!adaptiveRestored&&section.isConnected){const visible=mediaResults(config,{category,query,...selections}),index=visible.findIndex(i=>i.id===direct);if(index>=limit){limit=index+1;render();}const trigger=[...cards.querySelectorAll('button')].find(b=>b.dataset.mediaRecord127===all[at].id);gallery.show(all,at,trigger);}});}
-  registerAdaptiveState(section,'gallery',{canSwitch:()=>!section.querySelector('.media-editor-dialog[open]'),snapshot:()=>({category,query,limit,selections:{...selections},showcase:showcase.snapshot(),gallery:gallery.snapshot(),editor:editor?.snapshot()}),restore:state=>{if(destroyed||!state||typeof state!=="object")return;adaptiveRestored=true;category=settings.categories.some(c=>c.id===state.category)?state.category:"all";query=typeof state.query==="string"?state.query:"";limit=Number.isSafeInteger(state.limit)&&state.limit>0?state.limit:settings[platform+"InitialCount"];const restored=state.selections;for(const dim of ["sport","schoolYear","event"])selections[dim]=settings.albums[dim].some(a=>a.id===restored?.[dim])?restored[dim]:"all";selections.groupBy=["none","sport","schoolYear","event"].includes(restored?.groupBy)?restored.groupBy:"none";selections.rights=["all","documented","unconfirmed"].includes(restored?.rights)?restored.rights:"all";rightsFilter.value=selections.rights;search.value=query;for(const [k,field] of Object.entries(albums.fields))field.value=selections[k];if(state.showcase)showcase.restoreState(state.showcase);render();editor?.restore(state.editor);if(state.gallery){let data=mediaResults(config,{category,query,...selections});
+  if(direct){const all=findMedia(),at=all.findIndex(i=>i.id===direct);if(at>=0)queueMicrotask(()=>{if(!destroyed&&!adaptiveRestored&&section.isConnected){const trigger=triggerFor(all[at].id);gallery.show(all,at,trigger);}});}
+  registerAdaptiveState(section,'gallery',{canSwitch:()=>!section.querySelector('.media-editor-dialog[open]'),snapshot:()=>({category,query,limit,selections:{...selections},showcase:showcase.snapshot(),gallery:gallery.snapshot(),editor:editor?.snapshot()}),restore:state=>{if(destroyed||!state||typeof state!=="object")return;adaptiveRestored=true;category=settings.categories.some(c=>c.id===state.category)?state.category:"all";query=typeof state.query==="string"?state.query:"";limit=Number.isSafeInteger(state.limit)&&state.limit>0?state.limit:settings[platform+"InitialCount"];const restored=state.selections;for(const dim of ["sport","schoolYear","event"])selections[dim]=settings.albums[dim].some(a=>a.id===restored?.[dim])?restored[dim]:"all";selections.groupBy=["none","sport","schoolYear","event"].includes(restored?.groupBy)?restored.groupBy:"none";selections.rights=["all","documented","unconfirmed"].includes(restored?.rights)?restored.rights:"all";rightsFilter.value=selections.rights;search.value=query;for(const [k,field] of Object.entries(albums.fields))field.value=selections[k];if(state.showcase)showcase.restoreState(state.showcase);render();editor?.restore(state.editor);if(state.gallery){let data=renderedResults;
     // A direct image link may open a record outside the active album/filter.
-    if(!data.some(i=>i.id===state.gallery.id))data=mediaResults(config);
-    const trigger=[...cards.querySelectorAll('button')].find(b=>b.dataset.mediaRecord127===state.gallery.id);gallery.restoreState(state.gallery,data,trigger);}}});
+    if(!data.some(i=>i.id===state.gallery.id))data=findMedia();
+    const trigger=triggerFor(state.gallery.id);gallery.restoreState(state.gallery,data,trigger);}}});
   return {section,destroy(){if(destroyed)return;destroyed=true;gallery.destroy();editor?.destroy();}};
 }

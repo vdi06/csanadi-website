@@ -1,7 +1,7 @@
-import {makePagePoints} from "../shared/js/components/page-points.js?v=5.9.113";
-import { collectionView, relatedView, openContentDialog, articleGuide, pageContext125 } from "../shared/js/content-expansion.js?v=5.9.113";
-import { element } from "../shared/js/dom.js?v=5.9.113";
-import { getMenuPage } from "../shared/js/menu-data.js?v=5.9.113";
+import {makePagePoints} from "../shared/js/components/page-points.js?v=5.9.123";
+import { collectionView, relatedView, openContentDialog, articleGuide, pageContext125 } from "../shared/js/content-expansion.js?v=5.9.123";
+import { element } from "../shared/js/dom.js?v=5.9.123";
+import { getMenuPage } from "../shared/js/menu-data.js?v=5.9.123";
 
 const cls = (part) => `desktop-page-${part}`;
 const {details:detailsList,point:classicPoint}=makePagePoints(cls);
@@ -53,7 +53,7 @@ function gallery(config, category) {
       } }), element("figcaption", { text:slide.title }))));
 }
 
-function cardElement(card, config, page) {
+export function cardElement(card, config, page) {
   const kind = card.kind || "card";
   const wide = ["gallery","table","timeline"].includes(kind);
   const extra = kind === "alert" ? " alert theme-warning alert-warning" : "";

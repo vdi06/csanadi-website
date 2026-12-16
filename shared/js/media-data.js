@@ -1,5 +1,5 @@
-import {GALLERY_WIDTHS, galleryVariants} from "./data/media-catalog.js?v=5.9.113";
-import {dataSaving, adaptiveBreakpoints} from "./layout-controller.js?v=5.9.113";
+import {GALLERY_WIDTHS, galleryVariants} from "./data/media-catalog.js?v=5.9.123";
+import {dataSaving, adaptiveBreakpoints} from "./layout-controller.js?v=5.9.123";
 const validText=(s,max=350)=>typeof s==="string"&&s.trim().length>0&&s.length<=max;
 const id=v=>typeof v==="string"&&/^[a-z0-9-]{1,120}$/.test(v);
 const validDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
@@ -75,27 +75,28 @@ export function normalizeMediaText(value) {
   return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
     .toLocaleLowerCase("hu-HU").trim();
 }
-export function mediaResults(config,{category="all",query="",sport="all",schoolYear="all",event="all",rights="all"}={}) {
+export function createMediaQuery(config) {
   const media=checkedMediaCenter(config);
-  if (!media.categories.some((c)=>c.id===category)) category="all";
-  const selection={sport,schoolYear,event};
-  for(const dimension of albumDimensions)
-    if(!media.albums[dimension].some((a)=>a.id===selection[dimension])) selection[dimension]="all";
-  const tokens=normalizeMediaText(query).split(/\s+/).filter(Boolean).slice(0,8);
+  const categories=new Set(media.categories.map(c=>c.id));
   const labels=Object.fromEntries(albumDimensions.map(d=>[d,new Map(media.albums[d].map(a=>[a.id,a.label]))]));
   const categoryLabels=new Map(media.categories.map(c=>[c.id,c.label]));
-  return media.items.filter((item)=>item.publication!=="draft" && (rights!=="documented"||hasDocumentedRights(item)) && (rights!=="unconfirmed"||!hasDocumentedRights(item)) && (category==="all"||item.category===category) &&
-    albumDimensions.every((d)=>selection[d]==="all"||item.album[d]===selection[d])&&
-    tokens.every((term)=>normalizeMediaText([
-      item.title,item.alt,item.caption,item.category,categoryLabels.get(item.category),...albumDimensions.map(d=>labels[d].get(item.album[d]))
-    ].join(" ")).includes(term)));
+  const rows=media.items.filter(item=>item.publication!=="draft").map(item=>({item,rights:hasDocumentedRights(item),text:null}));
+  return ({category="all",query="",sport="all",schoolYear="all",event="all",rights="all"}={})=>{
+    if(!categories.has(category))category="all";
+    const selection={sport,schoolYear,event};
+    for(const d of albumDimensions)if(!labels[d].has(selection[d]))selection[d]="all";
+    const tokens=normalizeMediaText(query).split(/\s+/).filter(Boolean).slice(0,8);
+    return rows.filter(row=>{const {item,rights:documented}=row;return (rights!=="documented"||documented)&&(rights!=="unconfirmed"||!documented)&&(category==="all"||item.category===category)&&albumDimensions.every(d=>selection[d]==="all"||item.album[d]===selection[d])&&(!tokens.length||tokens.every(term=>(row.text??=normalizeMediaText([item.title,item.alt,item.caption,item.category,categoryLabels.get(item.category),...albumDimensions.map(d=>labels[d].get(item.album[d]))].join(" "))).includes(term)));}).map(r=>r.item);
+  };
 }
+export function mediaResults(config,options){return createMediaQuery(config)(options);}
 /** A nézet albumcsoportjai ugyanazokból a szűrt képekből állnak. */
 export function mediaGroups(config,items,groupBy="none"){
   const media=checkedMediaCenter(config);
   if(!albumDimensions.includes(groupBy))return [{id:"all",label:"Összes kép",items}];
+  const buckets=new Map();for(const item of items){const key=item.album[groupBy];if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(item);}
   return media.albums[groupBy].filter(a=>a.id!=="all")
-    .map(a=>({id:a.id,label:a.label,items:items.filter(i=>i.album[groupBy]===a.id)}))
+    .map(a=>({id:a.id,label:a.label,items:buckets.get(a.id)??[]}))
     .filter(a=>a.items.length>0);
 }
 export function responsiveImageAttributes(item,stage=false){

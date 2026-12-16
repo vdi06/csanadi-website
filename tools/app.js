@@ -10,7 +10,7 @@ function download(data,name){const url=URL.createObjectURL(new Blob([JSON.string
 
 function show(tab){for(const b of document.querySelectorAll('[data-tab]')){const active=b.dataset.tab===tab;b.setAttribute('aria-current',String(active));$(b.dataset.tab).hidden=!active;}}
 for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>show(b.dataset.tab);
-$('theme').onclick=()=>{$('theme').textContent=document.body.classList.toggle('light')?'Sötét téma':'Világos téma';};
+// A témaváltót a közös theme149-ui vezérlő kezeli.
 async function openSource(makeSource){if(busy)return;if((ws?.changes.size||hasContentDrafts128(ws)||globalThis.CsanadiCatalogWorkbench129?.has(ws))&&!confirm('A helyi munkaterület módosításai és nem mentett mezői bezárulnak. Új projektet nyitsz?'))return;busyState(true);status('A projekt azonosítása és az alapfájlok ellenőrzése…');try{const p=await C.projectOpen(await makeSource());ws=new C.Workspace(p);invalidateAudit();readToken++;$('fileTitle').textContent='JSON-előnézet';$('fileBody').textContent='Válassz JSON-fájlt.';$('filter').value='';render();show('project');status('Projekt megnyitva. Az eredeti állományok változatlanok.');}catch(e){status('Importálási hiba: '+e.message);}finally{busyState(false);$('zip').value=$('folder').value='';}}
 const drop88=$('drop88'),importState88=$('importState88');let importRunning88=false;
 function reportImport88(text,kind){importState88.textContent=text;drop88.dataset.state=kind;}

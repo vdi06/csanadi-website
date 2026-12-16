@@ -1,6 +1,6 @@
-import {addTimelineControls} from './timeline-controls.js?v=5.9.113';
-import {element as el} from '../dom.js?v=5.9.113';
-import {historyPeriodBounds} from './number-model.js?v=5.9.113';
+import {addTimelineControls} from './timeline-controls.js?v=5.9.123';
+import {element as el} from '../dom.js?v=5.9.123';
+import {historyPeriodBounds} from './number-model.js?v=5.9.123';
 export function historySlice(items,from,to){if(!Array.isArray(items)||!Number.isInteger(from)||!Number.isInteger(to)||from>to)return [];return items.filter(x=>{const bounds=historyPeriodBounds(x?.period);return bounds&&bounds.from<=to&&bounds.to>=from;});}
 export function createHistoryExplorer(items){
  const ranges=items.map(x=>historyPeriodBounds(x?.period)).filter(Boolean);if(!ranges.length)throw Error('Nincs értelmezhető történeti év.');

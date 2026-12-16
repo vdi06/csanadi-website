@@ -1,8 +1,8 @@
-import {element as el} from '../dom.js?v=5.9.113';
-import {downloadLocal} from './local-files.js?v=5.9.113';
-import {createDataTable} from './data-table30.js?v=5.9.113';
-import {chartPNG} from './svg-charts.js?v=5.9.113';
-import {schoolYear,compareSchoolYears} from './number-model.js?v=5.9.113';
+import {element as el} from '../dom.js?v=5.9.123';
+import {downloadLocal} from './local-files.js?v=5.9.123';
+import {createDataTable} from './data-table30.js?v=5.9.123';
+import {chartPNG} from './svg-charts.js?v=5.9.123';
+import {schoolYear,compareSchoolYears} from './number-model.js?v=5.9.123';
 export const MATRIX_TYPES=Object.freeze({grouped:'Csoportosított oszlopdiagram',stacked:'Halmozott oszlopdiagram',scatter:'Pontdiagram',radar:'Radardiagram',heatmap:'Hőtérkép',timeline:'Idővonaldiagram',combined:'Kombinált diagram'});
 const pal=['#7fa9de','#e3b65e','#6dc3b0','#d3a6e2','#e99378','#b8c979'];
 const fmt=v=>new Intl.NumberFormat('hu-HU',{maximumFractionDigits:2}).format(v);

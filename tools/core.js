@@ -2,7 +2,7 @@
 (function(root){'use strict';
 const MAX=64*1024*1024, TOTAL=1024*1024*1024, MAX_ENTRIES=20000, MAX_RATIO=250;
 // Explicit bounded compatibility policy; new releases require a deliberate version update.
-const RELEASE_POLICY=Object.freeze({legacy:'5.9',first:59,last:113,workOffset:35,legacyInventory:81});
+const RELEASE_POLICY=Object.freeze({legacy:'5.9',first:59,last:123,workOffset:35,legacyInventory:81});
 function supportedRelease(value){if(value===RELEASE_POLICY.legacy)return true;if(typeof value!=='string'||!/^5\.9\.(?:[1-9]\d*)$/.test(value))return false;const n=Number(value.split('.')[2]);return n>=RELEASE_POLICY.first&&n<=RELEASE_POLICY.last;}
 function releaseWorkNumber(value){return supportedRelease(value)&&value!==RELEASE_POLICY.legacy?Number(value.split('.')[2])+RELEASE_POLICY.workOffset:null;}
 function expandedInventory(entries,prefix){const dir=prefix+'tools/development/expanded-inventory';for(let n=RELEASE_POLICY.last+RELEASE_POLICY.workOffset;n>=RELEASE_POLICY.first+RELEASE_POLICY.workOffset;n--){const path=dir+n+'.json';if(entries.has(path))return path;}return dir+RELEASE_POLICY.legacyInventory+'.json';}

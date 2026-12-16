@@ -1,4 +1,4 @@
-import { element, crest } from "./dom.js?v=5.9.113";
+import { element, crest } from "./dom.js?v=5.9.123";
 
 /** Vészhelyzeti, JSON-tól független nézet. Csak a minimális tartalékfeliratok
  * élnek itt: a normál iskolai tartalom továbbra is kizárólag JSON-alapú. */
@@ -8,6 +8,8 @@ export function mountOffline(root, retry,config) {
   const status = element("p", { className: "offline-status",
     text: "Az automatikus újrapróbálás aktív.",
     attributes: { "aria-live": "polite" } });
+  const recovery=element("a",{className:"offline-retry",text:"Kiadás és gyorsítótár ellenőrzése",attributes:{href:new URL("./helyreallitas.html",location.href).href}});
+  const recoveryUrl=new URL(recovery.href);if(location.hash.startsWith("#/")&&location.hash.length<=2048)recoveryUrl.hash=location.hash;recovery.href=recoveryUrl.href;
   let checkingNow=false;
   retryButton.addEventListener("click", () => {if(!checkingNow&&retryButton.isConnected&&!retryButton.disabled)retry();});
   const reason = element("p", { className: "offline-note", attributes: { role: "status" } });
@@ -26,7 +28,7 @@ export function mountOffline(root, retry,config) {
       text: "A friss tartalom most nem tölthető be. Ennek oka lehet átmeneti kapcsolati hiba vagy hiányzó, illetve hibás weboldali állomány." }),
     element("p", { className: "offline-description offline-note",
       text: "A rendszer a háttérben ismét próbálkozik, és siker esetén automatikusan visszavált az eredeti oldalra." }),
-    reason, element("div", { className: "offline-actions" }, retryButton, status)));
+    reason, element("div", { className: "offline-actions" }, retryButton, recovery, status)));
   heading.setAttribute("id", "offline-heading");
   root.replaceChildren(screen);
   heading.focus({ preventScroll:true });
@@ -35,6 +37,7 @@ export function mountOffline(root, retry,config) {
     setReason(error) {
       if(!screen.isConnected)return;
       const message = String(error?.message ?? "");
+      if(error?.code==="CSANADI_RELEASE_MISMATCH") {reason.textContent=`Kiadásütközés: az indítókód ${error.expected}, a tartalom ${error.actual}. Ellenőrizd a kiadást és a gyorsítótárat a fenti lehetőséggel.`;return;}
       reason.textContent = /^HTTP \d+/.test(message) ? `Egy szükséges állomány nem érhető el (${message}). Ellenőrizd a feltöltést (F12 – Hálózat / Network).` : /kiadás|verzió|paletta|JSON|konfiguráció/i.test(message) ? "A betöltött adatok ellenőrzése nem sikerült. Ellenőrizd, hogy minden fájl ugyanabból a kiadásból származik-e (F12 – Konzol / Console)." : "A részletes hiba a böngésző fejlesztői konzoljában (F12) olvasható.";
     },
     setChecking(checking) {

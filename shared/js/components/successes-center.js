@@ -1,13 +1,13 @@
-import {bindCommittedSearch} from "./search-text.js?v=5.9.113";
-import {registerAdaptiveState} from '../state/component-state.js?v=5.9.113';
-import {createDataTable} from './data-table30.js?v=5.9.113';
-import {downloadLocal} from "./local-files.js?v=5.9.113";
-import { element } from "../dom.js?v=5.9.113";
-import { trapTab } from "../focus.js?v=5.9.113";
-import { isolateModal } from "../modal.js?v=5.9.113";
+import {bindCommittedSearch} from "./search-text.js?v=5.9.123";
+import {registerAdaptiveState} from '../state/component-state.js?v=5.9.123';
+import {createDataTable} from './data-table30.js?v=5.9.123';
+import {downloadLocal} from "./local-files.js?v=5.9.123";
+import { element } from "../dom.js?v=5.9.123";
+import { trapTab } from "../focus.js?v=5.9.123";
+import { isolateModal } from "../modal.js?v=5.9.123";
 import { checkedSportSuccesses, featuredSportSuccesses, orderedSportSuccesses,
-  successImageRoot, successDateText, sportDetailReturnHash } from "../successes-data.js?v=5.9.113";
-import { archiveView, readArchiveState, saveArchiveState, archiveCSV, archiveExport } from "../archive-data.js?v=5.9.113";
+  successImageRoot, successDateText, sportDetailReturnHash } from "../successes-data.js?v=5.9.123";
+import { archiveView, readArchiveState, saveArchiveState, archiveCSV, archiveExport } from "../archive-data.js?v=5.9.123";
 
 /** Közös sportsiker- és archívummotor. A platform csak a CSS-osztályokat, a mobil szűrőt és a lapozó nézetét határozza meg. */
 export function createSuccesses(config, { archive = false } = {}, platform="desktop") {

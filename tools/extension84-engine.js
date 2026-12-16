@@ -9,7 +9,7 @@ async function preview(w,q,id,derivative,o={}){
  ok(row?.provenance==='illustration','Csak illusztráció cserélhető; intézményi fénykép nem.');
  const record=await S.stage(new File([derivative.blob],`edited-${id}.webp`,{type:'image/webp'}),row.title);
  ok(record.sha256===derivative.sha256,'Eltérő derivált lenyomat.');
- const fields={operation:'replace',id,category:row.category,href:row.href,title:row.title,alt:row.alt,caption:row.caption};
+ const old=q.rows.find(r=>I.target(r)==='media:'+id),fields={operation:'replace',id,category:row.category,href:row.href,title:row.title,alt:row.alt,caption:row.caption,...(old?{identitySha:MR.identity(old.record,old.fields)}:{})};
  const t=await MR.create(w,record,fields),overlay=MR.overlay(w,t),recipe=MR.recipe(w,t),files=[];
  for(const [path,bytes] of overlay.files)if(path!==K.MEDIA){const bitmap=await createImageBitmap(new Blob([bytes],{type:'image/webp'}));try{files.push(Object.freeze({path,width:bitmap.width,height:bitmap.height,bytes:bytes.length,sha256:await D.sha(bytes)}));}finally{bitmap.close();}}
  // Exercise the same queue schema, target uniqueness, capacity and version limits before approval.

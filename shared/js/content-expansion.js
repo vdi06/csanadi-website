@@ -1,8 +1,8 @@
-import {attachWindowTools} from "./components/window-tools30.js?v=5.9.113";
-import { element as el } from './dom.js?v=5.9.113';
+import {attachWindowTools} from "./components/window-tools30.js?v=5.9.123";
+import { element as el } from './dom.js?v=5.9.123';
 const norm = x => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu-HU');
 const btn = (text,cl='content-action')=>el('button',{text,className:cl,attributes:{type:'button'}});
-import { validateRecommendations, recommendPages, recommendationPreview, recommendationRoutes } from './recommendations.js?v=5.9.113';
+import { validateRecommendations, recommendPages, recommendationPreview, recommendationRoutes } from './recommendations.js?v=5.9.123';
 const expansionRecord=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const expansionText=v=>typeof v==='string'&&v.trim().length>0;
 const expansionId=v=>typeof v==='string'&&/^[a-z0-9-]+$/.test(v);
@@ -79,7 +79,7 @@ function itemView(config,item,kind){
  else body.append(el('p',{text:item.summary}));
  return body;
 }
-export function collectionView(config,collectionId,platform){
+export function collectionView(config,collectionId,platform,onEdit=null){
  const data=config.contentExpansion?.collections?.[collectionId];if(!data)return null;
  const section=el('section',{className:`content-collection content-collection-${platform}`,attributes:{'aria-label':data.title}});
  const query=el('input',{attributes:{type:'search','aria-label':'Keresés a gyűjteményben',placeholder:'Keresés…',autocomplete:'off'}}),category=el('select',{attributes:{'aria-label':'Kategória szűrése'}}),sort=el('select',{attributes:{'aria-label':'Rendezés'}});
@@ -87,12 +87,14 @@ export function collectionView(config,collectionId,platform){
  [['relevance','Relevancia / eredeti sorrend'],['title','Cím szerint A–Z'],['reverse','Cím szerint Z–A']].forEach(([v,t])=>sort.append(el('option',{text:t,attributes:{value:v}})));
  const count=el('p',{className:'content-count',attributes:{role:'status','aria-live':'polite'}}),grid=el('div',{className:'content-grid'}),more=btn('További elemek'),step=platform==='mobile'?8:12;
  let limit=step;
+ const index=data.items.map(item=>({item,search:norm(item.title+' '+item.category+' '+item.summary),title:norm(item.title)})),collator=new Intl.Collator('hu');
  function render(){
-  const words=norm(query.value).split(/\s+/).filter(Boolean);let matches=data.items.filter(i=>(category.value==='all'||i.category===category.value)&&words.every(w=>norm(i.title+' '+i.category+' '+i.summary).includes(w)));
-  if(sort.value!=='relevance')matches.sort((a,b)=>(sort.value==='reverse'?-1:1)*a.title.localeCompare(b.title,'hu'));else if(words.length)matches.sort((a,b)=>words.filter(w=>norm(b.title).includes(w)).length-words.filter(w=>norm(a.title).includes(w)).length);
+  const words=norm(query.value).split(/\s+/).filter(Boolean);let matches=index.filter(({item,search})=>(category.value==='all'||item.category===category.value)&&words.every(w=>search.includes(w)));
+  if(sort.value!=='relevance')matches.sort((a,b)=>(sort.value==='reverse'?-1:1)*collator.compare(a.item.title,b.item.title));else if(words.length)matches.sort((a,b)=>words.filter(w=>b.title.includes(w)).length-words.filter(w=>a.title.includes(w)).length);
+  matches=matches.map(x=>x.item);
   count.textContent=`${matches.length} találat · ${Math.min(matches.length,limit)} megjelenítve`;
   const focusedId=document.activeElement?.dataset?.itemId;
-  const cards=matches.slice(0,limit).map(item=>{const b=el('button',{className:'content-tile',attributes:{type:'button','data-item-id':item.id,'aria-haspopup':'dialog'}},el('span',{className:'content-kicker',text:item.category}),el('strong',{text:item.title}),el('span',{className:'content-tile-summary',text:data.kind==='quiz'?'Tudáspróba':item.summary}),el('span',{className:'content-tile-arrow',text:'Megnyitás'}));b.addEventListener('click',()=>{if(section.isConnected&&grid.contains(b))openContentDialog({title:item.title,trigger:b,views:[()=>itemView(config,item,data.kind)]});});return b;});
+  const cards=matches.slice(0,limit).map(item=>{const b=el('button',{className:'content-tile',attributes:{type:'button','data-item-id':item.id,'aria-haspopup':'dialog'}},el('span',{className:'content-kicker',text:item.category}),el('strong',{text:item.title}),el('span',{className:'content-tile-summary',text:data.kind==='quiz'?'Tudáspróba':item.summary}),el('span',{className:'content-tile-arrow',text:'Megnyitás'}));b.addEventListener('click',()=>{if(section.isConnected&&grid.contains(b))openContentDialog({title:item.title,trigger:b,views:[()=>itemView(config,item,data.kind)]});});if(typeof onEdit==='function'&&item.source==='generated'&&['articles','quiz'].includes(data.kind)){const edit=btn('Elem szerkesztése');edit.dataset.collectionEdit=item.id;edit.addEventListener('click',()=>{if(section.isConnected&&grid.contains(edit))onEdit(item.id);});return el('div',{className:'content-collection-editable'},b,edit);}return b;});
   grid.replaceChildren(...cards);if(!matches.length)grid.append(el('p',{className:'content-empty',text:'Nincs találat. Próbálj másik kifejezést vagy kategóriát.'}));more.hidden=matches.length<=limit;
   if(focusedId)grid.querySelector(`[data-item-id="${focusedId}"]`)?.focus({preventScroll:true});
  }

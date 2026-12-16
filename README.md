@@ -1,6 +1,6 @@
 # Csanádi Árpád Sportiskola, Általános Iskola és Gimnázium
 
-**Weboldal 5.9.107 · 142. munkapéldány · Campus Grand Studio – Műhely 0.9.104**
+**Weboldal 5.9.123 · 158. munkapéldány · Campus Grand Studio – Műhely 0.9.120**
 
 Statikus FTP-tárhelyre tervezett, JSON-adatvezérelt, reszponzív intézményi SPA és önálló grafikus szerkesztői munkakörnyezet. A csomag fejlesztői állapotú, nem RC1 és nem engedélyezett éles kiadás.
 
@@ -127,3 +127,11 @@ Tömör bináris kiadási jegyzék, paraméterezett párhuzamos WebCrypto-lenyom
 
 
 A 142. kör: különbségalapú kiadási lenyomatjegyzék, újrahasználható korlátozott párhuzamos feldolgozás, választható natív ZIP-tömörítés és megszakítható nyilvános élő adatfrissítés. A formális átvétel nyitott.
+
+A 152. munkapéldány: hivatkozásvédett további helyi albumkép-fájlcsere stabil azonosítóval; közös rekurzív vizuális faszerkesztő; adaptív galériafókusz. Az eredeti 48 átvételi kritérium és a korábbi funkciók megmaradnak. Formális átvétel 0/48, nem publikálható.
+
+A 153. munkapéldány: közös helyi bináris fájlcsere, stabil illusztráció- és borítóazonosítók, exporttal közös teljes helyi oldalterv-előnézet, galériafókusz újrahasznosított találati listával. Formális átvétel 0/48. Nem RC1, nem élesíthető.
+
+A 154. munkapéldány: 360 galériabejegyzés, 352 oldalkártya (mind a 63 oldalon pontos duplázás), 180 eredeti oktatási grafika, stabil helyi PDF-útvonalak. Az új kártyák szerkesztői segédletek, nem hivatalos intézményi előírások. Formális átvétel 0/48, nem RC1, nem élesíthető.
+
+A 155. munkapéldány megőrzi a 360 galériarekordot és 352 kártyát. Nézeti médiaindex, stabil meglévő PDF-tervútvonalak, közös elvetési ellenőrzés és a nyers vizuális faszerkesztés javítása. Formális átvétel 0/48.
