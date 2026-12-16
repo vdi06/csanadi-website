@@ -1,9 +1,10 @@
-import {invokeComponent} from '../bootstrap-runtime52.js?v=5.9.130';
-import {normalizeSearchText,tokenScore} from '../search-index.js?v=5.9.130';
-import {element as el} from '../dom.js?v=5.9.130';
-import {ensureDocuments} from '../data/domain-loader.js?v=5.9.130';
-import {recommendationTopics,recommendationPreview,relatedRecords} from '../recommendations.js?v=5.9.130';
+import {invokeComponent} from '../bootstrap-runtime52.js?v=5.9.135';
+import {normalizeSearchText,tokenScore} from '../search-index.js?v=5.9.135';
+import {element as el} from '../dom.js?v=5.9.135';
+import {ensureDocuments} from '../data/domain-loader.js?v=5.9.135';
+import {recommendationTopics,recommendationPreview,relatedRecords} from '../recommendations.js?v=5.9.135';
 const indexes=new WeakMap();
+const EMPTY_LOCAL_PAGES=Object.freeze([]);
 const viewState=new WeakMap();
 const NAV_KEY='csanadi.wayfinding.session.v1';
 /** Tab-local view state only; no queries or browsing history persisted. */
@@ -21,9 +22,10 @@ function saveView(ui){try{sessionStorage.setItem(NAV_KEY,JSON.stringify({view:ui
 
 // A teljes oldaltérkép a már validált katalógusból készül, külön letöltés nélkül.
 export function navigationModel(config){
-const locals=config.pagePreview.localPages||[];
+const locals=config.pagePreview.localPages||EMPTY_LOCAL_PAGES;
 const cached=indexes.get(config); if(cached&&cached.structure===config.structure3&&cached.menu===config.menu&&cached.items===config.menu.items&&cached.locals===locals&&cached.groups===config.structure3?.groups&&cached.primary===config.structure3?.primary&&cached.secondary===config.structure3?.secondary)return cached.model;
-const original=config.menu.items.map(g=>({id:g.id,title:g.label,pages:g.children.map(p=>({id:p.id,title:p.label,children:locals.filter(l=>l.parentId===p.id).map(l=>({id:l.id,title:l.title}))}))}));
+const byParent=new Map();for(const local of locals){if(!byParent.has(local.parentId))byParent.set(local.parentId,[]);byParent.get(local.parentId).push(local);}
+const original=config.menu.items.map(g=>({id:g.id,title:g.label,pages:g.children.map(p=>({id:p.id,title:p.label,children:(byParent.get(p.id)||EMPTY_LOCAL_PAGES).map(l=>({id:l.id,title:l.title}))}))}));
 const s=config.structure3;let result=original;
 if(s){const labels=new Map(config.menu.items.flatMap(g=>g.children.map(p=>[p.id,p.label])));
 result=s.groups.map(g=>{const ids=[...g.children.filter(c=>c.kind==='elsődleges').map(c=>c.id),...(s.secondary||[]).filter(c=>g.children.some(x=>x.id===c.parent)).map(c=>c.id)];return {id:g.id,title:g.label,pages:ids.map(id=>{const p=s.primary[id],topics=p.topics.filter(t=>t!==id).map(t=>({id:t,title:labels.get(t)})),local=locals.filter(l=>p.topics.includes(l.parentId)).map(l=>({id:l.id,title:l.title}));return {id,title:p.title,children:[...topics,...local]};})};});}
@@ -44,7 +46,7 @@ const q=normalizeSearchText(query),words=[...new Set(q.split(/\s+/).filter(Boole
 const synonymTerms=synonyms.filter(Array.isArray).map(g=>g.flatMap(v=>normalizeSearchText(v).split(/\s+/).filter(Boolean)));
 const hits=[];for(const group of groups)for(const page of group.pages)for(const current of [page,...page.children]){
 const title=normalizeSearchText(current.title),path=[group.title,...(current===page?[]:[page.title]),current.title],pathText=normalizeSearchText(path.join(' ')),titleWords=title.split(' '),pathWords=pathText.split(' ');
-const aliases=new Set(synonymTerms.filter(g=>g.some(v=>pathWords.includes(v))).flat());
+const pathWordSet=new Set(pathWords);const aliases=new Set(synonymTerms.filter(g=>g.some(v=>pathWordSet.has(v))).flat());
 const scores=words.map(word=>{let best=0;for(const [tokens,weight] of [[titleWords,4],[pathWords,2],[aliases,1]]){if(best>=100*weight)continue;for(const token of tokens){best=Math.max(best,tokenScore(word,token)*weight);if(best>=100*weight)break;}}return best;});
 if(scores.some(v=>!v))continue;
 const score=scores.reduce((a,b)=>a+b,0)+(title===q?1000:title.startsWith(q)?450:title.includes(q)?200:0);
@@ -97,7 +99,7 @@ const header=root.querySelector('.desktop-header,.mobile-header'),main=root.quer
 const groups=navigationModel(config),ui=viewState.get(config)||loadView(groups);viewState.set(config,ui);const id=route.startsWith('page:')?route.slice(5):null,here=locatePage(groups,id);
 const entry=browserEntry(), priorState=sessions.get(config), returning=entry!==null&&priorState?.entries.some(x=>x.entry===entry)&&priorState?.entries[priorState.index]?.entry!==entry;
 const state=visitState(config,route,entry),previous=state.entries[state.index-1]?.route,next=state.entries[state.index+1]?.route,prev=previous?.startsWith('page:')?locatePage(groups,previous.slice(5)):null;
-const link=(text,url,current=false)=>{const a=el('a',{text,attributes:{href:url,'aria-current':current?'page':undefined}});a.addEventListener('click',e=>{if(destroyed||!root.isConnected||!a.isConnected||!root.contains(a)||(dialog.contains(a)&&!dialog.open)){e.preventDefault();return;}if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;if(a.closest('.context-help-body'))return;e.preventDefault();if(dialog.open)dialog.close();location.hash=url;});return a;};
+const link=(text,url,current=false)=>{const a=el('a',{text,attributes:{href:url,'aria-current':current?'page':undefined}});a.addEventListener('click',e=>{if(destroyed||!root.isConnected||!a.isConnected||!root.contains(a)||a.closest('[hidden],[inert],dialog:not([open]),details:not([open])')||(dialog.contains(a)&&!dialog.open)){e.preventDefault();return;}if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;if(a.closest('.context-help-body'))return;e.preventDefault();if(dialog.open)dialog.close();location.hash=url;});return a;};
 const btn=(text,action,attrs={},owner=()=>root)=>{const b=el('button',{text,attributes:{type:'button',...attrs}});b.addEventListener('click',e=>{if(!destroyed&&root.isConnected&&b.isConnected&&root.contains(b)&&owner().contains(b)&&!b.disabled&&!b.closest('[hidden],[inert],dialog:not([open]),details:not([open])')&&(!dialog.contains(b)||dialog.open))action(e);});return b;};
 const home=()=>link('Kezdőlap',config.routes.home,route==='home');
 const dialog=el('dialog',{className:'wayfinding-dialog dialog',attributes:{'aria-labelledby':'wayfinding-title','data-csanadi-component':'publicScrollspy','data-csanadi-plugin':'scrollspy','data-bs-target':'#wayfinding-scrollspy56'}});

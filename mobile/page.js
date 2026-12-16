@@ -1,7 +1,7 @@
-import {makePagePoints} from "../shared/js/components/page-points.js?v=5.9.130";
-import { collectionView, relatedView, openContentDialog, articleGuide, pageContext125 } from "../shared/js/content-expansion.js?v=5.9.130";
-import { element } from "../shared/js/dom.js?v=5.9.130";
-import { getMenuPage } from "../shared/js/menu-data.js?v=5.9.130";
+import {makePagePoints} from "../shared/js/components/page-points.js?v=5.9.135";
+import { collectionView, relatedView, openContentDialog, articleGuide, pageContext125 } from "../shared/js/content-expansion.js?v=5.9.135";
+import { element } from "../shared/js/dom.js?v=5.9.135";
+import { getMenuPage } from "../shared/js/menu-data.js?v=5.9.135";
 
 const css = (name) => `mobile-page-${name}`;
 const {details:pointDetails,point:item}=makePagePoints(css);

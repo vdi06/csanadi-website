@@ -1,11 +1,11 @@
-import {ensureDocuments} from "../data/domain-loader.js?v=5.9.130";
-import {currentMenuLocation} from './wayfinding.js?v=5.9.130';
-import {highlightText} from "./search-text.js?v=5.9.130";
-import { element } from "../dom.js?v=5.9.130";
-import { trapTab } from "../focus.js?v=5.9.130";
-import { isolateModal } from "../modal.js?v=5.9.130";
-import { searchSiteResults, prepareSearchIndex, searchIndexReady } from "../search-index.js?v=5.9.130";
-import { filterSearchItems, navLink, searchItems } from "../shell.js?v=5.9.130";
+import {ensureDocuments} from "../data/domain-loader.js?v=5.9.135";
+import {currentMenuLocation} from './wayfinding.js?v=5.9.135';
+import {highlightText} from "./search-text.js?v=5.9.135";
+import { element } from "../dom.js?v=5.9.135";
+import { trapTab } from "../focus.js?v=5.9.135";
+import { isolateModal } from "../modal.js?v=5.9.135";
+import { searchSiteResults, prepareSearchIndex, searchIndexReady } from "../search-index.js?v=5.9.135";
+import { filterSearchItems, navLink, searchItems } from "../shell.js?v=5.9.135";
 
 /** One shared Spotlight implementation; platform-specific CSS and IDs are selected at mount. */
 export function createSearchDialog(platform, config, trigger, beforeOpen = () => {}) {
@@ -38,7 +38,8 @@ loadMore.hidden = true;
 let composing=false;
 let activeCategory = "all";
 let visibleLimit = 12;
-const quickButtons = searchItems(config).map((item) => {
+const quickItems=searchItems(config);
+const quickButtons = quickItems.map((item) => {
 const button = element("button", { className: `${platform}-search-chip`, text: item.short,
 attributes: { type: "button", "aria-label": item.short } });
 button.addEventListener("click", () => {
@@ -51,7 +52,7 @@ searchInput.focus({ preventScroll:true });
 return button;
 });
 // Supplemental Bootstrap picker; the existing text field and quick buttons remain usable independently.
-const quickOptions=[...new Set(searchItems(config).map(item=>item.short).filter(x=>typeof x==='string'&&x.trim()&&x.length<=120))];
+const quickOptions=[...new Set(quickItems.map(item=>item.short).filter(x=>typeof x==='string'&&x.trim()&&x.length<=120))];
 const comboId=`${platform}-search-quick-combobox`,menuId=`${comboId}-options`;
 const combo=element('button',{className:'form-control combobox-toggle',attributes:{id:comboId,type:'button','data-bs-toggle':'combobox','data-bs-search':'true','data-bs-placeholder':'Válassz keresőkifejezést','aria-haspopup':'listbox','aria-expanded':'false','aria-controls':menuId,'data-csanadi-component':'publicCombobox','data-csanadi-plugin':'combobox'}},element('span',{className:'combobox-value',text:'Válassz keresőkifejezést'}));
 const comboMenu=element('div',{className:'menu search-combo-menu56',attributes:{id:menuId,role:'listbox','aria-label':'Gyors keresőkifejezések'}},element('input',{className:'form-control',attributes:{type:'search','aria-label':'Keresőkifejezések szűrése',placeholder:'Szűrés…'}}),...quickOptions.map(value=>element('button',{className:'menu-item',text:value,attributes:{type:'button',role:'option','aria-selected':'false','data-bs-value':value}})));
@@ -104,7 +105,7 @@ const active=document.activeElement,wasInside=searchDialog.contains(active);
 const href=active?.getAttribute?.('href');
 const filterId=categoryFilters.contains(active)?active?.dataset?.searchCategory:null;
 render();
-if(wasInside&&!searchDialog.contains(document.activeElement)){
+if(wasInside&&(!searchDialog.contains(document.activeElement)||document.activeElement?.closest?.('[hidden]'))){
 const target=href?[...searchResults.querySelectorAll('a[href]')].find(a=>a.getAttribute('href')===href):filterId&&!categoryFilters.hidden?[...categoryFilters.querySelectorAll('button')].find(b=>b.dataset.searchCategory===filterId):null;
 (target||searchInput).focus({preventScroll:true});
 }

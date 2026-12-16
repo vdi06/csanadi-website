@@ -1,9 +1,9 @@
-import {element as el} from '../dom.js?v=5.9.130';
+import {element as el} from '../dom.js?v=5.9.135';
 export const ZOOM_LEVELS=Object.freeze([100,125,150,175,200]);
 export function timelineZoom(value){const n=Number(value);return ZOOM_LEVELS.includes(n)?n:100;}
 export function addTimelineControls(list,label,{minimum=170}={}){
 let zoom=100;list.tabIndex=0;list.setAttribute('aria-label',label+' – vízszintesen görgethető');list.classList.add('timeline-scroll-280');
-const live=()=>list.isConnected&&!list.closest('[hidden],details:not([open]),dialog:not([open])');
+const live=()=>list.isConnected&&!list.closest('[hidden],[inert],details:not([open]),dialog:not([open])');
 const status=el('span',{className:'timeline-status-280',attributes:{role:'status'},text:'100%'});
 const button=(text,name,fn)=>{const b=el('button',{className:'numbers-detail-button',text,attributes:{type:'button','aria-label':name}});b.addEventListener('click',()=>{if(live()&&b.isConnected&&!b.disabled)fn();});return b;};
 const scale=el('select',{className:'form-control',attributes:{'aria-label':label+' nagyítása'}},...ZOOM_LEVELS.map(v=>el('option',{text:v+'%',attributes:{value:v}})));

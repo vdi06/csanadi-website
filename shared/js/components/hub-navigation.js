@@ -1,5 +1,5 @@
-import {element as el} from '../dom.js?v=5.9.130';
-import {resolveHub,routeId} from '../data/hub-router.js?v=5.9.130';
+import {element as el} from '../dom.js?v=5.9.135';
+import {resolveHub,routeId} from '../data/hub-router.js?v=5.9.135';
 export function mountHubNavigation(root,config,route){
 if(!route.startsWith('page:')||!config.structure3)return ()=>{};
 const main=root.querySelector('main'),s=config.structure3,id=route.slice(5),resolved=resolveHub(s,id);if(!main||!resolved)return ()=>{};

@@ -1,15 +1,15 @@
-import {newsVisible} from "./data/news-lifecycle.js?v=5.9.130";
-import {createDataTable} from './components/data-table30.js?v=5.9.130';
-import {createMatrixExplorer} from './components/matrix-charts30.js?v=5.9.130';
-import {selectFooterTimeline,budapestDay,timelineStatusLabel} from './components/footer-timeline-model.js?v=5.9.130';
-import {ensureDocuments} from './data/domain-loader.js?v=5.9.130';
-import {addTimelineControls} from './components/timeline-controls.js?v=5.9.130';
-import {createHistoryExplorer} from './components/history-explorer.js?v=5.9.130';
-import {createChartPanel,animateCounter} from './components/svg-charts.js?v=5.9.130';
-import {getPersonal,patchPersonalLocked} from './state/personal-preferences.js?v=5.9.130';
-import {verifiedSports,filterSports,loadHistory,schoolYear} from "./components/number-model.js?v=5.9.130";
-import { element as el } from './dom.js?v=5.9.130';
-import { openContentDialog } from './content-expansion.js?v=5.9.130';
+import {newsVisible} from "./data/news-lifecycle.js?v=5.9.135";
+import {createDataTable} from './components/data-table30.js?v=5.9.135';
+import {createMatrixExplorer} from './components/matrix-charts30.js?v=5.9.135';
+import {selectFooterTimeline,budapestDay,timelineStatusLabel} from './components/footer-timeline-model.js?v=5.9.135';
+import {ensureDocuments} from './data/domain-loader.js?v=5.9.135';
+import {addTimelineControls} from './components/timeline-controls.js?v=5.9.135';
+import {createHistoryExplorer} from './components/history-explorer.js?v=5.9.135';
+import {createChartPanel,animateCounter} from './components/svg-charts.js?v=5.9.135';
+import {getPersonal,patchPersonalLocked} from './state/personal-preferences.js?v=5.9.135';
+import {verifiedSports,filterSports,loadHistory,schoolYear} from "./components/number-model.js?v=5.9.135";
+import { element as el } from './dom.js?v=5.9.135';
+import { openContentDialog } from './content-expansion.js?v=5.9.135';
 
 // Every number is derived from the current JSON, never from a decorative sample.
 export function homeDataMetrics(config) {

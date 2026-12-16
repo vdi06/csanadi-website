@@ -1,5 +1,5 @@
-import {createCompanionNavigator} from './companion-navigator.js?v=5.9.130';
-import {element as el} from '../dom.js?v=5.9.130';
+import {createCompanionNavigator} from './companion-navigator.js?v=5.9.135';
+import {element as el} from '../dom.js?v=5.9.135';
 export function viewportState({width,height,visualHeight,visualWidth,scale=1,editing=false,segments=[]}){
 const positive=(n,fallback)=>Number.isFinite(n)&&n>0?n:fallback; width=positive(width,1);height=positive(height,1);visualWidth=positive(visualWidth,width);visualHeight=positive(visualHeight,height);
 const keyboard=editing&&Math.abs(scale-1)<.05&&height-visualHeight>=120&&visualHeight<height*.8;

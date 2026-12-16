@@ -1,8 +1,8 @@
-import {isISODate} from "./data/news-lifecycle.js?v=5.9.130";
-import {fetchJSON} from "./data/json-transport.js?v=5.9.130";
-import { element } from "./dom.js?v=5.9.130";
-import { trapTab } from "./focus.js?v=5.9.130";
-import { isolateModal } from "./modal.js?v=5.9.130";
+import {isISODate} from "./data/news-lifecycle.js?v=5.9.135";
+import {fetchJSON} from "./data/json-transport.js?v=5.9.135";
+import { element } from "./dom.js?v=5.9.135";
+import { trapTab } from "./focus.js?v=5.9.135";
+import { isolateModal } from "./modal.js?v=5.9.135";
 
 /** Közös JSON-adatfolyam: a platformok csak a lábléc elrendezését stílusozzák.
  * Az adatok csak ellenőrzött, teljes válasz esetén cserélődnek le. */
