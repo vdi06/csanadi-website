@@ -1,16 +1,13 @@
 /* 168 – unified navigation workbench. Uses existing validated JSON transactions. */
 (()=>{'use strict';
-const frame=document.querySelector('.board100-frame'),section=$('menu'),gate=$('gate88'),path='json/structure.json';
+const frame=document.querySelector('.board100-frame'),section=$('menu'),path='json/structure.json';
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 const btn=(txt,fn,cls)=>{const n=el('button',cls,txt);n.type='button';n.onclick=fn;return n;};
 const select=(label)=>{const n=el('select');n.setAttribute('aria-label',label);return n;};
 const opt=(n,rows,value)=>{n.replaceChildren(...rows.map(([v,t])=>{const o=el('option','',t);o.value=v;return o;}));if([...n.options].some(o=>o.value===value))n.value=value;};
-const images={arena:'/*SCENE168_ARENA*/',room:'/*SCENE168_ROOM*/',field:'/*SCENE168_FIELD*/',library:'/*SCENE168_LIBRARY*/',pool:'/*SCENE168_POOL*/'};
+const images={room:'/*SCENE168_ROOM*/',field:'/*SCENE168_FIELD*/',library:'/*SCENE168_LIBRARY*/',pool:'/*SCENE168_POOL*/'};
 for(const [key,data] of Object.entries(images))document.body.style.setProperty('--scene168-'+key,`url("data:image/webp;base64,${data}")`);
-gate.classList.add('scene168');$('import89').classList.add('scene168-import');gate.querySelector('.gate-grid88').setAttribute('aria-label','Interaktív sportcsarnok – 36 sportválasztó pont');
-// The original gate owns sequence, randomization, storage and lock. Only the visual layer changes.
-const gateTitle=$('gateTitle88');gateTitle.classList.add('scene168-title');const hint=$('gateHint88');const adjustHint=()=>{if(hint.textContent.includes('sportkártyát'))hint.textContent=hint.textContent.replace('sportkártyát','sportpontot');};new MutationObserver(adjustHint).observe(hint,{childList:true,characterData:true,subtree:true});adjustHint();
-const stage=el('div','scene168-label','SPORTARÉNA / INTERAKTÍV BELÉPÉS');stage.setAttribute('aria-hidden','true');gate.querySelector('.rune-frame89').prepend(stage);
+$('import89').classList.add('scene168-import');
 const top=document.querySelector('.top-actions64'),full=btn('Teljes képernyő',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else status('A böngésző nem támogatja a teljes képernyős módot.');}catch{status('A böngésző nem engedte a teljes képernyős módot. Az ablakot kitöltő nézet aktív.');}},'scene168-full');top.append(full);document.addEventListener('fullscreenchange',()=>full.textContent=document.fullscreenElement?'Ablakos nézet':'Teljes képernyő');
 const banner=el('div','scene168-banner');banner.setAttribute('aria-hidden','true');banner.append(el('span','scene168-brand','CAMPUS GRAND STUDIO'),el('strong','scene168-heading','MŰHELY / 2026'));$('workspace64').prepend(banner);
 const root=el('section','nav168');root.setAttribute('aria-labelledby','nav168-title');const hero=el('header','nav168-head');const title=el('h3','','Campus Grand Navigation Studio');title.id='nav168-title';hero.append(el('p','nav168-kicker','CSANÁDI / MŰHELY · 08'),title,el('p','','Menüfa, gyűrűnézet és ellenőrzött helyi műveletek. Az útvonalak és azonosítók védettek.'));

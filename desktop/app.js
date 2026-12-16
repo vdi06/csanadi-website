@@ -1,14 +1,13 @@
-import { activityView } from "../shared/js/page-activities.js?v=5.9.137";
-import { relatedView, practicalView, closeContentDialog } from "../shared/js/content-expansion.js?v=5.9.137";
-import { centerRouteKind, createRouteLoader } from "../shared/js/feature-centers-data.js?v=5.9.137";
-import { element } from "../shared/js/dom.js?v=5.9.137";
-import { mountGate } from "../shared/js/gate.js?v=5.9.137";
-import { makeFooter } from "../shared/js/footer.js?v=5.9.137";
-import { makeDesktopHeader } from "./header.js?v=5.9.137";
-import { createDesktopPage } from "./page.js?v=5.9.137";
+import { relatedView, practicalView, closeContentDialog } from "../shared/js/content-expansion.js?v=5.9.138";
+import { centerRouteKind, createRouteLoader } from "../shared/js/feature-centers-data.js?v=5.9.138";
+import { element } from "../shared/js/dom.js?v=5.9.138";
+import { mountGate } from "../shared/js/gate.js?v=5.9.138";
+import { makeFooter } from "../shared/js/footer.js?v=5.9.138";
+import { makeDesktopHeader } from "./header.js?v=5.9.138";
+import { createDesktopPage } from "./page.js?v=5.9.138";
 
 // Only a requested route imports its specialist modules. Retain resolved modules for later navigation.
-const loaders={homeStrip:()=>import("../shared/js/home-data-strip.js?v=5.9.137"),hero:()=>import("./hero.js?v=5.9.137"),successes:()=>import("./successes.js?v=5.9.137"),calendar:()=>import("./calendar.js?v=5.9.137"),carousel:()=>import("../shared/js/home-carousel.js?v=5.9.137"),news:()=>import("../shared/js/news-page.js?v=5.9.137"),centers:()=>import("./centers.js?v=5.9.137"),information:()=>import("./information.js?v=5.9.137"),gallery:()=>import("./gallery.js?v=5.9.137"),timetable:()=>import("./timetable.js?v=5.9.137"),documents:()=>import("./documents.js?v=5.9.137"),admissions:()=>import("./admissions.js?v=5.9.137")};
+const loaders={activity:()=>import("../shared/js/page-activities.js?v=5.9.138"),homeStrip:()=>import("../shared/js/home-data-strip.js?v=5.9.138"),hero:()=>import("./hero.js?v=5.9.138"),successes:()=>import("./successes.js?v=5.9.138"),calendar:()=>import("./calendar.js?v=5.9.138"),carousel:()=>import("../shared/js/home-carousel.js?v=5.9.138"),news:()=>import("../shared/js/news-page.js?v=5.9.138"),centers:()=>import("./centers.js?v=5.9.138"),information:()=>import("./information.js?v=5.9.138"),gallery:()=>import("./gallery.js?v=5.9.138"),timetable:()=>import("./timetable.js?v=5.9.138"),documents:()=>import("./documents.js?v=5.9.138"),admissions:()=>import("./admissions.js?v=5.9.138")};
 const {loaded,prepare}=createRouteLoader(loaders);
 export const prepareRoute=prepare;
 
@@ -85,7 +84,7 @@ else if (admissionLinks) main.append(createDesktopPage(config, admissionPageId, 
 else if (isNewsPage) main.append(createDesktopPage(config, newsId, {hideCards:true}), newsPage.section);
 else if (page.startsWith("page:")) main.append(createDesktopPage(config, page.slice(5)));
 if(page.startsWith("page:")) {
-const activity=activityView(config,page.slice(5),"desktop"),note=practicalView(config,page.slice(5)),related=relatedView(config,page.slice(5));
+const activity=loaded.activityView?.(config,page.slice(5),"desktop"),note=practicalView(config,page.slice(5)),related=relatedView(config,page.slice(5));
 if(activity){const article=main.querySelector("article.desktop-page-preview"); const cards=article?.querySelector(".desktop-page-cards"); if(cards) article.insertBefore(activity,cards); else main.append(activity); }
 if(note)main.append(note); if(related)main.append(related);
 }

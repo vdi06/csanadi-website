@@ -1,6 +1,6 @@
-import { calendarEntries, validDay, eventLastDay, compareEventStart } from './calendar-data.js?v=5.9.137';
-import { checkedMediaCenter } from './media-data.js?v=5.9.137';
-import { budapestToday } from './admission-data.js?v=5.9.137';
+import { calendarEntries, validDay, eventLastDay, compareEventStart } from './calendar-data.js?v=5.9.138';
+import { checkedMediaCenter } from './media-data.js?v=5.9.138';
+import { budapestToday } from './admission-data.js?v=5.9.138';
 
 const validId=v=>typeof v==='string'&&/^[a-z0-9-]+$/.test(v);
 const safeText=(v,n=2000)=>typeof v==='string'&&v.trim().length>0&&v.length<=n;
@@ -111,8 +111,9 @@ return key?[key]:id.startsWith('admission-')?['admissions']:[];
 /** Shared route loader: a single in-flight task per allowlisted module, retry after failure. */
 export function createRouteLoader(loaders){
 const loaded=Object.create(null),pending=new Map();
-const prepare=async page=>{
+const prepare=async (page,config)=>{
 const keys=routeModuleKeys(page);
+if(page.startsWith('page:')&&config?.contentExpansion?.activities&&Object.hasOwn(config.contentExpansion.activities,page.slice(5)))keys.push('activity');
 await Promise.all(keys.map(key=>{
 if(!Object.hasOwn(loaders,key)||typeof loaders[key]!=="function")throw Error("Hiányzó útvonalmodul: "+key);
 if(!pending.has(key)){

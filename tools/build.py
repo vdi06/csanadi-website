@@ -43,7 +43,7 @@ put('/*THEME149*/',(p/'theme149-ui.js').read_text(encoding='utf-8'))
 put('<!--SIGNATURE162_ART-->',(p/'signature162.svg').read_text(encoding='utf-8'))
 s=assemble(s,replacements)
 replacements.clear()
-put('/*RUNE89_IMAGE*/',b64encode((p/'campus-entry99.webp').read_bytes()).decode('ascii'))
+put('/*SPORT173_IMAGE*/',b64encode((p/'sport-scene173.webp').read_bytes()).decode('ascii'))
 for name in ('BOARD99_IMAGE','BAG99_IMAGE'):
     put('/*'+name+'*/',b64encode((p/('campus-board101.webp' if name=='BOARD99_IMAGE' else 'campus-bag99.webp')).read_bytes()).decode('ascii'))
 put('/*BOARD101_PORTRAIT*/',b64encode((p/'campus-board101-portrait.webp').read_bytes()).decode('ascii'))
@@ -57,9 +57,7 @@ for name in ('project','content','media','archive','time','sports','tech','style
     put('/*GRAND120_'+name.upper()+'*/',b64encode((p/('grand120-'+name+'.webp')).read_bytes()).decode('ascii'))
 for name in ('project','content','media','archive','time','sports','tech','style'):
     put('/*GRAND121_'+name.upper()+'*/',b64encode((p/('grand121-'+name+'.webp')).read_bytes()).decode('ascii'))
-for name in ('wall',):
-    put('/*REBUILD126_'+name.upper()+'*/',b64encode((p/('rebuild126-'+name+'.webp')).read_bytes()).decode('ascii'))
-for key,src in {'ARENA':p.parent/'shared/assets/media/web/desktop-hero/hero-sport-2026.webp','ROOM':p/'grand117-room.webp','FIELD':p.parent/'shared/assets/media/web/desktop-hero/hero-athletics-new.webp','LIBRARY':p.parent/'shared/assets/media/web/desktop-hero/hero-library-new.webp','POOL':p.parent/'shared/assets/media/web/desktop-hero/swimming-1600.webp'}.items():
+for key,src in {'ROOM':p/'grand117-room.webp','FIELD':p.parent/'shared/assets/media/web/desktop-hero/hero-athletics-new.webp','LIBRARY':p.parent/'shared/assets/media/web/desktop-hero/hero-library-new.webp','POOL':p.parent/'shared/assets/media/web/desktop-hero/swimming-1600.webp'}.items():
     put('/*SCENE168_'+key+'*/',b64encode(src.read_bytes()).decode('ascii'))
 s=assemble(s,replacements,optional=[key for key in replacements if key.startswith('/*GRAND120_')])
 write_if_changed(p/'Weboldalkezelo.html',s)

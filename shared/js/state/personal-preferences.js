@@ -1,5 +1,5 @@
-import {withLocalPersonalLock} from "../components/local-files.js?v=5.9.137";
-import {cleanDashboard} from "./dashboard30.js?v=5.9.137";
+import {withLocalPersonalLock} from "../components/local-files.js?v=5.9.138";
+import {cleanDashboard} from "./dashboard30.js?v=5.9.138";
 const ownString=(object,key)=>typeof key==='string'&&Object.hasOwn(object,key);
 const KEY='csanadi.personal-settings.v1';
 export const PROFILES=Object.freeze({visitor:'Látogató',student:'Tanuló',parent:'Szülő',teacher:'Pedagógus',athlete:'Sportoló',applicant:'Felvételiző',alumnus:'Öregdiák',custom:'Egyéni'});

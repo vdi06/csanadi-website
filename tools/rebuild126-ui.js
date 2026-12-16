@@ -1,11 +1,7 @@
 /* 126: clean entry/import composition and compact workspace shell. No replacement of transaction engine. */
 (()=>{'use strict';
-const g=$('gate88');
-const asset=data=>URL.createObjectURL(new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type:'image/webp'}));
-const wall=asset('/*REBUILD126_WALL*/');
-g.style.setProperty('--wall126',`url("${wall}")`);$('import89').classList.add('rebuild126');const crest=document.querySelector('.grand114-crest');if(crest?.src)$('signature162-crest').setAttribute('href',crest.src);
+$('import89').classList.add('rebuild126');const crest=document.querySelector('.grand114-crest');if(crest?.src)$('signature162-crest').setAttribute('href',crest.src);
 const n=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(txt)a.textContent=txt;return a;};
-g.querySelectorAll('[data-gate88]').forEach((b,i)=>{b.style.setProperty('--px',`${(i%4)*100/3}%`);b.style.setProperty('--py',`${Math.floor(i/4)*100/3}%`);});
 const drop=$('drop88'),surface=n('div','bag126-interior');for(const id of ['dropTitle88','dropHelp88'])surface.append($(id));surface.append(drop.querySelector('.pick88'),$('zip'),$('importState88'));drop.append(surface);$('dropTitle88').textContent='Nyisd meg a projekted';$('dropHelp88').textContent='Húzz ide egy teljes munkapéldány ZIP-et, vagy kattints a táskára. A fájl ellenőrzése helyben történik.';
 const frame=document.querySelector('.board100-frame');const work=$('workspace64'),dock=frame.querySelector('.board99-dock');
 // In the compact work state a single row of essential navigation replaces the old multi-row dock. All modules remain in the original launcher.

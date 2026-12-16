@@ -1,6 +1,6 @@
-import {makePagePoints,renderPageTemplate,renderPageGallery} from "../shared/js/components/page-points.js?v=5.9.137";
-import { openContentDialog } from "../shared/js/content-expansion.js?v=5.9.137";
-import { element } from "../shared/js/dom.js?v=5.9.137";
+import {makePagePoints,renderPageTemplate,renderPageGallery} from "../shared/js/components/page-points.js?v=5.9.138";
+import { openContentDialog } from "../shared/js/content-expansion.js?v=5.9.138";
+import { element } from "../shared/js/dom.js?v=5.9.138";
 
 const cls = (part) => `desktop-page-${part}`;
 const {details:detailsList,point:classicPoint}=makePagePoints(cls);

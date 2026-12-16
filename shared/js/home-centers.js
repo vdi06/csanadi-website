@@ -1,10 +1,9 @@
-import {ensureDocuments} from './data/domain-loader.js?v=5.9.137';
-import {element as el} from './dom.js?v=5.9.137';
-import {openContentDialog} from './content-expansion.js?v=5.9.137';
-import {recommendationPreview} from './recommendations.js?v=5.9.137';
-import {menuPageHref} from './menu-data.js?v=5.9.137';
-import {createDocumentQuery} from './document-data.js?v=5.9.137';
-import {loadActivity} from './page-activities.js?v=5.9.137';
+import {ensureDocuments} from './data/domain-loader.js?v=5.9.138';
+import {element as el} from './dom.js?v=5.9.138';
+import {openContentDialog} from './content-expansion.js?v=5.9.138';
+import {recommendationPreview} from './recommendations.js?v=5.9.138';
+import {menuPageHref} from './menu-data.js?v=5.9.138';
+import {createDocumentQuery} from './document-data.js?v=5.9.138';
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu-HU');
 const button=(text,action,attrs={})=>el('button',{className:'center-button',text,attributes:{type:'button','data-center-action':action,...attrs}});
 const link=(id,text)=>el('a',{className:'center-button',text,attributes:{href:menuPageHref(id)}});
@@ -36,7 +35,7 @@ let loading=false;const request=()=>{if(destroyed||loading)return;loading=true;s
 if(config.documentCenter)render();else request();
 }
 if(panel.mode==='services'){previewPages=panel.pages.filter(id=>id!=='admission-faq');const f=config.home.footer;body.append(el('div',{className:'center-contact'},el('strong',{text:f.address}),el('a',{text:f.phone,attributes:{href:'tel:'+f.phone.replace(/\s/g,'')}}),el('a',{text:f.email,attributes:{href:'mailto:'+f.email}})),pageTiles(config,previewPages,hold,live));}
-if(panel.mode==='heritage'){previewPages=panel.pages;const timeline=el('div',{className:'center-timeline',attributes:{'aria-label':'Iskolatörténeti idővonal'}},el('p',{text:'Idővonal betöltése…',attributes:{role:'status'}}));body.append(timeline,pageTiles(config,panel.pages,hold,live));const settings=new URL('./shared/data/site.json',document.baseURI);const load=()=>{timeline.replaceChildren(el('p',{text:'Idővonal betöltése…',attributes:{role:'status'}}));loadActivity(config,panel.timelinePage,settings).then(data=>{if(destroyed)return;if(!data){const retry=button('Újrapróbálás','retry');retry.addEventListener('click',()=>{if(live(retry)&&timeline.contains(retry))load();});timeline.replaceChildren(el('p',{text:'Az idővonal átmenetileg nem érhető el.'}),retry);return;}timeline.replaceChildren(...data.items.map(item=>{const b=button(item.label,'milestone',{'aria-haspopup':'dialog'});b.addEventListener('click',()=>{if(!live(b)||!timeline.contains(b))return;hold();openContentDialog({title:item.label,trigger:b,views:[()=>el('div',{className:'center-detail'},el('p',{text:item.detail}),el('p',{className:'content-kicker',text:'Korábbi intézményi történeti összefoglaló'}),link(panel.timelinePage,'Az iskola teljes története'))]});});return b;}));});};load();}
+if(panel.mode==='heritage'){previewPages=panel.pages;const timeline=el('div',{className:'center-timeline',attributes:{'aria-label':'Iskolatörténeti idővonal'}},el('p',{text:'Idővonal betöltése…',attributes:{role:'status'}}));body.append(timeline,pageTiles(config,panel.pages,hold,live));const settings=new URL('./shared/data/site.json',document.baseURI);const load=()=>{timeline.replaceChildren(el('p',{text:'Idővonal betöltése…',attributes:{role:'status'}}));import("./page-activities.js?v=5.9.138").then(m=>m.loadActivity(config,panel.timelinePage,settings)).catch(()=>null).then(data=>{if(destroyed)return;if(!data){const retry=button('Újrapróbálás','retry');retry.addEventListener('click',()=>{if(live(retry)&&timeline.contains(retry))load();});timeline.replaceChildren(el('p',{text:'Az idővonal átmenetileg nem érhető el.'}),retry);return;}timeline.replaceChildren(...data.items.map(item=>{const b=button(item.label,'milestone',{'aria-haspopup':'dialog'});b.addEventListener('click',()=>{if(!live(b)||!timeline.contains(b))return;hold();openContentDialog({title:item.label,trigger:b,views:[()=>el('div',{className:'center-detail'},el('p',{text:item.detail}),el('p',{className:'content-kicker',text:'Korábbi intézményi történeti összefoglaló'}),link(panel.timelinePage,'Az iskola teljes története'))]});});return b;}));});};load();}
 if(panel.mode==='learning'){previewPages=panel.pages.slice(0,3);body.append(pageTiles(config,previewPages,hold,live));}
 if(panel.collections){const pane=collectionPanel(config,panel,platform,hold,live);statePanes.push(pane);body.append(pane);}const morePages=panel.pages.filter(id=>!previewPages.includes(id));if(morePages.length)body.append(pageLinks(config,morePages));}
 return {section,activate,destroy(){destroyed=true;}};

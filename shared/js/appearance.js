@@ -1,4 +1,4 @@
-import {withLocalPersonalLock} from "./components/local-files.js?v=5.9.137";
+import {withLocalPersonalLock} from "./components/local-files.js?v=5.9.138";
 /** Közös témabeállítás; a fejléc gombja közvetlenül váltja a témát. */
 const preferencesByStore=new WeakMap(),preferencesWithoutStore=new Map();
 function browserStore(){try{return globalThis.localStorage;}catch{return undefined;}}
