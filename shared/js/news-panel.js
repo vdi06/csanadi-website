@@ -1,7 +1,7 @@
-import {newsVisible,newsArchived,newsRank} from "./data/news-lifecycle.js?v=5.9.123";
-import { element } from "./dom.js?v=5.9.123";
-import { menuPageHref } from "./menu-data.js?v=5.9.123";
-import { calendarEntries } from "./calendar-data.js?v=5.9.123";
+import {newsVisible,newsArchived,newsRank} from "./data/news-lifecycle.js?v=5.9.130";
+import { element } from "./dom.js?v=5.9.130";
+import { menuPageHref } from "./menu-data.js?v=5.9.130";
+import { calendarEntries } from "./calendar-data.js?v=5.9.130";
 
 /** Az intézmény JSON-ban rögzített hírei. Az időpontok a hír/esemény dátumai,
  * nem feltételezett közzétételi időpontok. Az összes szöveg textContent-ként kerül a DOM-ba. */

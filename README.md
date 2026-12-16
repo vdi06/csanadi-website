@@ -1,6 +1,6 @@
 # Csanádi Árpád Sportiskola, Általános Iskola és Gimnázium
 
-**Weboldal 5.9.123 · 158. munkapéldány · Campus Grand Studio – Műhely 0.9.120**
+**Weboldal 5.9.130 · 165. munkapéldány · Campus Grand Studio – Műhely 0.9.127**
 
 Statikus FTP-tárhelyre tervezett, JSON-adatvezérelt, reszponzív intézményi SPA és önálló grafikus szerkesztői munkakörnyezet. A csomag fejlesztői állapotú, nem RC1 és nem engedélyezett éles kiadás.
 
@@ -135,3 +135,12 @@ A 153. munkapéldány: közös helyi bináris fájlcsere, stabil illusztráció-
 A 154. munkapéldány: 360 galériabejegyzés, 352 oldalkártya (mind a 63 oldalon pontos duplázás), 180 eredeti oktatási grafika, stabil helyi PDF-útvonalak. Az új kártyák szerkesztői segédletek, nem hivatalos intézményi előírások. Formális átvétel 0/48, nem RC1, nem élesíthető.
 
 A 155. munkapéldány megőrzi a 360 galériarekordot és 352 kártyát. Nézeti médiaindex, stabil meglévő PDF-tervútvonalak, közös elvetési ellenőrzés és a nyers vizuális faszerkesztés javítása. Formális átvétel 0/48.
+
+## 164. munkapéldány – Campus Grand Command Center
+
+A jóváhagyott 4/D alapján az új hibrid Műhely kezdőképernyője hat tényleges állapotmutatóval, hat meglévő modulhoz vezető gyorsművelettel, módosításlistával és revízióhoz kötött auditállapottal működik. A korábbi kezelőfelület és adatmotorok megmaradtak. A nyilvános keresési kiemelés egybejegyzéses munkamemória-gyorsítótárat használ. Formális átvétel 0/48; éles telepítés nem engedélyezett. Részletes ellenőrzési eredmények: a csomag ATADAS.txt fájlja.
+
+
+## 165. munkapéldány – Campus Grand Visual Studio
+
+Az 5/D döntés alapján az új hibrid Műhely oldalfa, valódi renderelőt használó vászon és mezőtulajdonság-panel munkaterületeket kapott. Széles nézetben három oszlop, keskeny képernyőn három átkapcsolható panel működik. A menücsoportok szerkeszthető forrásokhoz vezetnek; a központi vászon gombbal indítja a meglévő sandboxolt renderelőt, addig a kiválasztott mező szövegváltozata látható. A meglévő tartalomvalidátor, piszkozat, visszavonás és kiadási korlát változatlan. A nyilvános kereső az összes kategória eredményét újrahasználja és stabil kategóriaazonosítóval őrzi meg a fókuszt. A célzott tesztek nem jelentenek formális átvételt (0/48). A sandboxolt beágyazás teljes ellenőrzése nyitott. Részletek: ATADAS.txt.

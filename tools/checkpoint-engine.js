@@ -11,9 +11,9 @@ async function inspect(ws,vault,e,opts={}){const r=ws.rev,v=vault.rev;ok(ws.proj
 function state(ws,v){return {changes:new Map(ws.changes),past:[...ws.past],future:[...ws.future],rows:v.rows,vpast:[...v.past],vfuture:[...v.future]};}
 function install(ws,v,s){ws.changes=new Map(s.changes);ws.past=[...s.past];ws.future=[...s.future];v.rows=s.rows;v.past=[...s.vpast];v.future=[...s.vfuture];ws.rev++;v.rev++;}
 class Combined{constructor(ws,vault){this.ws=ws;this.vault=vault;this.history=null;}
- apply(p){const x=plans.get(p),w=this.ws,v=this.vault;ok(x&&x.ws===w&&x.vault===v&&p.revision===w.rev&&p.vaultRevision===v.rev,'Elavult közös visszaállítási előnézet.');const before=state(w,v),after={changes:new Map(x.next.changes),past:[],future:[],rows:x.token.rows,vpast:[],vfuture:[]};install(w,v,after);plans.delete(p);this.history={before,after,side:'after',r:w.rev,v:v.rev};}
- can(dir){const h=this.history;return !!h&&h.r===this.ws.rev&&h.v===this.vault.rev&&h.side===(dir==='undo'?'after':'before');}
- move(dir){ok(['undo','redo'].includes(dir)&&this.can(dir),'A közös előzmény már nem aktuális.');const h=this.history;h.side=dir==='undo'?'before':'after';install(this.ws,this.vault,h[h.side]);h.r=this.ws.rev;h.v=this.vault.rev;}
+apply(p){const x=plans.get(p),w=this.ws,v=this.vault;ok(x&&x.ws===w&&x.vault===v&&p.revision===w.rev&&p.vaultRevision===v.rev,'Elavult közös visszaállítási előnézet.');const before=state(w,v),after={changes:new Map(x.next.changes),past:[],future:[],rows:x.token.rows,vpast:[],vfuture:[]};install(w,v,after);plans.delete(p);this.history={before,after,side:'after',r:w.rev,v:v.rev};}
+can(dir){const h=this.history;return !!h&&h.r===this.ws.rev&&h.v===this.vault.rev&&h.side===(dir==='undo'?'after':'before');}
+move(dir){ok(['undo','redo'].includes(dir)&&this.can(dir),'A közös előzmény már nem aktuális.');const h=this.history;h.side=dir==='undo'?'before':'after';install(this.ws,this.vault,h[h.side]);h.r=this.ws.rev;h.v=this.vault.rev;}
 }
 // Egy explicit mentési hely projektenként; CAS azonos tranzakcióban. Nincs automatikus felülírás.
 function openDB(){return new Promise((resolve,reject)=>{let req;try{req=indexedDB.open('csanadi-combined-checkpoints',1);}catch(e){reject(e);return;}req.onupgradeneeded=()=>req.result.createObjectStore('checkpoints');req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('A helyi adatbázis blokkolt.'));req.onsuccess=()=>resolve(req.result);});}

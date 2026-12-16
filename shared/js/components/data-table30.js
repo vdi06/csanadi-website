@@ -1,5 +1,5 @@
-import {element as el} from '../dom.js?v=5.9.123';
-import {downloadLocal} from './local-files.js?v=5.9.123';
+import {element as el} from '../dom.js?v=5.9.130';
+import {downloadLocal} from './local-files.js?v=5.9.130';
 const collator=new Intl.Collator('hu',{numeric:true,sensitivity:'base'});
 const fold=v=>String(v??'').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('hu');
 const numeric=new Intl.NumberFormat('hu-HU',{maximumFractionDigits:4});
@@ -9,23 +9,23 @@ export function typedValue(v,type){if(missing(v))return null;if(type==='number')
 // A véges IEEE-754 számokat a legkisebb pozitív double egységében adjuk össze.
 // Így a közbenső túlcsordulás és a kis tagok elvesztése sem torzítja az eredményt.
 function aggregateNumbers(values,total){
- const count=values.length,missing=total-count;if(!count)return {count,missing,sum:null,mean:null};
- const bits=new DataView(new ArrayBuffer(8));let exact=0n;
- for(const value of values){
-  bits.setFloat64(0,value);const word=bits.getBigUint64(0),exponent=Number((word>>52n)&2047n),fraction=word&((1n<<52n)-1n);
-  const units=exponent===0?fraction:((1n<<52n)|fraction)<<BigInt(exponent-1);
-  exact+=(word>>63n)?-units:units;
- }
- // A teljes összeg, illetve az átlag egyszer, a végén kerekül double értékre.
- function rounded(divisor){
-  if(exact===0n)return 0;const negative=exact<0n,n=negative?-exact:exact,d=BigInt(divisor);
-  let e=n.toString(2).length-d.toString(2).length;
-  if(e>=0?n<(d<<BigInt(e)):(n<<BigInt(-e))<d)e--;
-  const shift=Math.max(0,e-52),den=d<<BigInt(shift);let q=n/den;const rem=n%den;
-  if(rem*2n>den||(rem*2n===den&&(q&1n)))q++;
-  const value=Number(q)*2**(shift-1074);return Number.isFinite(value)?(negative?-value:value):null;
- }
- return {count,missing,sum:rounded(1),mean:rounded(count)};
+const count=values.length,missing=total-count;if(!count)return {count,missing,sum:null,mean:null};
+const bits=new DataView(new ArrayBuffer(8));let exact=0n;
+for(const value of values){
+bits.setFloat64(0,value);const word=bits.getBigUint64(0),exponent=Number((word>>52n)&2047n),fraction=word&((1n<<52n)-1n);
+const units=exponent===0?fraction:((1n<<52n)|fraction)<<BigInt(exponent-1);
+exact+=(word>>63n)?-units:units;
+}
+// A teljes összeg, illetve az átlag egyszer, a végén kerekül double értékre.
+function rounded(divisor){
+if(exact===0n)return 0;const negative=exact<0n,n=negative?-exact:exact,d=BigInt(divisor);
+let e=n.toString(2).length-d.toString(2).length;
+if(e>=0?n<(d<<BigInt(e)):(n<<BigInt(-e))<d)e--;
+const shift=Math.max(0,e-52),den=d<<BigInt(shift);let q=n/den;const rem=n%den;
+if(rem*2n>den||(rem*2n===den&&(q&1n)))q++;
+const value=Number(q)*2**(shift-1074);return Number.isFinite(value)?(negative?-value:value):null;
+}
+return {count,missing,sum:rounded(1),mean:rounded(count)};
 }
 const searchableValue=(v,type)=>{const value=typedValue(v,type);return type==='boolean'&&value!==null?(value?'true igen':'false nem'):fold(value);};
 export function tableView(rows,columns,state={}){const by=new Map(columns.map(c=>[c.key,c]));const query=fold(state.query).trim().split(/\s+/).filter(Boolean);const filters=Object.entries(state.filters||{}).filter(([k,v])=>by.has(k)&&typeof v==='string'&&v!=='');let filtered=rows.filter(row=>query.every(t=>columns.some(c=>searchableValue(row[c.key],c.type).includes(t)))&&filters.every(([k,v])=>searchableValue(row[k],by.get(k).type).includes(fold(v))));const sort=by.get(state.sort);if(sort)filtered=filtered.map((row,i)=>({row,i})).sort((a,b)=>{const x=typedValue(a.row[sort.key],sort.type),y=typedValue(b.row[sort.key],sort.type);if(x===null||y===null)return x===y?a.i-b.i:x===null?1:-1;const d=typeof x==='number'||typeof x==='boolean'?Number(x)-Number(y):collator.compare(x,y);return (state.desc?-d:d)||a.i-b.i;}).map(x=>x.row);const size=[6,12,24,48].includes(state.size)?state.size:12;const pages=Math.max(1,Math.ceil(filtered.length/size)),page=Math.min(pages,Math.max(1,Number.isInteger(state.page)?state.page:1));const visible=columns.filter(c=>!Array.isArray(state.hidden)||!state.hidden.includes(c.key));const aggregates=Object.fromEntries(columns.filter(c=>c.type==='number'&&c.aggregate).map(c=>{const values=filtered.map(r=>typedValue(r[c.key],c.type)).filter(v=>v!==null);return [c.key,aggregateNumbers(values,filtered.length)]}));return {rows:filtered,pageRows:filtered.slice((page-1)*size,page*size),page,pages,size,visible:visible.length?visible:columns.slice(0,1),aggregates};}
@@ -33,12 +33,12 @@ export function tableCSV(view){const quote=v=>'"'+(typeof v==='number'&&Number.i
 export function tableJSON(view){return JSON.stringify(view.rows.map(row=>Object.fromEntries(view.visible.map(c=>[c.key,typedValue(row[c.key],c.type)]))),null,2);}
 /** Normalize the existing table state against the currently available schema and rows. */
 export function normalizeTableState(raw,columns,rows){
- const input=raw&&typeof raw==='object'?raw:{};const keys=new Set(columns.map(c=>c.key));
- const hidden=Array.isArray(input.hidden)?[...new Set(input.hidden.filter(k=>keys.has(k)))]:[];
- if(hidden.length===columns.length)hidden.pop();
- const filters=Object.fromEntries(Object.entries(input.filters||{}).filter(([k,v])=>keys.has(k)&&typeof v==='string').map(([k,v])=>[k,v.slice(0,120)]));
- const ids=new Set(rows.map(r=>r.id));
- return {query:typeof input.query==='string'?input.query.slice(0,120):'',filters,size:[6,12,24,48].includes(input.size)?input.size:12,page:Number.isSafeInteger(input.page)&&input.page>0?input.page:1,hidden,sort:keys.has(input.sort)?input.sort:'',desc:input.desc===true,mode:['auto','table','cards'].includes(input.mode)?input.mode:'auto',picked:Array.isArray(input.picked)?[...new Set(input.picked.filter(id=>ids.has(id)))].slice(0,4):[],filtersOpen:input.filtersOpen===true,filterTab:input.filterTab==='help'?'help':'fields',scrollLeft:Number.isFinite(input.scrollLeft)?Math.max(0,input.scrollLeft):0};
+const input=raw&&typeof raw==='object'?raw:{};const keys=new Set(columns.map(c=>c.key));
+const hidden=Array.isArray(input.hidden)?[...new Set(input.hidden.filter(k=>keys.has(k)))]:[];
+if(hidden.length===columns.length)hidden.pop();
+const filters=Object.fromEntries(Object.entries(input.filters||{}).filter(([k,v])=>keys.has(k)&&typeof v==='string').map(([k,v])=>[k,v.slice(0,120)]));
+const ids=new Set(rows.map(r=>r.id));
+return {query:typeof input.query==='string'?input.query.slice(0,120):'',filters,size:[6,12,24,48].includes(input.size)?input.size:12,page:Number.isSafeInteger(input.page)&&input.page>0?input.page:1,hidden,sort:keys.has(input.sort)?input.sort:'',desc:input.desc===true,mode:['auto','table','cards'].includes(input.mode)?input.mode:'auto',picked:Array.isArray(input.picked)?[...new Set(input.picked.filter(id=>ids.has(id)))].slice(0,4):[],filtersOpen:input.filtersOpen===true,filterTab:input.filterTab==='help'?'help':'fields',scrollLeft:Number.isFinite(input.scrollLeft)?Math.max(0,input.scrollLeft):0};
 }
 const visibleControl=node=>node.isConnected&&!node.disabled&&!node.closest('[hidden],[inert],dialog:not([open]),details:not([open])');
 function formatted(row,c){const v=typedValue(row[c.key],c.type);return v===null?'Nincs adat':c.type==='number'?numeric.format(v)+(c.unit?' '+c.unit:''):c.type==='boolean'?(v?'Igen':'Nem'):v;}

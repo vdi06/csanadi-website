@@ -1,4 +1,4 @@
-import {captureComponents,restoreComponents} from "./state/component-state.js?v=5.9.123";
+import {captureComponents,restoreComponents} from "./state/component-state.js?v=5.9.130";
 /** Structural switching: never discard a live, opaque component's state. */
 let dirty=false, reason='initial', swaps=0, deferred=0;
 const normalized=s=>String(s||'').replace(/\b(?:desktop|mobile|tablet)-/g,'');
@@ -12,13 +12,13 @@ export function switchDiagnostics(){return {structuralSwaps:swaps,deferredSwaps:
 export function captureState(root){const active=document.activeElement;const focus=active&&root.contains(active)?semantic(active):null;const main=root.querySelector('main');const landmarks=[...main?.querySelectorAll('h1,h2,h3,[data-activity],.home-feature-carousel,.home-data-strip')||[]].filter(visible);const candidates=landmarks.filter(e=>e.getBoundingClientRect().top<=Math.min(240,innerHeight/3));const anchor=candidates.at(-1);const tab=root.querySelector('.home-carousel-tab[aria-selected=true]');const index=tab?[...root.querySelectorAll('.home-carousel-tab')].indexOf(tab):0;const components=captureComponents(root);const expanded=[...root.querySelectorAll('main details')].filter(e=>e.open&&!e.closest('[data-adaptive-state],.page-activity')).map(e=>e.querySelector('summary')?.textContent?.trim()).filter(Boolean);return {components,expanded,focus,anchor:anchor?semantic(anchor):null,offset:anchor?.getBoundingClientRect().top||0,y:scrollY,index,activity:root.querySelector('.page-activity'),carousel:root.querySelector('.home-feature-carousel')?.adaptiveSnapshot?.()};}
 /** Stable section IDs survive both translated titles and renderer-specific markup. */
 export function bestSemanticMatch(keys,key){
- if(!key)return -1;
- if(key[6]){const stable=keys.findIndex(x=>x[6]===key[6]);if(stable>=0)return stable;return -1;}
- const compatible=x=>x[0]===key[0];
- const predicates=[x=>key[1]&&x[1]===key[1],x=>key[2]&&x[2]===key[2],x=>key[3]&&x[3]===key[3]&&x[5]===key[5],x=>key[5]&&x[5]===key[5]];
- for(const predicate of predicates){const i=keys.findIndex(x=>compatible(x)&&predicate(x));if(i>=0)return i;}
- // A shared class by itself is not a unique control identity.
- const matches=keys.map((x,i)=>compatible(x)&&key[4]&&x[4]===key[4]?i:-1).filter(i=>i>=0);return matches.length===1?matches[0]:-1;
+if(!key)return -1;
+if(key[6]){const stable=keys.findIndex(x=>x[6]===key[6]);if(stable>=0)return stable;return -1;}
+const compatible=x=>x[0]===key[0];
+const predicates=[x=>key[1]&&x[1]===key[1],x=>key[2]&&x[2]===key[2],x=>key[3]&&x[3]===key[3]&&x[5]===key[5],x=>key[5]&&x[5]===key[5]];
+for(const predicate of predicates){const i=keys.findIndex(x=>compatible(x)&&predicate(x));if(i>=0)return i;}
+// A shared class by itself is not a unique control identity.
+const matches=keys.map((x,i)=>compatible(x)&&key[4]&&x[4]===key[4]?i:-1).filter(i=>i>=0);return matches.length===1?matches[0]:-1;
 }
 function match(nodes,key){const candidates=[...nodes].filter(visible),index=bestSemanticMatch(candidates.map(semantic),key);return index>=0?candidates[index]:null;}
 

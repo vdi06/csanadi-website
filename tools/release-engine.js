@@ -6,38 +6,38 @@ const order=(a,b)=>a<b?-1:a>b?1:0;
 // Optional native compression is bounded by the original byte count and cancellation.
 // A STORE entry is used when raw deflate is unavailable, ineffective or exceeds the reader's ratio limit.
 async function compressEntry(b,signal){
- if(b.length<256||typeof root.CompressionStream!=='function')return null;
- let reader;const cancel=()=>{try{void reader?.cancel().catch(()=>{});}catch{}};
- try{
-  reader=new Blob([b]).stream().pipeThrough(new root.CompressionStream('deflate-raw')).getReader();
-  signal?.addEventListener('abort',cancel,{once:true});signal?.throwIfAborted();
-  const chunks=[];let total=0;
-  for(;;){const {done,value}=await reader.read();signal?.throwIfAborted();if(done)break;total+=value.byteLength;
-   if(total>=b.length){cancel();return null;}chunks.push(value);
-  }
-  if(total===0||b.length/total>250)return null;
-  const packed=new Uint8Array(total);let at=0;for(const chunk of chunks){packed.set(chunk,at);at+=chunk.byteLength;}return packed;
- }catch(error){signal?.throwIfAborted();return null;}
- finally{signal?.removeEventListener('abort',cancel);try{reader?.releaseLock();}catch{}}
+if(b.length<256||typeof root.CompressionStream!=='function')return null;
+let reader;const cancel=()=>{try{void reader?.cancel().catch(()=>{});}catch{}};
+try{
+reader=new Blob([b]).stream().pipeThrough(new root.CompressionStream('deflate-raw')).getReader();
+signal?.addEventListener('abort',cancel,{once:true});signal?.throwIfAborted();
+const chunks=[];let total=0;
+for(;;){const {done,value}=await reader.read();signal?.throwIfAborted();if(done)break;total+=value.byteLength;
+if(total>=b.length){cancel();return null;}chunks.push(value);
+}
+if(total===0||b.length/total>250)return null;
+const packed=new Uint8Array(total);let at=0;for(const chunk of chunks){packed.set(chunk,at);at+=chunk.byteLength;}return packed;
+}catch(error){signal?.throwIfAborted();return null;}
+finally{signal?.removeEventListener('abort',cancel);try{reader?.releaseLock();}catch{}}
 }
 function zipWriter(){
- const parts=[],central=[],seen=new Set(),directories=new Map();let offset=0,expanded=0;
- function append(path,b,stored,method){
-  C.safePath(path);const key=path.normalize('NFC').toLowerCase();ok(!seen.has(key),'Ütköző ZIP-útvonal');ok(!directories.has(key),'Fájl-mappa ütközés');
-  const segments=path.split('/'),parents=[];
-  for(let i=1;i<segments.length;i++){const name=segments.slice(0,i).join('/'),k=name.normalize('NFC').toLowerCase();ok(!seen.has(k),'Fájl-mappa ütközés');ok(!directories.has(k)||directories.get(k)===name,'Ütköző mappaútvonal: '+name);parents.push([k,name]);}
-  const n=enc.encode(path);ok(b instanceof Uint8Array&&b.length<=MAX&&seen.size<20000&&expanded+b.length<=TOTAL&&offset+stored.length+30+n.length<TOTAL,'ZIP méretkorlát');
-  expanded+=b.length;seen.add(key);for(const [k,name] of parents)directories.set(k,name);
-  const crc=C.crc32(b),l=new Uint8Array(30),c=new Uint8Array(46),v=new DataView(l.buffer),w=new DataView(c.buffer);
-  v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint16(8,method,true);v.setUint16(12,33,true);v.setUint32(14,crc,true);v.setUint32(18,stored.length,true);v.setUint32(22,b.length,true);v.setUint16(26,n.length,true);
-  w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,0x800,true);w.setUint16(10,method,true);w.setUint16(14,33,true);w.setUint32(16,crc,true);w.setUint32(20,stored.length,true);w.setUint32(24,b.length,true);w.setUint16(28,n.length,true);w.setUint32(42,offset,true);
-  parts.push(l,n,stored);central.push(c,n);offset+=l.length+n.length+stored.length;
- }
- return {
-  add(path,b){append(path,b,b,0);},
-  async addCompressed(path,b,{signal}={}){signal?.throwIfAborted();C.safePath(path);ok(b instanceof Uint8Array&&b.length<=MAX,'ZIP méretkorlát');const packed=await compressEntry(b,signal);signal?.throwIfAborted();append(path,b,packed??b,packed?8:0);},
-  finish(){const size=central.reduce((s,b)=>s+b.length,0);ok(offset+size+22<=TOTAL,'ZIP teljes méretkorlát');const end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,seen.size,true);v.setUint16(10,seen.size,true);v.setUint32(12,size,true);v.setUint32(16,offset,true);return new Blob([...parts,...central,end],{type:'application/zip'});}
- };
+const parts=[],central=[],seen=new Set(),directories=new Map();let offset=0,expanded=0;
+function append(path,b,stored,method){
+C.safePath(path);const key=path.normalize('NFC').toLowerCase();ok(!seen.has(key),'Ütköző ZIP-útvonal');ok(!directories.has(key),'Fájl-mappa ütközés');
+const segments=path.split('/'),parents=[];
+for(let i=1;i<segments.length;i++){const name=segments.slice(0,i).join('/'),k=name.normalize('NFC').toLowerCase();ok(!seen.has(k),'Fájl-mappa ütközés');ok(!directories.has(k)||directories.get(k)===name,'Ütköző mappaútvonal: '+name);parents.push([k,name]);}
+const n=enc.encode(path);ok(b instanceof Uint8Array&&b.length<=MAX&&seen.size<20000&&expanded+b.length<=TOTAL&&offset+stored.length+30+n.length<TOTAL,'ZIP méretkorlát');
+expanded+=b.length;seen.add(key);for(const [k,name] of parents)directories.set(k,name);
+const crc=C.crc32(b),l=new Uint8Array(30),c=new Uint8Array(46),v=new DataView(l.buffer),w=new DataView(c.buffer);
+v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x800,true);v.setUint16(8,method,true);v.setUint16(12,33,true);v.setUint32(14,crc,true);v.setUint32(18,stored.length,true);v.setUint32(22,b.length,true);v.setUint16(26,n.length,true);
+w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,0x800,true);w.setUint16(10,method,true);w.setUint16(14,33,true);w.setUint32(16,crc,true);w.setUint32(20,stored.length,true);w.setUint32(24,b.length,true);w.setUint16(28,n.length,true);w.setUint32(42,offset,true);
+parts.push(l,n,stored);central.push(c,n);offset+=l.length+n.length+stored.length;
+}
+return {
+add(path,b){append(path,b,b,0);},
+async addCompressed(path,b,{signal}={}){signal?.throwIfAborted();C.safePath(path);ok(b instanceof Uint8Array&&b.length<=MAX,'ZIP méretkorlát');const packed=await compressEntry(b,signal);signal?.throwIfAborted();append(path,b,packed??b,packed?8:0);},
+finish(){const size=central.reduce((s,b)=>s+b.length,0);ok(offset+size+22<=TOTAL,'ZIP teljes méretkorlát');const end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,seen.size,true);v.setUint16(10,seen.size,true);v.setUint32(12,size,true);v.setUint32(16,offset,true);return new Blob([...parts,...central,end],{type:'application/zip'});}
+};
 }
 function sourceBaseline(p){const expanded=root.CsanadiReleaseBaseline81;const matches=b=>b&&p.paths.length===Object.keys(b).length&&p.paths.every(x=>Object.hasOwn(b,x));const number=C.releaseWorkNumber(p.config?.release);if(number!==null){const pinned=root['CsanadiReleaseBaseline'+number];ok(matches(pinned),'Eltérő '+p.config.release+' kiadású forráslista.');return pinned;}if(matches(root.CsanadiReleaseBaseline93)&&p.fs?.entries?.get(p.prefix+'shared/js/document-reader.js')?.size===26240)return root.CsanadiReleaseBaseline93;if(matches(root.CsanadiReleaseBaseline92)&&p.fs?.entries?.get(p.prefix+'shared/js/document-reader.js')?.size===24938)return root.CsanadiReleaseBaseline92;if(matches(root.CsanadiReleaseBaseline90)&&p.fs?.entries?.get(p.prefix+'shared/js/document-reader.js')?.size===24184)return root.CsanadiReleaseBaseline90;if(matches(root.CsanadiReleaseBaseline89)&&p.fs?.entries?.get(p.prefix+'shared/js/bootstrap-start87.js')?.size===5608)return root.CsanadiReleaseBaseline89;if(matches(root.CsanadiReleaseBaseline88))return root.CsanadiReleaseBaseline88;if(matches(root.CsanadiReleaseBaseline87))return root.CsanadiReleaseBaseline87;if(matches(expanded)){const updated=root.CsanadiReleaseBaseline86,entry=p.fs?.entries?.get(p.prefix+'shared/js/cdn-guard52.js');if(updated&&entry?.size===3249)return updated;return expanded;}if(matches(baseline))return baseline;throw Error('Ismeretlen védett forrásfájllista.');}
 function publicPath(p){return (Object.hasOwn(baseline,p)||Object.hasOwn(root.CsanadiReleaseBaseline81??{},p)||Object.hasOwn(root.CsanadiReleaseBaseline87??{},p)||Object.hasOwn(root.CsanadiReleaseBaseline88??{},p)||Object.hasOwn(root.CsanadiReleaseBaseline89??{},p)||Object.hasOwn(root.CsanadiReleaseBaseline90??{},p))&&!p.startsWith('tools/')&&!p.startsWith('admintools/')&&p!=='README.md';}

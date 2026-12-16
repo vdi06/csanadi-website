@@ -1,8 +1,8 @@
-import {allowedPages,sanitizePersonal,clearPersonalMemory} from './personal-preferences.js?v=5.9.123';
-import {widgetCatalog,cleanWidgetSizes,cleanWidgetSelection,clearWidgetMemory} from '../personal-widgets.js?v=5.9.123';
-import {clearLocalListMemory,withLocalPersonalLock} from '../components/local-files.js?v=5.9.123';
-import {normalizePreference} from '../layout-controller.js?v=5.9.123';
-import {calendarEntries} from '../calendar-data.js?v=5.9.123';
+import {allowedPages,sanitizePersonal,clearPersonalMemory} from './personal-preferences.js?v=5.9.130';
+import {widgetCatalog,cleanWidgetSizes,cleanWidgetSelection,clearWidgetMemory} from '../personal-widgets.js?v=5.9.130';
+import {clearLocalListMemory,withLocalPersonalLock} from '../components/local-files.js?v=5.9.130';
+import {normalizePreference} from '../layout-controller.js?v=5.9.130';
+import {calendarEntries} from '../calendar-data.js?v=5.9.130';
 const profile='csanadi.personal-settings.v1',widget='csanadi.personal-widgets.v1',sizes='csanadi.personal-widget-sizes.v1',group='csanadi.widget-grouped.v1';
 const list=(allowed,max)=>raw=>Array.isArray(raw)?[...new Set(raw.filter(x=>typeof x==='string'&&allowed.has(x)))].slice(0,max):undefined;
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
@@ -13,6 +13,6 @@ export function applyPersonalRecovery(config,expected,store=globalThis.localStor
 
 /** Optional shared-lock API for cooperating callers; legacy synchronous API remains. */
 export async function applyPersonalRecoveryLocked(config,expected,{store=globalThis.localStorage,approved=false,nav=globalThis.navigator,isCurrent=()=>true}={}){
- const snapshot=Array.isArray(expected)?expected.map(e=>({key:e?.key,original:e?.original})):expected;
- return withLocalPersonalLock(()=>applyPersonalRecovery(config,snapshot,store,{approved}),{nav,isCurrent});
+const snapshot=Array.isArray(expected)?expected.map(e=>({key:e?.key,original:e?.original})):expected;
+return withLocalPersonalLock(()=>applyPersonalRecovery(config,snapshot,store,{approved}),{nav,isCurrent});
 }

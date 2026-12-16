@@ -17,12 +17,12 @@ function planPaint138(){const ready=!!ws&&planProject44===ws.project;const dirty
 function planAccept138(){planBase138=planInput138();planPaint138();}
 // 140: reusable raw field tracker; no persistence or publication authority.
 function trackRaw140({prefix,keys,noticeId,statusId,active,message}){
- const fields=keys.map(k=>$(prefix+k)),notice=document.createElement('p');notice.id=noticeId;notice.setAttribute('role','status');$(statusId).before(notice);
- let baseline=null;const read=()=>JSON.stringify(fields.map(f=>f.value));
- const dirty=()=>!!active()&&baseline!==null&&read()!==baseline;
- function paint(){const state=dirty();if(notice.textContent!==(state?message:''))notice.textContent=state?message:'';notice.dataset.dirty=String(state);}
- fields.forEach(f=>f.addEventListener('input',paint));
- return Object.freeze({dirty,paint,reset(){baseline=read();paint();},fill(row){fields.forEach((f,i)=>{f.value=row?.[keys[i]]??'';});baseline=read();paint();},values(){return Object.fromEntries(keys.map((k,i)=>[k,fields[i].value.trim()]));}});
+const fields=keys.map(k=>$(prefix+k)),notice=document.createElement('p');notice.id=noticeId;notice.setAttribute('role','status');$(statusId).before(notice);
+let baseline=null;const read=()=>JSON.stringify(fields.map(f=>f.value));
+const dirty=()=>!!active()&&baseline!==null&&read()!==baseline;
+function paint(){const state=dirty();if(notice.textContent!==(state?message:''))notice.textContent=state?message:'';notice.dataset.dirty=String(state);}
+fields.forEach(f=>f.addEventListener('input',paint));
+return Object.freeze({dirty,paint,reset(){baseline=read();paint();},fill(row){fields.forEach((f,i)=>{f.value=row?.[keys[i]]??'';});baseline=read();paint();},values(){return Object.fromEntries(keys.map((k,i)=>[k,fields[i].value.trim()]));}});
 }
 function nestedDirty139(){return !!(globalThis.cardInput139?.dirty()||globalThis.groupInput139?.dirty()||globalThis.pointInput140?.dirty()||globalThis.visual143?.active());}
 function nestedRequire139(except=''){if(except!=='visual'&&globalThis.visual143?.active())throw Error('Előbb mentsd vagy zárd be a vizuális kártyaszerkesztőt.');if((except!=='card'&&globalThis.cardInput139?.dirty())||(except!=='group'&&globalThis.groupInput139?.dirty())||(except!=='point'&&globalThis.pointInput140?.dirty()))throw Error('Előbb mentsd vagy vesd el a kártya, alcsoport vagy pont nem mentett mezőit.');}
