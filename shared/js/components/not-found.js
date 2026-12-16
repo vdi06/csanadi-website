@@ -1,5 +1,5 @@
-import {element as el} from '../dom.js?v=5.9.135';
-import {visibleMenu} from '../data/hub-router.js?v=5.9.135';
+import {element as el} from '../dom.js?v=5.9.136';
+import {visibleMenu} from '../data/hub-router.js?v=5.9.136';
 export function mountNotFound(root,config){
 const main=root.querySelector('main');if(!main)return;
 const title=el('h1',{text:'Az oldal nem található',attributes:{tabindex:'-1'}});

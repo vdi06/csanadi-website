@@ -1,7 +1,6 @@
-import {makePagePoints} from "../shared/js/components/page-points.js?v=5.9.135";
-import { collectionView, relatedView, openContentDialog, articleGuide, pageContext125 } from "../shared/js/content-expansion.js?v=5.9.135";
-import { element } from "../shared/js/dom.js?v=5.9.135";
-import { getMenuPage } from "../shared/js/menu-data.js?v=5.9.135";
+import {makePagePoints,renderPageTemplate} from "../shared/js/components/page-points.js?v=5.9.136";
+import { openContentDialog } from "../shared/js/content-expansion.js?v=5.9.136";
+import { element } from "../shared/js/dom.js?v=5.9.136";
 
 const cls = (part) => `desktop-page-${part}`;
 const {details:detailsList,point:classicPoint}=makePagePoints(cls);
@@ -67,19 +66,4 @@ element("p", { className:`${cls("card-summary")} card-text`, text:card.summary }
 }
 
 /** Asztali, tartalomtípushoz alkalmazkodó, JSON-vezérelt Bootstrap-komponensek. */
-export function createDesktopPage(config, id, { hideHeading = false, hideIntro = false, hideCards = false, extraContent = null } = {}) {
-const page = getMenuPage(config,id);
-if (!page) throw new Error("Ismeretlen asztali oldalazonosító.");
-const cards=hideCards?[]:page.items.map(card=>cardElement(card,config,page));
-const guide=hideCards?null:articleGuide(cards,page.items,"desktop");
-return element("article", { className:cls("preview") },
-...(hideHeading ? [] : [element("h1", { className:cls("title"), text:page.title,
-attributes:{tabindex:"-1"} })]),
-...(hideIntro ? [] : [element("p", { className:cls("intro"), text:page.intro })]),
-pageContext125(config,id,page,cards,"desktop"),
-...(extraContent ? [extraContent] : []),
-...(page.collectionId ? [collectionView(config,page.collectionId,"desktop")] : []),
-...(guide ? [guide] : []),
-...(hideCards ? [] : [element("div", { className:`${cls("cards")} row` },
-...cards)]) );
-}
+export function createDesktopPage(config,id,options){return renderPageTemplate(config,id,"desktop",cardElement,options);}

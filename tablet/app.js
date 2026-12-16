@@ -1,4 +1,5 @@
-import {mount as mountMobile} from '../mobile/app.js?v=5.9.135';
+import {mount as mountMobile,prepareRoute as prepareMobileRoute} from '../mobile/app.js?v=5.9.136';
+export async function prepareRoute(route){await prepareMobileRoute(route);}
 /** Shared functional content; independent centered tablet shell and panorama menu. */
 export function mount(root,config,route,enterGate){
 const destroy=mountMobile(root,config,route,enterGate,'tablet');

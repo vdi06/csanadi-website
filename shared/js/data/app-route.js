@@ -1,8 +1,8 @@
-import {newsVisible} from "./news-lifecycle.js?v=5.9.135";
-import {resolveHub} from './hub-router.js?v=5.9.135';
-import {getMenuPage} from '../menu-data.js?v=5.9.135';
-import {orderedSportSuccesses} from '../successes-data.js?v=5.9.135';
-import {eventById} from '../calendar-data.js?v=5.9.135';
+import {newsVisible} from "./news-lifecycle.js?v=5.9.136";
+import {resolveHub} from './hub-router.js?v=5.9.136';
+import {getMenuPage} from '../menu-data.js?v=5.9.136';
+import {orderedSportSuccesses} from '../successes-data.js?v=5.9.136';
+import {eventById} from '../calendar-data.js?v=5.9.136';
 // A kiemelés változhat, de a már megosztott eredményazonosító tartós.
 export function sportDetailRoute(config,hash){
 if(typeof hash!=="string")return null;

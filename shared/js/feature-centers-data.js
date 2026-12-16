@@ -1,6 +1,6 @@
-import { calendarEntries, validDay, eventLastDay, compareEventStart } from './calendar-data.js?v=5.9.135';
-import { checkedMediaCenter } from './media-data.js?v=5.9.135';
-import { budapestToday } from './admission-data.js?v=5.9.135';
+import { calendarEntries, validDay, eventLastDay, compareEventStart } from './calendar-data.js?v=5.9.136';
+import { checkedMediaCenter } from './media-data.js?v=5.9.136';
+import { budapestToday } from './admission-data.js?v=5.9.136';
 
 const validId=v=>typeof v==='string'&&/^[a-z0-9-]+$/.test(v);
 const safeText=(v,n=2000)=>typeof v==='string'&&v.trim().length>0&&v.length<=n;
@@ -93,4 +93,17 @@ const {sports}=checkedFeatureCenters(config);
 const term=normalizeCenterText(query);
 const media=new Map(config.mediaCenter.items.map(x=>[x.id,x]));
 return sports.topics.filter(x=>normalizeCenterText(`${x.name} ${x.summary}`).includes(term)).map(x=>({...x,media:media.get(x.mediaId)}));
+}
+
+/** A route's specialist modules; no untrusted import paths. */
+export function routeModuleKeys(page){
+if(page==='gate')return [];
+if(page==='home')return ['hero','successes','calendar','carousel'];
+const id=page.startsWith('page:')?page.slice(5):'';if(!id)return [];
+if(id==='sports-results')return ['successes'];
+if(['news-latest','news-announcements','news-archive'].includes(id))return ['news'];
+if(centerRouteKind(id))return ['centers'];
+const modules={'news-calendar':'calendar','information-daily':'information','sports-gallery':'gallery','information-timetable':'timetable','information-documents':'documents'};
+const key=Object.hasOwn(modules,id)?modules[id]:null;
+return key?[key]:id.startsWith('admission-')?['admissions']:[];
 }

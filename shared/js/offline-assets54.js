@@ -1,6 +1,6 @@
-import {awaitAbortable,cancelBody} from './data/json-transport.js?v=5.9.135';
-import {cacheInvalidationJournal} from './data/cache-invalidation.js?v=5.9.135';
-import {CONTENT_RELEASE} from './data/release-check.js?v=5.9.135';
+import {awaitAbortable,cancelBody} from './data/json-transport.js?v=5.9.136';
+import {cacheInvalidationJournal} from './data/cache-invalidation.js?v=5.9.136';
+import {CONTENT_RELEASE} from './data/release-check.js?v=5.9.136';
 const base=new URL('../../',import.meta.url),limit=4000000;
 export function offlineAssetUrl(path,siteBase=base){
 if(typeof path!=='string'||!/^\.\/shared\/assets\/(?:media|documents)\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+\.(?:webp|png|jpe?g|pdf|txt)$/i.test(path))return null;

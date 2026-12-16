@@ -1,10 +1,10 @@
-import {bindCommittedSearch} from "./search-text.js?v=5.9.135";
-import {registerAdaptiveState} from "../state/component-state.js?v=5.9.135";
-import { element } from "../dom.js?v=5.9.135";
-import { checkedMediaCenter, createMediaQuery, hasDocumentedRights } from "../media-data.js?v=5.9.135";
-import { createGalleryDialog } from "../gallery-dialog.js?v=5.9.135";
-import { createAlbumControls, groupedCards, cardImage, allowLocalMediaEditor, createPremiumAlbumShowcase } from "../gallery-ui.js?v=5.9.135";
-import { createMediaEditor } from "../media-editor.js?v=5.9.135";
+import {bindCommittedSearch} from "./search-text.js?v=5.9.136";
+import {registerAdaptiveState} from "../state/component-state.js?v=5.9.136";
+import { element } from "../dom.js?v=5.9.136";
+import { checkedMediaCenter, createMediaQuery, hasDocumentedRights } from "../media-data.js?v=5.9.136";
+import { createGalleryDialog } from "../gallery-dialog.js?v=5.9.136";
+import { createAlbumControls, groupedCards, cardImage, allowLocalMediaEditor, createPremiumAlbumShowcase } from "../gallery-ui.js?v=5.9.136";
+import { createMediaEditor } from "../media-editor.js?v=5.9.136";
 const el=element;
 export function createMediaCenter(config,platform){
 const settings=checkedMediaCenter(config),findMedia=createMediaQuery(config);
@@ -16,9 +16,10 @@ const initial=/^(sport|schoolYear|event):([a-z0-9-]+)$/.exec(incoming);
 if(initial && config.mediaCenter.albums[initial[1]].some(a=>a.id===initial[2]&&a.coverId))
 selections[initial[1]]=initial[2];
 const desktop=platform==="desktop";
+const categoryLabels=new Map(settings.categories.map(c=>[c.id,c.label]));
 const section=el("section",{className:`${platform}-media-center`,attributes:{"aria-label":"Képgaléria és médiaközpont"}});
 const gallery=createGalleryDialog(section,platform,()=>search);
-const live=node=>!destroyed&&section.isConnected&&section.contains(node);
+const live=node=>!destroyed&&section.isConnected&&section.contains(node)&&!node.closest("[hidden], [inert], [aria-hidden=true]");
 const resultCount=el("p",{className:desktop?"desktop-media-counter":"mobile-media-count",attributes:{role:"status","aria-live":"polite"}});
 const search=el("input",{className:`${platform}-media-search form-control`,attributes:{type:"search",...(desktop?{id:"desktop-media-search",autocomplete:"off"}:{}),placeholder:settings.searchPlaceholder,"aria-label":settings.searchLabel}});
 const categories=el("div",{className:`${platform}-media-filters`,attributes:{role:"group","aria-label":"Képkategóriák"}});
@@ -27,7 +28,7 @@ const more=el("button",{className:`${platform}-media-more btn`,text:"További k�
 const rightsFilter=el("select",{className:"media-rights-filter",attributes:{"aria-label":"Képek forrás- és jogállása"}},...[["all","Minden kép"],["documented","Dokumentált eredetű képek"],["unconfirmed","Jogállás ellenőrzendő"]].map(([value,text])=>el("option",{text,attributes:{value}})));
 const reset=()=>{limit=settings[platform+"InitialCount"];render();};
 const showcase=createPremiumAlbumShowcase(config,platform,selection=>{
-if(destroyed)return;
+if(!live(section))return;
 for(const key of Object.keys(selections))selections[key]=key==="groupBy"?"none":"all";
 category="all";query="";search.value="";rightsFilter.value="all";
 if(selection)selections[selection.dimension]=selection.id;
@@ -40,7 +41,7 @@ if(selection)cards.scrollIntoView?.({behavior:window.matchMedia("(prefers-reduce
 });
 rightsFilter.addEventListener("change",()=>{if(!live(rightsFilter))return;selections.rights=rightsFilter.value;reset();});
 const albums=createAlbumControls(config,platform,(key,value)=>{
-if(destroyed)return;
+if(!live(section))return;
 if(key==="reset")for(const dim in selections)selections[dim]=dim==="groupBy"?"none":"all";else selections[key]=value;
 const active=showcase.getActive();
 // The active album title and share URL must agree with the actual filters.
@@ -60,13 +61,13 @@ const clearAll=el("button",{className:"media99-clear",text:"Minden képszűrő t
 function syncControls(){search.value=query;rightsFilter.value=selections.rights;for(const [key,field] of Object.entries(albums.fields))field.value=selections[key];}
 function clearActiveAlbum(){showcase.clear();const u=new URL(location.href);u.searchParams.delete("album");history.replaceState(history.state,"",u);}
 clearAll.addEventListener("click",()=>{if(!live(clearAll)||clearAll.disabled)return;category="all";query="";for(const key of Object.keys(selections))selections[key]=key==="groupBy"?"none":"all";clearActiveAlbum();syncControls();reset();search.focus();});
-function renderFilters(){const entries=[];if(query.trim())entries.push(["Keresés: "+query,()=>{query="";}]);if(category!=="all")entries.push([settings.categories.find(c=>c.id===category)?.label||category,()=>{category="all";}]);for(const dim of ["sport","schoolYear","event"]){if(selections[dim]!=="all")entries.push([settings.albums[dim].find(a=>a.id===selections[dim])?.label||selections[dim],()=>{const active=showcase.getActive();selections[dim]="all";if(active?.dimension===dim)clearActiveAlbum();}]);}if(selections.rights!=="all")entries.push([selections.rights==="documented"?"Dokumentált eredet":"Jogállás ellenőrizendő",()=>{selections.rights="all";}]);if(selections.groupBy!=="none")entries.push(["Csoportosítás",()=>{selections.groupBy="none";}]);filterSummary.replaceChildren(el("span",{className:"media99-label",text:entries.length?`${entries.length} aktív beállítás`:"Minden kép"}));for(const [label,remove] of entries){const b=el("button",{className:"media99-chip",text:label+" ×",attributes:{type:"button","aria-label":"Képszűrő eltávolítása: "+label}});b.addEventListener("click",()=>{if(!live(b))return;remove();syncControls();reset();search.focus();});filterSummary.append(b);}clearAll.disabled=!entries.length;}
+function renderFilters(){const entries=[];if(query.trim())entries.push(["Keresés: "+query,()=>{query="";}]);if(category!=="all")entries.push([categoryLabels.get(category)||category,()=>{category="all";}]);for(const dim of ["sport","schoolYear","event"]){if(selections[dim]!=="all")entries.push([settings.albums[dim].find(a=>a.id===selections[dim])?.label||selections[dim],()=>{const active=showcase.getActive();selections[dim]="all";if(active?.dimension===dim)clearActiveAlbum();}]);}if(selections.rights!=="all")entries.push([selections.rights==="documented"?"Dokumentált eredet":"Jogállás ellenőrizendő",()=>{selections.rights="all";}]);if(selections.groupBy!=="none")entries.push(["Csoportosítás",()=>{selections.groupBy="none";}]);filterSummary.replaceChildren(el("span",{className:"media99-label",text:entries.length?`${entries.length} aktív beállítás`:"Minden kép"}));for(const [label,remove] of entries){const b=el("button",{className:"media99-chip",text:label+" ×",attributes:{type:"button","aria-label":"Képszűrő eltávolítása: "+label}});b.addEventListener("click",()=>{if(!live(b))return;remove();syncControls();reset();search.focus();});filterSummary.append(b);}clearAll.disabled=!entries.length;}
 function render(){
 renderFilters();
 const results=renderedResults=findMedia({category,query,...selections}),shown=results.slice(0,limit);
 categories.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.category===category)));
 cards.replaceChildren(...groupedCards(config,results,shown,selections.groupBy,(item,i)=>{
-const caption=desktop?el("span",{className:"desktop-media-card-caption"},el("strong",{text:item.title}),el("small",{text:settings.categories.find(c=>c.id===item.category)?.label||""})):el("span",{className:"mobile-media-tile-text",text:item.title});
+const caption=desktop?el("span",{className:"desktop-media-card-caption"},el("strong",{text:item.title}),el("small",{text:categoryLabels.get(item.category)||""})):el("span",{className:"mobile-media-tile-text",text:item.title});
 const button=el("button",{className:desktop?"desktop-media-card":"mobile-media-tile",attributes:{type:"button","data-media-record127":item.id,"aria-label":`Kép megnyitása: ${item.title}`}},cardImage(item),caption);
 const sourceLabel=hasDocumentedRights(item)?"Dokumentált eredetű kép":"Jogállás ellenőrzendő";button.append(el("span",{className:"media-provenance-label",text:sourceLabel}));button.addEventListener("click",()=>{if(live(button))gallery.show(results,i,button);});return button;
 }));

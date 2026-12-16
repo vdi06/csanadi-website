@@ -1,5 +1,5 @@
-import {GALLERY_WIDTHS, galleryVariants} from "./data/media-catalog.js?v=5.9.135";
-import {dataSaving, adaptiveBreakpoints} from "./layout-controller.js?v=5.9.135";
+import {GALLERY_WIDTHS, galleryVariants} from "./data/media-catalog.js?v=5.9.136";
+import {dataSaving, adaptiveBreakpoints} from "./layout-controller.js?v=5.9.136";
 const validText=(s,max=350)=>typeof s==="string"&&s.trim().length>0&&s.length<=max;
 const id=v=>typeof v==="string"&&/^[a-z0-9-]{1,120}$/.test(v);
 const validDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
@@ -86,7 +86,8 @@ if(!categories.has(category))category="all";
 const selection={sport,schoolYear,event};
 for(const d of albumDimensions)if(!labels[d].has(selection[d]))selection[d]="all";
 const tokens=normalizeMediaText(query).split(/\s+/).filter(Boolean).slice(0,8);
-return rows.filter(row=>{const {item,rights:documented}=row;return (rights!=="documented"||documented)&&(rights!=="unconfirmed"||!documented)&&(category==="all"||item.category===category)&&albumDimensions.every(d=>selection[d]==="all"||item.album[d]===selection[d])&&(!tokens.length||tokens.every(term=>(row.text??=normalizeMediaText([item.title,item.alt,item.caption,item.category,categoryLabels.get(item.category),...albumDimensions.map(d=>labels[d].get(item.album[d]))].join(" "))).includes(term)));}).map(r=>r.item);
+const activeDimensions=albumDimensions.filter(d=>selection[d]!=="all");
+return rows.filter(row=>{const {item,rights:documented}=row;return (rights!=="documented"||documented)&&(rights!=="unconfirmed"||!documented)&&(category==="all"||item.category===category)&&activeDimensions.every(d=>item.album[d]===selection[d])&&(!tokens.length||tokens.every(term=>(row.text??=normalizeMediaText([item.title,item.alt,item.caption,item.category,categoryLabels.get(item.category),...albumDimensions.map(d=>labels[d].get(item.album[d]))].join(" "))).includes(term)));}).map(r=>r.item);
 };
 }
 export function mediaResults(config,options){return createMediaQuery(config)(options);}

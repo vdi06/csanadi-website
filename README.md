@@ -1,6 +1,6 @@
 # Csanádi Árpád Sportiskola, Általános Iskola és Gimnázium
 
-**Weboldal 5.9.135 · 170. munkapéldány · Campus Grand Studio – Műhely 0.9.132**
+**Weboldal 5.9.136 · 171. munkapéldány · Campus Grand Studio – Műhely 0.9.133**
 
 Statikus FTP-tárhelyre tervezett, JSON-adatvezérelt, reszponzív intézményi SPA és önálló grafikus szerkesztői munkakörnyezet. A csomag fejlesztői állapotú, nem RC1 és nem engedélyezett éles kiadás.
 
@@ -141,6 +141,10 @@ A 155. munkapéldány megőrzi a 360 galériarekordot és 352 kártyát. Nézeti
 A jóváhagyott 4/D alapján az új hibrid Műhely kezdőképernyője hat tényleges állapotmutatóval, hat meglévő modulhoz vezető gyorsművelettel, módosításlistával és revízióhoz kötött auditállapottal működik. A korábbi kezelőfelület és adatmotorok megmaradtak. A nyilvános keresési kiemelés egybejegyzéses munkamemória-gyorsítótárat használ. Formális átvétel 0/48; éles telepítés nem engedélyezett. Részletes ellenőrzési eredmények: a csomag ATADAS.txt fájlja.
 
 
-## 170. munkapéldány – Campus Grand Visual Studio
+## 171. munkapéldány – Campus Grand Visual Studio
 
 Az 5/D döntés alapján az új hibrid Műhely oldalfa, valódi renderelőt használó vászon és mezőtulajdonság-panel munkaterületeket kapott. Széles nézetben három oszlop, keskeny képernyőn három átkapcsolható panel működik. A menücsoportok szerkeszthető forrásokhoz vezetnek; a központi vászon gombbal indítja a meglévő sandboxolt renderelőt, addig a kiválasztott mező szövegváltozata látható. A meglévő tartalomvalidátor, piszkozat, visszavonás és kiadási korlát változatlan. A nyilvános kereső az összes kategória eredményét újrahasználja és stabil kategóriaazonosítóval őrzi meg a fókuszt. A célzott tesztek nem jelentenek formális átvételt (0/48). A sandboxolt beágyazás teljes ellenőrzése nyitott. Részletek: ATADAS.txt.
+
+## 171 – közös dinamikus oldalsablon
+
+Az asztali és mobil aloldalak a `shared/js/components/page-points.js` közös `renderPageTemplate` függvényét használják. A platformfüggő kártyák és a tablet elrendezés megmaradtak. A `routeModuleKeys` és `prepareRoute` útvonal szerint, dinamikus importtal tölti be a speciális oldalmegjelenítőket, a navigáció a betöltés befejezése előtt nem szereli fel őket. A közös navigációs és keresési adatok, CSS és offline előkészítés még nem teljesen útvonalanként szétválasztottak. A helyi közös előzmény kijelölt állapota egyszer használható, revízióhoz kötött visszaállítási tervvel visszaállítható. Formális átvétel: 0/48, éles kiadás zárva.

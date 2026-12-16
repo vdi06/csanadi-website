@@ -1,7 +1,6 @@
-import {makePagePoints} from "../shared/js/components/page-points.js?v=5.9.135";
-import { collectionView, relatedView, openContentDialog, articleGuide, pageContext125 } from "../shared/js/content-expansion.js?v=5.9.135";
-import { element } from "../shared/js/dom.js?v=5.9.135";
-import { getMenuPage } from "../shared/js/menu-data.js?v=5.9.135";
+import {makePagePoints,renderPageTemplate} from "../shared/js/components/page-points.js?v=5.9.136";
+import { openContentDialog } from "../shared/js/content-expansion.js?v=5.9.136";
+import { element } from "../shared/js/dom.js?v=5.9.136";
 
 const css = (name) => `mobile-page-${name}`;
 const {details:pointDetails,point:item}=makePagePoints(css);
@@ -64,19 +63,4 @@ return element("section",{className:`${css("card")} mobile-compact-card ${kind==
 }
 
 /** Mobilos, külön szerkesztett és reszponzív komponensváltozat. */
-export function createMobilePage(config, id, { hideHeading = false, hideIntro = false, hideCards = false, extraContent = null } = {}) {
-const page = getMenuPage(config,id);
-if (!page) throw new Error("Ismeretlen mobilos oldalazonosító.");
-const cards=hideCards?[]:page.items.map(card=>mobileCard(card,config,page));
-const guide=hideCards?null:articleGuide(cards,page.items,"mobile");
-return element("article", { className:css("preview") },
-...(hideHeading ? [] : [element("h1", { className:css("title"), text:page.title,
-attributes:{tabindex:"-1"} })]),
-...(hideIntro ? [] : [element("p", { className:css("intro"), text:page.intro })]),
-pageContext125(config,id,page,cards,"mobile"),
-...(extraContent ? [extraContent] : []),
-...(page.collectionId ? [collectionView(config,page.collectionId,"mobile")] : []),
-...(guide ? [guide] : []),
-...(hideCards ? [] : [element("div", { className:`${css("cards")} row` },
-...cards)]) );
-}
+export function createMobilePage(config,id,options){return renderPageTemplate(config,id,"mobile",mobileCard,options);}

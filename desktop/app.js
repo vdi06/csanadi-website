@@ -1,23 +1,20 @@
-import { createHomeDataStrip } from "../shared/js/home-data-strip.js?v=5.9.135";
-import { activityView } from "../shared/js/page-activities.js?v=5.9.135";
-import { relatedView, practicalView, closeContentDialog } from "../shared/js/content-expansion.js?v=5.9.135";
-import { createDesktopFeatureCenter } from "./centers.js?v=5.9.135";
-import { centerRouteKind } from "../shared/js/feature-centers-data.js?v=5.9.135";
-import { element } from "../shared/js/dom.js?v=5.9.135";
-import { mountGate } from "../shared/js/gate.js?v=5.9.135";
-import { makeFooter } from "../shared/js/footer.js?v=5.9.135";
-import { makeDesktopHeader } from "./header.js?v=5.9.135";
-import { createDesktopPage } from "./page.js?v=5.9.135";
-import { createDesktopHero } from "./hero.js?v=5.9.135";
-import { createDesktopSuccesses } from "./successes.js?v=5.9.135";
-import { createDesktopCalendar } from "./calendar.js?v=5.9.135";
-import { createHomeCarousel } from "../shared/js/home-carousel.js?v=5.9.135";
-import { createNewsArchivePage } from "../shared/js/news-page.js?v=5.9.135";
-import { createDesktopInformation } from "./information.js?v=5.9.135";
-import { createDesktopMedia } from "./gallery.js?v=5.9.135";
-import { createDesktopTimetable } from "./timetable.js?v=5.9.135";
-import { createDesktopDocuments } from "./documents.js?v=5.9.135";
-import { createDesktopAdmissions, createDesktopAdmissionLinks } from "./admissions.js?v=5.9.135";
+import { createHomeDataStrip } from "../shared/js/home-data-strip.js?v=5.9.136";
+import { activityView } from "../shared/js/page-activities.js?v=5.9.136";
+import { relatedView, practicalView, closeContentDialog } from "../shared/js/content-expansion.js?v=5.9.136";
+import { centerRouteKind, routeModuleKeys } from "../shared/js/feature-centers-data.js?v=5.9.136";
+import { element } from "../shared/js/dom.js?v=5.9.136";
+import { mountGate } from "../shared/js/gate.js?v=5.9.136";
+import { makeFooter } from "../shared/js/footer.js?v=5.9.136";
+import { makeDesktopHeader } from "./header.js?v=5.9.136";
+import { createDesktopPage } from "./page.js?v=5.9.136";
+
+// Only a requested route imports its specialist modules. Retain resolved modules for later navigation.
+const loaded=Object.create(null), pending=new Map();
+const loaders={hero:()=>import("./hero.js?v=5.9.136"),successes:()=>import("./successes.js?v=5.9.136"),calendar:()=>import("./calendar.js?v=5.9.136"),carousel:()=>import("../shared/js/home-carousel.js?v=5.9.136"),news:()=>import("../shared/js/news-page.js?v=5.9.136"),centers:()=>import("./centers.js?v=5.9.136"),information:()=>import("./information.js?v=5.9.136"),gallery:()=>import("./gallery.js?v=5.9.136"),timetable:()=>import("./timetable.js?v=5.9.136"),documents:()=>import("./documents.js?v=5.9.136"),admissions:()=>import("./admissions.js?v=5.9.136")};
+export async function prepareRoute(page){await Promise.all(routeModuleKeys(page).map(key=>{
+if(!pending.has(key))pending.set(key,loaders[key]().then(module=>{Object.assign(loaded,module);}).catch(error=>{pending.delete(key);throw error;}));
+return pending.get(key);
+}));}
 
 /** Önálló asztali nézet: a visszaállított teljes képes nyitó csak a kezdőlapon él. */
 export function mount(root, config, page, enterGate=()=>{location.hash=config.routes.home;}) {
@@ -26,6 +23,7 @@ root.replaceChildren(platformRoot);
 if (page === "gate") {
 return mountGate(platformRoot, config, "desktop", enterGate);
 }
+const {createDesktopHero,createDesktopSuccesses,createDesktopCalendar,createHomeCarousel,createNewsArchivePage,createDesktopFeatureCenter,createDesktopInformation,createDesktopMedia,createDesktopTimetable,createDesktopDocuments,createDesktopAdmissions,createDesktopAdmissionLinks}=loaded;
 let disposed=false;
 const cleanups=[];
 const own=value=>{if(value?.destroy)cleanups.push(()=>value.destroy());return value;};
