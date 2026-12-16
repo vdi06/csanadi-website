@@ -1,5 +1,5 @@
-import {validDay} from "./calendar-data.js?v=5.9.136";
-import { getMenuPage } from "./menu-data.js?v=5.9.136";
+import {validDay} from "./calendar-data.js?v=5.9.137";
+import { getMenuPage } from "./menu-data.js?v=5.9.137";
 
 /** Közös tartalmi szabályok, eltérő mobilos és asztali megjelenítéshez. */
 export const successImageRoot = "./shared/assets/media/web/sport-successes/";

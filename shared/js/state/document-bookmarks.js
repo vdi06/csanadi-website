@@ -1,4 +1,4 @@
-import {withLocalPersonalLock} from '../components/local-files.js?v=5.9.136';
+import {withLocalPersonalLock} from '../components/local-files.js?v=5.9.137';
 const KEY='csanadi.document-bookmarks.v1';
 const validId=id=>typeof id==='string'&&/^[a-z0-9-]{1,120}$/.test(id);
 export function cleanDocumentPosition(raw,item){

@@ -1,6 +1,6 @@
-import { calendarEntries, validDay, eventLastDay, compareEventStart } from './calendar-data.js?v=5.9.136';
-import { checkedMediaCenter } from './media-data.js?v=5.9.136';
-import { budapestToday } from './admission-data.js?v=5.9.136';
+import { calendarEntries, validDay, eventLastDay, compareEventStart } from './calendar-data.js?v=5.9.137';
+import { checkedMediaCenter } from './media-data.js?v=5.9.137';
+import { budapestToday } from './admission-data.js?v=5.9.137';
 
 const validId=v=>typeof v==='string'&&/^[a-z0-9-]+$/.test(v);
 const safeText=(v,n=2000)=>typeof v==='string'&&v.trim().length>0&&v.length<=n;
@@ -98,7 +98,7 @@ return sports.topics.filter(x=>normalizeCenterText(`${x.name} ${x.summary}`).inc
 /** A route's specialist modules; no untrusted import paths. */
 export function routeModuleKeys(page){
 if(page==='gate')return [];
-if(page==='home')return ['hero','successes','calendar','carousel'];
+if(page==='home')return ['hero','successes','calendar','carousel','homeStrip'];
 const id=page.startsWith('page:')?page.slice(5):'';if(!id)return [];
 if(id==='sports-results')return ['successes'];
 if(['news-latest','news-announcements','news-archive'].includes(id))return ['news'];
@@ -106,4 +106,22 @@ if(centerRouteKind(id))return ['centers'];
 const modules={'news-calendar':'calendar','information-daily':'information','sports-gallery':'gallery','information-timetable':'timetable','information-documents':'documents'};
 const key=Object.hasOwn(modules,id)?modules[id]:null;
 return key?[key]:id.startsWith('admission-')?['admissions']:[];
+}
+
+/** Shared route loader: a single in-flight task per allowlisted module, retry after failure. */
+export function createRouteLoader(loaders){
+const loaded=Object.create(null),pending=new Map();
+const prepare=async page=>{
+const keys=routeModuleKeys(page);
+await Promise.all(keys.map(key=>{
+if(!Object.hasOwn(loaders,key)||typeof loaders[key]!=="function")throw Error("Hiányzó útvonalmodul: "+key);
+if(!pending.has(key)){
+const job=Promise.resolve().then(()=>loaders[key]()).then(module=>{Object.assign(loaded,module);});
+pending.set(key,job);
+job.catch(()=>{if(pending.get(key)===job)pending.delete(key);});
+}
+return pending.get(key);
+}));
+};
+return {loaded,prepare};
 }

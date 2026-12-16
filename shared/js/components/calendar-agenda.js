@@ -1,9 +1,9 @@
-import {element as el} from '../dom.js?v=5.9.136';
-import {eventUTCInterval,calendarEntries,addDayForExport,validDay,eventState,eventLastDay,compareEventStart} from '../calendar-data.js?v=5.9.136';
-import {downloadLocal,readLocalList,setLocalListMembership} from './local-files.js?v=5.9.136';
-import {registerAdaptiveState} from '../state/component-state.js?v=5.9.136';
-import {todayBudapest} from '../information-data.js?v=5.9.136';
-import {fold} from './search-text.js?v=5.9.136';
+import {element as el} from '../dom.js?v=5.9.137';
+import {eventUTCInterval,calendarEntries,addDayForExport,validDay,eventState,eventLastDay,compareEventStart} from '../calendar-data.js?v=5.9.137';
+import {downloadLocal,readLocalList,setLocalListMembership} from './local-files.js?v=5.9.137';
+import {registerAdaptiveState} from '../state/component-state.js?v=5.9.137';
+import {todayBudapest} from '../information-data.js?v=5.9.137';
+import {fold} from './search-text.js?v=5.9.137';
 const escapeICS=s=>String(s??'').replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g,'').replace(/,/g,'\\,').replace(/;/g,'\\;');
 const day=s=>s.replace(/-/g,'');
 const pageSize=6;
@@ -38,7 +38,7 @@ const overlaps=e=>{try{return eventLastDay(e)>=lower;}catch{return false;}};
 return entries.filter(e=>e&&typeof e.id==='string'&&validDay(e.date)&&(e.endDate==null||validDay(e.endDate)&&e.endDate>=e.date)&&(category?e.category===category:e.category!=='demo')&&e.date<=upper&&overlaps(e)&&(mode!=='personal'||ids.has(e.id))&&(!terms.length||(()=>{const text=fold(`${e.title} ${e.summary||''} ${e.categoryLabel||''}`);return terms.every(t=>text.includes(t));})())).sort((a,b)=>compareEventStart(a,b)||a.id.localeCompare(b.id));
 }
 export function agendaPage(entries,page=0,append=false){const pages=Math.max(1,Math.ceil(entries.length/pageSize));page=Math.max(0,Math.min(pages-1,Number.isInteger(page)?page:0));return {page,pages,start:append?0:page*pageSize,items:entries.slice(append?0:page*pageSize,(page+1)*pageSize)};}
-export {budapestUTC} from '../calendar-data.js?v=5.9.136';
+export {budapestUTC} from '../calendar-data.js?v=5.9.137';
 export function eventTimeLines(e){
 const match=eventUTCInterval(e);
 if(!match)return ['DTSTART;VALUE=DATE:'+day(e.date),'DTEND;VALUE=DATE:'+day(addDayForExport(e.endDate||e.date))];

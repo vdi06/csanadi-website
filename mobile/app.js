@@ -1,21 +1,17 @@
-import { createHomeDataStrip } from "../shared/js/home-data-strip.js?v=5.9.136";
-import { activityView } from "../shared/js/page-activities.js?v=5.9.136";
-import { relatedView, practicalView } from "../shared/js/content-expansion.js?v=5.9.136";
-import { installMobilePanelDialogs } from "../shared/js/content-expansion.js?v=5.9.136";
-import { centerRouteKind, routeModuleKeys } from "../shared/js/feature-centers-data.js?v=5.9.136";
-import { element } from "../shared/js/dom.js?v=5.9.136";
-import { mountGate } from "../shared/js/gate.js?v=5.9.136";
-import { makeFooter } from "../shared/js/footer.js?v=5.9.136";
-import { makeMobileHeader } from "./header.js?v=5.9.136";
-import { createMobilePage } from "./page.js?v=5.9.136";
+import { activityView } from "../shared/js/page-activities.js?v=5.9.137";
+import { relatedView, practicalView } from "../shared/js/content-expansion.js?v=5.9.137";
+import { installMobilePanelDialogs } from "../shared/js/content-expansion.js?v=5.9.137";
+import { centerRouteKind, createRouteLoader } from "../shared/js/feature-centers-data.js?v=5.9.137";
+import { element } from "../shared/js/dom.js?v=5.9.137";
+import { mountGate } from "../shared/js/gate.js?v=5.9.137";
+import { makeFooter } from "../shared/js/footer.js?v=5.9.137";
+import { makeMobileHeader } from "./header.js?v=5.9.137";
+import { createMobilePage } from "./page.js?v=5.9.137";
 
 // Only a requested route imports its specialist modules. Retain resolved modules for later navigation.
-const loaded=Object.create(null), pending=new Map();
-const loaders={hero:()=>import("./story.js?v=5.9.136"),successes:()=>import("./successes.js?v=5.9.136"),calendar:()=>import("./calendar.js?v=5.9.136"),carousel:()=>import("../shared/js/home-carousel.js?v=5.9.136"),news:()=>import("../shared/js/news-page.js?v=5.9.136"),centers:()=>import("./centers.js?v=5.9.136"),information:()=>import("./information.js?v=5.9.136"),gallery:()=>import("./gallery.js?v=5.9.136"),timetable:()=>import("./timetable.js?v=5.9.136"),documents:()=>import("./documents.js?v=5.9.136"),admissions:()=>import("./admissions.js?v=5.9.136")};
-export async function prepareRoute(page){await Promise.all(routeModuleKeys(page).map(key=>{
-if(!pending.has(key))pending.set(key,loaders[key]().then(module=>{Object.assign(loaded,module);}).catch(error=>{pending.delete(key);throw error;}));
-return pending.get(key);
-}));}
+const loaders={homeStrip:()=>import("../shared/js/home-data-strip.js?v=5.9.137"),hero:()=>import("./story.js?v=5.9.137"),successes:()=>import("./successes.js?v=5.9.137"),calendar:()=>import("./calendar.js?v=5.9.137"),carousel:()=>import("../shared/js/home-carousel.js?v=5.9.137"),news:()=>import("../shared/js/news-page.js?v=5.9.137"),centers:()=>import("./centers.js?v=5.9.137"),information:()=>import("./information.js?v=5.9.137"),gallery:()=>import("./gallery.js?v=5.9.137"),timetable:()=>import("./timetable.js?v=5.9.137"),documents:()=>import("./documents.js?v=5.9.137"),admissions:()=>import("./admissions.js?v=5.9.137")};
+const {loaded,prepare}=createRouteLoader(loaders);
+export const prepareRoute=prepare;
 
 /** Önálló mobilos nézet: saját fejléc, JSON-vázlatos aloldal és kompakt lábléc. */
 export function mount(root, config, page, enterGate=()=>{location.hash=config.routes.home;}, presentation="mobile") {
@@ -24,7 +20,7 @@ root.replaceChildren(platformRoot);
 if (page === "gate") {
 return mountGate(platformRoot, config, "mobile", enterGate);
 }
-const {createMobileStory,createMobileSuccesses,createMobileCalendar,createHomeCarousel,createNewsArchivePage,createMobileFeatureCenter,createMobileInformation,createMobileMedia,createMobileTimetable,createMobileDocuments,createMobileAdmissions,createMobileAdmissionLinks}=loaded;
+const {createHomeDataStrip,createMobileStory,createMobileSuccesses,createMobileCalendar,createHomeCarousel,createNewsArchivePage,createMobileFeatureCenter,createMobileInformation,createMobileMedia,createMobileTimetable,createMobileDocuments,createMobileAdmissions,createMobileAdmissionLinks}=loaded;
 let disposed=false;
 const cleanups=[];
 const own=value=>{if(value?.destroy)cleanups.push(()=>value.destroy());return value;};

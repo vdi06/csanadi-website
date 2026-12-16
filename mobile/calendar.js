@@ -1,7 +1,7 @@
-import {makeCalendarAgenda} from "../shared/js/components/calendar-agenda.js?v=5.9.136";
-import { element } from "../shared/js/dom.js?v=5.9.136";
-import { checkedCalendar, calendarEntries, schoolMonths, monthLabel } from "../shared/js/calendar-data.js?v=5.9.136";
-import { makeCalendarMonth, makeCalendarWeek, createCalendarPopover, schoolWeeks, weekLabel, calendarStart } from "../shared/js/calendar-view.js?v=5.9.136";
+import {makeCalendarAgenda} from "../shared/js/components/calendar-agenda.js?v=5.9.137";
+import { element } from "../shared/js/dom.js?v=5.9.137";
+import { checkedCalendar, calendarEntries, schoolMonths, monthLabel } from "../shared/js/calendar-data.js?v=5.9.137";
+import { makeCalendarMonth, makeCalendarWeek, createCalendarPopover, schoolWeeks, weekLabel, calendarStart } from "../shared/js/calendar-view.js?v=5.9.137";
 
 export {calendarStart};
 

@@ -1,6 +1,6 @@
-import {makePagePoints,renderPageTemplate} from "../shared/js/components/page-points.js?v=5.9.136";
-import { openContentDialog } from "../shared/js/content-expansion.js?v=5.9.136";
-import { element } from "../shared/js/dom.js?v=5.9.136";
+import {makePagePoints,renderPageTemplate,renderPageGallery} from "../shared/js/components/page-points.js?v=5.9.137";
+import { openContentDialog } from "../shared/js/content-expansion.js?v=5.9.137";
+import { element } from "../shared/js/dom.js?v=5.9.137";
 
 const cls = (part) => `desktop-page-${part}`;
 const {details:detailsList,point:classicPoint}=makePagePoints(cls);
@@ -41,16 +41,7 @@ return element("section", { className:cls("card-group") }, heading,
 element(listTag, { className:listClasses.join(" ") }, ...group.points.map(classicPoint)));
 }
 
-function gallery(config, category) {
-const slides = config.home.desktopHero.slides.filter((slide) => slide.pageId === category);
-if (!slides.length) return null;
-return element("div", { className:cls("gallery-grid") }, ...slides.map((slide) =>
-element("figure", { className:cls("gallery-item") },
-element("img", { attributes:{
-src:`./shared/assets/media/web/desktop-hero/${slide.file}`,
-alt:slide.title, loading:"lazy", decoding:"async", width:1672, height:941
-} }), element("figcaption", { text:slide.title }))));
-}
+function gallery(config,category){return renderPageGallery(config,category,cls);}
 
 export function cardElement(card, config, page) {
 const kind = card.kind || "card";

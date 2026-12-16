@@ -1,9 +1,9 @@
-import {logoOptions,selectedLogo,effectiveLogo,reportLogoFailure,chooseLogo,logoSource,bindLogoUpdates} from './logo-selection.js?v=5.9.136';
-import {element as el} from './dom.js?v=5.9.136';
-import {openContentDialog,closeContentDialog} from './content-expansion.js?v=5.9.136';
-import {navigationModel,locatePage} from './components/wayfinding.js?v=5.9.136';
-import {layoutNow,preferences,updatePreference,subscribeLayout} from './layout-controller.js?v=5.9.136';
-import {deletePersonalBundle,withPersonalTransaction} from './state/personal-bundle.js?v=5.9.136';
+import {logoOptions,selectedLogo,effectiveLogo,reportLogoFailure,chooseLogo,logoSource,bindLogoUpdates} from './logo-selection.js?v=5.9.137';
+import {element as el} from './dom.js?v=5.9.137';
+import {openContentDialog,closeContentDialog} from './content-expansion.js?v=5.9.137';
+import {navigationModel,locatePage} from './components/wayfinding.js?v=5.9.137';
+import {layoutNow,preferences,updatePreference,subscribeLayout} from './layout-controller.js?v=5.9.137';
+import {deletePersonalBundle,withPersonalTransaction} from './state/personal-bundle.js?v=5.9.137';
 const labels={desktop:'Asztali',tablet:'Tabletes',mobile:'Mobilos'};
 export function settingsActiveFamily(renderer,family){return Object.hasOwn(labels,renderer)?renderer:family;}
 const activeFamily=()=>settingsActiveFamily(document.documentElement.dataset.renderer,layoutNow().family);

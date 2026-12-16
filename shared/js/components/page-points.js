@@ -1,6 +1,6 @@
-import { getMenuPage } from "../menu-data.js?v=5.9.136";
-import { collectionView, articleGuide, pageContext125 } from "../content-expansion.js?v=5.9.136";
-import {element} from '../dom.js?v=5.9.136';
+import { getMenuPage } from "../menu-data.js?v=5.9.137";
+import { collectionView, articleGuide, pageContext125 } from "../content-expansion.js?v=5.9.137";
+import {element} from '../dom.js?v=5.9.137';
 export function makePagePoints(cls){const details=point=>element('ul',{className:cls('card-details')},...point.details.map(text=>element('li',{text})));const point=record=>element('li',{className:cls('card-point')},record.href?element('a',{className:cls('card-point-title'),text:record.title,attributes:{href:record.href}}):element('strong',{className:cls('card-point-title'),text:record.title}),details(record));return {details,point};}
 
 /** The single content template; device-specific cards are injected presentation adapters. */
@@ -17,4 +17,11 @@ pageContext125(config,id,page,cards,platform),
 ...(page.collectionId?[collectionView(config,page.collectionId,platform)]:[]),
 ...(guide?[guide]:[]),
 ...(hideCards?[]:[element("div",{className:`${cls("cards")} row`},...cards)]));
+}
+
+/** Shared image markup; hidden cards never create their gallery images. */
+export function renderPageGallery(config,category,cls){
+const slides=config.home.desktopHero.slides.filter(slide=>slide.pageId===category);
+if(!slides.length)return null;
+return element("div",{className:cls("gallery-grid")},...slides.map(slide=>element("figure",{className:cls("gallery-item")},element("img",{attributes:{src:`./shared/assets/media/web/desktop-hero/${slide.file}`,alt:slide.title,loading:"lazy",decoding:"async",width:1672,height:941}}),element("figcaption",{text:slide.title}))));
 }

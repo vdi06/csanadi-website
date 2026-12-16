@@ -1,2 +1,2 @@
-import {createSuccesses} from "../shared/js/components/successes-center.js?v=5.9.136";
+import {createSuccesses} from "../shared/js/components/successes-center.js?v=5.9.137";
 export function createMobileSuccesses(config, options){return createSuccesses(config,options,"mobile");}

@@ -40,6 +40,15 @@ move(dir){this.observe();ok(this.can(dir),'Nincs ilyen közös előzmény.');con
 // 171: read-only, bounded comparison of private snapshots and one-shot guarded direct restoration.
 #restoreTokens=new WeakMap();
 preview(index){this.observe();ok(Number.isInteger(index)&&index>=0&&index<this.#states.length&&index!==this.#index,'Nincs ilyen visszaállítható állapot.');const before=this.#states[this.#index],after=this.#states[index];const changed=labels.flatMap((label,i)=>before.p[i]===after.p[i]?[]:[{label,beforeBytes:2*before.p[i].length,afterBytes:2*after.p[i].length}]);const token=Object.freeze({index,from:this.#index,at:after.at,changed:Object.freeze(changed.map(Object.freeze))});this.#restoreTokens.set(token,{before,after,version:structuredClone(this.#j.version())});return token;}
+compare(token){const guard=this.#restoreTokens.get(token);ok(guard&&this.#states[this.#index]===guard.before&&this.#states[token.index]===guard.after&&eq(guard.version,this.#j.version()),'Elavult vagy érvénytelen összehasonlítás.');
+const rows=[];let visited=0,truncated=false;const missing=Symbol('missing'),object=v=>v!==null&&typeof v==='object';
+const ptr=k=>String(k).replace(/~/g,'~0').replace(/\//g,'~1');
+const summary=v=>v===missing?'— (nem létezett)':object(v)?(Array.isArray(v)?`[Tömb · ${v.length} elem]`:`{Objektum · ${Object.keys(v).length} mező}`):typeof v==='string'?(v.length>512?v.slice(0,512)+'… (részlet)':v):String(v);
+function walk(a,b,path,label,depth){if(Object.is(a,b))return;if(++visited>50000||rows.length>=400||depth>40){truncated=true;return;}
+if(object(a)&&object(b)&&Array.isArray(a)===Array.isArray(b)){for(const key of new Set([...Object.keys(a),...Object.keys(b)])){if(visited>=50000||rows.length>=400){truncated=true;break;}walk(Object.hasOwn(a,key)?a[key]:missing,Object.hasOwn(b,key)?b[key]:missing,path+'/'+ptr(key),label,depth+1);}return;}
+rows.push({label,path:path||'/',before:summary(a),after:summary(b)});}
+for(let i=0;i<labels.length;i++){if(guard.before.p[i]===guard.after.p[i])continue;if(guard.before.p[i].length+guard.after.p[i].length>4*1024*1024){truncated=true;continue;}walk(JSON.parse(guard.before.p[i]),JSON.parse(guard.after.p[i]),'',labels[i],0);}
+return {rows,truncated,visited};}
 restore(token){const guard=this.#restoreTokens.get(token);this.#restoreTokens.delete(token);ok(guard&&this.#states[this.#index]===guard.before&&this.#states[token.index]===guard.after&&eq(guard.version,this.#j.version()),'Elavult vagy érvénytelen visszaállítási terv.');install(this.#j,guard.after);this.record(token.index<this.#index?'undo':'redo',token.changed.map(x=>x.label));this.#index=token.index;this.#version=structuredClone(this.#j.version());return this.info();}
 info(){return {index:this.#index,count:this.#states.length,bytes:this.#states.reduce((n,x)=>n+x.bytes,0),undo:this.can('undo'),redo:this.can('redo'),entries:this.#states.map((s,i)=>({current:i===this.#index,at:s.at,changed:[...s.changed]}))};}
 clear(){this.record('reset');this.#states=[];this.#index=-1;this.#version=null;this.observe();}
