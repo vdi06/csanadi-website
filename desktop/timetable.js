@@ -1,10 +1,9 @@
-import { element } from "../shared/js/dom.js?v=5.9.138";
-import { checkedTimetable, currentBell, budapestClock } from "../shared/js/timetable-data.js?v=5.9.138";
+import { element } from "../shared/js/dom.js?v=5.9.143";
+import { timetableView, timetableControlActive } from "../shared/js/timetable-data.js?v=5.9.143";
 const el=element;
 /** Asztali időrend: két blokk – hiteles csengetés és jól jelölt bemutató-órarend. */
 export function createDesktopTimetable(config){
-const {config:settings,schedule}=checkedTimetable(config);
-const clock=budapestClock(); const status=currentBell(config);
+const {settings,schedule,clock,status,classValid,dayValid,getClass}=timetableView(config);
 let destroyed=false;
 let selected=settings.classes[0].id;
 const heading=el("div",{className:"desktop-timetable-lead"},
@@ -22,7 +21,7 @@ const picker=el("select",{className:"timetable-class-select",attributes:{"aria-l
 const grid=el("div",{className:"desktop-timetable-grid-wrap"});
 const example=el("p",{className:"timetable-demo-banner",attributes:{role:"note"}});
 function render(){
-const klass=settings.classes.find(c=>c.id===selected)||settings.classes[0];
+const klass=getClass(selected);
 example.textContent=`BEMUTATÓADAT – ${klass.description} A táblázat nem tekinthető hiteles osztályórarendnek.`;
 grid.replaceChildren(el("table",{className:"desktop-timetable-table",attributes:{"aria-label":`${klass.label} – heti bemutatóórarend`}},
 el("thead",{},el("tr",{},el("th",{text:"Tanóra",attributes:{scope:"col"}}),
@@ -31,7 +30,7 @@ el("tbody",{},...schedule.map((row,i)=>el("tr",{},
 el("th",{attributes:{scope:"row"}},el("strong",{text:row.title}),el("small",{text:`${row.from}–${row.to}`})),
 ...settings.days.map(day=>el("td",{className:day.id===clock.day?"is-today":"",text:klass.days[day.id][i]})))))));
 }
-picker.addEventListener("change",()=>{if(destroyed||!picker.isConnected||picker.disabled||!settings.classes.some(c=>c.id===picker.value))return;selected=picker.value;render();});
+picker.addEventListener("change",()=>{if(destroyed||!timetableControlActive(picker)||!classValid(picker.value))return;selected=picker.value;render();});
 const section=el("section",{className:"desktop-timetable-center",attributes:{"aria-label":settings.title}},
 heading,
 el("div",{className:"timetable-current-status",attributes:{role:"status"}},
@@ -42,5 +41,5 @@ el("p",{className:"timetable-source-note",text:"Csengetési idők – helyben me
 el("section",{className:"timetable-panel"},
 el("div",{className:"desktop-timetable-pick"},el("h3",{text:"Heti órarend – bemutató nézet"}),picker),
 example,grid),el("p",{className:"timetable-source-note",text:settings.sourceNote}));
-let preservedDay=null;section.dataset.adaptiveState='timetable';section.adaptiveSnapshot=()=>({classId:selected,dayId:preservedDay});section.adaptiveRestore=s=>{if(destroyed||!s)return;if(settings.classes.some(c=>c.id===s.classId)){selected=s.classId;picker.value=selected;}if(settings.days.some(d=>d.id===s.dayId)||s.dayId===null)preservedDay=s.dayId;render();};render();return {section,destroy(){destroyed=true;}};
+let preservedDay=null;section.dataset.adaptiveState='timetable';section.adaptiveSnapshot=()=>({classId:selected,dayId:preservedDay});section.adaptiveRestore=s=>{if(destroyed||!s)return;if(classValid(s.classId)){selected=s.classId;picker.value=selected;}if(dayValid(s.dayId)||s.dayId===null)preservedDay=s.dayId;render();};render();return {section,destroy(){destroyed=true;}};
 }

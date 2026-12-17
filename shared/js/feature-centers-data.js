@@ -1,6 +1,6 @@
-import { calendarEntries, validDay, eventLastDay, compareEventStart } from './calendar-data.js?v=5.9.138';
-import { checkedMediaCenter } from './media-data.js?v=5.9.138';
-import { budapestToday } from './admission-data.js?v=5.9.138';
+import { calendarEntries, validDay, eventLastDay, compareEventStart } from './calendar-data.js?v=5.9.143';
+import { checkedMediaCenter } from './media-data.js?v=5.9.143';
+import { budapestToday } from './admission-data.js?v=5.9.143';
 
 const validId=v=>typeof v==='string'&&/^[a-z0-9-]+$/.test(v);
 const safeText=(v,n=2000)=>typeof v==='string'&&v.trim().length>0&&v.length<=n;
@@ -68,32 +68,46 @@ if(['news-events','news-community','education-community'].includes(id))return 'c
 return null;
 }
 export function normalizeCenterText(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('hu-HU').trim();}
-export function centerEvents(config,kind,{category='all',query='',max=80}={}){
-if(!['exams','community'].includes(kind))return [];
+/** One mounted feature view owns its day-scoped, searchable event snapshot.
+ * Refresh on Budapest midnight (publication visibility and sort boundary).
+ * No shared mutable result escapes the query. */
+export function createCenterEventQuery(config,kind){
+if(!['exams','community'].includes(kind))return ()=>[];
 checkedFeatureCenters(config);
-const allowed=kind==='exams'?new Set(['exam','school','holiday']):new Set(['school','community','sports']);
-const terms=normalizeCenterText(query).split(/\s+/).filter(Boolean).slice(0,10);
-const entries=calendarEntries(config).filter(e=>allowed.has(e.category)&&
-(category==='all'||e.category===category)&&
-terms.every(t=>normalizeCenterText(`${e.title} ${e.summary} ${e.categoryLabel}`).includes(t)));
+const allowed=new Set(kind==='exams'?['exam','school','holiday']:['school','community','sports']);
+let day,rows=[];
+return ({category='all',query='',max=80}={})=>{
 const now=budapestToday();
-entries.sort((a,b)=>Number(eventLastDay(a)<now)-Number(eventLastDay(b)<now)||
-compareEventStart(a,b)||a.title.localeCompare(b.title,'hu'));
-return entries.slice(0,Math.max(0,Math.min(max,200)));
+if(now!==day){
+const entries=calendarEntries(config,now).filter(e=>allowed.has(e.category));
+entries.sort((a,b)=>Number(eventLastDay(a)<now)-Number(eventLastDay(b)<now)||compareEventStart(a,b)||a.title.localeCompare(b.title,'hu'));
+rows=entries.map(event=>({event,text:normalizeCenterText(`${event.title} ${event.summary} ${event.categoryLabel}`)}));
+day=now;
 }
+const terms=normalizeCenterText(query).split(/\s+/).filter(Boolean).slice(0,10);
+return structuredClone(rows.filter(({event,text})=>(category==='all'||event.category===category)&&terms.every(t=>text.includes(t))).slice(0,Math.max(0,Math.min(max,200))).map(row=>row.event));
+};
+}
+export function centerEvents(config,kind,options){return createCenterEventQuery(config,kind)(options);}
+const centerDateFormat=new Intl.DateTimeFormat('hu-HU',{timeZone:'UTC',year:'numeric',month:'short',day:'numeric'});
 export function centerDateLabel(event){
 if(!validDay(event.date))throw Error('Hibás eseménydátum.');
-const fmt=d=>new Date(`${d}T12:00:00Z`).toLocaleDateString('hu-HU',{timeZone:'UTC',year:'numeric',month:'short',day:'numeric'});
+const fmt=d=>centerDateFormat.format(new Date(`${d}T12:00:00Z`));
 return fmt(event.date)+(event.endDate&&event.endDate!==event.date?` – ${fmt(event.endDate)}`:'')+(event.time?` · ${event.time}`:'');
 }
 export const centerHref=(id)=>`#/oldal/${id}`;
 export const centerEventHref=(event)=>`#/oldal/news-calendar/esemeny/${event.id}`;
-export function centerSportResults(config,query=''){
+/** Mount-local sport index; only the sports-disciplines route constructs it. */
+export function createCenterSportQuery(config){
 const {sports}=checkedFeatureCenters(config);
-const term=normalizeCenterText(query);
 const media=new Map(config.mediaCenter.items.map(x=>[x.id,x]));
-return sports.topics.filter(x=>normalizeCenterText(`${x.name} ${x.summary}`).includes(term)).map(x=>({...x,media:media.get(x.mediaId)}));
+const rows=sports.topics.map(topic=>({topic,text:normalizeCenterText(`${topic.name} ${topic.summary}`)}));
+return (query='')=>{
+const term=normalizeCenterText(query);
+return rows.filter(row=>row.text.includes(term)).map(({topic})=>({...topic,media:media.get(topic.mediaId)}));
+};
 }
+export function centerSportResults(config,query=''){return createCenterSportQuery(config)(query);}
 
 /** A route's specialist modules; no untrusted import paths. */
 export function routeModuleKeys(page){

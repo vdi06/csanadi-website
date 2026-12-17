@@ -1,7 +1,7 @@
-import {makeCalendarAgenda} from "../shared/js/components/calendar-agenda.js?v=5.9.138";
-import { element } from "../shared/js/dom.js?v=5.9.138";
-import { checkedCalendar, calendarEntries, schoolMonths, monthLabel } from "../shared/js/calendar-data.js?v=5.9.138";
-import { makeCalendarMonth, makeCalendarWeek, createCalendarPopover, schoolWeeks, weekLabel, calendarStart } from "../shared/js/calendar-view.js?v=5.9.138";
+import {makeCalendarAgenda} from "../shared/js/components/calendar-agenda.js?v=5.9.143";
+import { element } from "../shared/js/dom.js?v=5.9.143";
+import { checkedCalendar, calendarEntries, schoolMonths, monthLabel } from "../shared/js/calendar-data.js?v=5.9.143";
+import { createCalendarPopover, schoolWeeks, weekLabel, calendarStart, calendarCardStore, calendarControlActive } from "../shared/js/calendar-view.js?v=5.9.143";
 
 export {calendarStart};
 
@@ -15,16 +15,8 @@ const popover=createCalendarPopover(config,"mobile",onInteract);
 let {monthIndex,weekIndex}=calendarStart(calendar);
 let mode="month",destroyed=false;
 let view=null;
-const monthCards = new Map();
-const weekCards = new Map();
-const getMonth = (month) => {
-if (!monthCards.has(month)) monthCards.set(month,makeCalendarMonth(config,entries,month,"mobile",popover));
-return monthCards.get(month);
-};
-const getWeek = (week) => {
-if (!weekCards.has(week)) weekCards.set(week,makeCalendarWeek(config,entries,week,"mobile",popover));
-return weekCards.get(week);
-};
+const cards=calendarCardStore(config,entries,"mobile",popover);
+const {getMonth,getWeek}=cards;
 const previous=element("button",{className:"mobile-month-arrow",text:"‹",attributes:{type:"button","aria-label":calendar.monthPreviousLabel}});
 const next=element("button",{className:"mobile-month-arrow",text:"›",attributes:{type:"button","aria-label":calendar.monthNextLabel}});
 const select=element("select",{className:"mobile-month-select",attributes:{"aria-label":calendar.monthSelectLabel}},
@@ -85,17 +77,17 @@ else if (mode==="week"&&nextIdx>=0&&nextIdx<weeks.length) weekIndex=nextIdx;
 else return;
 onInteract();render();
 }
-tabs.forEach((tab)=>tab.addEventListener("click",()=>changeMode(tab.getAttribute("data-calendar-view"))));
-previous.addEventListener("click",()=>changePeriod(-1));
-next.addEventListener("click",()=>changePeriod(1));
-select.addEventListener("change",()=>{const idx=Number(select.value);if(destroyed||mode!=='month'||select.hidden||select.disabled||!/^\d+$/.test(select.value)||!Number.isInteger(idx)||idx<0||idx>=months.length)return;monthIndex=idx;onInteract();render();});
+tabs.forEach((tab)=>tab.addEventListener("click",()=>{if(calendarControlActive(tab))changeMode(tab.getAttribute("data-calendar-view"));}));
+previous.addEventListener("click",()=>{if(calendarControlActive(previous))changePeriod(-1);});
+next.addEventListener("click",()=>{if(calendarControlActive(next))changePeriod(1);});
+select.addEventListener("change",()=>{const idx=Number(select.value);if(destroyed||mode!=='month'||!calendarControlActive(select)||!/^\d+$/.test(select.value)||!Number.isInteger(idx)||idx<0||idx>=months.length)return;monthIndex=idx;onInteract();render();});
 section.dataset.adaptiveState="calendar";section.adaptiveCanSwitch=()=>true;section.adaptiveSnapshot=()=>({mode,monthIndex,weekIndex,popover:popover.snapshot()});section.adaptiveRestore=state=>{if(destroyed||!state||!["week", "month"].includes(state.mode)||!Number.isInteger(state.monthIndex)||state.monthIndex<0||state.monthIndex>=months.length||!Number.isInteger(state.weekIndex)||state.weekIndex<0||state.weekIndex>=weeks.length)return;mode=state.mode;monthIndex=state.monthIndex;weekIndex=state.weekIndex;render();if(state.popover?.date){const button=[...section.querySelectorAll("[data-calendar-date]")].find(b=>b.dataset.calendarDate===state.popover.date&&!b.disabled);if(button)popover.open(state.popover.date,button,entries,{focusDetails:state.popover.focus});}};
 render();
 return {
 section,isOpen:()=>popover.isOpen(),closePopover:()=>popover.close(),
 showEvent(id) {
 if(destroyed)return false;
-const event=entries.find((entry)=>entry.id===id);
+const event=cards.event(id);
 if (!event) return false;
 const target=months.indexOf(event.date.slice(0,7));
 if (target<0) return false;
@@ -104,6 +96,6 @@ const ok=view.openEvent(id);
 if (ok) host.scrollIntoView?.({block:"center",behavior:"instant"});
 return ok;
 },
-destroy() {if(destroyed)return;destroyed=true;agenda.destroyAgenda();popover.destroy();monthCards.clear();weekCards.clear();}
+destroy() {if(destroyed)return;destroyed=true;agenda.destroyAgenda();popover.destroy();cards.destroy();}
 };
 }

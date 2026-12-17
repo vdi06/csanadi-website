@@ -22,7 +22,7 @@ const pad=Math.min(5*scale,(dw-iw)/2,(dh-ih)/2),bx=px-pad,by=py-pad,bww=iw+2*pad
 b.style.setProperty('--gx',`${100*bx/canvas.width}%`);b.style.setProperty('--gy',`${100*by/canvas.height}%`);b.style.setProperty('--gw',`${100*bww/canvas.width}%`);b.style.setProperty('--gh',`${100*bhh/canvas.height}%`);}
 grid.dataset.ready='true';}
 function shuffle(){deck=[...buttons];for(let i=deck.length-1;i>0;i--){const a=new Uint32Array(1),limit=2**32-2**32%(i+1);do{crypto.getRandomValues(a);}while(a[0]>=limit);const j=a[0]%(i+1);[deck[i],deck[j]]=[deck[j],deck[i]];}grid.append(...deck);layout();}
-photo.onload=()=>{try{preparePhoto();ready=true;layout();}catch(e){ready=false;grid.dataset.ready='false';status.textContent='A belépőkép nem használható.';}};photo.onerror=()=>{ready=false;grid.dataset.ready='false';status.textContent='A belépőkép nem tölthető be.';};photo.src=photoURL;
+photo.onload=()=>{try{preparePhoto();ready=true;layout();}catch(e){ready=false;grid.dataset.ready='false';status.textContent='A belépőkép nem használható.';}finally{URL.revokeObjectURL(photoURL);}};photo.onerror=()=>{URL.revokeObjectURL(photoURL);ready=false;grid.dataset.ready='false';status.textContent='A belépőkép nem tölthető be.';};photo.src=photoURL;
 new ResizeObserver(layout).observe(grid);
 const importScreen=$('import89'),mount=$('importMount89'),drop=$('drop88'),home=document.createComment('import89 home');drop.before(home);
 function showImport(){document.body.classList.add('importing89');mount.append(drop);importScreen.hidden=false;$('importTitle89').focus();}

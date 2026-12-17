@@ -1,14 +1,14 @@
-import {newsStoryHref} from "./news-panel.js?v=5.9.138";
-import {newsVisible,validateNewsLifecycle} from "./data/news-lifecycle.js?v=5.9.138";
-import { validatePersonalData } from "./personal-data.js?v=5.9.138";
-import { validateExpansion } from "./content-expansion.js?v=5.9.138";
-import { checkedFeatureCenters } from "./feature-centers-data.js?v=5.9.138";
-import { checkedDocumentCenter } from "./document-data.js?v=5.9.138";
-import { checkedAdmissions } from "./admission-data.js?v=5.9.138";
-import { checkedInformationCenter } from "./information-data.js?v=5.9.138";
-import { checkedMediaCenter } from "./media-data.js?v=5.9.138";
+import {newsStoryHref} from "./news-panel.js?v=5.9.143";
+import {newsVisible,validateNewsLifecycle} from "./data/news-lifecycle.js?v=5.9.143";
+import { validatePersonalData } from "./personal-data.js?v=5.9.143";
+import { validateExpansion } from "./content-expansion.js?v=5.9.143";
+import { checkedFeatureCenters } from "./feature-centers-data.js?v=5.9.143";
+import { checkedDocumentCenter } from "./document-data.js?v=5.9.143";
+import { checkedAdmissions } from "./admission-data.js?v=5.9.143";
+import { checkedInformationCenter } from "./information-data.js?v=5.9.143";
+import { checkedMediaCenter } from "./media-data.js?v=5.9.143";
 /** Kétszintű menü, 63 önálló oldal és közösen kezelt, JSON-alapú tartalom. */
-import { checkedCalendar } from "./calendar-data.js?v=5.9.138";
+import { checkedCalendar } from "./calendar-data.js?v=5.9.143";
 
 const validLabel = (value, max = 800) => typeof value === "string" &&
 !!value.trim() && value.length <= max;

@@ -1,6 +1,7 @@
-import {newsVisible,isISODate} from "./data/news-lifecycle.js?v=5.9.138";
-import { calendarEntries, eventLastDay, compareEventStart } from "./calendar-data.js?v=5.9.138";
-import { newsStoryHref } from "./news-panel.js?v=5.9.138";
+import {element as el} from "./dom.js?v=5.9.143";
+import {newsVisible,isISODate} from "./data/news-lifecycle.js?v=5.9.143";
+import { calendarEntries, eventLastDay, compareEventStart } from "./calendar-data.js?v=5.9.143";
+import { newsStoryHref } from "./news-panel.js?v=5.9.143";
 
 const validText = (v, length=200) => typeof v === "string" && v.trim().length > 0 && v.length <= length;
 const validHref = (v) => typeof v === "string" && /^#\/oldal\/[a-z0-9-]+$/.test(v);
@@ -25,7 +26,7 @@ throw new Error("A nyolc órás, időrendben rendezett csengetés hiányzik.");
 return intervals;
 }
 
-export function checkedInformationCenter(config) {
+function checkedInformationSnapshot(config) {
 const info = config.informationCenter;
 if (!info || !["eyebrow","dateLabel","scheduleTitle","scheduleNote","eventsTitle",
 "newsTitle","linksTitle"].every((key)=>validText(info[key],500)) ||
@@ -44,9 +45,10 @@ throw new Error("Érvénytelen gyorselérési hivatkozás.");
 }
 ids.add(link.id);
 }
-schoolBellSchedule(config);
-return info;
+return {info,schedule:schoolBellSchedule(config)};
 }
+
+export function checkedInformationCenter(config) {return checkedInformationSnapshot(config).info;}
 
 export function todayBudapest(now = new Date()) {
 const parts = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Budapest",
@@ -56,12 +58,25 @@ return `${o.year}-${o.month}-${o.day}`;
 }
 
 export function informationView(config, date=todayBudapest()) {
-const info=checkedInformationCenter(config);
+const {info,schedule}=checkedInformationSnapshot(config);
 if (!isISODate(date)) throw new Error("Érvénytelen vizsgált nap.");
 const events=calendarEntries(config,date).filter((e)=>e.category!=="demo"&&e.status!=="cancelled"&&eventLastDay(e)>=date)
 .sort((a,b)=>compareEventStart(a,b)||a.title.localeCompare(b.title,"hu"))
 .slice(0,info.eventsLimit);
 const news=config.publicNews.filter(n=>newsVisible(n,date)).sort((a,b)=>b.date.localeCompare(a.date))
 .slice(0,info.newsLimit).map((n)=>({ ...n, href:newsStoryHref(config,n,date) }));
-return {info,date,events,news,schedule:schoolBellSchedule(config),quickLinks:info.quickLinks};
+return {info,date,events,news,schedule,quickLinks:info.quickLinks};
 }
+
+// Shared DOM builders: device-specific classes and date styles remain explicit.
+const dateFormats={
+ full:new Intl.DateTimeFormat("hu-HU",{year:"numeric",month:"long",day:"numeric",weekday:"long",timeZone:"Europe/Budapest"}),
+ short:new Intl.DateTimeFormat("hu-HU",{month:"short",day:"numeric",timeZone:"Europe/Budapest"}),
+ mobileFull:new Intl.DateTimeFormat("hu-HU",{dateStyle:"full",timeZone:"Europe/Budapest"})
+};
+export function informationDateText(day,style="full") {return style==="iso"?day:dateFormats[style].format(new Date(`${day}T12:00:00Z`));}
+export function informationQuickLinks(links,desktop=false){return links.map(link=>el("a",{...(desktop?{className:"desktop-info-shortcut"}:{}),attributes:{href:link.href}},el("strong",{text:link.title}),el("small",{text:link.subtitle})));}
+export function informationFeed(rows,{kind,style,className,empty}){
+ return rows.length?el("ul",{className},...rows.map(row=>el("li",{},el("time",{attributes:{datetime:row.date},text:informationDateText(row.date,style)}),el("a",{attributes:{href:kind==="event"?`#/oldal/news-calendar/esemeny/${row.id}`:row.href},text:row.title})))):el("p",{text:empty});
+}
+export function informationBellRows(schedule,desktop=false){return schedule.map(row=>el("li",{},el("span",{text:row.title}),el(desktop?"time":"strong",{text:`${row.from}–${row.to}`})));}

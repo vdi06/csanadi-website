@@ -1,8 +1,8 @@
-import {invokeComponent} from '../bootstrap-runtime52.js?v=5.9.138';
-import {normalizeSearchText,tokenScore} from '../search-index.js?v=5.9.138';
-import {element as el} from '../dom.js?v=5.9.138';
-import {ensureDocuments} from '../data/domain-loader.js?v=5.9.138';
-import {recommendationTopics,recommendationPreview,relatedRecords} from '../recommendations.js?v=5.9.138';
+import {invokeComponent} from '../bootstrap-runtime52.js?v=5.9.143';
+import {normalizeSearchText,tokenScore} from '../search-index.js?v=5.9.143';
+import {element as el} from '../dom.js?v=5.9.143';
+import {ensureDocuments} from '../data/domain-loader.js?v=5.9.143';
+import {recommendationTopics,recommendationPreview,relatedRecords} from '../recommendations.js?v=5.9.143';
 const indexes=new WeakMap();
 const EMPTY_LOCAL_PAGES=Object.freeze([]);
 const viewState=new WeakMap();

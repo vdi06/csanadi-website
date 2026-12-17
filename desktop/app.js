@@ -1,13 +1,13 @@
-import { relatedView, practicalView, closeContentDialog } from "../shared/js/content-expansion.js?v=5.9.138";
-import { centerRouteKind, createRouteLoader } from "../shared/js/feature-centers-data.js?v=5.9.138";
-import { element } from "../shared/js/dom.js?v=5.9.138";
-import { mountGate } from "../shared/js/gate.js?v=5.9.138";
-import { makeFooter } from "../shared/js/footer.js?v=5.9.138";
-import { makeDesktopHeader } from "./header.js?v=5.9.138";
-import { createDesktopPage } from "./page.js?v=5.9.138";
+import { relatedView, practicalView, closeContentDialog } from "../shared/js/content-expansion.js?v=5.9.143";
+import { centerRouteKind, createRouteLoader } from "../shared/js/feature-centers-data.js?v=5.9.143";
+import { element } from "../shared/js/dom.js?v=5.9.143";
+import { mountGate } from "../shared/js/gate.js?v=5.9.143";
+import { makeFooter } from "../shared/js/footer.js?v=5.9.143";
+import { makeDesktopHeader } from "./header.js?v=5.9.143";
+import { createDesktopPage } from "./page.js?v=5.9.143";
 
 // Only a requested route imports its specialist modules. Retain resolved modules for later navigation.
-const loaders={activity:()=>import("../shared/js/page-activities.js?v=5.9.138"),homeStrip:()=>import("../shared/js/home-data-strip.js?v=5.9.138"),hero:()=>import("./hero.js?v=5.9.138"),successes:()=>import("./successes.js?v=5.9.138"),calendar:()=>import("./calendar.js?v=5.9.138"),carousel:()=>import("../shared/js/home-carousel.js?v=5.9.138"),news:()=>import("../shared/js/news-page.js?v=5.9.138"),centers:()=>import("./centers.js?v=5.9.138"),information:()=>import("./information.js?v=5.9.138"),gallery:()=>import("./gallery.js?v=5.9.138"),timetable:()=>import("./timetable.js?v=5.9.138"),documents:()=>import("./documents.js?v=5.9.138"),admissions:()=>import("./admissions.js?v=5.9.138")};
+const loaders={activity:()=>import("../shared/js/page-activities.js?v=5.9.143"),homeStrip:()=>import("../shared/js/home-data-strip.js?v=5.9.143"),hero:()=>import("./hero.js?v=5.9.143"),successes:()=>import("./successes.js?v=5.9.143"),calendar:()=>import("./calendar.js?v=5.9.143"),carousel:()=>import("../shared/js/home-carousel.js?v=5.9.143"),news:()=>import("../shared/js/news-page.js?v=5.9.143"),centers:()=>import("./centers.js?v=5.9.143"),information:()=>import("./information.js?v=5.9.143"),gallery:()=>import("./gallery.js?v=5.9.143"),timetable:()=>import("./timetable.js?v=5.9.143"),documents:()=>import("./documents.js?v=5.9.143"),admissions:()=>import("./admissions.js?v=5.9.143")};
 const {loaded,prepare}=createRouteLoader(loaders);
 export const prepareRoute=prepare;
 

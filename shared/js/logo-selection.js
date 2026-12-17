@@ -1,5 +1,5 @@
-import {withLocalPersonalLock} from './components/local-files.js?v=5.9.138';
-import {CONTENT_RELEASE} from './data/release-check.js?v=5.9.138';
+import {withLocalPersonalLock} from './components/local-files.js?v=5.9.143';
+import {CONTENT_RELEASE} from './data/release-check.js?v=5.9.143';
 export const LOGO_KEY='csanadi.logo-selection.v1';
 const safePath=p=>typeof p==='string'&&p===p.trim()&&/^\.\/shared\/assets\/media\/logo\/[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(?:svg|png|webp)$/i.test(p)&&!p.includes('..');
 const label=(v,f)=>typeof v==='string'&&v.trim()&&v.length<=120?v:f;

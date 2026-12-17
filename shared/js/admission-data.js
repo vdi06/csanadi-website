@@ -74,10 +74,13 @@ const a=checkedAdmissions(config);
 if(!validIsoDate(today))throw Error('Hibás mai dátum.');
 if(program!=='all'&&!a.programs.some(p=>p.id===program))program='all';
 const terms=normalizedAdmissionText(query).trim().split(/\s+/).filter(Boolean).slice(0,12);
-return a.milestones.filter(m=>(program==='all'||m.program===program) &&
-(status==='all'||(status==='upcoming'&&milestoneStatus(m,today)!=='expired')||milestoneStatus(m,today)===status)&&
-terms.every(t=>normalizedAdmissionText(`${m.title} ${m.detail}`).includes(t)))
-.sort((a,b)=>a.start.localeCompare(b.start)||(a.time??'').localeCompare(b.time??'')||a.title.localeCompare(b.title,'hu')||a.id.localeCompare(b.id));
+return a.milestones.filter(m=>{
+if(program!=='all'&&m.program!==program)return false;
+if(status!=='all') {const state=milestoneStatus(m,today);if(status==='upcoming'?state==='expired':state!==status)return false;}
+if(!terms.length)return true;
+const haystack=normalizedAdmissionText(`${m.title} ${m.detail}`);
+return terms.every(t=>haystack.includes(t));
+}).sort((a,b)=>a.start.localeCompare(b.start)||(a.time??'').localeCompare(b.time??'')||a.title.localeCompare(b.title,'hu')||a.id.localeCompare(b.id));
 }
 export const admissionDateLabel=(m)=>{
 if(!validMilestoneInterval(m))throw Error('Hibás felvételi időintervallum.');
@@ -87,3 +90,12 @@ return fmt(m.start)+(m.end!==m.start?` – ${fmt(m.end)}`:'')+(m.time?` · ${m.t
 export function nextAdmissionMilestone(config,program='all',today=budapestToday()){
 return admissionMilestones(config,{program,status:'upcoming',today})[0]||null;
 }
+
+// Shared admission state and event boundary, independent of visual presentation.
+export const admissionProgramValid=(data,value)=>value==='all'||data.programs.some(p=>p.id===value);
+export const admissionFilterValid=value=>['all','upcoming','soon','active','expired'].includes(value);
+export function admissionSnapshot(data,state){
+if(!state||!admissionProgramValid(data,state.program)||!admissionFilterValid(state.filter)||typeof state.query!=='string')return null;
+return {program:state.program,query:state.query,filter:state.filter,expanded:Array.isArray(state.expanded)?state.expanded.filter(x=>typeof x==='string'):[]};
+}
+export function admissionControlActive(node){return !!node?.isConnected&&!node.disabled&&!node.closest('[hidden],[inert],[aria-hidden="true"],dialog:not([open])');}

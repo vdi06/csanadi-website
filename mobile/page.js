@@ -1,6 +1,6 @@
-import {makePagePoints,renderPageTemplate,renderPageGallery} from "../shared/js/components/page-points.js?v=5.9.138";
-import { openContentDialog } from "../shared/js/content-expansion.js?v=5.9.138";
-import { element } from "../shared/js/dom.js?v=5.9.138";
+import {makePagePoints,renderPageTemplate,renderPageGallery} from "../shared/js/components/page-points.js?v=5.9.143";
+import { openContentDialog } from "../shared/js/content-expansion.js?v=5.9.143";
+import { element } from "../shared/js/dom.js?v=5.9.143";
 
 const css = (name) => `mobile-page-${name}`;
 const {details:pointDetails,point:item}=makePagePoints(css);

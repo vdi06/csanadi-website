@@ -1,7 +1,7 @@
-import {makeCalendarAgenda} from "../shared/js/components/calendar-agenda.js?v=5.9.138";
-import { element } from "../shared/js/dom.js?v=5.9.138";
-import { checkedCalendar, calendarEntries, schoolMonths, monthLabel } from "../shared/js/calendar-data.js?v=5.9.138";
-import { makeCalendarMonth, makeCalendarWeek, createCalendarPopover, schoolWeeks, weekLabel, calendarStart } from "../shared/js/calendar-view.js?v=5.9.138";
+import {makeCalendarAgenda} from "../shared/js/components/calendar-agenda.js?v=5.9.143";
+import { element } from "../shared/js/dom.js?v=5.9.143";
+import { checkedCalendar, calendarEntries, schoolMonths, monthLabel } from "../shared/js/calendar-data.js?v=5.9.143";
+import { createCalendarPopover, schoolWeeks, weekLabel, calendarStart, calendarCardStore, calendarControlActive } from "../shared/js/calendar-view.js?v=5.9.143";
 
 export {calendarStart};
 
@@ -16,16 +16,8 @@ let {monthIndex,weekIndex}=calendarStart(calendar);
 let mode="month",destroyed=false;
 let views=[];
 // A nézetváltás ne építse újra a teljes, 504 cellás éves naptárat.
-const monthCards = new Map();
-const weekCards = new Map();
-const getMonth = (month) => {
-if (!monthCards.has(month)) monthCards.set(month,makeCalendarMonth(config,entries,month,"desktop",popover));
-return monthCards.get(month);
-};
-const getWeek = (week) => {
-if (!weekCards.has(week)) weekCards.set(week,makeCalendarWeek(config,entries,week,"desktop",popover));
-return weekCards.get(week);
-};
+const cards=calendarCardStore(config,entries,"desktop",popover);
+const {getMonth,getWeek}=cards;
 const host=element("div",{className:"desktop-calendar-display"});
 const range=element("span",{className:"calendar-range-label",attributes:{"aria-live":"polite"}});
 const previous=element("button",{className:"calendar-period-arrow",text:"‹",attributes:{type:"button","aria-label":calendar.monthPreviousLabel}});
@@ -86,16 +78,16 @@ else if (mode==="week" && nextIndex>=0 && nextIndex<weeks.length) weekIndex=next
 else return;
 onInteract();render();
 }
-tabs.forEach((tab)=>tab.addEventListener("click",()=>changeMode(tab.getAttribute("data-calendar-view"))));
-previous.addEventListener("click",()=>changePeriod(-1));
-next.addEventListener("click",()=>changePeriod(1));
+tabs.forEach((tab)=>tab.addEventListener("click",()=>{if(calendarControlActive(tab))changeMode(tab.getAttribute("data-calendar-view"));}));
+previous.addEventListener("click",()=>{if(calendarControlActive(previous))changePeriod(-1);});
+next.addEventListener("click",()=>{if(calendarControlActive(next))changePeriod(1);});
 section.dataset.adaptiveState="calendar";section.adaptiveCanSwitch=()=>mode!=="year";section.adaptiveSnapshot=()=>({mode,monthIndex,weekIndex,popover:popover.snapshot()});section.adaptiveRestore=state=>{if(destroyed||!state||!["week", "month", "year"].includes(state.mode)||!Number.isInteger(state.monthIndex)||state.monthIndex<0||state.monthIndex>=months.length||!Number.isInteger(state.weekIndex)||state.weekIndex<0||state.weekIndex>=weeks.length)return;mode=state.mode;monthIndex=state.monthIndex;weekIndex=state.weekIndex;render();if(state.popover?.date){const button=[...section.querySelectorAll("[data-calendar-date]")].find(b=>b.dataset.calendarDate===state.popover.date&&!b.disabled);if(button)popover.open(state.popover.date,button,entries,{focusDetails:state.popover.focus});}};
 render();
 return {
 section,closePopover:()=>popover.close(),isOpen:()=>popover.isOpen(),
 showEvent(id) {
 if(destroyed)return false;
-const event=entries.find((entry)=>entry.id===id);
+const event=cards.event(id);
 if (!event) return false;
 const targetMonth=months.indexOf(event.date.slice(0,7));
 if (targetMonth<0) return false;
@@ -106,6 +98,6 @@ const ok=views[0].openEvent(id);
 if (ok) views[0].card.scrollIntoView?.({block:"center",behavior:"instant"});
 return ok;
 },
-destroy() {if(destroyed)return;destroyed=true;agenda.destroyAgenda();popover.destroy();monthCards.clear();weekCards.clear();}
+destroy() {if(destroyed)return;destroyed=true;agenda.destroyAgenda();popover.destroy();cards.destroy();}
 };
 }

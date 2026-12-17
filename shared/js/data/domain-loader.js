@@ -1,15 +1,15 @@
-import {ASSET_REVISION,validateContentRelease} from "./release-check.js?v=5.9.138";
-import {fetchJSON,fetchStartupConfig,awaitAbortable} from "./json-transport.js?v=5.9.138";
-import {checkedNews,validateMenu} from "../menu-data.js?v=5.9.138";
-import {checkedCalendar} from "../calendar-data.js?v=5.9.138";
-import {checkedDocumentCenter} from "../document-data.js?v=5.9.138";
-import {checkedMediaCenter} from "../media-data.js?v=5.9.138";
-import {recordDataLoad} from "../layout-health.js?v=5.9.138";
-import {expandMediaCatalog} from "./media-catalog.js?v=5.9.138";
-import {attachStructure} from './hub-router.js?v=5.9.138';
-import {ensurePage} from './page-loader.js?v=5.9.138';
-import {validatePalette} from '../appearance.js?v=5.9.138';
-import {recordConfig} from '../layout-health.js?v=5.9.138';
+import {ASSET_REVISION,validateContentRelease} from "./release-check.js?v=5.9.143";
+import {fetchJSON,fetchStartupConfig,awaitAbortable} from "./json-transport.js?v=5.9.143";
+import {checkedNews,validateMenu} from "../menu-data.js?v=5.9.143";
+import {checkedCalendar} from "../calendar-data.js?v=5.9.143";
+import {checkedDocumentCenter} from "../document-data.js?v=5.9.143";
+import {checkedMediaCenter} from "../media-data.js?v=5.9.143";
+import {recordDataLoad} from "../layout-health.js?v=5.9.143";
+import {expandMediaCatalog} from "./media-catalog.js?v=5.9.143";
+import {attachStructure} from './hub-router.js?v=5.9.143';
+import {ensurePage} from './page-loader.js?v=5.9.143';
+import {validatePalette} from '../appearance.js?v=5.9.143';
+import {recordConfig} from '../layout-health.js?v=5.9.143';
 // A kapu utáni teljes, validált konfiguráció előkészítése külön, tesztelhető
 // művelet. Csak a hívó aktiválhatja; késői eredmény nem kerül a live állapotba.
 export async function loadFullStartupConfig(gate,url,{signal}={}){

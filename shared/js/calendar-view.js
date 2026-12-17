@@ -1,8 +1,8 @@
-import { layoutNow } from "./layout-controller.js?v=5.9.138";
-import { element } from "./dom.js?v=5.9.138";
-import { eventsOnDay, fullDayLabel, monthLabel, eventLastDay, validDay, isCalendarPeriod, schoolMonths } from "./calendar-data.js?v=5.9.138";
-import { todayBudapest } from "./information-data.js?v=5.9.138";
-import { newsStoryHref } from "./news-panel.js?v=5.9.138";
+import { layoutNow } from "./layout-controller.js?v=5.9.143";
+import { element } from "./dom.js?v=5.9.143";
+import { eventsOnDay, fullDayLabel, monthLabel, eventLastDay, validDay, isCalendarPeriod, schoolMonths } from "./calendar-data.js?v=5.9.143";
+import { todayBudapest } from "./information-data.js?v=5.9.143";
+import { newsStoryHref } from "./news-panel.js?v=5.9.143";
 
 export function addCalendarDays(day, count) {
   if (!validDay(day) || !Number.isSafeInteger(count)) throw new RangeError("Érvénytelen naptári dátum vagy napeltolás.");
@@ -42,6 +42,15 @@ export function weekLabel(calendar,week) {
 
 /** A felugró részletezés mindig a téma gyökeréhez kapcsolódik, nem a rácshoz:
  * nem nyújtja meg a hónapot, és a Carousel overflow-ja sem vághatja le. */
+// Shared calendar card lifecycle for desktop, tablet and mobile.
+export function calendarCardStore(config,entries,mode,popover){
+  const monthCards=new Map(),weekCards=new Map();let disposed=false;
+  const byId=new Map();for(const e of entries)if(!byId.has(e.id))byId.set(e.id,e);
+  function get(cache,key,factory){if(disposed)throw Error('Lezárt naptárnézet.');if(!cache.has(key))cache.set(key,factory(config,entries,key,mode,popover));return cache.get(key);}
+  return {getMonth:key=>get(monthCards,key,makeCalendarMonth),getWeek:key=>get(weekCards,key,makeCalendarWeek),event:id=>disposed?undefined:byId.get(id),destroy(){disposed=true;monthCards.clear();weekCards.clear();byId.clear();}};
+}
+// Do not dispatch actions from detached, hidden or disabled controls.
+export function calendarControlActive(node){return !!node?.isConnected&&!node.disabled&&!node.closest('[hidden],[inert],[aria-hidden="true"],dialog:not([open])');}
 export function createCalendarPopover(config, platformOrEntries, onInteract = () => {}) {
   const platform = typeof platformOrEntries === "string" ? platformOrEntries : "shared";
   const settings = config.home.calendar;
@@ -106,7 +115,7 @@ export function createCalendarPopover(config, platformOrEntries, onInteract = ()
     list.replaceChildren();
   }
   function open(day, button, entries, {fromHover=false,focusDetails=false} = {}) {
-    if(disposed||!button?.isConnected||button.disabled) return false;
+    if(disposed||!calendarControlActive(button)) return false;
     const events = eventsOnDay(entries,day);
     if (!events.length) { close(); return false; }
     close();
@@ -144,6 +153,7 @@ export function createCalendarPopover(config, platformOrEntries, onInteract = ()
     return true;
   }
   function toggle(day, button, entries, {focusDetails=false} = {}) {
+    if(disposed||!calendarControlActive(button))return false;
     if (activeDate === day && activeButton === button) {
       dismissedOnHover = button;
       close();
@@ -208,8 +218,7 @@ export function createCalendarPopover(config, platformOrEntries, onInteract = ()
   };
 }
 
-function makeDayButton(config,entries,day,mode,popover,{labelDay=true}={}) {
-  const dayEvents = eventsOnDay(entries,day);
+function makeDayButton(config,entries,day,mode,popover,{labelDay=true,dayEvents=eventsOnDay(entries,day)}={}) {
   const count = dayEvents.length;
   const number = Number(day.slice(-2));
   const text = labelDay ? number : fullDayLabel(config.home.calendar,day);
@@ -263,8 +272,9 @@ export function makeCalendarMonth(config, entries, month, mode, popover) {
       grid.append(element("span",{className:"school-month-empty",attributes:{"aria-hidden":"true"}}));
       continue;
     }
-    const button = makeDayButton(config,entries,day,mode,popover);
-    if (eventsOnDay(entries,day).length) buttons.set(day,button);
+    const dayEvents=eventsOnDay(entries,day);
+    const button = makeDayButton(config,entries,day,mode,popover,{dayEvents});
+    if (dayEvents.length) buttons.set(day,button);
     grid.append(button);
   }
   card.append(heading,grid);
@@ -288,9 +298,9 @@ export function makeCalendarWeek(config, entries, weekStart, mode, popover) {
   const buttons=new Map();
   for (let i=0;i<7;i++) {
     const day=addCalendarDays(weekStart,i);
-    const count=eventsOnDay(entries,day).length;
+    const dayEvents=eventsOnDay(entries,day),count=dayEvents.length;
     const dayName=calendar.weekdayNames[i];
-    const button=makeDayButton(config,entries,day,mode,popover,{labelDay:false});
+    const button=makeDayButton(config,entries,day,mode,popover,{labelDay:false,dayEvents});
     button.className=`school-week-day${count ? " has-events" : ""}`;
     const text=element("span",{className:"school-week-day-label",text:dayName});
     const countLabel=element("span",{className:"school-week-event-count",text:count?`${count} esemény`:"—"});
@@ -298,7 +308,7 @@ export function makeCalendarWeek(config, entries, weekStart, mode, popover) {
       element("span",{className:"school-week-day-name",text:dayName}),
       element("span",{className:"school-week-day-date",text:String(Number(day.slice(-2)))})),
       element("span",{className:"school-week-day-events",text:count
-        ? eventsOnDay(entries,day).slice(0,2).map((e)=>e.title).join(" · ")+(count>2?` +${count-2}`:"")
+        ? dayEvents.slice(0,2).map((e)=>e.title).join(" · ")+(count>2?` +${count-2}`:"")
         :"Nincs meghirdetett esemény"}));
     if (count) buttons.set(day,button);
     grid.append(button);

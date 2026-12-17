@@ -1,10 +1,10 @@
-import {bindCommittedSearch} from "./search-text.js?v=5.9.138";
-import {registerAdaptiveState} from "../state/component-state.js?v=5.9.138";
-import { element } from "../dom.js?v=5.9.138";
-import { checkedMediaCenter, createMediaQuery, hasDocumentedRights } from "../media-data.js?v=5.9.138";
-import { createGalleryDialog } from "../gallery-dialog.js?v=5.9.138";
-import { createAlbumControls, groupedCards, cardImage, allowLocalMediaEditor, createPremiumAlbumShowcase } from "../gallery-ui.js?v=5.9.138";
-import { createMediaEditor } from "../media-editor.js?v=5.9.138";
+import {bindCommittedSearch} from "./search-text.js?v=5.9.143";
+import {registerAdaptiveState} from "../state/component-state.js?v=5.9.143";
+import { element } from "../dom.js?v=5.9.143";
+import { checkedMediaCenter, createMediaQuery, hasDocumentedRights } from "../media-data.js?v=5.9.143";
+import { createGalleryDialog } from "../gallery-dialog.js?v=5.9.143";
+import { createAlbumControls, groupedCards, cardImage, allowLocalMediaEditor, createPremiumAlbumShowcase } from "../gallery-ui.js?v=5.9.143";
+import { createMediaEditor } from "../media-editor.js?v=5.9.143";
 const el=element;
 export function createMediaCenter(config,platform){
 const settings=checkedMediaCenter(config),findMedia=createMediaQuery(config);

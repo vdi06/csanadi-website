@@ -1,6 +1,6 @@
-import { getMenuPage } from "../menu-data.js?v=5.9.138";
-import { collectionView, articleGuide, pageContext125 } from "../content-expansion.js?v=5.9.138";
-import {element} from '../dom.js?v=5.9.138';
+import { getMenuPage } from "../menu-data.js?v=5.9.143";
+import { collectionView, articleGuide, pageContext125 } from "../content-expansion.js?v=5.9.143";
+import {element} from '../dom.js?v=5.9.143';
 export function makePagePoints(cls){const details=point=>element('ul',{className:cls('card-details')},...point.details.map(text=>element('li',{text})));const point=record=>element('li',{className:cls('card-point')},record.href?element('a',{className:cls('card-point-title'),text:record.title,attributes:{href:record.href}}):element('strong',{className:cls('card-point-title'),text:record.title}),details(record));return {details,point};}
 
 /** The single content template; device-specific cards are injected presentation adapters. */

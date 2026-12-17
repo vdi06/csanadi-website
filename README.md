@@ -1,8 +1,18 @@
 # Csanádi Árpád Sportiskola, Általános Iskola és Gimnázium
 
-**Weboldal 5.9.138 · 173. munkapéldány · Campus Grand Studio – Műhely 0.9.135**
+**Weboldal 5.9.143 · 178. munkapéldány · Campus Grand Studio – Műhely 0.9.140**
 
 Statikus FTP-tárhelyre tervezett, JSON-adatvezérelt, reszponzív intézményi SPA és önálló grafikus szerkesztői munkakörnyezet. A csomag fejlesztői állapotú, nem RC1 és nem engedélyezett éles kiadás.
+
+A 174. fejlesztés: közös naptárkártya-életciklus, inaktív naptárvezérlők védelme, revíziólista-javítás és a képi kapu erőforrásának felszabadítása. A 36 képi választópont és a hatos sorrend változatlan. A részletes, tényleges vizsgálatok az ATADAS.txt fájlban szerepelnek.
+
+A 175. fejlesztés: közös felvételi állapotmodell és szűrés, rejtett vezérlők védelme és az Asset Studio aszinkron kiválasztásának javítása. A 36 képi választópont és a hatos sorrend változatlan. A tényleges vizsgálatok az ATADAS.txt fájlban szerepelnek.
+
+A 176. fejlesztés: közös órarendi állapotmodell és revízióvezérlő-védelem. A 36 képi választópont és a hatos sorrend változatlan. A tényleges vizsgálatok az ATADAS.txt fájlban szerepelnek.
+
+A 177. fejlesztés: közös információs központ komponensek és navigációs eseményvédelem.
+
+A 178. fejlesztés: közös tematikus központsablon, naponta frissülő eseményindex és diagnosztikai vezérlők eseményvédelme.
 
 ## Tartalom és funkciók
 

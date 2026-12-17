@@ -1,2 +1,2 @@
-import {createMediaCenter} from "../shared/js/components/gallery-center.js?v=5.9.138";
+import {createMediaCenter} from "../shared/js/components/gallery-center.js?v=5.9.143";
 export const createDesktopMedia=config=>createMediaCenter(config,"desktop");
